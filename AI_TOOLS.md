@@ -5,6 +5,7 @@ A running list of every AI tool used in this project and what it was used for. T
 | Date | Tool | Used for | Human check |
 |---|---|---|---|
 | 2026-12-06 | Claude Code (Anthropic) | Repo scaffolding: folder layout, `pyproject.toml`, `.gitignore`, `.env.example`, `data/fao_constants.yaml` transcribed from the build spec, README draft | Constants checked against FAO Papers 29 and 56 by the team |
+| 2026-12-10 | Claude Code (Anthropic) | Project website in `site/` (design, HTML/CSS/JS, interactive salt check, chat demo, satellite rule illustration) and the GitHub Pages workflow. First-draft Hindi and Arabic strings in the chat demo | Hindi and Arabic to be reviewed by native speakers before the pilot |
 
 ## Planned
 

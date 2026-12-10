@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liwa Palm Water Advisor</title>
+  <meta name="description" content="A weekly WhatsApp helper for date palm farms in Liwa, Al Dhafra. Test the water, send one number, get one clear action.">
+  <meta name="theme-color" content="#B9773F">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Reusable drawings -->
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <symbol id="palm" viewBox="0 0 100 160">
+    <path d="M51 160 C53 120 48 85 53 50 L57 50 C53 85 58 120 57 160 Z"/>
+    <path d="M54 48 C36 38 14 42 0 60 C16 48 34 46 54 52 Z"/>
+    <path d="M54 48 C40 28 22 20 8 22 C24 28 38 36 54 50 Z"/>
+    <path d="M54 48 C50 28 40 12 30 4 C40 16 48 30 55 48 Z"/>
+    <path d="M54 48 C60 26 72 12 84 8 C72 20 62 32 56 50 Z"/>
+    <path d="M55 48 C72 32 90 30 100 40 C86 36 72 40 56 52 Z"/>
+    <path d="M55 50 C74 44 92 52 98 70 C86 58 72 54 56 54 Z"/>
+    <path d="M53 50 C40 52 26 64 20 80 C30 66 42 58 54 54 Z"/>
+    <circle cx="50" cy="58" r="3" class="dates"/><circle cx="56" cy="60" r="3" class="dates"/><circle cx="53" cy="64" r="3" class="dates"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="Liwa Palm Water Advisor, back to top">
+    <svg class="brand-palm" aria-hidden="true"><use href="#palm"/></svg>
+    <span>Liwa Palm <b>Water Advisor</b></span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#problem">Problem</a>
+    <a href="#how">How it works</a>
+    <a href="#try">Try it</a>
+    <a href="#use">Use it</a>
+    <a href="#data">Data</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <svg class="hero-art" viewBox="0 0 1440 780" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Sand dunes of Liwa at sunrise with a cluster of date palms in an oasis">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#F1B98A"/>
+        <stop offset=".55" stop-color="#F8DDB6"/>
+        <stop offset="1" stop-color="#FBEBD3"/>
+      </linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#FFF6E4"/>
+        <stop offset=".6" stop-color="#FFE3B3" stop-opacity=".9"/>
+        <stop offset="1" stop-color="#FFE3B3" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1440" height="780" fill="url(#sky)"/>
+    <circle cx="1180" cy="300" r="150" fill="url(#sun)"/>
+    <circle cx="1180" cy="300" r="58" fill="#FFF3DC"/>
+    <g transform="translate(0 140)"><g class="layer" data-depth="0.08">
+      <path fill="#EDBF8A" d="M0 390 C180 320 380 330 560 370 S940 290 1160 330 S1380 370 1440 350 V640 H0 Z"/>
+    </g>
+    <g class="layer" data-depth="0.16">
+      <path fill="#DDA369" d="M0 460 C240 390 460 430 700 450 S1100 380 1440 440 V640 H0 Z"/>
+      <g fill="#5C6B3C" opacity=".85">
+        <use href="#palm" x="820" y="350" width="80" height="128"/>
+        <use href="#palm" x="880" y="372" width="64" height="102"/>
+        <use href="#palm" x="930" y="338" width="90" height="144"/>
+        <use href="#palm" x="1010" y="370" width="60" height="96"/>
+        <use href="#palm" x="1060" y="356" width="72" height="115"/>
+      </g>
+    </g>
+    <g class="layer" data-depth="0.26">
+      <path fill="#C4824A" d="M0 540 C300 480 620 540 920 515 S1300 470 1440 505 V640 H0 Z"/>
+      <path fill="none" stroke="#E0A36A" stroke-width="2" opacity=".6" d="M260 535 C380 520 500 505 640 508"/>
+    </g></g>
+  </svg>
+
+  <div class="hero-copy">
+    <p class="eyebrow">Al Dhafra · Liwa Oasis</p>
+    <h1>Know your water.<br>Protect your palms.</h1>
+    <p class="lede">A weekly WhatsApp helper for date palm farms in Liwa. A farm worker tests the irrigation water, sends one number, and gets <strong>one clear action</strong> back, in English, Hindi or Arabic.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#try">Try the demo</a>
+      <a class="btn btn-ghost" href="#how">See how it works</a>
+    </div>
+  </div>
+</section>
+
+<div class="sadu" role="presentation"></div>
+
+<!-- ============ PROBLEM ============ -->
+<section class="section" id="problem">
+  <div class="wrap">
+    <p class="kicker">The problem</p>
+    <h2>Salt arrives quietly, one irrigation at a time.</h2>
+    <div class="two-col">
+      <div class="prose">
+        <p>Liwa's date palms grow on the edge of the Rub' al Khali, watered mostly from wells. Groundwater can carry salt. Every irrigation leaves a little of it behind in the soil, and over the seasons it builds up around the roots.</p>
+        <p>Date palms tolerate salt better than most crops, but not without limit. FAO guidance puts the start of yield loss at irrigation water of about <strong>2.7&nbsp;dS/m</strong>. The damage is slow, and by the time the fronds show it, the harvest has already been lost.</p>
+        <p>A handheld meter can read water salt in a minute. What is missing is a simple way to turn that number into <em>what to do this week</em>.</p>
+      </div>
+
+      <figure class="cycle" aria-labelledby="cycle-cap">
+        <div class="cycle-ring" role="group" aria-label="The salt and pumping cycle. Select a step to learn more.">
+          <svg class="cycle-arrows" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#9C5B2E"/></marker></defs>
+            <path d="M100 22 A78 78 0 0 1 178 100" marker-end="url(#ah)"/>
+            <path d="M178 100 A78 78 0 0 1 100 178" marker-end="url(#ah)"/>
+            <path d="M100 178 A78 78 0 0 1 22 100" marker-end="url(#ah)"/>
+            <path d="M22 100 A78 78 0 0 1 100 22" marker-end="url(#ah)"/>
+          </svg>
+          <button class="node n1" data-step="0" aria-pressed="true"><span>1</span>Pump well water</button>
+          <button class="node n2 cut" data-step="1" aria-pressed="false"><span>2</span>Salt comes with it</button>
+          <button class="node n3 cut" data-step="2" aria-pressed="false"><span>3</span>Salt builds at the roots</button>
+          <button class="node n4 cut" data-step="3" aria-pressed="false"><span>4</span>Palms weaken</button>
+        </div>
+        <div class="cycle-detail" aria-live="polite">
+          <h3 id="cycle-title">1 · Pump well water</h3>
+          <p id="cycle-text">Most farms irrigate from groundwater wells. The water looks the same every day, whether it is fresh or salty.</p>
+          <p id="cycle-cut" class="cut-tag" hidden></p>
+        </div>
+        <figcaption id="cycle-cap">The salt-and-pumping cycle. Steps marked <span class="dot-cut" aria-hidden="true"></span> are where the advisor steps in.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section class="section alt" id="how">
+  <div class="wrap">
+    <p class="kicker">How we solve it</p>
+    <h2>Three signals in. One action out.</h2>
+    <p class="sub">Every week the advisor looks at three things, picks the single most important action for the farm, and sends it in the worker's language.</p>
+
+    <div class="inputs">
+      <article class="card input">
+        <div class="ic" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M24 6 C24 6 10 22 10 30 a14 14 0 0 0 28 0 C38 22 24 6 24 6 Z"/><path class="ln" d="M17 31 a7 7 0 0 0 7 7"/></svg>
+        </div>
+        <h3>Water salt</h3>
+        <p>The worker's meter reading, confirmed in the chat. We compare it with the FAO date palm tolerance table.</p>
+        <p class="src">FAO Irrigation &amp; Drainage Paper 29</p>
+      </article>
+      <article class="card input">
+        <div class="ic" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="9"/><g class="ln"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M10 38l4-4M34 14l4-4"/></g></svg>
+        </div>
+        <h3>Weather</h3>
+        <p>The 7-day forecast of how much water the air pulls from the land (ET0), times the date palm crop factor 0.95.</p>
+        <p class="src">Open-Meteo · FAO Paper 56</p>
+      </article>
+      <article class="card input">
+        <div class="ic" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><rect x="18" y="18" width="12" height="12" rx="2"/><path class="ln" d="M6 14h10v20H6zM32 14h10v20H32zM24 30v8M18 42h12"/></svg>
+        </div>
+        <h3>Palm health</h3>
+        <p>Sentinel-2 satellite images every few days. Each block is compared with <em>its own</em> past years in the same season.</p>
+        <p class="src">Copernicus Sentinel-2 · SAVI</p>
+      </article>
+    </div>
+
+    <div class="not-box">
+      <strong>What it does not do:</strong> satellites cannot see salt in the soil. The satellite shows how green and healthy the palms look; the salt number comes only from the worker's meter.
+    </div>
+
+    <!-- Weekly loop -->
+    <h3 class="h3-gap">The weekly loop</h3>
+    <div class="loop" role="tablist" aria-label="Weekly loop steps">
+      <button role="tab" aria-selected="true"  aria-controls="loop-panel" data-loop="0"><span class="num">1</span>Test</button>
+      <button role="tab" aria-selected="false" aria-controls="loop-panel" data-loop="1"><span class="num">2</span>Send</button>
+      <button role="tab" aria-selected="false" aria-controls="loop-panel" data-loop="2"><span class="num">3</span>Confirm</button>
+      <button role="tab" aria-selected="false" aria-controls="loop-panel" data-loop="3"><span class="num">4</span>Act</button>
+    </div>
+    <div class="loop-panel" id="loop-panel" role="tabpanel" aria-live="polite">
+      <p id="loop-text">Once a week, dip the meter in water from the well or tank and wait for the number to settle.</p>
+    </div>
+
+    <!-- Satellite rule illustration -->
+    <h3 class="h3-gap">How a weak block gets flagged</h3>
+    <p class="sub">Drag through the weeks. A block is flagged when it falls well below its own normal (score ≤ −1.5) on <strong>two observations in a row</strong>, and cleared after two observations back above −1.0.</p>
+    <div class="sat">
+      <div class="sat-blocks" id="sat-blocks" aria-live="polite"></div>
+      <label class="sat-slider">
+        <span>Observation <output id="sat-week">1</output> of 8</span>
+        <input type="range" id="sat-range" min="1" max="8" value="1">
+      </label>
+      <p class="illus">Illustration with made-up numbers, to show the rule. Not real farm data.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRY ============ -->
+<section class="section" id="try">
+  <div class="wrap">
+    <p class="kicker">Try it</p>
+    <h2>See what a reading means.</h2>
+
+    <div class="try-grid">
+      <!-- Calculator -->
+      <div class="card calc">
+        <h3>Water salt check</h3>
+        <label for="ec-range" class="lbl">Meter reading <span class="unit">mS/cm (same as dS/m)</span></label>
+        <div class="ec-row">
+          <input type="range" id="ec-range" min="0.1" max="20" step="0.1" value="3.5" aria-describedby="ec-help">
+          <input type="number" id="ec-num" min="0.1" max="20" step="0.1" value="3.5" inputmode="decimal" aria-label="Meter reading in mS/cm">
+        </div>
+        <p id="ec-help" class="help">The HI98304 meter reads 0.1 to 20 mS/cm.</p>
+
+        <div class="scale" aria-hidden="true">
+          <div class="seg b0"></div><div class="seg b1"></div><div class="seg b2"></div><div class="seg b3"></div><div class="seg b4"></div>
+          <div class="marker" id="ec-marker"></div>
+        </div>
+        <div class="scale-ticks" aria-hidden="true"><span style="left:13.5%">2.7</span><span style="left:22.5%">4.5</span><span style="left:36.5%">7.3</span><span style="left:60%">12</span></div>
+
+        <fieldset class="method">
+          <legend class="lbl">How is the farm irrigated?</legend>
+          <label><input type="radio" name="method" value="drip" checked> Drip</label>
+          <label><input type="radio" name="method" value="bubbler"> Bubbler</label>
+          <label><input type="radio" name="method" value="basin"> Basin</label>
+          <label><input type="radio" name="method" value="flood"> Flood</label>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="pools"> Water stays pooled on the surface long after irrigation</label>
+
+        <div class="result" id="calc-result" aria-live="polite"></div>
+        <p class="src">Bands: FAO Paper 29, Table 4 (date palm). Extra water: FAO-29 leaching requirement, rounded to 5%, capped at +30% for safety. Guidance only: newer research questions the exact thresholds.</p>
+      </div>
+
+      <!-- Chat demo -->
+      <div class="phone" aria-label="Simulated WhatsApp conversation with the advisor">
+        <div class="phone-top">
+          <div class="avatar" aria-hidden="true"><svg><use href="#palm"/></svg></div>
+          <div><b>Palm Water Advisor</b><small>demo · runs in your browser</small></div>
+        </div>
+        <div class="chat" id="chat" role="log" aria-live="polite"></div>
+        <div class="quick" id="quick"></div>
+        <form class="composer" id="composer" autocomplete="off">
+          <input id="chat-input" type="text" placeholder="Type a reading…" aria-label="Message" disabled>
+          <button type="submit" aria-label="Send" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg>
+          </button>
+        </form>
+        <p class="phone-note">Simulated. Nothing is sent anywhere. This demo uses the salt reading only; the real advisor also uses weather and satellite data. Hindi and Arabic are draft translations awaiting native-speaker review.</p>
+      </div>
+    </div>
+    <noscript><p class="not-box">The calculator and chat demo need JavaScript. Everything else on this page works without it.</p></noscript>
+  </div>
+</section>
+
+<div class="sadu" role="presentation"></div>
+
+<!-- ============ USE ============ -->
+<section class="section alt" id="use">
+  <div class="wrap">
+    <p class="kicker">How to use it</p>
+    <h2>Five minutes a week.</h2>
+
+    <div class="use-grid">
+      <div class="card">
+        <h3>For farm workers</h3>
+        <ol class="steps">
+          <li><b>Join once.</b> Message the advisor on WhatsApp, pick your language, agree to the terms, and send the join code the team gives you.</li>
+          <li><b>Take a sample</b> where the water leaves the well or tank.</li>
+          <li><b>Dip the meter</b> to the marked level and wait until the number stops changing.</li>
+          <li><b>Send the number.</b> Type it, or later send a photo or voice note. Arabic and Hindi digits are fine.</li>
+          <li><b>Confirm</b> with one tap, then follow the one action you get back.</li>
+          <li><b>Rinse the probe</b> with clean water.</li>
+        </ol>
+        <p class="help">Full meter steps, calibration and care will follow Hanna's official HI98304 manual.</p>
+      </div>
+      <div class="card">
+        <h3>For farm owners</h3>
+        <ul class="steps plain">
+          <li>Every 2–3 weeks you get <b>one picture</b> on WhatsApp: the water salt trend, which blocks look weak, and which advice was followed.</li>
+          <li>Your farm is drawn as blocks on a map once, at sign-up, by the team.</li>
+          <li>No app to install. No account to manage.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="h3-gap">The messages you might get</h3>
+    <p class="sub">Only one per week: the highest one that applies.</p>
+    <ol class="ladder">
+      <li><details><summary><span class="pri">1</span>Time to test</summary><p>No confirmed reading in 10 days or more. "Please test your water and send the number."</p></details></li>
+      <li><details><summary><span class="pri">2</span>Call for help</summary><p>Water at 12 dS/m or more, above safe limits for palms. "Contact your agricultural extension officer."</p></details></li>
+      <li><details><summary><span class="pri">3</span>Weak block, salty water</summary><p>A block is flagged by satellite and the water is in band 2 or higher. "Block X is weakening and the water is salty: run longer there and check drippers and basins."</p></details></li>
+      <li><details><summary><span class="pri">4</span>Weak block, check it</summary><p>A block is flagged but the water is fine. "Check for blocked drippers, leaks, pests or recent pruning."</p></details></li>
+      <li><details><summary><span class="pri">5</span>Flush the salt</summary><p>Water salt is above 2.7 and the soil drains. "Run each irrigation N% longer this week."</p></details></li>
+      <li><details><summary><span class="pri">6</span>Hotter week</summary><p>Palm water need up 15% or more on last week. "Increase by N%, water early morning."</p></details></li>
+      <li><details><summary><span class="pri">7</span>Cooler week</summary><p>Palm water need down 15% or more. "You can reduce by N%."</p></details></li>
+      <li><details><summary><span class="pri">8</span>All steady</summary><p>"Water and palms look steady. No change."</p></details></li>
+    </ol>
+    <p class="help">On days of 42&nbsp;°C or more, every message adds: "Water early morning or evening, not midday."</p>
+
+    <div class="join card">
+      <h3>Join the pilot</h3>
+      <p>We are piloting with a small number of Liwa farms in December 2026. The team registers each farm in person and gives you a join code. The WhatsApp link will appear here when the pilot opens.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DATA ============ -->
+<section class="section" id="data">
+  <div class="wrap">
+    <p class="kicker">Data, privacy and credits</p>
+    <h2>Open methods. No personal data.</h2>
+    <div class="use-grid">
+      <div class="card">
+        <h3>Privacy</h3>
+        <ul class="steps plain">
+          <li>We collect: water readings, the farm's area on a map, and your language.</li>
+          <li>Phone numbers are stored only as scrambled codes (hashes) in anything we share.</li>
+          <li>Public data uses IDs like <code>farm_01</code>, never names or exact locations.</li>
+          <li>Send <b>STOP</b> in any language to delete your contact and end messages.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Sources and credits</h3>
+        <ul class="credits">
+          <li>Sentinel-2: contains modified Copernicus data.</li>
+          <li>Landsat imagery courtesy of the U.S. Geological Survey.</li>
+          <li>Weather: <a href="https://open-meteo.com/">Open-Meteo</a>, CC BY 4.0.</li>
+          <li>FAO Irrigation and Drainage Papers <a href="https://www.fao.org/3/t0234e/T0234E03.htm">29</a> and <a href="https://www.fao.org/3/x0490e/x0490e0b.htm">56</a>.</li>
+          <li>Soil salinity background: Environment Agency – Abu Dhabi.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="sadu thin" role="presentation"></div>
+  <div class="wrap foot">
+    <p><b>Liwa Palm Water Advisor</b>, built for Tatweer Edition 2, Track 1: Environment.</p>
+    <p>Open source on <a href="https://github.com/VegaMorningstar/liwa-palm-advisor">GitHub</a>. This page is in English for now; Hindi and Arabic pages will follow after native-speaker review.</p>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
