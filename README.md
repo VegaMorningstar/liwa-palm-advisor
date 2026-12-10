@@ -54,6 +54,17 @@ Every published figure on the page links to its source. Thresholds that do not c
 
 The site is a PWA: it can be installed to a phone's home screen and works offline after the first visit. The build also writes the four manifests (`site/manifest-*.webmanifest`) and the service worker (`site/sw.js`).
 
+### Website audit
+
+`scripts/audit_site.py` opens the built site in Chrome (Python Playwright, in the `dev` extras) for English, Hindi, Arabic and Urdu at six screen sizes (360x640 to 1920x1080). It fails if the problem animation or the WhatsApp demo does not fit on one screen below the header, if the page scrolls sideways, on console errors, broken in-page links or external links that do not answer 200, if any heading or paragraph is still faded 400 ms after it comes into view, on text contrast below WCAG AA, or on buttons and controls smaller than 44 x 44 px. It saves screenshots of the hero, animation, bot demo and Try-it section to `docs/screenshots/`.
+
+```bash
+pip install -e ".[dev]"   # needs Google Chrome installed
+python scripts/build_site.py
+python scripts/audit_site.py              # serves site/ itself
+python scripts/audit_site.py --base https://vegamorningstar.github.io/liwa-palm-advisor/
+```
+
 ## Privacy
 
 There is no personal data in this repo. Farms use anonymised IDs (`farm_01`, `block_01a`). Real farm polygons live in `data/farms.geojson`, which is git-ignored. Phone numbers are stored only as salted hashes.

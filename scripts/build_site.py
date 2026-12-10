@@ -17,6 +17,7 @@ import hashlib
 import json
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -61,6 +62,20 @@ def lookup(data, dotted):
     return cur
 
 
+MONTHS = {
+    "en": "January February March April May June July August September October November December".split(),
+    "hi": "जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर".split(),
+    "ar": "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر".split(),
+    "ur": "جنوری فروری مارچ اپریل مئی جون جولائی اگست ستمبر اکتوبر نومبر دسمبر".split(),
+}
+
+
+def build_date(code: str) -> str:
+    """Today's date in Gulf time (UTC+4), written in the page's language."""
+    d = (datetime.now(timezone.utc) + timedelta(hours=4)).date()
+    return f"{d.day} {MONTHS[code][d.month - 1]} {d.year}"
+
+
 def main() -> int:
     data = {code: json.loads((SITE / "i18n" / f"{code}.json").read_text("utf-8")) for code, *_ in LANGS}
 
@@ -84,6 +99,8 @@ def main() -> int:
 
     for code, direction, folder, _ in LANGS:
         d = data[code]
+        # "Last updated" in Build status is the build date.
+        d["status"]["updated"] = d["status"]["updated"].replace("{date}", build_date(code))
         base = "../" if folder else ""
         switch_links = []
         for c2, _, f2, name in LANGS:

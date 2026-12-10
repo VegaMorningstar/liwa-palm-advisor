@@ -80,9 +80,16 @@
     <a href="#bot">{{nav.bot}}</a>
     <a href="#try">{{nav.try}}</a>
     <a href="#use">{{nav.use}}</a>
+    <a href="#involved">{{nav.involved}}</a>
     <a href="#data">{{nav.data}}</a>
-    <a href="#awareness">{{nav.awareness}}</a>
-    <a href="#status">{{nav.status}}</a>
+    <details class="nav-more">
+      <summary>{{nav.project}}</summary>
+      <div class="nav-more-list">
+        <a href="#awareness">{{nav.awareness}}</a>
+        <a href="#community">{{nav.community}}</a>
+        <a href="#status">{{nav.status}}</a>
+      </div>
+    </details>
   </nav>
   {{switcher}}
 </header>
@@ -135,6 +142,8 @@
     <p class="eyebrow">{{hero.eyebrow}}</p>
     <h1>{{hero.title}}</h1>
     <p class="lede">{{hero.lede}}</p>
+    <p class="hero-stat"><b dir="ltr">{{problem.numbers.0.v}}</b> <span>{{problem.numbers.0.t}}</span> <a href="https://www.gulftoday.ae/news/2025/08/05/groundwater-meets-71-per-cent-of-abu-dhabis-total-water-needs" rel="noopener">{{ui.source}}</a></p>
+    <p class="hero-badge"><svg aria-hidden="true"><use href="#i-sprout"/></svg>{{hero.badge}}</p>
     <div class="cta">
       <a class="btn btn-primary" href="#try">{{hero.cta1}}</a>
       <a class="btn btn-ghost" href="#how">{{hero.cta2}}</a>
@@ -173,8 +182,15 @@
       <li class="num card"><b dir="ltr">{{problem.numbers.1.v}}</b><p>{{problem.numbers.1.t}}</p><a class="num-src" href="https://www.gulftoday.ae/news/2025/08/05/groundwater-meets-71-per-cent-of-abu-dhabis-total-water-needs" rel="noopener">{{ui.source}}: {{problem.numbers.1.src}}</a></li>
       <li class="num card"><b dir="ltr">{{problem.numbers.2.v}}</b><p>{{problem.numbers.2.t}}</p><a class="num-src" href="https://gulfnews.com/uae/environment/abu-dhabi-turns-to-artificial-intelligence-to-tackle-soil-salinity-crisis-1.500278606" rel="noopener">{{ui.source}}: {{problem.numbers.2.src}}</a></li>
       <li class="num card"><b dir="ltr">{{problem.numbers.3.v}}</b><p>{{problem.numbers.3.t}}</p><a class="num-src" href="https://fao.org/fileadmin/user_upload/GSP/GSOWA23/GSOWA23_Presentations/DAY_2/Theme2-03-_Bayan_Athamneh-GSOWA23-_Abu_Dhabi_s_Integrated_Approach.pdf" rel="noopener">{{ui.source}}: {{problem.numbers.3.src}}</a></li>
-      <li class="num card"><b dir="ltr">{{problem.numbers.4.v}}</b><p>{{problem.numbers.4.t}}</p><a class="num-src" href="https://www.wam.ae/en/article/c2rsyii-agricultural-transformation-strategy-drives-more" rel="noopener">{{ui.source}}: {{problem.numbers.4.src}}</a></li>
       </ul>
+      <div class="goal">
+        <b dir="ltr">49%</b>
+        <div>
+          <h4>{{problem.goal_t}}</h4>
+          <p>{{problem.goal_p}}</p>
+          <a class="num-src" href="https://www.wam.ae/en/article/c2rsyii-agricultural-transformation-strategy-drives-more" rel="noopener">{{ui.source}}: {{problem.numbers.4.src}}</a>
+        </div>
+      </div>
     </div>
 
     <figure class="anim card" id="anim">
@@ -250,7 +266,7 @@
           <g id="a-reply" opacity="0">
             <rect x="540" y="110" width="118" height="44" rx="12" fill="#DCF8C6" stroke="#9BC58A"/>
             <path d="M548 154 l-8 12 l20 -12 z" fill="#DCF8C6"/>
-            <text x="599" y="139" text-anchor="middle" class="a-num a-big">+10%</text>
+            <text id="a-reply-t" x="599" y="139" text-anchor="middle" class="a-num a-big">+10%</text>
           </g>
         </svg>
         <div class="season" id="season" aria-hidden="true"></div>
@@ -332,7 +348,7 @@
     <div class="wa-demo" id="wa-demo">
       <div class="wa-side">
         <div class="wa-langs js-only" role="group" aria-label="{{bot.lang_label}}">
-          <span class="lbl">{{bot.lang_label}}</span>
+          <span class="lbl wa-lbl">{{bot.lang_label}}</span>
           <button type="button" data-wl="en" lang="en">English</button>
           <button type="button" data-wl="hi" lang="hi">हिन्दी</button>
           <button type="button" data-wl="ar" lang="ar" dir="rtl">العربية</button>
@@ -406,7 +422,8 @@
         <label class="check"><input type="checkbox" id="pools"> {{calc.pools}}</label>
         <div class="result" id="calc-result" aria-live="polite"></div>
         <p class="enough-line"><svg aria-hidden="true"><use href="#i-drop"/></svg>{{calc.enough}}</p>
-        <p class="src">{{calc.src}} <span class="tune">{{ui.tune}}</span></p>
+        <p class="src">{{calc.src}}</p>
+        <details class="xp"><summary>{{ui.details}}</summary><p>{{calc.details}} <span class="tune">{{ui.tune}}</span></p></details>
       </div>
 
       <div class="phone" aria-label="{{phone.aria}}">
@@ -431,7 +448,7 @@
 
 <div class="sadu" role="presentation"></div>
 
-<!-- ============ 4 USE ============ -->
+<!-- ============ 5 USE ============ -->
 <section class="section alt" id="use">
   <div class="wrap">
     <p class="kicker">{{use.kicker}}</p>
@@ -495,27 +512,28 @@
   </div>
 </section>
 
-<!-- ============ 5 ADVICE ============ -->
+<!-- ============ 6 ADVICE ============ -->
 <section class="section" id="advice">
   <div class="wrap">
     <p class="kicker">{{advice.kicker}}</p>
     <h2>{{advice.title}}</h2>
     <p class="sub">{{advice.sub}}</p>
     <ol class="ladder">
-      <li class="lv-info"><details><summary><span class="pri">1</span>{{advice.m1_t}}</summary><p>{{advice.m1_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
-      <li class="lv-alert"><details><summary><span class="pri">2</span>{{advice.m2_t}}</summary><p>{{advice.m2_p}}</p></details></li>
-      <li class="lv-warn"><details><summary><span class="pri">3</span>{{advice.m3_t}}</summary><p>{{advice.m3_p}}</p></details></li>
-      <li class="lv-warn"><details><summary><span class="pri">4</span>{{advice.m4_t}}</summary><p>{{advice.m4_p}}</p></details></li>
-      <li class="lv-water"><details><summary><span class="pri">5</span>{{advice.m5_t}}</summary><p>{{advice.m5_p}}</p></details></li>
-      <li class="lv-sun"><details><summary><span class="pri">6</span>{{advice.m6_t}}</summary><p>{{advice.m6_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
-      <li class="lv-sun"><details><summary><span class="pri">7</span>{{advice.m7_t}}</summary><p>{{advice.m7_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
-      <li class="lv-ok"><details><summary><span class="pri">8</span>{{advice.m8_t}}</summary><p>{{advice.m8_p}}</p></details></li>
+      <li class="lv-info"><details><summary><span class="pri">1</span><span class="lt"><b>{{advice.m1_t}}</b><em>{{advice.m1_do}}</em></span></summary><p>{{advice.m1_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
+      <li class="lv-alert"><details><summary><span class="pri">2</span><span class="lt"><b>{{advice.m2_t}}</b><em>{{advice.m2_do}}</em></span></summary><p>{{advice.m2_p}}</p></details></li>
+      <li class="lv-warn"><details><summary><span class="pri">3</span><span class="lt"><b>{{advice.m3_t}}</b><em>{{advice.m3_do}}</em></span></summary><p>{{advice.m3_p}}</p></details></li>
+      <li class="lv-warn"><details><summary><span class="pri">4</span><span class="lt"><b>{{advice.m4_t}}</b><em>{{advice.m4_do}}</em></span></summary><p>{{advice.m4_p}}</p></details></li>
+      <li class="lv-water"><details><summary><span class="pri">5</span><span class="lt"><b>{{advice.m5_t}}</b><em>{{advice.m5_do}}</em></span></summary><p>{{advice.m5_p}}</p></details></li>
+      <li class="lv-drain"><details><summary><span class="pri">5</span><span class="lt"><b>{{advice.m5b_t}}</b><em>{{advice.m5b_do}}</em></span></summary><p>{{advice.m5b_p}}</p></details></li>
+      <li class="lv-sun"><details><summary><span class="pri">6</span><span class="lt"><b>{{advice.m6_t}}</b><em>{{advice.m6_do}}</em></span></summary><p>{{advice.m6_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
+      <li class="lv-less"><details><summary><span class="pri">7</span><span class="lt"><b>{{advice.m7_t}}</b><em>{{advice.m7_do}}</em></span></summary><p>{{advice.m7_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
+      <li class="lv-ok"><details><summary><span class="pri">8</span><span class="lt"><b>{{advice.m8_t}}</b><em>{{advice.m8_do}}</em></span></summary><p>{{advice.m8_p}}</p></details></li>
     </ol>
     <p class="hot"><svg aria-hidden="true"><use href="#i-sun"/></svg><span>{{advice.hot}} <span class="tune">{{ui.tune}}</span></span></p>
   </div>
 </section>
 
-<!-- ============ 6 BEHIND ============ -->
+<!-- ============ 7 BEHIND ============ -->
 <section class="section alt" id="behind">
   <div class="wrap">
     <p class="kicker">{{behind.kicker}}</p>
@@ -526,17 +544,18 @@
         <table class="bands">
           <thead><tr><th scope="col">{{behind.th1}}</th><th scope="col">{{behind.th2}}</th></tr></thead>
           <tbody>
-            <tr><td><i class="sw b0"></i><span dir="ltr">{{behind.r0}}</span></td><td>{{behind.b0}}</td></tr>
-            <tr><td><i class="sw b1"></i><span dir="ltr">2.7 – 4.5</span></td><td>{{behind.b1}}</td></tr>
-            <tr><td><i class="sw b2"></i><span dir="ltr">4.5 – 7.3</span></td><td>{{behind.b2}}</td></tr>
-            <tr><td><i class="sw b3"></i><span dir="ltr">7.3 – 12</span></td><td>{{behind.b3}}</td></tr>
-            <tr><td><i class="sw b4"></i><span dir="ltr">{{behind.r4}}</span></td><td>{{behind.b4}}</td></tr>
+            <tr><td><i class="sw b0"></i><b>{{behind.n0}}</b> <span class="rng" dir="ltr">{{behind.r0}}</span></td><td>{{behind.b0}}</td></tr>
+            <tr><td><i class="sw b1"></i><b>{{behind.n1}}</b> <span class="rng" dir="ltr">2.7 – 4.5</span></td><td>{{behind.b1}}</td></tr>
+            <tr><td><i class="sw b2"></i><b>{{behind.n2}}</b> <span class="rng" dir="ltr">4.5 – 7.3</span></td><td>{{behind.b2}}</td></tr>
+            <tr><td><i class="sw b3"></i><b>{{behind.n3}}</b> <span class="rng" dir="ltr">7.3 – 12</span></td><td>{{behind.b3}}</td></tr>
+            <tr><td><i class="sw b4"></i><b>{{behind.n4}}</b> <span class="rng" dir="ltr">{{behind.r4}}</span></td><td>{{behind.b4}}</td></tr>
           </tbody>
         </table>
       </div>
       <div>
         <h3>{{behind.sat_t}}</h3>
-        <p class="help">{{behind.sat_sub}} <span class="tune">{{ui.tune}}</span></p>
+        <p class="help">{{behind.sat_sub}}</p>
+        <details class="xp"><summary>{{ui.details}}</summary><p>{{behind.sat_details}} <span class="tune">{{ui.tune}}</span></p></details>
         <div class="sat">
           <div class="sat-blocks" id="sat-blocks" aria-live="polite"></div>
           <label class="sat-slider">
@@ -550,8 +569,33 @@
   </div>
 </section>
 
-<!-- ============ 8 DATA ============ -->
-<section class="section" id="data">
+<!-- ============ 8 GET INVOLVED ============ -->
+<section class="section" id="involved">
+  <div class="wrap">
+    <p class="kicker">{{involved.kicker}}</p>
+    <h2>{{involved.title}}</h2>
+    <p class="sub">{{involved.sub}}</p>
+    <div class="use-grid inv-grid">
+      <article class="card inv">
+        <div class="ic ic-sat" aria-hidden="true"><svg><use href="#i-sprout"/></svg></div>
+        <h3>{{involved.farms_t}}</h3>
+        <p>{{involved.farms_p}}</p>
+      </article>
+      <article class="card inv">
+        <div class="ic ic-people" aria-hidden="true"><svg><use href="#i-people"/></svg></div>
+        <h3>{{involved.partners_t}}</h3>
+        <p>{{involved.partners_p}}</p>
+      </article>
+    </div>
+    <div class="inv-contact">
+      <p>{{involved.contact}}</p>
+      <a class="btn btn-primary" href="https://github.com/VegaMorningstar/liwa-palm-advisor">{{involved.github}}</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 DATA ============ -->
+<section class="section alt" id="data">
   <div class="wrap">
     <p class="kicker">{{data.kicker}}</p>
     <h2>{{data.title}}</h2>
@@ -582,8 +626,8 @@
 
 <div class="sadu" role="presentation"></div>
 
-<!-- ============ 9 AWARENESS ============ -->
-<section class="section alt" id="awareness">
+<!-- ============ 10 AWARENESS ============ -->
+<section class="section" id="awareness">
   <div class="wrap">
     <p class="kicker">{{awareness.kicker}}</p>
     <h2>{{awareness.title}}</h2>
@@ -620,8 +664,8 @@
   </div>
 </section>
 
-<!-- ============ 10 COMMUNITY SCIENCE ============ -->
-<section class="section" id="community">
+<!-- ============ 11 COMMUNITY SCIENCE ============ -->
+<section class="section alt" id="community">
   <div class="wrap">
     <p class="kicker">{{community.kicker}}</p>
     <h2>{{community.title}}</h2>
@@ -644,8 +688,8 @@
   </div>
 </section>
 
-<!-- ============ 11 BUILD STATUS ============ -->
-<section class="section alt" id="status">
+<!-- ============ 12 BUILD STATUS ============ -->
+<section class="section" id="status">
   <div class="wrap">
     <p class="kicker">{{status.kicker}}</p>
     <h2>{{status.title}}</h2>

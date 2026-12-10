@@ -17,6 +17,18 @@
   const RTL = new Set(["ar", "ur"]);
   const LANG_NAMES = { en: "English", hi: "हिन्दी", ar: "العربية", ur: "اردو" };
   const HELLO_ALL = "Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.\nالسلام علیکم! اپنی زبان منتخب کریں۔";
+  // Sticky header height, kept in --hdr for scroll-margin-top and the fit-to-screen code.
+  const topbar = $(".topbar");
+  const hdr = () => (topbar ? topbar.getBoundingClientRect().height : 0);
+  const setHdr = () => document.documentElement.style.setProperty("--hdr", Math.round(hdr()) + "px");
+  setHdr();
+  window.addEventListener("resize", setHdr);
+  // Scroll so the whole element sits just below the header, unless it is already fully visible.
+  function bringIntoView(el) {
+    const r = el.getBoundingClientRect(), top = hdr() + 8;
+    if (r.top >= top - 2 && r.bottom <= window.innerHeight + 2) return;
+    window.scrollTo({ top: window.scrollY + r.top - top, behavior: reduceMotion ? "auto" : "smooth" });
+  }
   const onView = (el, fn, threshold = 0.35) => {
     if (!el) return;
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { threshold });
@@ -64,7 +76,8 @@
     if (!fig) return;
     const NS = "http://www.w3.org/2000/svg";
     const saltG = $("#salt"), fronds = $$(".fr", fig), dates = $("#dates"), crown = $("#crown");
-    const meter = $("#a-meter"), reply = $("#a-reply"), flow = $("#flow"), drips = $$("#drips circle");
+    const meter = $("#a-meter"), reply = $("#a-reply"), replyT = $("#a-reply-t"), flow = $("#flow"), drips = $$("#drips circle");
+    const stage = $(".stage", fig);
     const cap = $("#anim-cap"), season = $("#season"), mH = $("#m-health"), mS = $("#m-salt");
     const playBtn = $("#anim-play"), dots = $$("#anim-dots i"), modeBtns = $$(".mode button", fig);
     const DURATION = 16000, N = 70;
@@ -98,7 +111,8 @@
         const shown = t >= c.t0;
         let y = c.y, op = shown ? 0.95 : 0;
         if (shown && withAdv) {
-          const ws = Math.max(c.t0 + 0.05, 0.42);
+          // With the advisor, each week's water carries the salt below the roots.
+          const ws = Math.max(c.t0 + 0.05, 0.26);
           const p = clamp((t - ws) / 0.1);
           y = c.y + (c.sink - c.y) * p;
           op = 0.95 - 0.35 * p;
@@ -115,12 +129,21 @@
       dates.setAttribute("opacity", clamp((health - 0.35) / 0.5).toFixed(2));
       crown.setAttribute("transform", `translate(472 ${94 + (1 - health) * 14}) scale(1 ${(0.82 + 0.18 * health).toFixed(3)})`);
 
-      meter.setAttribute("opacity", withAdv ? clamp((t - 0.2) / 0.05).toFixed(2) : 0);
-      reply.setAttribute("opacity", withAdv ? clamp((t - 0.32) / 0.05).toFixed(2) : 0);
-      flow.style.strokeWidth = withAdv && t > 0.42 ? 6 : 4;
+      // "With" story, one caption per fifth of the timeline:
+      // 0 test and send the number, 1 hot week: +10%, 2 cooler week: water less,
+      // 3 salt stays below the roots, 4 palm healthy.
+      const ph = Math.min(4, Math.floor(t * 5));
+      meter.setAttribute("opacity", withAdv ? clamp((t - 0.06) / 0.05).toFixed(2) : 0);
+      reply.setAttribute("opacity", withAdv ? clamp((t - 0.2) / 0.04).toFixed(2) : 0);
+      const cool = withAdv && ph === 2;
+      replyT.textContent = cool ? "\u2193" : "+10%";
+      replyT.classList.toggle("a-arrow", cool);
+      replyT.setAttribute("y", cool ? 152 : 139);
+      flow.style.strokeWidth = !withAdv || t < 0.2 ? 4 : cool ? 2.5 : 6;
 
       const phase = Math.min(4, Math.floor(t * 5));
       const lines = withAdv ? J.anim.a : J.anim.w;
+      // The caption changes with a small slide only: the text never fades out.
       if (cap.textContent !== lines[phase]) { cap.textContent = lines[phase]; cap.classList.remove("fade"); void cap.offsetWidth; cap.classList.add("fade"); }
       dots.forEach((d, i) => d.classList.toggle("on", i <= phase));
       season.textContent = fill(J.anim.season, { n: 1 + Math.min(5, Math.floor(t * 6)) });
@@ -150,10 +173,12 @@
     playBtn.addEventListener("click", () => {
       if (playing) return setPlaying(false);
       if (t >= 1) t = 0;
+      bringIntoView(fig);
       setPlaying(true);
     });
     modeBtns.forEach((b) => b.addEventListener("click", () => {
       mode = b.dataset.mode;
+      bringIntoView(fig);
       modeBtns.forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
       b.classList.remove("nudge");
       t = reduceMotion ? 1 : 0;
@@ -166,6 +191,23 @@
       mode = "with";
       modeBtns.forEach((x) => x.setAttribute("aria-pressed", x.dataset.mode === "with" ? "true" : "false"));
     }
+    // Fit the card (title through controls) on one screen: the scene shrinks to the
+    // height that is left under the sticky header.
+    function fit() {
+      stage.style.width = "";
+      const two = window.matchMedia("(min-width: 900px)").matches;
+      const avail = window.innerHeight - hdr() - 16;
+      const cs = getComputedStyle(fig), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      const top = $(".anim-head", fig).getBoundingClientRect().top;
+      const bottom = $(".anim-ctrl", fig).getBoundingClientRect().bottom;
+      const sh = stage.getBoundingClientRect().height;
+      const room = two ? avail - pad : avail - pad - (bottom - top - sh);
+      if (sh > room) stage.style.width = Math.max(200, Math.floor(room * 800 / 440)) + "px";
+    }
+    fit();
+    window.addEventListener("resize", fit);
+    if (document.fonts) document.fonts.ready.then(fit);
+
     if (reduceMotion) { t = 1; render(); setPlaying(false); }
     else { render(); onView(fig, () => setPlaying(true), 0.45); }
   })();
@@ -180,7 +222,7 @@
     const STEP_MS = 4200;
     function show(k) {
       i = k;
-      btns.forEach((x, j) => { x.setAttribute("aria-selected", j === k ? "true" : "false"); x.classList.toggle("done", j < k); });
+      btns.forEach((x, j) => { x.setAttribute("aria-selected", j === k ? "true" : "false"); x.classList.toggle("done", j < k); x.tabIndex = j === k ? 0 : -1; });
       text.textContent = J.loop[k];
       if (auto) { bar.style.transition = "none"; bar.style.width = "0"; void bar.offsetWidth; bar.style.transition = `width ${STEP_MS}ms linear`; bar.style.width = "100%"; }
       else bar.style.width = "0";
@@ -193,6 +235,19 @@
       auto = false; clearInterval(timer);
       show(+b.dataset.loop);
     }));
+    // Tabs pattern: arrow keys, Home and End move between the steps.
+    btns.forEach((b, j) => { b.tabIndex = j === 0 ? 0 : -1; });
+    $(".loop").addEventListener("keydown", (e) => {
+      const k = btns.indexOf(document.activeElement);
+      if (k < 0) return;
+      const rtl = document.dir === "rtl";
+      const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+      let n = step ? (k + step + btns.length) % btns.length : e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : -1;
+      if (n < 0) return;
+      e.preventDefault();
+      btns.forEach((x, j) => { x.tabIndex = j === n ? 0 : -1; });
+      btns[n].focus(); btns[n].click();
+    });
     if (auto) onView($(".loop"), startAuto, 0.5);
   })();
 
@@ -483,7 +538,40 @@
       }
     }
 
-    const cap = $("#wa-cap"), strip = $(".wa-chapters", root);
+    const cap = $("#wa-cap"), strip = $(".wa-chapters", root), phone = $(".wa-phone", root);
+    // Fade the edges of the sideways chapter strip where more chapters are hidden.
+    function edges() {
+      const max = strip.scrollWidth - strip.clientWidth, x = Math.abs(strip.scrollLeft);
+      strip.classList.toggle("more-start", max > 2 && x > 2);
+      strip.classList.toggle("more-end", max > 2 && x < max - 2);
+    }
+    strip.addEventListener("scroll", edges, { passive: true });
+    // Arrow keys move between chapter buttons.
+    strip.addEventListener("keydown", (e) => {
+      const k = chBtns.indexOf(document.activeElement);
+      if (k < 0) return;
+      const rtl = document.dir === "rtl";
+      const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      chBtns[(k + step + chBtns.length) % chBtns.length].focus();
+    });
+    // Fit the whole demo on one screen: the phone gets the height that is left.
+    function fit() {
+      phone.style.height = "";
+      const avail = window.innerHeight - hdr() - 16;
+      const r = root.getBoundingClientRect(), ph = phone.getBoundingClientRect().height;
+      const side = $(".wa-side", root);
+      const two = window.matchMedia("(min-width: 960px)").matches;
+      const rest = two ? 0 : r.height - ph;
+      const h = Math.max(300, Math.min(640, Math.floor(avail - rest)));
+      phone.style.height = h + "px";
+      if (two && side.getBoundingClientRect().height > h) phone.style.height = Math.min(avail, side.getBoundingClientRect().height) + "px";
+      edges();
+    }
+    fit();
+    window.addEventListener("resize", fit);
+    if (document.fonts) document.fonts.ready.then(fit);
     function mark(i, done) {
       // Phone layout: the chapters are a sideways strip; keep the current one in view
       // and show its description under the strip.
@@ -491,7 +579,8 @@
       if (cap) cap.textContent = $("small", cur).textContent;
       if (strip.scrollWidth > strip.clientWidth) {
         const li = cur.parentElement;
-        strip.scrollTo({ left: li.offsetLeft - (strip.clientWidth - li.offsetWidth) / 2, behavior: reduceMotion ? "auto" : "smooth" });
+        const want = li.offsetLeft - (strip.clientWidth - li.offsetWidth) / 2;
+        strip.scrollTo({ left: document.dir === "rtl" ? want - (strip.scrollWidth - strip.clientWidth) : want, behavior: reduceMotion ? "auto" : "smooth" });
       }
       chBtns.forEach((btn, j) => {
         btn.classList.toggle("on", j === i);
@@ -532,6 +621,7 @@
 
     chBtns.forEach((btn) => btn.addEventListener("click", () => { resetBars(); playFrom(+btn.dataset.ch); }));
     playBtn.addEventListener("click", () => {
+      bringIntoView(root);
       if (chapter >= chBtns.length) { resetBars(); return playFrom(0); }
       if (reduceMotion) return playFrom(Math.min(chapter + 1, chBtns.length - 1));
       setPlaying(!playing);
@@ -571,12 +661,14 @@
   // screenshots. An element gets the short fade-up (.rise) only when it is about to
   // enter the viewport from below; elements already on screen are left alone.
   if (!reduceMotion && "IntersectionObserver" in window) {
-    const rev = $$(".section h2, .section .card, .fact, .loop, .loop-panel, .sat, .phone, .ladder li, .not-box, .bands, .funnel");
+    // Headings are never animated. The fade-up lasts 0.25 s plus at most 40 ms of stagger,
+    // and starts while the element is still up to 15% of a screen below the fold.
+    const rev = $$(".section .card, .fact, .loop, .loop-panel, .sat, .phone, .ladder li, .not-box, .bands, .funnel");
     const ro = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
       ro.unobserve(e.target);
       if (e.boundingClientRect.top >= window.innerHeight) {
-        e.target.style.animationDelay = (rev.indexOf(e.target) % 3) * 70 + "ms";
+        e.target.style.animationDelay = (rev.indexOf(e.target) % 3) * 20 + "ms";
         e.target.classList.add("rise");
       }
     }), { threshold: 0.01, rootMargin: "0px 0px 15% 0px" });
@@ -620,11 +712,18 @@
     });
   })();
 
-  const navLinks = $$(".topbar nav.sections a");
+  const navLinks = $$(".topbar nav.sections a"), more = $(".nav-more");
   const so = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
-    const id = { advice: "use", behind: "data", community: "awareness" }[e.target.id] || e.target.id;
+    const id = { advice: "use", behind: "use" }[e.target.id] || e.target.id;
     navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
+    if (more) more.classList.toggle("on", !!$(`a[href="#${id}"]`, more));
   }), { rootMargin: "-45% 0px -50% 0px" });
+  // The "Project" menu closes after a pick, on Escape and on a click elsewhere.
+  if (more) {
+    more.addEventListener("click", (e) => { if (e.target.closest("a")) more.open = false; });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && more.open) { more.open = false; $("summary", more).focus(); } });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".nav-more")) more.open = false; });
+  }
   $$("main section[id]").forEach((s) => so.observe(s));
 })();

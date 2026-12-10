@@ -38,7 +38,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Palm Water">
-  <link rel="stylesheet" href="assets/style.css?v=f5fdb4290e">
+  <link rel="stylesheet" href="assets/style.css?v=5efa7c4455">
   <noscript><style>.js-only { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -86,9 +86,16 @@
     <a href="#bot">WhatsApp bot</a>
     <a href="#try">Try it</a>
     <a href="#use">How to use</a>
+    <a href="#involved">Get involved</a>
     <a href="#data">Data & privacy</a>
-    <a href="#awareness">Awareness</a>
-    <a href="#status">Build status</a>
+    <details class="nav-more">
+      <summary>Project</summary>
+      <div class="nav-more-list">
+        <a href="#awareness">Awareness</a>
+        <a href="#community">Long term</a>
+        <a href="#status">Build status</a>
+      </div>
+    </details>
   </nav>
   <nav class="langs" aria-label="Language"><a href="./" lang="en" hreflang="en" aria-current="page">English</a><a href="hi/" lang="hi" hreflang="hi">हिन्दी</a><a href="ar/" lang="ar" hreflang="ar">العربية</a><a href="ur/" lang="ur" hreflang="ur">اردو</a></nav>
 </header>
@@ -141,6 +148,8 @@
     <p class="eyebrow">Al Dhafra · Liwa Oasis</p>
     <h1>Know your water.<br>Protect your palms.</h1>
     <p class="lede">A simple WhatsApp helper for date palm farms in Liwa. Test the irrigation water once a week, send the number, and get <strong>one clear action</strong> back.</p>
+    <p class="hero-stat"><b dir="ltr">~97%</b> <span>of Abu Dhabi's groundwater is highly or moderately saline.</span> <a href="https://www.gulftoday.ae/news/2025/08/05/groundwater-meets-71-per-cent-of-abu-dhabis-total-water-needs" rel="noopener">Source</a></p>
+    <p class="hero-badge"><svg aria-hidden="true"><use href="#i-sprout"/></svg>Pilot with Liwa farms: December 2026</p>
     <div class="cta">
       <a class="btn btn-primary" href="#try">Try the demo</a>
       <a class="btn btn-ghost" href="#how">How it works</a>
@@ -167,7 +176,7 @@
     <h2>Salt builds up slowly, and the palms pay for it.</h2>
     <div class="prose cols3">
       <p>Liwa's date palms are watered mostly from wells, and well water can carry salt. Each irrigation leaves a little salt in the soil. Over the seasons, it builds up around the roots.</p>
-      <p>Date palms handle salt better than most crops, but not without limit. FAO guidance says yield starts to fall when irrigation water goes above about <strong><span dir="ltr">2.7 dS/m</span></strong>. The damage is slow. By the time it shows on the fronds, part of the harvest is already lost.</p>
+      <p>Date palms handle salt better than most crops, but not without limit. FAO guidance says yield starts to fall when the meter's salt number for the irrigation water goes above about <strong><span dir="ltr">2.7</span></strong> (2.7 dS/m). The damage is slow, so it is easy to miss.</p>
       <p>A handheld meter measures water salt in one minute. What is missing is a simple way to turn that number into <em>what to do this week</em>.</p>
     </div>
 
@@ -179,8 +188,15 @@
       <li class="num card"><b dir="ltr">~20×</b><p>Groundwater used in 2023 was about 20 times the natural recharge.</p><a class="num-src" href="https://www.gulftoday.ae/news/2025/08/05/groundwater-meets-71-per-cent-of-abu-dhabis-total-water-needs" rel="noopener">Source: EAD Climate Change Adaptation Plan 2025–2050, via Gulf Today, 5 Aug 2025</a></li>
       <li class="num card"><b dir="ltr">~60%</b><p>of surface soil samples in Al Dhafra are in the “very high salinity” class.</p><a class="num-src" href="https://gulfnews.com/uae/environment/abu-dhabi-turns-to-artificial-intelligence-to-tackle-soil-salinity-crisis-1.500278606" rel="noopener">Source: EAD Climate Change Adaptation Plan 2025–2050, via Gulf News, 22 Sep 2025</a></li>
       <li class="num card"><b dir="ltr">>80%</b><p>of irrigated land in Abu Dhabi emirate is affected by salinity.</p><a class="num-src" href="https://fao.org/fileadmin/user_upload/GSP/GSOWA23/GSOWA23_Presentations/DAY_2/Theme2-03-_Bayan_Athamneh-GSOWA23-_Abu_Dhabi_s_Integrated_Approach.pdf" rel="noopener">Source: EAD Soil Quality Section presentation, FAO GSOWA23</a></li>
-      <li class="num card"><b dir="ltr">49%</b><p>cut in irrigation water per hectare, the target of ADAFSA's strategy: from 24,700 to 12,700 m³ per hectare.</p><a class="num-src" href="https://www.wam.ae/en/article/c2rsyii-agricultural-transformation-strategy-drives-more" rel="noopener">Source: ADAFSA Agricultural Transformation Strategy, via WAM, 16 Oct 2026</a></li>
       </ul>
+      <div class="goal">
+        <b dir="ltr">49%</b>
+        <div>
+          <h4>The goal</h4>
+          <p>Abu Dhabi aims to cut irrigation water per hectare by 49% (from 24,700 to 12,700 m³). Helping each farm use just enough water supports that goal.</p>
+          <a class="num-src" href="https://www.wam.ae/en/article/c2rsyii-agricultural-transformation-strategy-drives-more" rel="noopener">Source: ADAFSA Agricultural Transformation Strategy, via WAM, 16 Oct 2026</a>
+        </div>
+      </div>
     </div>
 
     <figure class="anim card" id="anim">
@@ -196,7 +212,7 @@
       </div>
 
       <div class="stage" dir="ltr">
-        <svg viewBox="0 0 800 440" role="img" aria-label="Animation: a well irrigates a date palm, salt builds up around its roots, and the palm weakens. With the advisor, longer irrigation washes the salt below the roots and the palm stays healthy." id="anim-svg">
+        <svg viewBox="0 0 800 440" role="img" aria-label="Animation: a well irrigates a date palm, salt builds up around its roots, and the palm weakens. With the advisor, the farm gets just enough water each week: a little more in a hot week, less in a cooler week. The salt stays below the roots and the palm stays healthy." id="anim-svg">
           <defs>
             <linearGradient id="a-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D9B0"/><stop offset="1" stop-color="#FCEFDC"/></linearGradient>
             <linearGradient id="a-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3B57E"/><stop offset="1" stop-color="#C99060"/></linearGradient>
@@ -256,7 +272,7 @@
           <g id="a-reply" opacity="0">
             <rect x="540" y="110" width="118" height="44" rx="12" fill="#DCF8C6" stroke="#9BC58A"/>
             <path d="M548 154 l-8 12 l20 -12 z" fill="#DCF8C6"/>
-            <text x="599" y="139" text-anchor="middle" class="a-num a-big">+10%</text>
+            <text id="a-reply-t" x="599" y="139" text-anchor="middle" class="a-num a-big">+10%</text>
           </g>
         </svg>
         <div class="season" id="season" aria-hidden="true"></div>
@@ -338,7 +354,7 @@
     <div class="wa-demo" id="wa-demo">
       <div class="wa-side">
         <div class="wa-langs js-only" role="group" aria-label="Demo language">
-          <span class="lbl">Demo language</span>
+          <span class="lbl wa-lbl">Demo language</span>
           <button type="button" data-wl="en" lang="en">English</button>
           <button type="button" data-wl="hi" lang="hi">हिन्दी</button>
           <button type="button" data-wl="ar" lang="ar" dir="rtl">العربية</button>
@@ -391,7 +407,7 @@ Every Monday, test your water and send me the number.</div>
     <div class="try-grid">
       <div class="card calc">
         <h3>Water salt check</h3>
-        <label for="ec-range" class="lbl">Meter reading <span class="unit">mS/cm (same as dS/m)</span></label>
+        <label for="ec-range" class="lbl">Meter reading <span class="unit">the meter's salt number, in mS/cm (same as dS/m)</span></label>
         <div class="ec-row" dir="ltr">
           <input type="range" id="ec-range" min="0.1" max="20" step="0.1" value="3.5" aria-describedby="ec-help">
           <input type="number" id="ec-num" min="0.1" max="20" step="0.1" value="3.5" inputmode="decimal" aria-label="Meter reading in mS/cm">
@@ -414,7 +430,8 @@ Every Monday, test your water and send me the number.</div>
         <label class="check"><input type="checkbox" id="pools"> Water stays on the surface for a long time after irrigation</label>
         <div class="result" id="calc-result" aria-live="polite"></div>
         <p class="enough-line"><svg aria-hidden="true"><use href="#i-drop"/></svg>Just enough water: protects the palms, the soil and the groundwater.</p>
-        <p class="src">Salt bands from FAO Paper 29 (date palm). Extra water from the FAO leaching formula, rounded to 5% and capped at +30% for safety. These are guidelines: newer research questions the exact limits. <span class="tune">Starting setting, tuned during the pilot</span></p>
+        <p class="src">Salt bands from FAO Paper 29 (date palms). The extra water is the amount that washes salt below the roots.</p>
+        <details class="xp"><summary>Details</summary><p>FAO leaching formula (leaching: extra water that washes salt below the roots), rounded to the nearest 5% and capped at +30%. These are guidelines: newer research questions the exact limits. <span class="tune">Starting setting, tuned during the pilot</span></p></details>
       </div>
 
       <div class="phone" aria-label="Demo WhatsApp chat with the advisor">
@@ -439,7 +456,7 @@ Every Monday, test your water and send me the number.</div>
 
 <div class="sadu" role="presentation"></div>
 
-<!-- ============ 4 USE ============ -->
+<!-- ============ 5 USE ============ -->
 <section class="section alt" id="use">
   <div class="wrap">
     <p class="kicker">5 · How to use it</p>
@@ -503,48 +520,50 @@ Every Monday, test your water and send me the number.</div>
   </div>
 </section>
 
-<!-- ============ 5 ADVICE ============ -->
+<!-- ============ 6 ADVICE ============ -->
 <section class="section" id="advice">
   <div class="wrap">
     <p class="kicker">6 · The advice</p>
-    <h2>The eight messages you might get</h2>
+    <h2>The messages you might get</h2>
     <p class="sub">You get only one message a week: the first one on this list that applies to your farm.</p>
     <ol class="ladder">
-      <li class="lv-info"><details><summary><span class="pri">1</span>Time to test</summary><p>No reading for 10 days or more. “Please test your water and send the number.” <span class="tune">Starting setting, tuned during the pilot</span></p></details></li>
-      <li class="lv-alert"><details><summary><span class="pri">2</span>Get expert help</summary><p>Water salt is 12 or higher, above safe limits for palms. “Please contact your agricultural extension officer.”</p></details></li>
-      <li class="lv-warn"><details><summary><span class="pri">3</span>Weak area, salty water</summary><p>Satellite shows part of the farm getting weaker, and the water is salty (4.5 or higher). “Water that area longer and check its drippers and basins.”</p></details></li>
-      <li class="lv-warn"><details><summary><span class="pri">4</span>Weak area, check it</summary><p>Part of the farm is getting weaker, but the water is fine. “Check for blocked drippers, leaks, pests or recent pruning.”</p></details></li>
-      <li class="lv-water"><details><summary><span class="pri">5</span>Wash out the salt</summary><p>Water salt is 2.7 or higher and the soil drains well. “Run each irrigation 10% longer this week.” (The % depends on the reading.)</p></details></li>
-      <li class="lv-sun"><details><summary><span class="pri">6</span>Hotter week</summary><p>The palms need at least 15% more water than last week. “Water a little more, early in the morning.” <span class="tune">Starting setting, tuned during the pilot</span></p></details></li>
-      <li class="lv-sun"><details><summary><span class="pri">7</span>Cooler week</summary><p>The palms need at least 15% less water than last week. “You can water a little less.” <span class="tune">Starting setting, tuned during the pilot</span></p></details></li>
-      <li class="lv-ok"><details><summary><span class="pri">8</span>All steady</summary><p>“Water and palms look steady. No change.”</p></details></li>
+      <li class="lv-info"><details><summary><span class="pri">1</span><span class="lt"><b>Time to test</b><em>Test your water and send the number.</em></span></summary><p>No reading for 10 days or more. “Please test your water and send the number.” <span class="tune">Starting setting, tuned during the pilot</span></p></details></li>
+      <li class="lv-alert"><details><summary><span class="pri">2</span><span class="lt"><b>Get expert help</b><em>Contact a government farm adviser.</em></span></summary><p>Water salt is 12 or higher, above safe limits for palms. “Please contact your agricultural extension officer” (a government farm adviser).</p></details></li>
+      <li class="lv-warn"><details><summary><span class="pri">3</span><span class="lt"><b>Weak area, salty water</b><em>Water that area longer and check its drippers.</em></span></summary><p>Satellite shows part of the farm getting weaker, and the water is salty (4.5 or higher). “Water that area longer and check its drippers and basins.”</p></details></li>
+      <li class="lv-warn"><details><summary><span class="pri">4</span><span class="lt"><b>Weak area, check it</b><em>Check that area for blocked drippers, leaks or pests.</em></span></summary><p>Part of the farm is getting weaker, but the water is fine. “Check for blocked drippers, leaks, pests or recent pruning.”</p></details></li>
+      <li class="lv-water"><details><summary><span class="pri">5</span><span class="lt"><b>Wash out the salt</b><em>Run each irrigation a little longer.</em></span></summary><p>Water salt is 2.7 or higher and the soil drains well. “Run each irrigation 10% longer this week.” (The % depends on the reading.)</p></details></li>
+      <li class="lv-drain"><details><summary><span class="pri">5</span><span class="lt"><b>Water not draining</b><em>Fix the drainage first. No extra water.</em></span></summary><p>Water salt is 2.7 or higher, but water stays on the surface after irrigation. Extra water would not wash the salt away. “Check the drainage first.”</p></details></li>
+      <li class="lv-sun"><details><summary><span class="pri">6</span><span class="lt"><b>Hotter week</b><em>Water a little more, early in the morning.</em></span></summary><p>The palms need at least 15% more water than last week. “Water a little more, early in the morning.” <span class="tune">Starting setting, tuned during the pilot</span></p></details></li>
+      <li class="lv-less"><details><summary><span class="pri">7</span><span class="lt"><b>Cooler week</b><em>You can water less.</em></span></summary><p>The palms need at least 15% less water than last week. “You can water a little less.” <span class="tune">Starting setting, tuned during the pilot</span></p></details></li>
+      <li class="lv-ok"><details><summary><span class="pri">8</span><span class="lt"><b>All steady</b><em>No change.</em></span></summary><p>“Water and palms look steady. No change.”</p></details></li>
     </ol>
     <p class="hot"><svg aria-hidden="true"><use href="#i-sun"/></svg><span>On days of 42 °C or hotter, every message also says: “Water early morning or evening, not at midday.” <span class="tune">Starting setting, tuned during the pilot</span></span></p>
   </div>
 </section>
 
-<!-- ============ 6 BEHIND ============ -->
+<!-- ============ 7 BEHIND ============ -->
 <section class="section alt" id="behind">
   <div class="wrap">
     <p class="kicker">7 · Behind the advice</p>
     <div class="use-grid">
       <div>
         <h3>Water salt bands</h3>
-        <p class="help">From FAO Paper 29, for date palms. The meter's mS/cm is the same as dS/m.</p>
+        <p class="help">From FAO Paper 29, for date palms. The numbers are the meter's salt number (mS/cm, the same as dS/m).</p>
         <table class="bands">
           <thead><tr><th scope="col">Meter reading</th><th scope="col">What it means for palms</th></tr></thead>
           <tbody>
-            <tr><td><i class="sw b0"></i><span dir="ltr">below 2.7</span></td><td>No expected yield loss</td></tr>
-            <tr><td><i class="sw b1"></i><span dir="ltr">2.7 – 4.5</span></td><td>Up to about 10% yield loss</td></tr>
-            <tr><td><i class="sw b2"></i><span dir="ltr">4.5 – 7.3</span></td><td>About 10–25% yield loss</td></tr>
-            <tr><td><i class="sw b3"></i><span dir="ltr">7.3 – 12</span></td><td>About 25–50% yield loss</td></tr>
-            <tr><td><i class="sw b4"></i><span dir="ltr">12 or more</span></td><td>Above safe limits: get expert help</td></tr>
+            <tr><td><i class="sw b0"></i><b>Low</b> <span class="rng" dir="ltr">below 2.7</span></td><td>No expected yield loss</td></tr>
+            <tr><td><i class="sw b1"></i><b>Slightly salty</b> <span class="rng" dir="ltr">2.7 – 4.5</span></td><td>Up to about 10% yield loss</td></tr>
+            <tr><td><i class="sw b2"></i><b>Salty</b> <span class="rng" dir="ltr">4.5 – 7.3</span></td><td>About 10–25% yield loss</td></tr>
+            <tr><td><i class="sw b3"></i><b>Very salty</b> <span class="rng" dir="ltr">7.3 – 12</span></td><td>About 25–50% yield loss</td></tr>
+            <tr><td><i class="sw b4"></i><b>Above safe limits</b> <span class="rng" dir="ltr">12 or more</span></td><td>Above safe limits: get expert help</td></tr>
           </tbody>
         </table>
       </div>
       <div>
         <h3>How a weak area gets flagged</h3>
-        <p class="help">Slide through the readings. An area is flagged when it falls well below its own normal (a score of −1.5 or lower) <strong>two readings in a row</strong>. It is cleared after two readings back above −1.0. <span class="tune">Starting setting, tuned during the pilot</span></p>
+        <p class="help">Slide through the readings. An area is flagged when its palms look much lower than usual for that part of the farm at this time of year, two readings in a row. The flag is cleared after two normal readings.</p>
+        <details class="xp"><summary>Details</summary><p>An area is flagged when its score is −1.5 or lower two readings in a row, and cleared after two readings above −1.0. The score compares the area with the same season in past years. <span class="tune">Starting setting, tuned during the pilot</span></p></details>
         <div class="sat">
           <div class="sat-blocks" id="sat-blocks" aria-live="polite"></div>
           <label class="sat-slider">
@@ -558,10 +577,35 @@ Every Monday, test your water and send me the number.</div>
   </div>
 </section>
 
-<!-- ============ 8 DATA ============ -->
-<section class="section" id="data">
+<!-- ============ 8 GET INVOLVED ============ -->
+<section class="section" id="involved">
   <div class="wrap">
-    <p class="kicker">8 · Data and privacy</p>
+    <p class="kicker">8 · Get involved</p>
+    <h2>Get involved</h2>
+    <p class="sub">The pilot needs farms, and the work needs partners.</p>
+    <div class="use-grid inv-grid">
+      <article class="card inv">
+        <div class="ic ic-sat" aria-hidden="true"><svg><use href="#i-sprout"/></svg></div>
+        <h3>Farms in Liwa</h3>
+        <p>Join the pilot in December 2026. I register each farm in person and give you a join code.</p>
+      </article>
+      <article class="card inv">
+        <div class="ic ic-people" aria-hidden="true"><svg><use href="#i-people"/></svg></div>
+        <h3>Organisations and researchers</h3>
+        <p>Organisations in Al Dhafra, extension services and researchers can partner with me on the pilot.</p>
+      </article>
+    </div>
+    <div class="inv-contact">
+      <p>A contact address is coming soon. For now, follow the project on GitHub.</p>
+      <a class="btn btn-primary" href="https://github.com/VegaMorningstar/liwa-palm-advisor">Follow on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 DATA ============ -->
+<section class="section alt" id="data">
+  <div class="wrap">
+    <p class="kicker">9 · Data and privacy</p>
     <h2>Open methods. No personal data.</h2>
     <div class="use-grid">
       <div class="card">
@@ -590,10 +634,10 @@ Every Monday, test your water and send me the number.</div>
 
 <div class="sadu" role="presentation"></div>
 
-<!-- ============ 9 AWARENESS ============ -->
-<section class="section alt" id="awareness">
+<!-- ============ 10 AWARENESS ============ -->
+<section class="section" id="awareness">
   <div class="wrap">
-    <p class="kicker">9 · Awareness campaign</p>
+    <p class="kicker">10 · Awareness campaign</p>
     <h2>Salt you cannot see is still a problem.</h2>
     <p class="sub">Alongside the advisor, I am preparing a simple campaign in Arabic, Hindi, Urdu and English, so that owners, workers and the wider community see irrigation salinity as a real problem, and each person knows what they can do.</p>
     <div class="aw-grid">
@@ -628,10 +672,10 @@ Every Monday, test your water and send me the number.</div>
   </div>
 </section>
 
-<!-- ============ 10 COMMUNITY SCIENCE ============ -->
-<section class="section" id="community">
+<!-- ============ 11 COMMUNITY SCIENCE ============ -->
+<section class="section alt" id="community">
   <div class="wrap">
-    <p class="kicker">10 · Long term</p>
+    <p class="kicker">11 · Long term</p>
     <h2>Community science: a shared record of water salt.</h2>
     <div class="cs-grid">
       <div class="prose">
@@ -652,12 +696,12 @@ Every Monday, test your water and send me the number.</div>
   </div>
 </section>
 
-<!-- ============ 11 BUILD STATUS ============ -->
-<section class="section alt" id="status">
+<!-- ============ 12 BUILD STATUS ============ -->
+<section class="section" id="status">
   <div class="wrap">
-    <p class="kicker">11 · Build status</p>
+    <p class="kicker">12 · Build status</p>
     <h2>Where the project stands</h2>
-    <p class="sub">Last updated: 10 December 2026.</p>
+    <p class="sub">Last updated: 11 December 2026.</p>
     <div class="use-grid">
       <div class="card st st-done">
         <h3>Works now</h3>
@@ -696,7 +740,7 @@ Every Monday, test your water and send me the number.</div>
   </div>
 </footer>
 
-<script id="strings" type="application/json">{"lang": "en", "js": {"bands": [{"name": "Band 0: low salt", "loss": "No expected yield loss for date palms."}, {"name": "Band 1: slightly salty", "loss": "Up to about 10% yield loss if nothing changes."}, {"name": "Band 2: salty", "loss": "About 10–25% yield loss if nothing changes."}, {"name": "Band 3: very salty", "loss": "About 25–50% yield loss if nothing changes."}, {"name": "Band 4: above safe limits", "loss": "Serious risk for the palms."}], "act": {"STEADY": "What to do: keep watering as usual.", "LEACH": "What to do: run each irrigation {pct}% longer this week, to wash salt below the roots.", "capped": "(Limited to +30%, a starting setting tuned during the pilot. The formula asks for more.)", "DRAIN": "What to do: the water is not draining, so extra water will not wash the salt away. Check the drainage first.", "REFER": "What to do: contact your agricultural extension officer."}, "loop": ["Once a week, dip the meter in water from the well or tank. Wait until the number stops changing.", "Send the number on WhatsApp. Any digits work: 6.2, 6,2, ٦٫٢ or ६.२.", "The advisor repeats it back: “You sent 6.2. Correct?” One tap to confirm. Only confirmed readings count.", "You get one action for the week, in your language. For example: “Run each irrigation 10% longer this week.” Two days later it asks if you tried it."], "sat": {"block": "Area", "flag": "Flagged", "watch": "Watch", "cleared": "Cleared", "obs": "Reading {n} of 8"}, "anim": {"w": ["Water is pumped up from the well.", "A little salt comes with every irrigation.", "The palm drinks the water and leaves the salt behind.", "Season after season, salt builds up around the roots.", "The palm weakens and the harvest drops."], "a": ["Water is pumped up from the well.", "Every week, the worker tests the water and sends the number.", "The advisor replies: run each irrigation a little longer.", "The extra water washes salt below the roots.", "The palm stays healthy, season after season."], "season": "Season {n}", "play": "Play", "pause": "Pause", "replay": "Replay"}}, "chat": {"en": {"method": "How is your farm irrigated?", "methods": {"drip": "Drip", "bubbler": "Bubbler", "basin": "Basin", "flood": "Flood"}, "ask": "Test your water and send me the number on the meter.", "range": "{n} is outside the meter range (0.1 to 20). Please check and send again.", "nonum": "I could not find a number. Please send just the reading, like 6.2", "confirm": "You sent {ec}. Correct?", "yes": "Yes", "no": "No", "again": "OK, please send the number again.", "STEADY": "Water salt is low ({ec}). Keep watering as usual this week.", "LEACH": "Water salt is {ec}: run each irrigation {pct}% longer this week to wash salt below the roots.", "REFER": "Water salt is {ec}, above safe limits for palms. Please contact your agricultural extension officer.", "next": "Next test: in one week. 🌴", "restart": "Start again", "ph": "Type a reading…"}, "hi": {"method": "आपके खेत में सिंचाई कैसे होती है?", "methods": {"drip": "ड्रिप", "bubbler": "बबलर", "basin": "थाला (बेसिन)", "flood": "खुला पानी (फ्लड)"}, "ask": "पानी जाँचें और मीटर पर दिखा नंबर मुझे भेजें।", "range": "{n} मीटर की सीमा (0.1 से 20) से बाहर है। कृपया जाँचकर फिर भेजें।", "nonum": "मुझे कोई नंबर नहीं मिला। कृपया सिर्फ़ रीडिंग भेजें, जैसे 6.2", "confirm": "आपने {ec} भेजा। क्या यह सही है?", "yes": "हाँ", "no": "नहीं", "again": "ठीक है, कृपया नंबर फिर से भेजें।", "STEADY": "पानी में नमक कम है ({ec})। इस हफ़्ते सिंचाई पहले जैसी रखें।", "LEACH": "पानी में नमक {ec} है: इस हफ़्ते हर सिंचाई {pct}% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "REFER": "पानी में नमक {ec} है, जो खजूर के लिए सुरक्षित सीमा से ऊपर है। कृपया अपने कृषि विस्तार अधिकारी से संपर्क करें।", "next": "अगली जाँच: एक हफ़्ते बाद। 🌴", "restart": "फिर से शुरू करें", "ph": "रीडिंग लिखें…"}, "ar": {"method": "كيف تُروى مزرعتك؟", "methods": {"drip": "تنقيط", "bubbler": "نافورات (ببلر)", "basin": "أحواض", "flood": "غمر"}, "ask": "افحص الماء وأرسل لي الرقم الظاهر على الجهاز.", "range": "الرقم {n} خارج نطاق الجهاز (0.1 إلى 20). تحقّق وأرسله مرة أخرى.", "nonum": "لم أجد رقماً. أرسل القراءة فقط، مثل 6.2", "confirm": "أرسلت {ec}. هل هذا صحيح؟", "yes": "نعم", "no": "لا", "again": "حسناً، أرسل الرقم مرة أخرى.", "STEADY": "ملوحة الماء منخفضة ({ec}). استمر في الري كالمعتاد هذا الأسبوع.", "LEACH": "ملوحة الماء {ec}: أطِل كل رية بنسبة {pct}% هذا الأسبوع لغسل الملح بعيداً عن الجذور.", "REFER": "ملوحة الماء {ec}، وهي أعلى من الحد الآمن للنخيل. تواصل مع المرشد الزراعي.", "next": "الفحص القادم: بعد أسبوع. 🌴", "restart": "ابدأ من جديد", "ph": "اكتب القراءة…"}, "ur": {"method": "آپ کے فارم کی آبپاشی کیسے ہوتی ہے؟", "methods": {"drip": "ڈرپ", "bubbler": "ببلر", "basin": "کیاری (بیسن)", "flood": "بہاؤ (فلڈ)"}, "ask": "اپنا پانی جانچیں اور مجھے میٹر کا نمبر بھیجیں۔", "range": "{n} میٹر کی حد (0.1 سے 20) سے باہر ہے۔ براہِ کرم چیک کر کے دوبارہ بھیجیں۔", "nonum": "مجھے کوئی نمبر نہیں ملا۔ براہِ کرم صرف ریڈنگ بھیجیں، جیسے 6.2", "confirm": "آپ نے {ec} بھیجا۔ درست ہے؟", "yes": "جی ہاں", "no": "نہیں", "again": "ٹھیک ہے، براہِ کرم نمبر دوبارہ بھیجیں۔", "STEADY": "پانی کا نمک کم ہے ({ec})۔ اس ہفتے معمول کے مطابق پانی دیتے رہیں۔", "LEACH": "پانی کا نمک {ec} ہے: اس ہفتے ہر آبپاشی {pct}% زیادہ دیر چلائیں تاکہ نمک جڑوں سے نیچے دھل جائے۔", "REFER": "پانی کا نمک {ec} ہے، کھجور کی محفوظ حد سے اوپر۔ براہِ کرم اپنے زرعی توسیعی افسر سے رابطہ کریں۔", "next": "اگلی جانچ: ایک ہفتے بعد۔ 🌴", "restart": "دوبارہ شروع کریں", "ph": "ریڈنگ لکھیں…"}}, "wa": {"en": {"chapters": [{"t": "Join once", "p": "Say hi, choose a language, agree, and send the join code."}, {"t": "Send the reading", "p": "Type the number on the meter. Any digits work."}, {"t": "Confirm, get one action", "p": "The bot repeats the number. After “Yes”, it sends one clear action."}, {"t": "Follow-up", "p": "Two days later it asks if the advice was tried."}, {"t": "Owner summary", "p": "Every 2–3 weeks the owner gets one picture of the farm."}, {"t": "Stop any time", "p": "Send STOP and the number is deleted."}], "hi": "Hi", "consent": "To give you weekly advice, I keep your water readings, your farm's area and your language. I never share your name or number. Send STOP at any time to end.\nDo you agree?", "agree": "Yes, I agree", "disagree": "No", "code_ask": "Please send the join code I gave you.", "code": "J-4827", "linked": "You're linked to farm_01 ✅\nEvery Monday, test your water and send me the number.", "reading": "6.2", "confirm": "You sent 6.2. Correct?", "yes": "Yes", "no": "No", "advice": "Water salt is 6.2: run each irrigation 10% longer this week, to wash salt below the roots.", "tip": "Hot days ahead: water early morning or evening, not at midday.", "follow": "Did you try running each irrigation 10% longer?", "fyes": "Yes", "fno": "No", "fprob": "Problem", "thanks": "Thank you! Next test: Monday. 🌴", "owner_cap": "farm_01 · last 3 weeks\nWater salt: rising (latest 6.2)\nArea C is weakening: check its drippers.\nAdvice followed: 2 of 3.", "stop": "STOP", "stopped": "Done. Your number has been deleted and messages have stopped. Send Hi to join again.", "day0": "Today", "day1": "Monday", "day2": "Wednesday", "owner_chip": "2 weeks later · owner's phone", "day3": "Any time"}, "hi": {"chapters": [{"t": "एक बार जुड़ें", "p": "नमस्ते भेजें, भाषा चुनें, सहमति दें, और जॉइन कोड भेजें।"}, {"t": "रीडिंग भेजें", "p": "मीटर पर दिखा नंबर लिखें। कोई भी अंक चलेंगे।"}, {"t": "पक्का करें, एक सलाह पाएँ", "p": "बॉट नंबर दोहराता है। “हाँ” के बाद वह एक साफ़ सलाह भेजता है।"}, {"t": "फ़ॉलो-अप", "p": "दो दिन बाद वह पूछता है कि क्या सलाह आज़माई गई।"}, {"t": "मालिक का सारांश", "p": "हर 2–3 हफ़्ते में मालिक को खेत की एक तस्वीर मिलती है।"}, {"t": "कभी भी बंद करें", "p": "“रोकें” या STOP भेजें, और नंबर मिटा दिया जाता है।"}], "hi": "नमस्ते", "consent": "हर हफ़्ते सलाह देने के लिए आपकी पानी की रीडिंग, आपके खेत का क्षेत्र और आपकी भाषा मेरे पास रहती है। आपका नाम या नंबर मेरे द्वारा कभी साझा नहीं किया जाता। बंद करने के लिए कभी भी STOP भेजें।\nक्या आप सहमत हैं?", "agree": "हाँ, मैं सहमत हूँ", "disagree": "नहीं", "code_ask": "कृपया मेरा दिया हुआ जॉइन कोड भेजें।", "code": "J-4827", "linked": "आप farm_01 से जुड़ गए हैं ✅\nहर सोमवार पानी जाँचें और मुझे नंबर भेजें।", "reading": "६.२", "confirm": "आपने 6.2 भेजा। क्या यह सही है?", "yes": "हाँ", "no": "नहीं", "advice": "पानी में नमक 6.2 है: इस हफ़्ते हर सिंचाई 10% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "tip": "आगे गर्म दिन हैं: सुबह जल्दी या शाम को पानी दें, दोपहर में नहीं।", "follow": "क्या आपने हर सिंचाई 10% ज़्यादा देर चलाई?", "fyes": "हाँ", "fno": "नहीं", "fprob": "समस्या है", "thanks": "धन्यवाद! अगली जाँच: सोमवार। 🌴", "owner_cap": "farm_01 · पिछले 3 हफ़्ते\nपानी का नमक: बढ़ रहा है (अभी 6.2)\nहिस्सा C कमज़ोर हो रहा है: वहाँ के ड्रिपर जाँचें।\nमानी गई सलाह: 3 में से 2।", "stop": "रोकें", "stopped": "हो गया। आपका नंबर मिटा दिया गया है और संदेश बंद हो गए हैं। फिर से जुड़ने के लिए नमस्ते भेजें।", "day0": "आज", "day1": "सोमवार", "day2": "बुधवार", "owner_chip": "2 हफ़्ते बाद · मालिक का फ़ोन", "day3": "कभी भी"}, "ar": {"chapters": [{"t": "انضم مرة واحدة", "p": "أرسل تحية، اختر لغتك، وافق، ثم أرسل رمز الانضمام."}, {"t": "أرسل القراءة", "p": "اكتب الرقم الظاهر على الجهاز. كل الأرقام مقبولة."}, {"t": "أكّد واحصل على إجراء واحد", "p": "يكرر البوت الرقم، وبعد «نعم» يرسل إجراءً واضحاً واحداً."}, {"t": "المتابعة", "p": "بعد يومين يسأل إن كانت النصيحة قد جُرّبت."}, {"t": "ملخص المالك", "p": "كل 2–3 أسابيع يتلقى المالك صورة واحدة للمزرعة."}, {"t": "أوقفه متى شئت", "p": "أرسل «توقف» أو STOP فيُحذف الرقم."}], "hi": "مرحبا", "consent": "لأرسل لك نصيحة أسبوعية، أحتفظ بقراءات الماء ومساحة مزرعتك ولغتك. لا أشارك اسمك أو رقمك أبداً. أرسل STOP في أي وقت للإيقاف.\nهل توافق؟", "agree": "نعم، أوافق", "disagree": "لا", "code_ask": "أرسل رمز الانضمام الذي أعطيتك إياه.", "code": "J-4827", "linked": "تم ربطك بالمزرعة farm_01 ✅\nكل يوم اثنين، افحص الماء وأرسل لي الرقم.", "reading": "٦٫٢", "confirm": "أرسلت 6.2. هل هذا صحيح؟", "yes": "نعم", "no": "لا", "advice": "ملوحة الماء 6.2: أطِل كل رية بنسبة 10% هذا الأسبوع لغسل الملح إلى ما تحت الجذور.", "tip": "أيام حارة قادمة: اسقِ في الصباح الباكر أو المساء، لا وقت الظهيرة.", "follow": "هل جرّبت إطالة كل رية بنسبة 10%؟", "fyes": "نعم", "fno": "لا", "fprob": "توجد مشكلة", "thanks": "شكراً! الفحص القادم: يوم الاثنين. 🌴", "owner_cap": "farm_01 · آخر 3 أسابيع\nملوحة الماء: في ارتفاع (آخر قراءة 6.2)\nالجزء C يضعف: افحص النقّاطات فيه.\nالنصائح المنفّذة: 2 من 3.", "stop": "توقف", "stopped": "تم. حُذف رقمك وتوقفت الرسائل. أرسل «مرحبا» للانضمام مجدداً.", "day0": "اليوم", "day1": "الاثنين", "day2": "الأربعاء", "owner_chip": "بعد أسبوعين · هاتف المالك", "day3": "في أي وقت"}, "ur": {"chapters": [{"t": "ایک بار جڑیں", "p": "سلام بھیجیں، زبان چنیں، رضامندی دیں، اور جوائن کوڈ بھیجیں۔"}, {"t": "ریڈنگ بھیجیں", "p": "میٹر پر نظر آنے والا نمبر لکھیں۔ کوئی بھی ہندسے چلیں گے۔"}, {"t": "تصدیق کریں، ایک ہدایت پائیں", "p": "بوٹ نمبر دہراتا ہے۔ ”جی ہاں“ کے بعد وہ ایک واضح ہدایت بھیجتا ہے۔"}, {"t": "فالو اپ", "p": "دو دن بعد وہ پوچھتا ہے کہ کیا ہدایت آزمائی گئی۔"}, {"t": "مالک کا خلاصہ", "p": "ہر 2–3 ہفتے بعد مالک کو فارم کی ایک تصویر ملتی ہے۔"}, {"t": "کسی بھی وقت بند کریں", "p": "”بند کریں“ یا STOP بھیجیں، اور نمبر حذف ہو جاتا ہے۔"}], "hi": "السلام علیکم", "consent": "ہفتہ وار ہدایت دینے کے لیے آپ کی پانی کی ریڈنگز، آپ کے فارم کا رقبہ اور آپ کی زبان میرے پاس محفوظ رہتی ہے۔ آپ کا نام یا نمبر میری طرف سے کبھی شیئر نہیں کیا جاتا۔ بند کرنے کے لیے کسی بھی وقت STOP بھیجیں۔\nکیا آپ متفق ہیں؟", "agree": "جی ہاں، میں متفق ہوں", "disagree": "نہیں", "code_ask": "براہِ کرم میرا دیا ہوا جوائن کوڈ بھیجیں۔", "code": "J-4827", "linked": "آپ farm_01 سے جڑ گئے ہیں ✅\nہر پیر کو اپنا پانی جانچیں اور مجھے نمبر بھیجیں۔", "reading": "۶٫۲", "confirm": "آپ نے 6.2 بھیجا۔ درست ہے؟", "yes": "جی ہاں", "no": "نہیں", "advice": "پانی کا نمک 6.2 ہے: اس ہفتے ہر آبپاشی 10% زیادہ دیر چلائیں، تاکہ نمک جڑوں سے نیچے دھل جائے۔", "tip": "آگے گرم دن ہیں: صبح سویرے یا شام کو پانی دیں، دوپہر کو نہیں۔", "follow": "کیا آپ نے ہر آبپاشی 10% زیادہ دیر چلائی؟", "fyes": "جی ہاں", "fno": "نہیں", "fprob": "مسئلہ ہے", "thanks": "شکریہ! اگلی جانچ: پیر۔ 🌴", "owner_cap": "farm_01 · پچھلے 3 ہفتے\nپانی کا نمک: بڑھ رہا ہے (تازہ ترین 6.2)\nحصہ C کمزور ہو رہا ہے: اس کے ڈرپر چیک کریں۔\nعمل شدہ ہدایات: 3 میں سے 2۔", "stop": "بند کریں", "stopped": "ہو گیا۔ آپ کا نمبر حذف کر دیا گیا ہے اور پیغامات بند ہو گئے ہیں۔ دوبارہ جڑنے کے لیے السلام علیکم بھیجیں۔", "day0": "آج", "day1": "پیر", "day2": "بدھ", "owner_chip": "2 ہفتے بعد · مالک کا فون", "day3": "کسی بھی وقت"}}}</script>
-<script src="assets/app.js?v=f5fdb4290e"></script>
+<script id="strings" type="application/json">{"lang": "en", "js": {"bands": [{"name": "Band 0: low salt", "loss": "No expected yield loss for date palms."}, {"name": "Band 1: slightly salty", "loss": "Up to about 10% yield loss if nothing changes."}, {"name": "Band 2: salty", "loss": "About 10–25% yield loss if nothing changes."}, {"name": "Band 3: very salty", "loss": "About 25–50% yield loss if nothing changes."}, {"name": "Band 4: above safe limits", "loss": "Serious risk for the palms."}], "act": {"STEADY": "What to do: keep watering as usual.", "LEACH": "What to do: run each irrigation {pct}% longer this week, to wash salt below the roots.", "capped": "(Limited to +30%, a starting setting tuned during the pilot. The formula asks for more.)", "DRAIN": "What to do: the water is not draining, so extra water will not wash the salt away. Check the drainage first.", "REFER": "What to do: contact a government farm adviser (your agricultural extension officer)."}, "loop": ["Once a week, dip the meter in water from the well or tank. Wait until the number stops changing.", "Send the number on WhatsApp. Any digits work: 6.2, 6,2, ٦٫٢ or ६.२.", "The advisor repeats it back: “You sent 6.2. Correct?” One tap to confirm. Only confirmed readings count.", "You get one action for the week, in your language. For example: “Run each irrigation 10% longer this week.” Two days later it asks if you tried it."], "sat": {"block": "Area", "flag": "Flagged", "watch": "Watch", "cleared": "Cleared", "obs": "Reading {n} of 8"}, "anim": {"w": ["Water is pumped up from the well.", "A little salt comes with every irrigation.", "The palm drinks the water and leaves the salt behind.", "Season after season, salt builds up around the roots.", "The palm weakens and the harvest drops."], "a": ["Every week, the worker tests the water and sends the number.", "Hot week: the advisor replies “this week: 10% more”.", "Cooler week: “you can water less”. No water is wasted.", "Just enough water keeps the salt below the roots.", "The palm stays healthy, season after season."], "season": "Season {n}", "play": "Play", "pause": "Pause", "replay": "Replay"}}, "chat": {"en": {"method": "How is your farm irrigated?", "methods": {"drip": "Drip", "bubbler": "Bubbler", "basin": "Basin", "flood": "Flood"}, "ask": "Test your water and send me the number on the meter.", "range": "{n} is outside the meter range (0.1 to 20). Please check and send again.", "nonum": "I could not find a number. Please send just the reading, like 6.2", "confirm": "You sent {ec}. Correct?", "yes": "Yes", "no": "No", "again": "OK, please send the number again.", "STEADY": "Water salt is low ({ec}). Keep watering as usual this week.", "LEACH": "Water salt is {ec}: run each irrigation {pct}% longer this week to wash salt below the roots.", "REFER": "Water salt is {ec}, above safe limits for palms. Please contact a government farm adviser (your agricultural extension officer).", "next": "Next test: in one week. 🌴", "restart": "Start again", "ph": "Type a reading…"}, "hi": {"method": "आपके खेत में सिंचाई कैसे होती है?", "methods": {"drip": "ड्रिप", "bubbler": "बबलर", "basin": "थाला (बेसिन)", "flood": "खुला पानी (फ्लड)"}, "ask": "पानी जाँचें और मीटर पर दिखा नंबर मुझे भेजें।", "range": "{n} मीटर की सीमा (0.1 से 20) से बाहर है। कृपया जाँचकर फिर भेजें।", "nonum": "मुझे कोई नंबर नहीं मिला। कृपया सिर्फ़ रीडिंग भेजें, जैसे 6.2", "confirm": "आपने {ec} भेजा। क्या यह सही है?", "yes": "हाँ", "no": "नहीं", "again": "ठीक है, कृपया नंबर फिर से भेजें।", "STEADY": "पानी में नमक कम है ({ec})। इस हफ़्ते सिंचाई पहले जैसी रखें।", "LEACH": "पानी में नमक {ec} है: इस हफ़्ते हर सिंचाई {pct}% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "REFER": "पानी में नमक {ec} है, जो खजूर के लिए सुरक्षित सीमा से ऊपर है। कृपया सरकारी कृषि सलाहकार (अपने कृषि विस्तार अधिकारी) से संपर्क करें।", "next": "अगली जाँच: एक हफ़्ते बाद। 🌴", "restart": "फिर से शुरू करें", "ph": "रीडिंग लिखें…"}, "ar": {"method": "كيف تُروى مزرعتك؟", "methods": {"drip": "تنقيط", "bubbler": "نافورات (ببلر)", "basin": "أحواض", "flood": "غمر"}, "ask": "افحص الماء وأرسل لي الرقم الظاهر على الجهاز.", "range": "الرقم {n} خارج نطاق الجهاز (0.1 إلى 20). تحقّق وأرسله مرة أخرى.", "nonum": "لم أجد رقماً. أرسل القراءة فقط، مثل 6.2", "confirm": "أرسلت {ec}. هل هذا صحيح؟", "yes": "نعم", "no": "لا", "again": "حسناً، أرسل الرقم مرة أخرى.", "STEADY": "ملوحة الماء منخفضة ({ec}). استمر في الري كالمعتاد هذا الأسبوع.", "LEACH": "ملوحة الماء {ec}: أطِل كل رية بنسبة {pct}% هذا الأسبوع لغسل الملح بعيداً عن الجذور.", "REFER": "ملوحة الماء {ec}، وهي أعلى من الحد الآمن للنخيل. تواصل مع مرشد زراعي حكومي (المرشد الزراعي في منطقتك).", "next": "الفحص القادم: بعد أسبوع. 🌴", "restart": "ابدأ من جديد", "ph": "اكتب القراءة…"}, "ur": {"method": "آپ کے فارم کی آبپاشی کیسے ہوتی ہے؟", "methods": {"drip": "ڈرپ", "bubbler": "ببلر", "basin": "کیاری (بیسن)", "flood": "بہاؤ (فلڈ)"}, "ask": "اپنا پانی جانچیں اور مجھے میٹر کا نمبر بھیجیں۔", "range": "{n} میٹر کی حد (0.1 سے 20) سے باہر ہے۔ براہِ کرم چیک کر کے دوبارہ بھیجیں۔", "nonum": "مجھے کوئی نمبر نہیں ملا۔ براہِ کرم صرف ریڈنگ بھیجیں، جیسے 6.2", "confirm": "آپ نے {ec} بھیجا۔ درست ہے؟", "yes": "جی ہاں", "no": "نہیں", "again": "ٹھیک ہے، براہِ کرم نمبر دوبارہ بھیجیں۔", "STEADY": "پانی کا نمک کم ہے ({ec})۔ اس ہفتے معمول کے مطابق پانی دیتے رہیں۔", "LEACH": "پانی کا نمک {ec} ہے: اس ہفتے ہر آبپاشی {pct}% زیادہ دیر چلائیں تاکہ نمک جڑوں سے نیچے دھل جائے۔", "REFER": "پانی کا نمک {ec} ہے، کھجور کی محفوظ حد سے اوپر۔ براہِ کرم سرکاری زرعی مشیر (اپنے زرعی توسیعی افسر) سے رابطہ کریں۔", "next": "اگلی جانچ: ایک ہفتے بعد۔ 🌴", "restart": "دوبارہ شروع کریں", "ph": "ریڈنگ لکھیں…"}}, "wa": {"en": {"chapters": [{"t": "Join once", "p": "Say hi, choose a language, agree, and send the join code."}, {"t": "Send the reading", "p": "Type the number on the meter. Any digits work."}, {"t": "Confirm, get one action", "p": "The bot repeats the number. After “Yes”, it sends one clear action."}, {"t": "Follow-up", "p": "Two days later it asks if the advice was tried."}, {"t": "Owner summary", "p": "Every 2–3 weeks the owner gets one picture of the farm."}, {"t": "Stop any time", "p": "Send STOP and the number is deleted."}], "hi": "Hi", "consent": "To give you weekly advice, I keep your water readings, your farm's area and your language. I never share your name or number. Send STOP at any time to end.\nDo you agree?", "agree": "Yes, I agree", "disagree": "No", "code_ask": "Please send the join code I gave you.", "code": "J-4827", "linked": "You're linked to farm_01 ✅\nEvery Monday, test your water and send me the number.", "reading": "6.2", "confirm": "You sent 6.2. Correct?", "yes": "Yes", "no": "No", "advice": "Water salt is 6.2: run each irrigation 10% longer this week, to wash salt below the roots.", "tip": "Hot days ahead: water early morning or evening, not at midday.", "follow": "Did you try running each irrigation 10% longer?", "fyes": "Yes", "fno": "No", "fprob": "Problem", "thanks": "Thank you! Next test: Monday. 🌴", "owner_cap": "farm_01 · last 3 weeks\nWater salt: rising (latest 6.2)\nArea C is weakening: check its drippers.\nAdvice followed: 2 of 3.", "stop": "STOP", "stopped": "Done. Your number has been deleted and messages have stopped. Send Hi to join again.", "day0": "Today", "day1": "Monday", "day2": "Wednesday", "owner_chip": "2 weeks later · owner's phone", "day3": "Any time"}, "hi": {"chapters": [{"t": "एक बार जुड़ें", "p": "नमस्ते भेजें, भाषा चुनें, सहमति दें, और जॉइन कोड भेजें।"}, {"t": "रीडिंग भेजें", "p": "मीटर पर दिखा नंबर लिखें। कोई भी अंक चलेंगे।"}, {"t": "पक्का करें, एक सलाह पाएँ", "p": "बॉट नंबर दोहराता है। “हाँ” के बाद वह एक साफ़ सलाह भेजता है।"}, {"t": "फ़ॉलो-अप", "p": "दो दिन बाद वह पूछता है कि क्या सलाह आज़माई गई।"}, {"t": "मालिक का सारांश", "p": "हर 2–3 हफ़्ते में मालिक को खेत की एक तस्वीर मिलती है।"}, {"t": "कभी भी बंद करें", "p": "“रोकें” या STOP भेजें, और नंबर मिटा दिया जाता है।"}], "hi": "नमस्ते", "consent": "हर हफ़्ते सलाह देने के लिए आपकी पानी की रीडिंग, आपके खेत का क्षेत्र और आपकी भाषा मेरे पास रहती है। आपका नाम या नंबर मेरे द्वारा कभी साझा नहीं किया जाता। बंद करने के लिए कभी भी STOP भेजें।\nक्या आप सहमत हैं?", "agree": "हाँ, मैं सहमत हूँ", "disagree": "नहीं", "code_ask": "कृपया मेरा दिया हुआ जॉइन कोड भेजें।", "code": "J-4827", "linked": "आप farm_01 से जुड़ गए हैं ✅\nहर सोमवार पानी जाँचें और मुझे नंबर भेजें।", "reading": "६.२", "confirm": "आपने 6.2 भेजा। क्या यह सही है?", "yes": "हाँ", "no": "नहीं", "advice": "पानी में नमक 6.2 है: इस हफ़्ते हर सिंचाई 10% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "tip": "आगे गर्म दिन हैं: सुबह जल्दी या शाम को पानी दें, दोपहर में नहीं।", "follow": "क्या आपने हर सिंचाई 10% ज़्यादा देर चलाई?", "fyes": "हाँ", "fno": "नहीं", "fprob": "समस्या है", "thanks": "धन्यवाद! अगली जाँच: सोमवार। 🌴", "owner_cap": "farm_01 · पिछले 3 हफ़्ते\nपानी का नमक: बढ़ रहा है (अभी 6.2)\nहिस्सा C कमज़ोर हो रहा है: वहाँ के ड्रिपर जाँचें।\nमानी गई सलाह: 3 में से 2।", "stop": "रोकें", "stopped": "हो गया। आपका नंबर मिटा दिया गया है और संदेश बंद हो गए हैं। फिर से जुड़ने के लिए नमस्ते भेजें।", "day0": "आज", "day1": "सोमवार", "day2": "बुधवार", "owner_chip": "2 हफ़्ते बाद · मालिक का फ़ोन", "day3": "कभी भी"}, "ar": {"chapters": [{"t": "انضم مرة واحدة", "p": "أرسل تحية، اختر لغتك، وافق، ثم أرسل رمز الانضمام."}, {"t": "أرسل القراءة", "p": "اكتب الرقم الظاهر على الجهاز. كل الأرقام مقبولة."}, {"t": "أكّد واحصل على إجراء واحد", "p": "يكرر البوت الرقم، وبعد «نعم» يرسل إجراءً واضحاً واحداً."}, {"t": "المتابعة", "p": "بعد يومين يسأل إن كانت النصيحة قد جُرّبت."}, {"t": "ملخص المالك", "p": "كل 2–3 أسابيع يتلقى المالك صورة واحدة للمزرعة."}, {"t": "أوقفه متى شئت", "p": "أرسل «توقف» أو STOP فيُحذف الرقم."}], "hi": "مرحبا", "consent": "لأرسل لك نصيحة أسبوعية، أحتفظ بقراءات الماء ومساحة مزرعتك ولغتك. لا أشارك اسمك أو رقمك أبداً. أرسل STOP في أي وقت للإيقاف.\nهل توافق؟", "agree": "نعم، أوافق", "disagree": "لا", "code_ask": "أرسل رمز الانضمام الذي أعطيتك إياه.", "code": "J-4827", "linked": "تم ربطك بالمزرعة farm_01 ✅\nكل يوم اثنين، افحص الماء وأرسل لي الرقم.", "reading": "٦٫٢", "confirm": "أرسلت 6.2. هل هذا صحيح؟", "yes": "نعم", "no": "لا", "advice": "ملوحة الماء 6.2: أطِل كل رية بنسبة 10% هذا الأسبوع لغسل الملح إلى ما تحت الجذور.", "tip": "أيام حارة قادمة: اسقِ في الصباح الباكر أو المساء، لا وقت الظهيرة.", "follow": "هل جرّبت إطالة كل رية بنسبة 10%؟", "fyes": "نعم", "fno": "لا", "fprob": "توجد مشكلة", "thanks": "شكراً! الفحص القادم: يوم الاثنين. 🌴", "owner_cap": "farm_01 · آخر 3 أسابيع\nملوحة الماء: في ارتفاع (آخر قراءة 6.2)\nالجزء C يضعف: افحص النقّاطات فيه.\nالنصائح المنفّذة: 2 من 3.", "stop": "توقف", "stopped": "تم. حُذف رقمك وتوقفت الرسائل. أرسل «مرحبا» للانضمام مجدداً.", "day0": "اليوم", "day1": "الاثنين", "day2": "الأربعاء", "owner_chip": "بعد أسبوعين · هاتف المالك", "day3": "في أي وقت"}, "ur": {"chapters": [{"t": "ایک بار جڑیں", "p": "سلام بھیجیں، زبان چنیں، رضامندی دیں، اور جوائن کوڈ بھیجیں۔"}, {"t": "ریڈنگ بھیجیں", "p": "میٹر پر نظر آنے والا نمبر لکھیں۔ کوئی بھی ہندسے چلیں گے۔"}, {"t": "تصدیق کریں، ایک ہدایت پائیں", "p": "بوٹ نمبر دہراتا ہے۔ ”جی ہاں“ کے بعد وہ ایک واضح ہدایت بھیجتا ہے۔"}, {"t": "فالو اپ", "p": "دو دن بعد وہ پوچھتا ہے کہ کیا ہدایت آزمائی گئی۔"}, {"t": "مالک کا خلاصہ", "p": "ہر 2–3 ہفتے بعد مالک کو فارم کی ایک تصویر ملتی ہے۔"}, {"t": "کسی بھی وقت بند کریں", "p": "”بند کریں“ یا STOP بھیجیں، اور نمبر حذف ہو جاتا ہے۔"}], "hi": "السلام علیکم", "consent": "ہفتہ وار ہدایت دینے کے لیے آپ کی پانی کی ریڈنگز، آپ کے فارم کا رقبہ اور آپ کی زبان میرے پاس محفوظ رہتی ہے۔ آپ کا نام یا نمبر میری طرف سے کبھی شیئر نہیں کیا جاتا۔ بند کرنے کے لیے کسی بھی وقت STOP بھیجیں۔\nکیا آپ متفق ہیں؟", "agree": "جی ہاں، میں متفق ہوں", "disagree": "نہیں", "code_ask": "براہِ کرم میرا دیا ہوا جوائن کوڈ بھیجیں۔", "code": "J-4827", "linked": "آپ farm_01 سے جڑ گئے ہیں ✅\nہر پیر کو اپنا پانی جانچیں اور مجھے نمبر بھیجیں۔", "reading": "۶٫۲", "confirm": "آپ نے 6.2 بھیجا۔ درست ہے؟", "yes": "جی ہاں", "no": "نہیں", "advice": "پانی کا نمک 6.2 ہے: اس ہفتے ہر آبپاشی 10% زیادہ دیر چلائیں، تاکہ نمک جڑوں سے نیچے دھل جائے۔", "tip": "آگے گرم دن ہیں: صبح سویرے یا شام کو پانی دیں، دوپہر کو نہیں۔", "follow": "کیا آپ نے ہر آبپاشی 10% زیادہ دیر چلائی؟", "fyes": "جی ہاں", "fno": "نہیں", "fprob": "مسئلہ ہے", "thanks": "شکریہ! اگلی جانچ: پیر۔ 🌴", "owner_cap": "farm_01 · پچھلے 3 ہفتے\nپانی کا نمک: بڑھ رہا ہے (تازہ ترین 6.2)\nحصہ C کمزور ہو رہا ہے: اس کے ڈرپر چیک کریں۔\nعمل شدہ ہدایات: 3 میں سے 2۔", "stop": "بند کریں", "stopped": "ہو گیا۔ آپ کا نمبر حذف کر دیا گیا ہے اور پیغامات بند ہو گئے ہیں۔ دوبارہ جڑنے کے لیے السلام علیکم بھیجیں۔", "day0": "آج", "day1": "پیر", "day2": "بدھ", "owner_chip": "2 ہفتے بعد · مالک کا فون", "day3": "کسی بھی وقت"}}}</script>
+<script src="assets/app.js?v=5efa7c4455"></script>
 </body>
 </html>
