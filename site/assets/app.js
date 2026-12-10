@@ -116,7 +116,7 @@
 
       const phase = Math.min(4, Math.floor(t * 5));
       const lines = withAdv ? J.anim.a : J.anim.w;
-      if (cap.textContent !== lines[phase]) cap.textContent = lines[phase];
+      if (cap.textContent !== lines[phase]) { cap.textContent = lines[phase]; cap.classList.remove("fade"); void cap.offsetWidth; cap.classList.add("fade"); }
       dots.forEach((d, i) => d.classList.toggle("on", i <= phase));
       season.textContent = fill(J.anim.season, { n: 1 + Math.min(5, Math.floor(t * 6)) });
       mH.style.width = (health * 100).toFixed(1) + "%";
@@ -326,7 +326,9 @@
     async function start() {
       chat.innerHTML = ""; st.step = "lang"; enableInput(false);
       await bot("Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.");
-      chips([["English", () => pickLang("en")], ["हिन्दी", () => pickLang("hi")], ["العربية", () => pickLang("ar")]]);
+      const names = { en: "English", hi: "हिन्दी", ar: "العربية" };
+      const order = [S.lang, ...["en", "hi", "ar"].filter((l) => l !== S.lang)];
+      chips(order.map((l) => [names[l], () => pickLang(l)]));
     }
     async function pickLang(l) {
       st.lang = l; chips([]);

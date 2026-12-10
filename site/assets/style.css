@@ -96,14 +96,15 @@ code { background: var(--sand-100); padding: .05em .35em; border-radius: 6px; fo
 .sun-glow { animation: glow 6s ease-in-out infinite; transform-origin: 1180px 300px; }
 @keyframes glow { 50% { transform: scale(1.08); opacity: .85; } }
 .birds { animation: fly 26s linear infinite; }
-@keyframes fly { from { transform: translate(-80px, 200px); } to { transform: translate(1500px, 120px); } }
+@keyframes fly { from { transform: translate(860px, 140px); } to { transform: translate(1500px, 90px); } }
 .grove use { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite; }
 .grove use:nth-child(2n) { animation-duration: 6.5s; animation-delay: -2s; }
 @keyframes sway { 50% { transform: rotate(1.6deg); } }
-.hero-copy { position: relative; max-width: 760px; padding: clamp(44px, 9vh, 110px) clamp(20px, 6vw, 72px) 0; text-shadow: 0 1px 14px rgba(251,235,211,.9); }
+.hero-copy { position: relative; max-width: 880px; padding: clamp(44px, 9vh, 110px) clamp(20px, 6vw, 72px) 0; }
 .eyebrow { letter-spacing: .18em; text-transform: uppercase; font-size: .8rem; color: var(--dune-deep); font-weight: 700; margin: 0 0 12px; }
 :lang(ar) .eyebrow, :lang(hi) .eyebrow { letter-spacing: 0; font-size: .95rem; }
-h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.2; margin: 0 0 .5em; }
+h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.2; margin: 0 0 .5em; text-wrap: balance; }
+p, li { text-wrap: pretty; }
 h1 { font-size: clamp(2.3rem, 6.6vw, 4.4rem); font-weight: 600; color: var(--sadu-black); }
 :lang(ar) h1, :lang(hi) h1 { line-height: 1.35; }
 .lede { font-size: clamp(1.05rem, 2.2vw, 1.28rem); max-width: 34em; }
@@ -115,7 +116,7 @@ h1 { font-size: clamp(2.3rem, 6.6vw, 4.4rem); font-weight: 600; color: var(--sad
 .btn-install { display: inline-flex; align-items: center; gap: 8px; background: var(--palm); color: #fff; border: 0; font: 650 1rem var(--sans); cursor: pointer; }
 .btn-install[hidden] { display: none; }
 .btn-install svg { width: 20px; height: 20px; }
-.ios-hint { margin: 12px 0 0; padding: 10px 14px; background: rgba(255,253,249,.92); border-radius: 12px; font-size: .92rem; max-width: 30em; text-shadow: none; }
+.ios-hint { margin: 14px 0 0; padding: 10px 14px; background: rgba(255,253,249,.92); border-radius: 12px; font-size: .92rem; max-width: 30em; text-shadow: none; }
 
 /* ---------- facts strip ---------- */
 .facts { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: -64px; margin-bottom: 40px; }
@@ -180,6 +181,8 @@ h4 { font-size: 1.15rem; font-weight: 600; }
 .anim.playing #drips circle:nth-child(3) { animation-delay: .8s; }
 @keyframes drip { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(26px); } }
 .season { position: absolute; top: 10px; inset-inline-start: 10px; background: rgba(36,23,15,.78); color: #fff; font: 700 .85rem var(--sans); padding: 4px 12px; border-radius: 999px; }
+.anim-cap.fade { animation: capfade .45s ease-out; }
+@keyframes capfade { from { opacity: 0; transform: translateY(6px); } }
 .anim-cap { font: 600 clamp(1.05rem, 2.4vw, 1.3rem)/1.45 var(--serif); margin: 16px 0 12px; min-height: 2.9em; color: var(--sadu-black); }
 .meters { display: grid; gap: 8px 24px; }
 @media (min-width: 700px) { .meters { grid-template-columns: 1fr 1fr; } }
@@ -199,7 +202,9 @@ h4 { font-size: 1.15rem; font-weight: 600; }
 @media (min-width: 820px) { .inputs { grid-template-columns: repeat(3, 1fr); } }
 .input { transition: transform .2s; }
 .input:hover { transform: translateY(-4px); }
+.input { display: flex; flex-direction: column; }
 .input p { margin: 0; }
+.input .src { margin-top: auto; padding-top: 14px; }
 .ic { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 14px; }
 .ic svg { width: 32px; height: 32px; }
 .ic-water { background: #DCEEF4; color: var(--water); }
@@ -231,9 +236,9 @@ h4 { font-size: 1.15rem; font-weight: 600; }
 .loop button[aria-selected="true"] { color: var(--ink); }
 .loop button[aria-selected="true"] .num { background: var(--dune-deep); border-color: var(--dune-deep); color: #fff; transform: scale(1.1); box-shadow: 0 6px 16px rgba(156,91,46,.35); }
 .loop .lt { font-size: .9rem; text-align: center; }
-.loop-panel { margin-top: 18px; background: var(--white); border-radius: var(--radius); padding: 18px 22px 0; box-shadow: var(--shadow); min-height: 96px; overflow: hidden; }
+.loop-panel { margin-top: 18px; background: var(--white); border-radius: var(--radius); padding: 18px 22px 0; box-shadow: var(--shadow); min-height: 92px; overflow: hidden; display: flex; flex-direction: column; }
 .loop-panel p { margin: 0 0 16px; }
-.loop-progress { height: 4px; margin: 0 -22px; background: var(--sand-100); }
+.loop-progress { height: 4px; margin: auto -22px 0; background: var(--sand-100); }
 .loop-progress i { display: block; height: 100%; width: 0; background: var(--dune); }
 
 /* ---------- satellite illustration ---------- */

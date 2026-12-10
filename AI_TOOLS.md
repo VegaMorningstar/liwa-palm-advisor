@@ -8,6 +8,7 @@ A running list of every AI tool used in this project and what it was used for. T
 | 2026-12-10 | Claude Code (Anthropic) | Project website in `site/` (design, HTML/CSS/JS, interactive salt check, chat demo, satellite rule illustration) and the GitHub Pages workflow. First-draft Hindi and Arabic strings in the chat demo | Hindi and Arabic to be reviewed by native speakers before the pilot |
 | 2026-12-10 | Claude Code (Anthropic) | Full Hindi and Arabic translations of the website (`site/i18n/hi.json`, `site/i18n/ar.json`), the three-language build script, the problem animation and the site imagery | Translations are drafts until checked by native speakers; marked as drafts on the site |
 | 2026-12-10 | Claude Code (Anthropic) | Phone layout fixes, phone menu, and PWA support (manifests, service worker for offline use, app icons, install button) | Checked by the team on real phones |
+| 2026-12-10 | Claude Code (Anthropic) | Fix for stale cached CSS/JS (versioned asset URLs), design polish, automated browser checks of the animation, calculator and chat | Team review on desktop and phone |
 
 ## Planned
 
