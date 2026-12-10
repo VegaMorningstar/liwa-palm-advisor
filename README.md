@@ -33,6 +33,19 @@ earthengine authenticate
 # then set EE_PROJECT in .env
 ```
 
+## Website
+
+Live at https://vegamorningstar.github.io/liwa-palm-advisor/ in English, Hindi (`/hi/`) and Arabic (`/ar/`).
+
+All page text lives in `site/i18n/{en,hi,ar}.json`; the layout is `scripts/site_template.html`. After editing either, rebuild:
+
+```bash
+python3 scripts/build_site.py      # fails if a language is missing a string
+python3 -m http.server -d site 8765  # preview at http://127.0.0.1:8765
+```
+
+The Pages workflow also runs the build on every push.
+
 ## Privacy
 
 There is no personal data in this repo. Farms use anonymised IDs (`farm_01`, `block_01a`). Real farm polygons live in `data/farms.geojson`, which is git-ignored. Phone numbers are stored only as salted hashes.

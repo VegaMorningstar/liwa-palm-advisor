@@ -1,1 +1,280 @@
-{}
+{
+  "meta": {
+    "title": "Liwa Palm Water Advisor",
+    "desc": "A weekly WhatsApp helper for date palm farms in Liwa, Al Dhafra. Test the water, send one number, get one clear action."
+  },
+  "ui": {
+    "skip": "Skip to content",
+    "brand_a": "Liwa Palm",
+    "brand_b": "Water Advisor",
+    "brand_aria": "Liwa Palm Water Advisor, back to top",
+    "nav_aria": "Sections",
+    "lang_aria": "Language"
+  },
+  "nav": {
+    "problem": "The problem",
+    "how": "How it works",
+    "try": "Try it",
+    "use": "How to use",
+    "data": "Data & privacy"
+  },
+  "hero": {
+    "eyebrow": "Al Dhafra · Liwa Oasis",
+    "title": "Know your water.<br>Protect your palms.",
+    "lede": "A simple WhatsApp helper for date palm farms in Liwa. Test the irrigation water once a week, send the number, and get <strong>one clear action</strong> back.",
+    "cta1": "Try the demo",
+    "cta2": "How it works",
+    "art": "Sand dunes of Liwa at sunrise, with date palms in an oasis"
+  },
+  "facts": {
+    "aria": "The advisor in three numbers",
+    "n1": "1 test",
+    "t1": "a week, with a handheld meter",
+    "n2": "1 number",
+    "t2": "sent on WhatsApp",
+    "n3": "1 action",
+    "t3": "back, in English, Hindi or Arabic"
+  },
+  "problem": {
+    "kicker": "1 · The problem",
+    "title": "Salt builds up slowly, and the palms pay for it.",
+    "p1": "Liwa's date palms are watered mostly from wells, and well water can carry salt. Each irrigation leaves a little salt in the soil. Over the seasons, it builds up around the roots.",
+    "p2": "Date palms handle salt better than most crops, but not without limit. FAO guidance says yield starts to fall when irrigation water goes above about <strong><span dir=\"ltr\">2.7 dS/m</span></strong>. The damage is slow. By the time it shows on the fronds, part of the harvest is already lost.",
+    "p3": "A handheld meter measures water salt in one minute. What is missing is a simple way to turn that number into <em>what to do this week</em>."
+  },
+  "how": {
+    "kicker": "2 · How it works",
+    "title": "Every week: one test in, one action out.",
+    "sub": "The farm worker does four quick steps. Behind the scenes, the advisor checks three things and picks the single most important action.",
+    "loop_title": "The worker's four steps",
+    "checks_title": "What the advisor checks"
+  },
+  "loop": {
+    "aria": "The four weekly steps",
+    "s1": "Test",
+    "s2": "Send",
+    "s3": "Confirm",
+    "s4": "Act"
+  },
+  "checks": {
+    "water_t": "Water salt",
+    "water_p": "The worker's meter reading, confirmed in the chat, compared with the FAO salt limits for date palms.",
+    "water_src": "FAO Irrigation and Drainage Paper 29",
+    "weather_t": "Weather",
+    "weather_p": "The 7-day forecast of how much water heat and wind will take from the farm, adjusted for date palms.",
+    "weather_src": "Open-Meteo · FAO Paper 56",
+    "palms_t": "Palm health",
+    "palms_p": "Satellite images every few days. Each part of the farm is compared with its own past years, in the same season.",
+    "palms_src": "Copernicus Sentinel-2",
+    "not": "<strong>What it does not do:</strong> satellites cannot see salt in the soil. They only show how healthy the palms look. The salt number comes only from the worker's meter."
+  },
+  "try": {
+    "kicker": "3 · Try it",
+    "title": "See what a reading means.",
+    "sub": "Move the slider to see the advice for any reading. Or try the WhatsApp demo.",
+    "noscript": "The salt check and chat demo need JavaScript. The rest of this page works without it."
+  },
+  "calc": {
+    "title": "Water salt check",
+    "label": "Meter reading",
+    "unit": "mS/cm (same as dS/m)",
+    "num_aria": "Meter reading in mS/cm",
+    "help": "The HI98304 meter reads from 0.1 to 20.",
+    "method": "How is the farm irrigated?",
+    "drip": "Drip",
+    "bubbler": "Bubbler",
+    "basin": "Basin",
+    "flood": "Flood",
+    "pools": "Water stays on the surface for a long time after irrigation",
+    "src": "Salt bands from FAO Paper 29 (date palm). Extra water from the FAO leaching formula, rounded to 5% and capped at +30% for safety. These are guidelines: newer research questions the exact limits."
+  },
+  "phone": {
+    "aria": "Demo WhatsApp chat with the advisor",
+    "name": "Palm Water Advisor",
+    "status": "demo · runs in your browser",
+    "msg_aria": "Message",
+    "send": "Send",
+    "note": "Demo only. Nothing is sent anywhere. It uses the salt reading only; the real advisor also uses weather and satellite data."
+  },
+  "use": {
+    "kicker": "4 · How to use it",
+    "title": "About five minutes a week.",
+    "workers": "For farm workers",
+    "w1": "<b>Join once.</b> Message the advisor on WhatsApp, choose your language, agree to the terms, and send the join code from the team.",
+    "w2": "<b>Take a sample</b> where the water leaves the well or tank.",
+    "w3": "<b>Dip the meter</b> to the marked line and wait until the number stops changing.",
+    "w4": "<b>Send the number</b> on WhatsApp. Arabic and Hindi digits also work.",
+    "w5": "<b>Confirm</b> with one tap, then follow the one action you get back.",
+    "w6": "<b>Rinse the probe</b> with clean water.",
+    "w_note": "Detailed meter steps, calibration and care will follow Hanna's official HI98304 manual.",
+    "owners": "For farm owners",
+    "o1": "Every 2–3 weeks you get <b>one picture</b> on WhatsApp: the water salt trend, which parts of the farm look weak, and which advice was followed.",
+    "o2": "The team maps your farm once, at sign-up.",
+    "o3": "No app to install. No account to manage.",
+    "join_t": "Join the pilot",
+    "join_p": "We are testing with a few Liwa farms in December 2026. The team registers each farm in person and gives you a join code. The WhatsApp link will appear here when the pilot opens.",
+    "o_img": "Example of the owner's summary picture: water salt readings over time, and the health of each part of the farm."
+  },
+  "advice": {
+    "kicker": "5 · The advice",
+    "title": "The eight messages you might get",
+    "sub": "You get only one message a week: the first one on this list that applies to your farm.",
+    "m1_t": "Time to test",
+    "m1_p": "No reading for 10 days or more. “Please test your water and send the number.”",
+    "m2_t": "Get expert help",
+    "m2_p": "Water salt is 12 or higher, above safe limits for palms. “Please contact your agricultural extension officer.”",
+    "m3_t": "Weak area, salty water",
+    "m3_p": "Satellite shows part of the farm getting weaker, and the water is salty (4.5 or higher). “Water that area longer and check its drippers and basins.”",
+    "m4_t": "Weak area, check it",
+    "m4_p": "Part of the farm is getting weaker, but the water is fine. “Check for blocked drippers, leaks, pests or recent pruning.”",
+    "m5_t": "Wash out the salt",
+    "m5_p": "Water salt is 2.7 or higher and the soil drains well. “Run each irrigation 10% longer this week.” (The % depends on the reading.)",
+    "m6_t": "Hotter week",
+    "m6_p": "The palms need at least 15% more water than last week. “Water a little more, early in the morning.”",
+    "m7_t": "Cooler week",
+    "m7_p": "The palms need at least 15% less water than last week. “You can water a little less.”",
+    "m8_t": "All steady",
+    "m8_p": "“Water and palms look steady. No change.”",
+    "hot": "On days of 42 °C or hotter, every message also says: “Water early morning or evening, not at midday.”"
+  },
+  "behind": {
+    "kicker": "6 · Behind the advice",
+    "bands_t": "Water salt bands",
+    "bands_sub": "From FAO Paper 29, for date palms. The meter's mS/cm is the same as dS/m.",
+    "th1": "Meter reading",
+    "th2": "What it means for palms",
+    "r0": "below 2.7",
+    "r4": "12 or more",
+    "b0": "No expected yield loss",
+    "b1": "Up to about 10% yield loss",
+    "b2": "About 10–25% yield loss",
+    "b3": "About 25–50% yield loss",
+    "b4": "Above safe limits: get expert help",
+    "sat_t": "How a weak area gets flagged",
+    "sat_sub": "Slide through the readings. An area is flagged when it falls well below its own normal (a score of −1.5 or lower) <strong>two readings in a row</strong>. It is cleared after two readings back above −1.0.",
+    "illus": "Example with made-up numbers, to show the rule. Not real farm data."
+  },
+  "data": {
+    "kicker": "7 · Data and privacy",
+    "title": "Open methods. No personal data.",
+    "privacy_t": "Privacy",
+    "p1": "We collect water readings, the farm's area on a map, and your language.",
+    "p2": "Phone numbers are stored only as scrambled codes in anything we share.",
+    "p3": "Public data uses IDs like <code>farm_01</code>, never names or exact locations.",
+    "p4": "Send <b>STOP</b> at any time to delete your contact and end messages.",
+    "sources_t": "Sources and credits",
+    "s1": "Sentinel-2: contains modified Copernicus Sentinel data.",
+    "s2": "Landsat imagery courtesy of the U.S. Geological Survey.",
+    "s3": "Weather: <a href=\"https://open-meteo.com/\">Open-Meteo</a>, CC BY 4.0.",
+    "s4": "FAO Irrigation and Drainage Papers <a href=\"https://www.fao.org/3/t0234e/T0234E03.htm\">29</a> and <a href=\"https://www.fao.org/3/x0490e/x0490e0b.htm\">56</a>.",
+    "s5": "Soil salinity background: Environment Agency – Abu Dhabi."
+  },
+  "footer": {
+    "built": "<b>Liwa Palm Water Advisor</b>, built for Tatweer Edition 2, Track 1: Environment.",
+    "code": "Open source on <a href=\"https://github.com/VegaMorningstar/liwa-palm-advisor\">GitHub</a>.",
+    "translation": ""
+  },
+  "js": {
+    "bands": [
+      {
+        "name": "Band 0: low salt",
+        "loss": "No expected yield loss for date palms."
+      },
+      {
+        "name": "Band 1: slightly salty",
+        "loss": "Up to about 10% yield loss if nothing changes."
+      },
+      {
+        "name": "Band 2: salty",
+        "loss": "About 10–25% yield loss if nothing changes."
+      },
+      {
+        "name": "Band 3: very salty",
+        "loss": "About 25–50% yield loss if nothing changes."
+      },
+      {
+        "name": "Band 4: above safe limits",
+        "loss": "Serious risk for the palms."
+      }
+    ],
+    "act": {
+      "STEADY": "What to do: keep watering as usual.",
+      "LEACH": "What to do: run each irrigation {pct}% longer this week, to wash salt below the roots.",
+      "capped": "(Limited to +30%. The formula asks for more.)",
+      "DRAIN": "What to do: the water is not draining, so extra water will not wash the salt away. Check the drainage first.",
+      "REFER": "What to do: contact your agricultural extension officer."
+    },
+    "loop": [
+      "Once a week, dip the meter in water from the well or tank. Wait until the number stops changing.",
+      "Send the number on WhatsApp. Any digits work: 6.2, 6,2, ٦٫٢ or ६.२.",
+      "The advisor repeats it back: “You sent 6.2. Correct?” One tap to confirm. Only confirmed readings count.",
+      "You get one action for the week, in your language. For example: “Run each irrigation 10% longer this week.” Two days later it asks if you tried it."
+    ],
+    "sat": {
+      "block": "Area",
+      "flag": "Flagged",
+      "watch": "Watch",
+      "cleared": "Cleared",
+      "obs": "Reading {n} of 8"
+    },
+    "anim": {
+      "w": [
+        "Water is pumped up from the well.",
+        "A little salt comes with every irrigation.",
+        "The palm drinks the water and leaves the salt behind.",
+        "Season after season, salt builds up around the roots.",
+        "The palm weakens and the harvest drops."
+      ],
+      "a": [
+        "Water is pumped up from the well.",
+        "Every week, the worker tests the water and sends the number.",
+        "The advisor replies: run each irrigation a little longer.",
+        "The extra water washes salt below the roots.",
+        "The palm stays healthy, season after season."
+      ],
+      "season": "Season {n}",
+      "play": "Play",
+      "pause": "Pause",
+      "replay": "Replay"
+    }
+  },
+  "chat": {
+    "method": "How is your farm irrigated?",
+    "methods": {
+      "drip": "Drip",
+      "bubbler": "Bubbler",
+      "basin": "Basin",
+      "flood": "Flood"
+    },
+    "ask": "Test your water and send me the number on the meter.",
+    "range": "{n} is outside the meter range (0.1 to 20). Please check and send again.",
+    "nonum": "I could not find a number. Please send just the reading, like 6.2",
+    "confirm": "You sent {ec}. Correct?",
+    "yes": "Yes",
+    "no": "No",
+    "again": "OK, please send the number again.",
+    "STEADY": "Water salt is low ({ec}). Keep watering as usual this week.",
+    "LEACH": "Water salt is {ec}: run each irrigation {pct}% longer this week to wash salt below the roots.",
+    "REFER": "Water salt is {ec}, above safe limits for palms. Please contact your agricultural extension officer.",
+    "next": "Next test: in one week. 🌴",
+    "restart": "Start again",
+    "ph": "Type a reading…"
+  },
+  "anim": {
+    "title": "Watch the problem happen",
+    "sub": "Press play. Then switch on the advisor to see the difference.",
+    "play": "Play",
+    "pause": "Pause",
+    "replay": "Replay",
+    "without": "Without the advisor",
+    "with": "With the advisor",
+    "health": "Palm health",
+    "salt": "Salt around the roots",
+    "season": "Season {n}",
+    "illus": "Illustration to explain the idea, not measured data.",
+    "gw": "Groundwater",
+    "roots": "Root zone",
+    "well": "Well",
+    "aria": "Animation: a well irrigates a date palm, salt builds up around its roots, and the palm weakens. With the advisor, longer irrigation washes the salt below the roots and the palm stays healthy."
+  }
+}

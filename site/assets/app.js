@@ -1,11 +1,21 @@
 /* Liwa Palm Water Advisor: website interactions.
-   The salt rules below mirror BUILD_SPEC.md section 4.5 and data/fao_constants.yaml.
+   All text comes from the page's <script id="strings"> block, built from site/i18n/*.json.
+   The salt rules mirror BUILD_SPEC.md section 4.5 and data/fao_constants.yaml.
    They are a browser preview only; the real engine lives in src/advisor/engine/. */
 (() => {
   "use strict";
+  const S = JSON.parse(document.getElementById("strings").textContent);
+  const J = S.js;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const onView = (el, fn, threshold = 0.35) => {
+    if (!el) return;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { threshold });
+    io.observe(el);
+  };
 
   /* ------------------------------------------------------------------
      Salt rules
@@ -16,29 +26,21 @@
   const ECE_TARGET = 4.0, MAX_ECE = 32;
   // Design parameters from BUILD_SPEC.md 4.5 (not literature): cap and rounding.
   const CAP_PCT = 30, ROUND_PCT = 5;
-
-  const BANDS = [
-    { name: "Band 0: fresh enough", loss: "No expected yield loss for date palms.", color: "var(--b0)" },
-    { name: "Band 1: slightly salty", loss: "Up to about 10% yield loss if nothing changes.", color: "var(--b1)" },
-    { name: "Band 2: salty", loss: "About 10–25% yield loss if nothing changes.", color: "var(--b2)" },
-    { name: "Band 3: very salty", loss: "About 25–50% yield loss if nothing changes.", color: "var(--b3)" },
-    { name: "Band 4: above safe limits", loss: "Severe risk for palms.", color: "var(--b4)" },
-  ];
+  const BAND_COLORS = ["var(--b0)", "var(--b1)", "var(--b2)", "var(--b3)", "var(--b4)"];
 
   const bandOf = (ec) => EDGES.reduce((b, e) => (ec >= e ? b + 1 : b), 0);
 
   function extraWater(ec, method) {
     // Leaching requirement, FAO-29:
-    //   surface (flood/basin):        LR = ECw / (5*ECe - ECw)
+    //   surface (flood/basin):         LR = ECw / (5*ECe - ECw)
     //   high-frequency (drip/bubbler): LR = ECw / (2*maxECe)
     const highFreq = method === "drip" || method === "bubbler";
     const lr = highFreq ? ec / (2 * MAX_ECE) : ec / (5 * ECE_TARGET - ec);
-    const raw = (1 / (1 - lr) - 1) * 100;           // applied water factor 1/(1-LR)
+    const raw = (1 / (1 - lr) - 1) * 100; // applied water factor 1/(1-LR)
     const rounded = Math.max(ROUND_PCT, Math.round(raw / ROUND_PCT) * ROUND_PCT);
     return { pct: Math.min(rounded, CAP_PCT), capped: rounded > CAP_PCT };
   }
 
-  // Returns { code, band, pct, capped }
   function advise(ec, method, pools) {
     const band = bandOf(ec);
     if (band >= 4) return { code: "REFER", band };
@@ -48,270 +50,327 @@
   }
 
   /* ------------------------------------------------------------------
+     Problem animation: a well, a palm, salt at the roots.
+     Illustrative only (labelled on the page).
+     ------------------------------------------------------------------ */
+  (function problemAnimation() {
+    const fig = $("#anim");
+    if (!fig) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const saltG = $("#salt"), fronds = $$(".fr", fig), dates = $("#dates"), crown = $("#crown");
+    const meter = $("#a-meter"), reply = $("#a-reply"), flow = $("#flow"), drips = $$("#drips circle");
+    const cap = $("#anim-cap"), season = $("#season"), mH = $("#m-health"), mS = $("#m-salt");
+    const playBtn = $("#anim-play"), dots = $$("#anim-dots i"), modeBtns = $$(".mode button", fig);
+    const DURATION = 16000, N = 70;
+
+    // Deterministic "random" salt crystal positions inside the root zone.
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const crystals = [];
+    while (crystals.length < N) {
+      const x = 470 + (rnd() * 2 - 1) * 118, y = 300 + (rnd() * 2 - 1) * 50;
+      if (((x - 470) / 120) ** 2 + ((y - 300) / 52) ** 2 > 1 || y < 258) continue;
+      const el = document.createElementNS(NS, "rect");
+      const s = 3 + rnd() * 2.5;
+      el.setAttribute("width", s); el.setAttribute("height", s);
+      el.setAttribute("fill", "#FFFDF6"); el.setAttribute("stroke", "#C9B9A0"); el.setAttribute("stroke-width", ".6");
+      el.setAttribute("opacity", "0");
+      saltG.appendChild(el);
+      crystals.push({ el, x, y, s, rot: rnd() * 90, sink: 362 + rnd() * 26, t0: (crystals.length / N) * 0.92 });
+    }
+
+    const GREEN = [79, 122, 58], BROWN = [168, 132, 72];
+    const FROND_TH = [0.85, 0.78, 0.7, 0.6, 0.52, 0.44, 0.36];
+    const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
+
+    let mode = "without", t = 0, playing = false, last = 0;
+
+    function render() {
+      const withAdv = mode === "with";
+      let inRoots = 0;
+      crystals.forEach((c) => {
+        const shown = t >= c.t0;
+        let y = c.y, op = shown ? 0.95 : 0;
+        if (shown && withAdv) {
+          const ws = Math.max(c.t0 + 0.05, 0.42);
+          const p = clamp((t - ws) / 0.1);
+          y = c.y + (c.sink - c.y) * p;
+          op = 0.95 - 0.35 * p;
+          if (p < 1) inRoots++;
+        } else if (shown) inRoots++;
+        c.el.setAttribute("x", c.x); c.el.setAttribute("y", y);
+        c.el.setAttribute("transform", `rotate(${c.rot} ${c.x + c.s / 2} ${y + c.s / 2})`);
+        c.el.setAttribute("opacity", op.toFixed(2));
+      });
+      const salt = inRoots / N;
+      const health = withAdv ? clamp(1 - Math.max(0, salt - 0.25) * 0.6, 0.9) : clamp(1 - Math.max(0, (salt - 0.35) / 0.65) * 0.8, 0.2);
+
+      fronds.forEach((f, i) => (f.style.fill = mix(GREEN, BROWN, clamp((FROND_TH[i] - health) / 0.16))));
+      dates.setAttribute("opacity", clamp((health - 0.35) / 0.5).toFixed(2));
+      crown.setAttribute("transform", `translate(472 ${94 + (1 - health) * 14}) scale(1 ${(0.82 + 0.18 * health).toFixed(3)})`);
+
+      meter.setAttribute("opacity", withAdv ? clamp((t - 0.2) / 0.05).toFixed(2) : 0);
+      reply.setAttribute("opacity", withAdv ? clamp((t - 0.32) / 0.05).toFixed(2) : 0);
+      flow.style.strokeWidth = withAdv && t > 0.42 ? 6 : 4;
+
+      const phase = Math.min(4, Math.floor(t * 5));
+      const lines = withAdv ? J.anim.a : J.anim.w;
+      if (cap.textContent !== lines[phase]) cap.textContent = lines[phase];
+      dots.forEach((d, i) => d.classList.toggle("on", i <= phase));
+      season.textContent = fill(J.anim.season, { n: 1 + Math.min(5, Math.floor(t * 6)) });
+      mH.style.width = (health * 100).toFixed(1) + "%";
+      mH.className = health > 0.75 ? "good" : health > 0.5 ? "mid" : "bad";
+      mS.style.width = (salt * 100).toFixed(1) + "%";
+    }
+
+    function setPlaying(p) {
+      playing = p;
+      fig.classList.toggle("playing", p);
+      playBtn.textContent = p ? J.anim.pause : t >= 1 ? J.anim.replay : J.anim.play;
+      if (p) { last = performance.now(); requestAnimationFrame(tick); }
+    }
+    function tick(now) {
+      if (!playing) return;
+      t = Math.min(1, t + (now - last) / DURATION);
+      last = now;
+      render();
+      if (t >= 1) {
+        setPlaying(false);
+        if (mode === "without") $('[data-mode="with"]', fig).classList.add("nudge");
+        return;
+      }
+      requestAnimationFrame(tick);
+    }
+    playBtn.addEventListener("click", () => {
+      if (playing) return setPlaying(false);
+      if (t >= 1) t = 0;
+      setPlaying(true);
+    });
+    modeBtns.forEach((b) => b.addEventListener("click", () => {
+      mode = b.dataset.mode;
+      modeBtns.forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      b.classList.remove("nudge");
+      t = reduceMotion ? 1 : 0;
+      render();
+      if (!reduceMotion) setPlaying(true); else setPlaying(false);
+    }));
+
+    // A link ending in #with opens the animation in "with the advisor" mode.
+    if (location.hash === "#with") {
+      mode = "with";
+      modeBtns.forEach((x) => x.setAttribute("aria-pressed", x.dataset.mode === "with" ? "true" : "false"));
+    }
+    if (reduceMotion) { t = 1; render(); setPlaying(false); }
+    else { render(); onView(fig, () => setPlaying(true), 0.45); }
+  })();
+
+  /* ------------------------------------------------------------------
+     Weekly loop: advances by itself until the reader taps a step.
+     ------------------------------------------------------------------ */
+  (function weeklyLoop() {
+    const btns = $$(".loop button"), text = $("#loop-text"), bar = $("#loop-bar");
+    if (!btns.length) return;
+    let i = 0, timer = null, auto = !reduceMotion;
+    const STEP_MS = 4200;
+    function show(k) {
+      i = k;
+      btns.forEach((x, j) => { x.setAttribute("aria-selected", j === k ? "true" : "false"); x.classList.toggle("done", j < k); });
+      text.textContent = J.loop[k];
+      if (auto) { bar.style.transition = "none"; bar.style.width = "0"; void bar.offsetWidth; bar.style.transition = `width ${STEP_MS}ms linear`; bar.style.width = "100%"; }
+      else bar.style.width = "0";
+    }
+    function startAuto() {
+      show(0);
+      timer = setInterval(() => show((i + 1) % btns.length), STEP_MS);
+    }
+    btns.forEach((b) => b.addEventListener("click", () => {
+      auto = false; clearInterval(timer);
+      show(+b.dataset.loop);
+    }));
+    if (auto) onView($(".loop"), startAuto, 0.5);
+  })();
+
+  /* ------------------------------------------------------------------
      Calculator
      ------------------------------------------------------------------ */
-  const range = $("#ec-range"), num = $("#ec-num"), marker = $("#ec-marker"), out = $("#calc-result"), pools = $("#pools");
-
-  function renderCalc() {
-    let ec = parseFloat(num.value);
-    if (!isFinite(ec)) return;
-    ec = Math.min(20, Math.max(0.1, ec));
-    const method = $("input[name=method]:checked").value;
-    const a = advise(ec, method, pools.checked);
-    const b = BANDS[a.band];
-    marker.style.left = (ec / 20) * 100 + "%";
-    out.style.borderLeftColor = b.color;
-    const act = {
-      STEADY: "Action: keep watering as usual.",
-      LEACH: `Action: run each irrigation ${a.pct}% longer this week to wash salt below the roots.` +
-        (a.capped ? " (Capped at +30%; the formula asks for more.)" : ""),
-      DRAIN: "Action: water is not draining, so extra water won't wash salt away. Check drainage first.",
-      REFER: "Action: contact your agricultural extension officer.",
-    }[a.code];
-    out.innerHTML = `<p class="band">${b.name}</p><p>${b.loss}</p><p class="act">${act}</p>`;
-  }
-  if (range) {
+  (function calculator() {
+    const range = $("#ec-range"), num = $("#ec-num"), marker = $("#ec-marker"), out = $("#calc-result"), pools = $("#pools");
+    if (!range) return;
+    function renderCalc() {
+      let ec = parseFloat(num.value);
+      if (!isFinite(ec)) return;
+      ec = clamp(ec, 0.1, 20);
+      const a = advise(ec, $("input[name=method]:checked").value, pools.checked);
+      const b = J.bands[a.band];
+      marker.style.left = (ec / 20) * 100 + "%";
+      out.style.borderInlineStartColor = BAND_COLORS[a.band];
+      let act = J.act[a.code];
+      if (a.code === "LEACH") act = fill(act, { pct: a.pct }) + (a.capped ? " " + J.act.capped : "");
+      out.innerHTML = "";
+      [["band", b.name], ["", b.loss], ["act", act]].forEach(([cls, txt]) => {
+        const p = document.createElement("p"); if (cls) p.className = cls; p.textContent = txt; out.appendChild(p);
+      });
+      out.classList.remove("flash"); void out.offsetWidth; out.classList.add("flash");
+    }
     range.addEventListener("input", () => { num.value = range.value; renderCalc(); });
     num.addEventListener("input", () => { range.value = num.value; renderCalc(); });
     $$("input[name=method]").forEach((r) => r.addEventListener("change", renderCalc));
     pools.addEventListener("change", renderCalc);
     renderCalc();
-  }
-
-  /* ------------------------------------------------------------------
-     Salt cycle
-     ------------------------------------------------------------------ */
-  const CYCLE = [
-    { t: "1 · Pump well water", p: "Most farms irrigate from groundwater wells. The water looks the same every day, whether it is fresh or salty.", c: "" },
-    { t: "2 · Salt comes with it", p: "Groundwater can carry dissolved salt. You cannot see it, so it is easy to miss as it changes.", c: "Advisor: a weekly meter reading puts a number on it." },
-    { t: "3 · Salt builds at the roots", p: "Palms take up the water and leave most of the salt behind. Without enough water draining past the roots, it builds up season after season.", c: "Advisor: when the water is salty and the soil drains, it suggests running each irrigation a little longer to wash salt below the roots." },
-    { t: "4 · Palms weaken", p: "Growth and yield drop slowly, before damage is easy to see. The usual response is more water, which means more pumping, and the cycle goes round again.", c: "Advisor: satellite images compare each block with its own past years, so a weakening block is flagged early, with a specific check to do." },
-  ];
-  $$(".node").forEach((n) => n.addEventListener("click", () => {
-    const s = CYCLE[+n.dataset.step];
-    $$(".node").forEach((x) => x.setAttribute("aria-pressed", x === n ? "true" : "false"));
-    $("#cycle-title").textContent = s.t;
-    $("#cycle-text").textContent = s.p;
-    const cut = $("#cycle-cut");
-    cut.textContent = s.c; cut.hidden = !s.c;
-  }));
-
-  /* ------------------------------------------------------------------
-     Weekly loop
-     ------------------------------------------------------------------ */
-  const LOOP = [
-    "Once a week, dip the meter in water from the well or tank and wait for the number to settle.",
-    "Send the number on WhatsApp. Any digits work: 6.2, 6,2, ٦٫٢ or ६.२. (Photo and voice-note readings are planned.)",
-    "The advisor repeats the number back: “You sent 6.2. Correct?” One tap. Only confirmed readings count.",
-    "You get one action for the week, in your language, like “Run each irrigation 10% longer this week.” Two days later it asks if you tried it.",
-  ];
-  const loopBtns = $$(".loop button");
-  loopBtns.forEach((b) => b.addEventListener("click", () => {
-    loopBtns.forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
-    $("#loop-text").textContent = LOOP[+b.dataset.loop];
-  }));
+  })();
 
   /* ------------------------------------------------------------------
      Satellite flag rule (illustrative numbers, labelled on the page)
      Rule from BUILD_SPEC.md 4.6: flag after 2 consecutive z <= -1.5;
      clear after 2 consecutive z > -1.0.
      ------------------------------------------------------------------ */
-  const SERIES = {
-    "Block A": [0.2, 0.1, -0.3, 0.0, 0.4, 0.2, -0.1, 0.1],
-    "Block B": [-0.4, -0.6, -0.2, -0.9, -0.5, -0.3, -0.6, -0.2],
-    "Block C": [0.3, -0.2, -0.8, -1.6, -1.9, -1.7, -0.8, -0.4],
-    "Block D": [0.1, 0.3, -1.6, -0.7, -0.4, 0.0, 0.2, 0.3],
-  };
-  function stateAt(zs, i) {
-    let flagged = false, low = 0, ok = 0, wasFlagged = false;
-    for (let k = 0; k <= i; k++) {
-      const z = zs[k];
-      low = z <= -1.5 ? low + 1 : 0;
-      ok = z > -1.0 ? ok + 1 : 0;
-      if (!flagged && low >= 2) { flagged = true; wasFlagged = true; }
-      if (flagged && ok >= 2) flagged = false;
+  (function satellite() {
+    const satBox = $("#sat-blocks"), satRange = $("#sat-range");
+    if (!satRange) return;
+    const SERIES = {
+      A: [0.2, 0.1, -0.3, 0.0, 0.4, 0.2, -0.1, 0.1],
+      B: [-0.4, -0.6, -0.2, -0.9, -0.5, -0.3, -0.6, -0.2],
+      C: [0.3, -0.2, -0.8, -1.6, -1.9, -1.7, -0.8, -0.4],
+      D: [0.1, 0.3, -1.6, -0.7, -0.4, 0.0, 0.2, 0.3],
+    };
+    function stateAt(zs, i) {
+      let flagged = false, low = 0, ok = 0, wasFlagged = false;
+      for (let k = 0; k <= i; k++) {
+        low = zs[k] <= -1.5 ? low + 1 : 0;
+        ok = zs[k] > -1.0 ? ok + 1 : 0;
+        if (!flagged && low >= 2) { flagged = true; wasFlagged = true; }
+        if (flagged && ok >= 2) flagged = false;
+      }
+      if (flagged) return { cls: "flag", tag: J.sat.flag };
+      if (zs[i] <= -1.5) return { cls: "low", tag: J.sat.watch };
+      if (wasFlagged) return { cls: "", tag: J.sat.cleared };
+      return { cls: "", tag: "" };
     }
-    const z = zs[i];
-    if (flagged) return { cls: "flag", tag: "Flagged" };
-    if (z <= -1.5) return { cls: "low", tag: "Watch" };
-    if (wasFlagged) return { cls: "", tag: "Cleared" };
-    return { cls: "", tag: "" };
-  }
-  const satBox = $("#sat-blocks"), satRange = $("#sat-range");
-  function renderSat() {
-    const i = +satRange.value - 1;
-    $("#sat-week").textContent = i + 1;
-    satBox.innerHTML = Object.entries(SERIES).map(([name, zs]) => {
-      const z = zs[i], s = stateAt(zs, i);
-      const w = Math.min(50, Math.abs(z) * 20);
-      const barStyle = z < 0 ? `left:${50 - w}%;width:${w}%` : `left:50%;width:${w}%`;
-      const palm = '<svg aria-hidden="true"><use href="#palm"/></svg>';
-      return `<div class="blk ${s.cls}">
-        <div class="palms">${palm}${palm}${palm}</div>
-        <div class="name">${name}</div>
-        <div class="z">${z > 0 ? "+" : ""}${z.toFixed(1)}</div>
-        <div class="bar"><i style="${barStyle}"></i></div>
-        <div class="tag">${s.tag}</div>
-      </div>`;
-    }).join("");
-  }
-  if (satRange) { satRange.addEventListener("input", renderSat); renderSat(); }
+    function renderSat() {
+      const i = +satRange.value - 1;
+      $("#sat-week").textContent = fill(J.sat.obs, { n: i + 1 });
+      satBox.innerHTML = Object.entries(SERIES).map(([letter, zs]) => {
+        const z = zs[i], s = stateAt(zs, i), w = Math.min(50, Math.abs(z) * 20);
+        const barStyle = z < 0 ? `left:${50 - w}%;width:${w}%` : `left:50%;width:${w}%`;
+        const palm = '<svg aria-hidden="true"><use href="#palm"/></svg>';
+        return `<div class="blk ${s.cls}">
+          <div class="palms">${palm}${palm}${palm}</div>
+          <div class="name">${J.sat.block} ${letter}</div>
+          <div class="z" dir="ltr">${z > 0 ? "+" : ""}${z.toFixed(1)}</div>
+          <div class="bar" dir="ltr"><i style="${barStyle}"></i></div>
+          <div class="tag">${s.tag}</div>
+        </div>`;
+      }).join("");
+    }
+    satRange.addEventListener("input", renderSat);
+    renderSat();
+  })();
 
   /* ------------------------------------------------------------------
-     Chat demo
-     Hindi and Arabic are first drafts awaiting native-speaker review.
+     Chat demo. Hindi and Arabic are drafts awaiting native-speaker review.
      ------------------------------------------------------------------ */
-  const T = {
-    en: {
-      method: "How is your farm irrigated?",
-      methods: { drip: "Drip", bubbler: "Bubbler", basin: "Basin", flood: "Flood" },
-      ask: "Test your water and send me the number on the meter.",
-      range: "{n} is outside the meter range (0.1 to 20). Please check and send again.",
-      nonum: "I could not find a number. Please send just the reading, like 6.2",
-      confirm: "You sent {ec}. Correct?", yes: "Yes", no: "No",
-      again: "OK, please send the number again.",
-      STEADY: "Water salt is low ({ec}). Keep watering as usual this week.",
-      LEACH: "Water salt is {ec}: run each irrigation {pct}% longer this week to wash salt below the roots.",
-      REFER: "Water salt is {ec}, above safe limits for palms. Please contact your agricultural extension officer.",
-      next: "Next test: in one week. 🌴", restart: "Start again", ph: "Type a reading…",
-    },
-    hi: {
-      method: "आपके खेत में सिंचाई कैसे होती है?",
-      methods: { drip: "ड्रिप", bubbler: "बबलर", basin: "थाला (बेसिन)", flood: "खुला पानी (फ्लड)" },
-      ask: "पानी जाँचें और मीटर पर दिखा नंबर मुझे भेजें।",
-      range: "{n} मीटर की सीमा (0.1 से 20) से बाहर है। कृपया जाँचकर फिर भेजें।",
-      nonum: "मुझे कोई नंबर नहीं मिला। कृपया सिर्फ़ रीडिंग भेजें, जैसे 6.2",
-      confirm: "आपने {ec} भेजा। क्या यह सही है?", yes: "हाँ", no: "नहीं",
-      again: "ठीक है, कृपया नंबर फिर से भेजें।",
-      STEADY: "पानी में नमक कम है ({ec})। इस हफ़्ते सिंचाई पहले जैसी रखें।",
-      LEACH: "पानी में नमक {ec} है: इस हफ़्ते हर सिंचाई {pct}% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।",
-      REFER: "पानी में नमक {ec} है, जो खजूर के लिए सुरक्षित सीमा से ऊपर है। कृपया अपने कृषि विस्तार अधिकारी से संपर्क करें।",
-      next: "अगली जाँच: एक हफ़्ते बाद। 🌴", restart: "फिर से शुरू करें", ph: "रीडिंग लिखें…",
-    },
-    ar: {
-      method: "كيف تُروى مزرعتك؟",
-      methods: { drip: "تنقيط", bubbler: "نافورات (ببلر)", basin: "أحواض", flood: "غمر" },
-      ask: "افحص الماء وأرسل لي الرقم الظاهر على الجهاز.",
-      range: "الرقم {n} خارج نطاق الجهاز (0.1 إلى 20). تحقّق وأرسله مرة أخرى.",
-      nonum: "لم أجد رقماً. أرسل القراءة فقط، مثل 6.2",
-      confirm: "أرسلت {ec}. هل هذا صحيح؟", yes: "نعم", no: "لا",
-      again: "حسناً، أرسل الرقم مرة أخرى.",
-      STEADY: "ملوحة الماء منخفضة ({ec}). استمر في الري كالمعتاد هذا الأسبوع.",
-      LEACH: "ملوحة الماء {ec}: أطِل كل رية بنسبة {pct}% هذا الأسبوع لغسل الملح بعيداً عن الجذور.",
-      REFER: "ملوحة الماء {ec}، وهي أعلى من الحد الآمن للنخيل. تواصل مع المرشد الزراعي.",
-      next: "الفحص القادم: بعد أسبوع. 🌴", restart: "ابدأ من جديد", ph: "اكتب القراءة…",
-    },
-  };
-  const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+  (function chatDemo() {
+    const chat = $("#chat"), quick = $("#quick"), form = $("#composer");
+    if (!form) return;
+    const input = $("#chat-input"), sendBtn = $("button", form);
+    const T = S.chat;
+    const st = { lang: S.lang, method: null, step: "lang", pending: null };
+    const now = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-  // Accept Western, Arabic-Indic (٠-٩), Extended Arabic-Indic (۰-۹) and Devanagari (०-९) digits;
-  // comma or Arabic decimal separator (٫) as the decimal point. Spec 5.3.
-  function parseReading(text) {
-    const norm = [...text].map((ch) => {
-      const c = ch.charCodeAt(0);
-      if (c >= 0x660 && c <= 0x669) return String(c - 0x660);
-      if (c >= 0x6f0 && c <= 0x6f9) return String(c - 0x6f0);
-      if (c >= 0x966 && c <= 0x96f) return String(c - 0x966);
-      if (ch === "٫" || ch === ",") return ".";
-      return ch;
-    }).join("");
-    const m = norm.match(/\d+(?:\.\d+)?/);
-    return m ? parseFloat(m[0]) : null;
-  }
-
-  const chat = $("#chat"), quick = $("#quick"), form = $("#composer"), input = $("#chat-input"), sendBtn = form && $("button", form);
-  const st = { lang: "en", method: null, step: "lang", pending: null };
-  const now = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-  function bubble(text, who, rtl) {
-    const d = document.createElement("div");
-    d.className = "msg " + who;
-    if (rtl) d.dir = "rtl";
-    d.textContent = text;
-    const t = document.createElement("span"); t.className = "t"; t.textContent = now() + (who === "me" ? " ✓✓" : "");
-    d.appendChild(t);
-    chat.appendChild(d);
-    chat.scrollTop = chat.scrollHeight;
-  }
-  async function bot(text) {
-    if (!reduceMotion) {
-      const ty = document.createElement("div");
-      ty.className = "typing"; ty.innerHTML = "<i></i><i></i><i></i>";
-      chat.appendChild(ty); chat.scrollTop = chat.scrollHeight;
-      await new Promise((r) => setTimeout(r, 650));
-      ty.remove();
+    // Accept Western, Arabic-Indic (٠-٩), Extended Arabic-Indic (۰-۹) and Devanagari (०-९) digits,
+    // and comma or Arabic decimal separator (٫) as the decimal point. BUILD_SPEC.md 5.3.
+    function parseReading(text) {
+      const norm = [...text].map((ch) => {
+        const c = ch.charCodeAt(0);
+        if (c >= 0x660 && c <= 0x669) return String(c - 0x660);
+        if (c >= 0x6f0 && c <= 0x6f9) return String(c - 0x6f0);
+        if (c >= 0x966 && c <= 0x96f) return String(c - 0x966);
+        if (ch === "٫" || ch === ",") return ".";
+        return ch;
+      }).join("");
+      const m = norm.match(/\d+(?:\.\d+)?/);
+      return m ? parseFloat(m[0]) : null;
     }
-    bubble(text, "bot", st.lang === "ar");
-  }
-  function chips(list) {
-    quick.innerHTML = "";
-    list.forEach(([label, fn]) => {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = label;
-      b.addEventListener("click", fn);
-      quick.appendChild(b);
-    });
-  }
-  function enableInput(on) {
-    input.disabled = !on; sendBtn.disabled = !on;
-    input.placeholder = T[st.lang].ph;
-    if (on) input.focus({ preventScroll: true });
-  }
-
-  async function start() {
-    chat.innerHTML = ""; st.step = "lang"; enableInput(false);
-    await bot("Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.");
-    chips([["English", () => pickLang("en")], ["हिन्दी", () => pickLang("hi")], ["العربية", () => pickLang("ar")]]);
-  }
-  async function pickLang(l) {
-    st.lang = l; chips([]);
-    bubble({ en: "English", hi: "हिन्दी", ar: "العربية" }[l], "me", l === "ar");
-    await bot(T[l].method);
-    chips(Object.entries(T[l].methods).map(([k, label]) => [label, () => pickMethod(k, label)]));
-  }
-  async function pickMethod(k, label) {
-    st.method = k; chips([]);
-    bubble(label, "me", st.lang === "ar");
-    await askReading();
-  }
-  async function askReading() {
-    st.step = "reading";
-    await bot(T[st.lang].ask);
-    enableInput(true);
-    chips([["6.2", () => send("6.2")], ["٦٫٢", () => send("٦٫٢")], ["६.२", () => send("६.२")], ["2.1", () => send("2.1")], ["62", () => send("62")]]);
-  }
-  async function send(text) {
-    if (st.step !== "reading" || !text.trim()) return;
-    chips([]); input.value = ""; enableInput(false);
-    bubble(text, "me", st.lang === "ar");
-    const L = T[st.lang], n = parseReading(text);
-    if (n === null) { await bot(L.nonum); return askAgain(); }
-    if (n < 0.1 || n > 20) { await bot(fill(L.range, { n })); return askAgain(); }
-    st.pending = n; st.step = "confirm";
-    await bot(fill(L.confirm, { ec: n }));
-    chips([[L.yes, confirmYes], [L.no, confirmNo]]);
-  }
-  async function askAgain() {
-    st.step = "reading"; enableInput(true);
-    chips([["6.2", () => send("6.2")], ["2.1", () => send("2.1")], ["14", () => send("14")]]);
-  }
-  async function confirmNo() {
-    const L = T[st.lang]; chips([]); bubble(L.no, "me", st.lang === "ar");
-    await bot(L.again); askAgain();
-  }
-  async function confirmYes() {
-    const L = T[st.lang]; chips([]); bubble(L.yes, "me", st.lang === "ar");
-    st.step = "done";
-    const a = advise(st.pending, st.method, false);
-    await bot(fill(L[a.code], { ec: st.pending, pct: a.pct }));
-    await bot(L.next);
-    chips([[L.restart, start]]);
-  }
-  if (form) {
+    function bubble(text, who) {
+      const d = document.createElement("div");
+      d.className = "msg " + who;
+      d.dir = st.lang === "ar" ? "rtl" : "ltr";
+      d.textContent = text;
+      const t = document.createElement("span"); t.className = "t"; t.textContent = now() + (who === "me" ? " ✓✓" : "");
+      d.appendChild(t);
+      chat.appendChild(d);
+      chat.scrollTop = chat.scrollHeight;
+    }
+    async function bot(text) {
+      if (!reduceMotion) {
+        const ty = document.createElement("div");
+        ty.className = "typing"; ty.innerHTML = "<i></i><i></i><i></i>";
+        chat.appendChild(ty); chat.scrollTop = chat.scrollHeight;
+        await new Promise((r) => setTimeout(r, 650));
+        ty.remove();
+      }
+      bubble(text, "bot");
+    }
+    function chips(list) {
+      quick.innerHTML = "";
+      list.forEach(([label, fn]) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+        b.addEventListener("click", fn); quick.appendChild(b);
+      });
+    }
+    function enableInput(on) {
+      input.disabled = !on; sendBtn.disabled = !on;
+      input.placeholder = T[st.lang].ph;
+      if (on) input.focus({ preventScroll: true });
+    }
+    async function start() {
+      chat.innerHTML = ""; st.step = "lang"; enableInput(false);
+      await bot("Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.");
+      chips([["English", () => pickLang("en")], ["हिन्दी", () => pickLang("hi")], ["العربية", () => pickLang("ar")]]);
+    }
+    async function pickLang(l) {
+      st.lang = l; chips([]);
+      bubble({ en: "English", hi: "हिन्दी", ar: "العربية" }[l], "me");
+      await bot(T[l].method);
+      chips(Object.entries(T[l].methods).map(([k, label]) => [label, () => pickMethod(k, label)]));
+    }
+    async function pickMethod(k, label) {
+      st.method = k; chips([]); bubble(label, "me");
+      st.step = "reading";
+      await bot(T[st.lang].ask);
+      enableInput(true);
+      chips([["6.2", () => send("6.2")], ["٦٫٢", () => send("٦٫٢")], ["६.२", () => send("६.२")], ["2.1", () => send("2.1")], ["62", () => send("62")]]);
+    }
+    async function send(text) {
+      if (st.step !== "reading" || !text.trim()) return;
+      chips([]); input.value = ""; enableInput(false);
+      bubble(text, "me");
+      const L = T[st.lang], n = parseReading(text);
+      if (n === null) { await bot(L.nonum); return askAgain(); }
+      if (n < 0.1 || n > 20) { await bot(fill(L.range, { n })); return askAgain(); }
+      st.pending = n; st.step = "confirm";
+      await bot(fill(L.confirm, { ec: n }));
+      chips([[L.yes, confirmYes], [L.no, confirmNo]]);
+    }
+    function askAgain() {
+      st.step = "reading"; enableInput(true);
+      chips([["6.2", () => send("6.2")], ["2.1", () => send("2.1")], ["14", () => send("14")]]);
+    }
+    async function confirmNo() {
+      const L = T[st.lang]; chips([]); bubble(L.no, "me");
+      await bot(L.again); askAgain();
+    }
+    async function confirmYes() {
+      const L = T[st.lang]; chips([]); bubble(L.yes, "me");
+      st.step = "done";
+      const a = advise(st.pending, st.method, false);
+      await bot(fill(L[a.code], { ec: st.pending, pct: a.pct }));
+      await bot(L.next);
+      chips([[L.restart, start]]);
+    }
     form.addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
-    // Start the demo when it scrolls into view, so the typing animation is seen.
-    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); start(); } }, { threshold: 0.3 });
-    io.observe(chat);
-  }
+    onView(chat, start, 0.3);
+  })();
 
   /* ------------------------------------------------------------------
      Hero parallax, reveal on scroll, active nav
@@ -328,15 +387,17 @@
       });
     }, { passive: true });
 
-    const rev = $$(".section h2, .section .card, .cycle, .loop, .loop-panel, .sat, .phone, .ladder li, .not-box");
-    rev.forEach((el) => el.classList.add("reveal"));
+    const rev = $$(".section h2, .section .card, .fact, .loop, .loop-panel, .sat, .phone, .ladder li, .not-box, .bands, .funnel");
+    rev.forEach((el, k) => { el.classList.add("reveal"); el.style.transitionDelay = (k % 3) * 70 + "ms"; });
     const ro = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); ro.unobserve(e.target); } }), { threshold: 0.12 });
     rev.forEach((el) => ro.observe(el));
   }
 
-  const navLinks = $$(".topbar nav a");
+  const navLinks = $$(".topbar nav.sections a");
   const so = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+    if (!e.isIntersecting) return;
+    const id = { advice: "use", behind: "data" }[e.target.id] || e.target.id;
+    navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
   }), { rootMargin: "-45% 0px -50% 0px" });
   $$("main section[id]").forEach((s) => so.observe(s));
 })();
