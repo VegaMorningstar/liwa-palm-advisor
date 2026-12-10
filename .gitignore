@@ -19,3 +19,18 @@ __pycache__/
 # OS / editor
 .DS_Store
 .vscode/
+
+# Private strategy notes (public repo: never commit)
+UPGRADE_PLAN.md
+MASTER_PROMPT.md
+docs/COMPETITORS.md
+docs/private/
+strategy/
+*.private.md
+
+# Project-local Claude skills and settings
+.claude/
+docs/PLAN_V3.md
+docs/COVERAGE.md
+STATUS.md
+DECISIONS.md

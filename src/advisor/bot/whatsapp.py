@@ -1,0 +1,85 @@
+"""WhatsApp Cloud API: parse incoming webhooks, send replies, check signatures.
+
+Checked against Meta's docs on 2026-12-11 (developers.facebook.com/docs/whatsapp/cloud-api):
+  send:      POST https://graph.facebook.com/{version}/{phone_number_id}/messages
+  version:   v27.0 was the latest Graph API version (changelog); set GRAPH_VERSION to override.
+  buttons:   max 3, title <= 20 chars, body <= 1024
+  list:      max 10 rows in total, row title <= 24, button label <= 20, section title <= 24
+  signature: X-Hub-Signature-256 = "sha256=" + HMAC-SHA256(app secret, raw body)
+  window:    free-form replies only within 24 h of the user's last message; templates outside it.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import os
+
+import httpx
+
+from advisor.bot.flows import Inbound
+
+
+def graph_url(path: str) -> str:
+    return f"https://graph.facebook.com/{os.environ.get('GRAPH_VERSION', 'v27.0')}/{path}"
+
+
+def valid_signature(raw: bytes, header: str | None, app_secret: str) -> bool:
+    if not header or not header.startswith("sha256="):
+        return False
+    expected = hmac.new(app_secret.encode(), raw, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, header.removeprefix("sha256="))
+
+
+def parse_webhook(payload: dict) -> list[tuple[str, Inbound]]:
+    """Return (sender, Inbound) for every user message in a webhook POST."""
+    out = []
+    for entry in payload.get("entry", []):
+        for change in entry.get("changes", []):
+            for m in change.get("value", {}).get("messages", []) or []:
+                sender = m.get("from") or m.get("from_user_id") or m.get("user_id")
+                if not sender:
+                    continue
+                t = m.get("type")
+                if t == "text":
+                    out.append((sender, Inbound("text", m["text"]["body"])))
+                elif t == "interactive":
+                    i = m["interactive"]
+                    r = i.get("button_reply") or i.get("list_reply") or {}
+                    out.append((sender, Inbound("button", r.get("title", ""), r.get("id", ""))))
+                elif t == "button":   # quick-reply button on a template
+                    out.append((sender, Inbound("button", m["button"].get("text", ""), m["button"].get("payload", ""))))
+                elif t == "image":
+                    out.append((sender, Inbound("photo", m["image"].get("caption", ""), m["image"]["id"])))
+                elif t == "audio":
+                    out.append((sender, Inbound("voice", "", m["audio"]["id"])))
+    return out
+
+
+def _cut(s: str, n: int) -> str:
+    return s if len(s) <= n else s[: n - 1] + "…"
+
+
+def to_payload(to: str, msg: dict) -> dict:
+    base = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": to}
+    if msg["type"] == "text":
+        return {**base, "type": "text", "text": {"body": _cut(msg["body"], 4096)}}
+    if msg["type"] == "buttons":
+        return {**base, "type": "interactive", "interactive": {
+            "type": "button", "body": {"text": _cut(msg["body"], 1024)},
+            "action": {"buttons": [{"type": "reply", "reply": {"id": i, "title": _cut(t, 20)}}
+                                   for i, t in msg["buttons"][:3]]}}}
+    if msg["type"] == "list":
+        return {**base, "type": "interactive", "interactive": {
+            "type": "list", "body": {"text": _cut(msg["body"], 4096)},
+            "action": {"button": _cut(msg["button"], 20), "sections": [
+                {"title": _cut(msg.get("section", "·"), 24),
+                 "rows": [{"id": i, "title": _cut(t, 24)} for i, t in msg["rows"][:10]]}]}}}
+    raise ValueError(msg["type"])
+
+
+def send(to: str, msg: dict) -> httpx.Response:
+    r = httpx.post(graph_url(f"{os.environ['WA_PHONE_NUMBER_ID']}/messages"),
+                   headers={"Authorization": f"Bearer {os.environ['WA_TOKEN']}"},
+                   json=to_payload(to, msg), timeout=20)
+    r.raise_for_status()
+    return r

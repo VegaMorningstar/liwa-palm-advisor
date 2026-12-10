@@ -686,3 +686,85 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 .inv p { margin: 0; }
 .inv-contact { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 22px; padding: 18px 20px; border-radius: var(--radius); background: var(--sand-100); border: 1px dashed var(--dune); }
 .inv-contact p { margin: 0; flex: 1 1 20em; }
+
+/* ---------- utilities ---------- */
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.btn-small { padding: 8px 16px; font-size: .88rem; min-height: 44px; }
+
+/* ---------- root-zone explorer (3D) ----------
+   Fits on one screen: from 900px the picture is on the left and the controls on the right.
+   Picture: live 3D (three.js) when the device can afford it, otherwise a still image.
+   The numbers and the table below always work, with or without 3D. */
+.rz { margin: 24px 0 0; padding: 20px; display: grid; gap: 14px; }
+.rz-head h3 { margin: 0; }
+.rz-canvas { position: relative; border-radius: 14px; overflow: hidden; background: #f2d9b3; aspect-ratio: 4 / 3;
+  min-block-size: 170px; inline-size: 100%; }
+.rz-mode { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; z-index: 2; min-block-size: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255,253,249,.92); color: var(--ink); font: 700 .85rem var(--sans); cursor: pointer; box-shadow: var(--shadow); }
+.rz-mode[hidden] { display: none; }
+.rz-canvas:focus-visible { outline: 3px solid var(--oasis); outline-offset: 3px; }
+.rz-canvas canvas { display: block; inline-size: 100% !important; block-size: 100% !important; touch-action: pan-y; }
+.rz-still { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.rz.rz-ready .rz-still { display: none; }
+.rz:not(.rz-3d) .rz-3d-only { display: none; }
+.rz-nogl { display: none; font-size: .85rem; color: var(--ink-soft); margin: 0; }
+.rz.rz-img .rz-nogl { display: block; }
+.rz-cam { position: absolute; inset-block-end: 8px; inset-inline: 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; pointer-events: none; }
+.rz-cam[hidden] { display: none; }
+.rz-cam button { pointer-events: auto; min-inline-size: 44px; min-block-size: 44px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: rgba(36,23,15,.82); color: #fff; font: 700 .9rem var(--sans); cursor: pointer; }
+.rz-cam button:hover { background: rgba(36,23,15,.95); }
+.rz-cam button { display: inline-grid; place-items: center; }
+.rz-cam button[aria-pressed="true"] { background: var(--palm); }
+#rz-pause .i-play, #rz-pause[aria-pressed="true"] .i-pause { display: none; }
+#rz-pause[aria-pressed="true"] .i-play { display: block; }
+.rz-side { display: grid; gap: 12px; align-content: start; }
+.rz-ctl { display: grid; gap: 4px; }
+.rz-ctl > label, .rz-ctl > .lbl { font-weight: 700; font-size: .92rem; }
+.rz-step { display: flex; align-items: center; gap: 10px; }
+.rz-step button { min-inline-size: 44px; min-block-size: 44px; border-radius: 50%; border: 2px solid var(--dune-deep); background: #fff; color: var(--ink); font: 700 1.2rem var(--sans); cursor: pointer; }
+.rz-step button:disabled { opacity: .45; cursor: not-allowed; }
+.rz-step output { min-inline-size: 4em; text-align: center; font: 700 1.25rem var(--sans); }
+.rz-out { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rz-out > div { background: var(--sand-100); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; }
+.rz-out span { font-size: .82rem; color: var(--ink-soft); font-weight: 600; }
+.rz-out b { font: 700 1.6rem/1.1 var(--serif); }
+.rz-out small { font-size: .78rem; color: var(--ink-soft); }
+.rz[data-band="good"] #rz-yield { color: var(--b0); }
+.rz[data-band="mid"] #rz-yield { color: #8A5A0E; }
+.rz[data-band="bad"] #rz-yield { color: var(--b4); }
+.rz-bar { display: block; block-size: 8px; background: #fff; border-radius: 4px; overflow: hidden; margin-block-start: 4px; }
+.rz-bar > i { display: block; block-size: 100%; inline-size: 0; background: var(--dune-deep); border-radius: 4px; transition: inline-size .25s; }
+.rz[data-band="good"] #rz-yield-bar { background: var(--b0); }
+.rz[data-band="mid"] #rz-yield-bar { background: var(--b2); }
+.rz[data-band="bad"] #rz-yield-bar { background: var(--b4); }
+.rz-table { inline-size: 100%; border-collapse: collapse; font-size: .9rem; margin-block: 6px 10px; }
+.rz-table caption { text-align: start; font-weight: 700; margin-block-end: 4px; }
+.rz-table th, .rz-table td { text-align: start; padding: 6px 8px; border-block-end: 1px solid var(--sand-200); vertical-align: middle; }
+.rz-table th[scope="row"] { font-weight: 600; }
+.rz-table td .rz-bar { display: inline-block; inline-size: 50%; vertical-align: middle; margin-inline-start: 8px; margin-block-start: 0; background: var(--sand-100); }
+.rz .illus { margin: 0; }
+@media (min-width: 900px) {
+  .rz { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); grid-template-rows: auto 1fr auto; column-gap: 28px; }
+  .rz-head { grid-column: 2; grid-row: 1; }
+  .rz-canvas { grid-column: 1; grid-row: 1 / -1; align-self: center; max-block-size: calc(100svh - var(--hdr, 64px) - 70px); }
+  .rz-side { grid-column: 2; grid-row: 2; }
+  .rz > .illus { grid-column: 2; grid-row: 3; }
+}
+@media (max-width: 899px) {
+  .rz-ctl { grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; }
+  .rz-ctl input[type="range"] { display: none; }   /* the − and + buttons do the same on small screens */
+}
+@media (max-width: 640px) {
+  .rz { padding: 12px; gap: 8px; margin-inline: -6px; }
+  .rz-side { gap: 8px; }
+  .rz-ctl > label, .rz-ctl > .lbl { font-size: .86rem; line-height: 1.35; }
+  .rz-out > div { padding: 6px 10px; }
+  .rz-out small { display: none; }
+  .rz-cam .rz-view { display: none; }
+  .rz-head .help { display: none; }
+  .rz-out b { font-size: 1.3rem; }
+  .rz-cam { gap: 4px; inset-block-end: 4px; inset-inline: 4px; flex-wrap: nowrap; }
+  .rz-cam button { padding: 0; }
+  .rz-mode { font-size: .78rem; padding: 0 10px; inset-block-start: 4px; inset-inline-end: 4px; }
+}
+@media print { .rz-cam, #rz-mode { display: none !important; } }

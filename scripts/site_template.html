@@ -448,7 +448,79 @@
 
 <div class="sadu" role="presentation"></div>
 
-<!-- ============ 5 USE ============ -->
+<!-- ============ 5 ROOT ZONE (3D) ============ -->
+<section class="section alt" id="rootzone">
+  <div class="wrap">
+    <p class="kicker">{{rz.kicker}}</p>
+    <h2>{{rz.title}}</h2>
+    <p class="sub">{{rz.sub}}</p>
+    <figure class="rz card" id="rz">
+      <div class="rz-head">
+        <h3>{{rz.h3}}</h3>
+        <p class="help rz-3d-only">{{rz.help}}</p>
+      </div>
+      <div class="rz-canvas" tabindex="0" role="img" aria-label="{{rz.alt}}">
+        <button type="button" class="rz-mode" id="rz-mode" hidden></button>
+        <img class="rz-still" src="{{base}}assets/rz/still.jpg" width="1200" height="800" alt="" loading="lazy" decoding="async">
+        <div class="rz-cam js-only" role="group" aria-label="{{rz.cam}}" hidden>
+          <button type="button" data-cam="rot:-1" aria-label="{{rz.left}}" title="{{rz.left}}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+          <button type="button" data-cam="rot:1" aria-label="{{rz.right}}" title="{{rz.right}}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
+          <button type="button" data-cam="zoom:0.85" aria-label="{{rz.zin}}" title="{{rz.zin}}">+</button>
+          <button type="button" data-cam="zoom:1.18" aria-label="{{rz.zout}}" title="{{rz.zout}}">−</button>
+          <button type="button" class="rz-view" data-cam="view:roots">{{rz.v_roots}}</button>
+          <button type="button" class="rz-view" data-cam="view:below">{{rz.v_below}}</button>
+          <button type="button" data-cam="reset" aria-label="{{rz.reset}}" title="{{rz.reset}}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+          <button type="button" id="rz-pause" aria-pressed="false" aria-label="{{js.rz.pause}}" title="{{js.rz.pause}}"><svg class="i-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg></button>
+        </div>
+      </div>
+      <div class="rz-side">
+        <div class="rz-ctl">
+          <label for="rz-ec">{{rz.ec_label}}</label>
+          <div class="rz-step">
+            <button type="button" class="js-only" data-ec="-1" aria-label="{{rz.less}}">−</button>
+            <output id="rz-ec-out" for="rz-ec" dir="ltr">6.2</output>
+            <button type="button" class="js-only" data-ec="1" aria-label="{{rz.more}}">+</button>
+          </div>
+          <input type="range" id="rz-ec" min="0.5" max="15" step="0.1" value="6.2" class="js-only">
+        </div>
+        <div class="rz-ctl">
+          <span class="lbl" id="rz-w-lbl">{{rz.w_label}}</span>
+          <div class="rz-step" role="group" aria-labelledby="rz-w-lbl">
+            <button type="button" class="js-only" data-w="-1" aria-label="{{rz.less}}">−</button>
+            <output id="rz-w-out" aria-live="off" dir="ltr">+11%</output>
+            <button type="button" class="js-only" data-w="1" aria-label="{{rz.more}}">+</button>
+          </div>
+        </div>
+        <div class="rz-out">
+          <div><span>{{rz.soil}}</span><b id="rz-soil" dir="ltr">13.0</b><small>{{rz.soil_unit}}</small></div>
+          <div><span>{{rz.harvest_label}}</span><b id="rz-yield">71%</b><i class="rz-bar"><i id="rz-yield-bar"></i></i></div>
+        </div>
+        <p class="sr-only" id="rz-live" aria-live="polite"></p>
+        <details class="xp">
+          <summary>{{ui.details}}</summary>
+          <table class="rz-table">
+            <caption>{{rz.table_cap}}</caption>
+            <thead><tr><th scope="col">{{rz.th_layer}}</th><th scope="col">{{rz.th_salt}}</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">{{rz.layer1}}</th><td><span id="rz-l0" dir="ltr"></span><i class="rz-bar"><i id="rz-b0"></i></i></td></tr>
+              <tr><th scope="row">{{rz.layer2}}</th><td><span id="rz-l1" dir="ltr"></span><i class="rz-bar"><i id="rz-b1"></i></i></td></tr>
+              <tr><th scope="row">{{rz.layer3}}</th><td><span id="rz-l2" dir="ltr"></span><i class="rz-bar"><i id="rz-b2"></i></i></td></tr>
+              <tr><th scope="row">{{rz.layer4}}</th><td><span id="rz-l3" dir="ltr"></span><i class="rz-bar"><i id="rz-b3"></i></i></td></tr>
+              <tr><th scope="row">{{rz.drain}}</th><td><span id="rz-drain" dir="ltr"></span></td></tr>
+            </tbody>
+          </table>
+          <p>{{rz.method}}</p>
+          <p>{{rz.limits}}</p>
+          <p><a href="https://www.fao.org/4/t0234e/T0234E02.htm" rel="noopener">{{rz.src}}</a></p>
+        </details>
+        <p class="rz-nogl">{{rz.nogl}}</p>
+      </div>
+      <figcaption class="illus">{{rz.illus}}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 6 USE ============ -->
 <section class="section alt" id="use">
   <div class="wrap">
     <p class="kicker">{{use.kicker}}</p>
@@ -734,5 +806,6 @@
 
 <script id="strings" type="application/json">{{strings_json}}</script>
 <script src="{{base}}assets/app.js?v={{v}}"></script>
+<script type="module" src="{{base}}assets/rz/ui.js?v={{v}}"></script>
 </body>
 </html>

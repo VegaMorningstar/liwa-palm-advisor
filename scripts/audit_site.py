@@ -3,8 +3,8 @@
 Runs the built site (site/) in Chrome through Playwright for 4 languages x 6 viewports
 and fails (exit code 1) when any of these is true:
 
-  * the problem animation card (#anim, title through controls) or the WhatsApp demo
-    (#wa-demo) is taller than the screen area below the sticky header;
+  * the problem animation card (#anim, title through controls), the root-zone explorer (#rz)
+    or the WhatsApp demo (#wa-demo) is taller than the screen area below the sticky header;
   * the page scrolls sideways;
   * the browser logs a console error or a page error, or a same-site file fails to load;
   * an in-page link (#...) points at an id that does not exist;
@@ -59,6 +59,13 @@ JS_FIT = """() => {
   const animH = Math.max(ctrl.bottom, ...[...anim.children].filter(c => !c.matches('figcaption'))
                  .map(c => c.getBoundingClientRect().bottom)) - head.top + 2 * pad;
   if (animH > room + 1) out.push(`#anim title-to-controls is ${Math.round(animH)}px, room below header ${Math.round(room)}px`);
+  const rz = document.querySelector('#rz');
+  if (rz) {
+    const rp = parseFloat(getComputedStyle(rz).paddingTop) + parseFloat(getComputedStyle(rz).paddingBottom);
+    const rzH = Math.max(rz.querySelector('.rz-side').getBoundingClientRect().bottom, rz.querySelector('.rz-canvas').getBoundingClientRect().bottom)
+                - rz.querySelector('.rz-head').getBoundingClientRect().top + rp;
+    if (rzH > room + 1) out.push(`#rz title-to-details is ${Math.round(rzH)}px, room below header ${Math.round(room)}px`);
+  }
   const wa = document.querySelector('#wa-demo').getBoundingClientRect();
   if (wa.height > room + 1) out.push(`#wa-demo is ${Math.round(wa.height)}px, room below header ${Math.round(room)}px`);
   return { out, animH: Math.round(animH), waH: Math.round(wa.height), room: Math.round(room) };
@@ -285,9 +292,9 @@ def check_page(browser, base: str, lang: str, vp: str, shots: bool, externals: s
 
     if shots:
         SHOTS.mkdir(parents=True, exist_ok=True)
-        for name, sel in [("hero", "body"), ("anim", "#anim"), ("wa-demo", "#wa-demo"), ("try", "#try")]:
+        for name, sel in [("hero", "body"), ("anim", "#anim"), ("wa-demo", "#wa-demo"), ("try", "#try"), ("rootzone", "#rz")]:
             scroll_to(page, sel)
-            page.wait_for_timeout(700 if name != "anim" else 2500)
+            page.wait_for_timeout({"anim": 2500, "rootzone": 4000}.get(name, 700))
             page.screenshot(path=str(SHOTS / f"{lang}-{vp}-{name}.jpg"), type="jpeg", quality=72)
 
     print(f"  {lang:2} {vp:9}  anim {fit['animH']:4}px  wa-demo {fit['waH']:4}px  room {fit['room']:4}px  "
@@ -333,7 +340,8 @@ def main() -> int:
     report: dict[str, list[str]] = {}
     externals: set[str] = set()
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="chrome")
+        # SwiftShader gives headless Chrome WebGL, so the 3D path is tested too.
+        browser = p.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"])
         print(f"Checking {base}")
         for lang in args.langs:
             for vp in args.viewports:

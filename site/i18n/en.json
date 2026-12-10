@@ -29,7 +29,8 @@
     "status": "Build status",
     "involved": "Get involved",
     "project": "Project",
-    "community": "Long term"
+    "community": "Long term",
+    "rootzone": "Under the ground"
   },
   "hero": {
     "eyebrow": "Al Dhafra · Liwa Oasis",
@@ -146,7 +147,7 @@
     "note": "Demo only. Nothing is sent anywhere. It uses the salt reading only; the real advisor also uses weather and satellite data."
   },
   "use": {
-    "kicker": "5 · How to use it",
+    "kicker": "6 · How to use it",
     "title": "About five minutes a week.",
     "workers": "For farm workers",
     "w1": "<b>Join once.</b> Message the advisor on WhatsApp, choose your language, agree to the terms, and send the join code I give you.",
@@ -165,7 +166,7 @@
     "o_img": "Example of the owner's summary picture: water salt readings over time, and the health of each part of the farm."
   },
   "advice": {
-    "kicker": "6 · The advice",
+    "kicker": "7 · The advice",
     "title": "The messages you might get",
     "sub": "You get only one message a week: the first one on this list that applies to your farm.",
     "m1_t": "Time to test",
@@ -198,7 +199,7 @@
     "m5b_p": "Water salt is 2.7 or higher, but water stays on the surface after irrigation. Extra water would not wash the salt away. “Check the drainage first.”"
   },
   "behind": {
-    "kicker": "7 · Behind the advice",
+    "kicker": "8 · Behind the advice",
     "bands_t": "Water salt bands",
     "bands_sub": "From FAO Paper 29, for date palms. The numbers are the meter's salt number (mS/cm, the same as dS/m).",
     "th1": "Meter reading",
@@ -221,7 +222,7 @@
     "sat_details": "An area is flagged when its score is −1.5 or lower two readings in a row, and cleared after two readings above −1.0. The score compares the area with the same season in past years."
   },
   "data": {
-    "kicker": "9 · Data and privacy",
+    "kicker": "10 · Data and privacy",
     "title": "Open methods. No personal data.",
     "privacy_t": "Privacy",
     "p1": "I collect water readings, the farm's area on a map, and your language.",
@@ -303,6 +304,15 @@
       "play": "Play",
       "pause": "Pause",
       "replay": "Replay"
+    },
+    "rz": {
+      "water": "+{pct}%",
+      "harvest": "{pct}% of a full harvest",
+      "pause": "Pause",
+      "play": "Play",
+      "to_image": "Use a still picture",
+      "to_3d": "Show in 3D",
+      "summary": "Water salt {ecw}, {pct}% extra water: average soil salt around the roots {ece}, expected harvest {y}% of full."
     }
   },
   "chat": {
@@ -414,7 +424,7 @@
     "day3": "Any time"
   },
   "awareness": {
-    "kicker": "10 · Awareness campaign",
+    "kicker": "11 · Awareness campaign",
     "title": "Salt you cannot see is still a problem.",
     "sub": "Alongside the advisor, I am preparing a simple campaign in Arabic, Hindi, Urdu and English, so that owners, workers and the wider community see irrigation salinity as a real problem, and each person knows what they can do.",
     "do": "What you can do",
@@ -432,7 +442,7 @@
     "status_note": "Planned: the materials are being prepared and will be checked by native speakers."
   },
   "community": {
-    "kicker": "11 · Long term",
+    "kicker": "12 · Long term",
     "title": "Community science: a shared record of water salt.",
     "p1": "Later, with meters on more farms, confirmed readings could build an open, anonymised record of irrigation water salinity across Liwa, shown by area, never by farm or person.",
     "p2": "It would complement monitoring by the Environment Agency – Abu Dhabi, not replace it.",
@@ -446,7 +456,7 @@
     "note": "Not built yet. This is the long-term plan."
   },
   "status": {
-    "kicker": "12 · Build status",
+    "kicker": "13 · Build status",
     "title": "Where the project stands",
     "updated": "Last updated: {date}.",
     "works_t": "Works now",
@@ -468,7 +478,7 @@
     "repo": "See the code and progress on GitHub"
   },
   "involved": {
-    "kicker": "8 · Get involved",
+    "kicker": "9 · Get involved",
     "title": "Get involved",
     "sub": "The pilot needs farms, and the work needs partners.",
     "farms_t": "Farms in Liwa",
@@ -477,5 +487,42 @@
     "partners_p": "Organisations in Al Dhafra, extension services and researchers can partner with me on the pilot.",
     "contact": "A contact address is coming soon. For now, follow the project on GitHub.",
     "github": "Follow on GitHub"
+  },
+  "rz": {
+    "kicker": "5 · Under the ground",
+    "title": "See what the salt does under a palm.",
+    "sub": "A 3D cut through the soil under a palm. Change the salt in the water and how much extra water you give, and watch where the salt ends up.",
+    "h3": "Root-zone explorer",
+    "help": "Drag or use the buttons to turn the view.",
+    "ec_label": "Salt in the water (the meter's number)",
+    "w_label": "Extra water, on top of what the palm uses",
+    "less": "Less",
+    "more": "More",
+    "soil": "Average salt around the roots",
+    "soil_unit": "soil salt number",
+    "harvest_label": "Expected harvest",
+    "cam": "Move the view",
+    "left": "Turn left",
+    "right": "Turn right",
+    "zin": "Closer",
+    "zout": "Further",
+    "reset": "Reset view",
+    "v_palm": "Palm",
+    "v_roots": "Roots",
+    "v_below": "Below the roots",
+    "th_layer": "Part of the root zone",
+    "th_salt": "Soil salt number",
+    "layer1": "1 · top quarter",
+    "layer2": "2",
+    "layer3": "3",
+    "layer4": "4 · bottom quarter",
+    "drain": "Water draining below the roots",
+    "table_cap": "Salt in each quarter of the root zone, from top to bottom.",
+    "method": "How this is worked out: FAO Irrigation and Drainage Paper 29, Table 3 gives the long-term average soil salt from the water's salt and the share of water that drains below the roots. The salt in each quarter follows FAO-29's own worked method (roots take up 40%, 30%, 20% and 10% of the water from top to bottom). Expected harvest uses FAO-29 Table 4 for date palm.",
+    "limits": "Limits: this is FAO's model for surface (basin or flood) irrigation after several years. With drip, salt gathers at the edges of the wet area instead. Real soils differ, so a soil test on your farm is the real answer.",
+    "illus": "Model to explain the idea, not measured data.",
+    "alt": "Cut through the soil under a date palm. Water drops sink through four layers of the root zone; the roots take up most of the water near the top and leave salt behind, which builds up deeper down. Only a small share of the water drains below the roots and carries salt away.",
+    "nogl": "Showing a still picture. The numbers below still change.",
+    "src": "Source: FAO Irrigation and Drainage Paper 29, Tables 3 and 4"
   }
 }

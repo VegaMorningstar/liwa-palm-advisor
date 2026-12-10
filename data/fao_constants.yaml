@@ -59,3 +59,35 @@ design_parameters:
     z_clear: -1.0
     consecutive_obs: 2
     mad_scale: 1.4826              # MAD -> sigma for normal data
+
+field_tests:
+  # Distribution uniformity of the low quarter (DU_lq):
+  #   DU_lq = mean of the lowest 25% of emitter flows / mean of all flows.
+  # Standard field-evaluation definition (Merriam & Keller 1978, Farm Irrigation
+  # System Evaluation). Rating bands below are DESIGN PARAMETERS until checked
+  # against the primary source (see STATUS.md).
+  uniformity_good: 0.85
+  uniformity_poor: 0.70
+  min_emitters: 4                  # need at least 4 timed emitters for a quarter
+  bucket_litres_default: 10        # flow test volume, spec (master prompt 4.2)
+
+concentration_factors:
+  # FAO Irrigation and Drainage Paper 29 Rev.1, Table 3 (checked at the source 2026-12-11,
+  # https://www.fao.org/4/t0234e/T0234E02.htm). Long-term average root-zone salinity:
+  #   ECe = ECw * X   (equation 8)
+  # Assumes the 40-30-20-10 water-uptake pattern of normal (surface) irrigation.
+  # FAO-29 gives no equivalent for drip; with drip, salt collects at the edges of the
+  # wetted area (FAO-29 section 2.4.5).
+  uptake_pattern: [0.4, 0.3, 0.2, 0.1]
+  table:
+    - { lf: 0.05, applied_pct_of_et: 105.3, x: 3.2 }
+    - { lf: 0.10, applied_pct_of_et: 111.1, x: 2.1 }
+    - { lf: 0.15, applied_pct_of_et: 117.6, x: 1.6 }
+    - { lf: 0.20, applied_pct_of_et: 125.0, x: 1.3 }
+    - { lf: 0.25, applied_pct_of_et: 133.3, x: 1.2 }
+    - { lf: 0.30, applied_pct_of_et: 142.9, x: 1.0 }
+    - { lf: 0.40, applied_pct_of_et: 166.7, x: 0.9 }
+    - { lf: 0.50, applied_pct_of_et: 200.0, x: 0.8 }
+    - { lf: 0.60, applied_pct_of_et: 250.0, x: 0.7 }
+    - { lf: 0.70, applied_pct_of_et: 333.3, x: 0.6 }
+    - { lf: 0.80, applied_pct_of_et: 500.0, x: 0.6 }
