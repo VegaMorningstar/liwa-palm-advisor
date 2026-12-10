@@ -46,6 +46,8 @@ python3 -m http.server -d site 8765  # preview at http://127.0.0.1:8765
 
 The Pages workflow also runs the build on every push.
 
+The site is a PWA: it can be installed to a phone's home screen and works offline after the first visit. The build also writes the three manifests (`site/manifest-*.webmanifest`) and the service worker (`site/sw.js`).
+
 ## Privacy
 
 There is no personal data in this repo. Farms use anonymised IDs (`farm_01`, `block_01a`). Real farm polygons live in `data/farms.geojson`, which is git-ignored. Phone numbers are stored only as salted hashes.

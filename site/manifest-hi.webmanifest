@@ -1,0 +1,33 @@
+{
+  "id": "./?lang=hi",
+  "name": "लिवा खजूर पानी सलाहकार",
+  "short_name": "खजूर पानी",
+  "description": "लिवा, अल धफ़रा के खजूर के खेतों के लिए हर हफ़्ते का WhatsApp सहायक। पानी जाँचें, एक नंबर भेजें, एक साफ़ सलाह पाएँ।",
+  "lang": "hi",
+  "dir": "ltr",
+  "start_url": "./hi/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FCF7EE",
+  "theme_color": "#B9773F",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

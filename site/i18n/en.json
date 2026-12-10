@@ -9,7 +9,8 @@
     "brand_b": "Water Advisor",
     "brand_aria": "Liwa Palm Water Advisor, back to top",
     "nav_aria": "Sections",
-    "lang_aria": "Language"
+    "lang_aria": "Language",
+    "menu": "Menu"
   },
   "nav": {
     "problem": "The problem",
@@ -276,5 +277,12 @@
     "roots": "Root zone",
     "well": "Well",
     "aria": "Animation: a well irrigates a date palm, salt builds up around its roots, and the palm weakens. With the advisor, longer irrigation washes the salt below the roots and the palm stays healthy."
+  },
+  "pwa": {
+    "name": "Liwa Palm Water Advisor",
+    "short": "Palm Water",
+    "install": "Install app",
+    "ios": "To install: tap the Share button, then “Add to Home Screen”.",
+    "offline": "Works offline after your first visit."
   }
 }

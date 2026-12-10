@@ -1,0 +1,33 @@
+{
+  "id": "./?lang=en",
+  "name": "Liwa Palm Water Advisor",
+  "short_name": "Palm Water",
+  "description": "A weekly WhatsApp helper for date palm farms in Liwa, Al Dhafra. Test the water, send one number, get one clear action.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FCF7EE",
+  "theme_color": "#B9773F",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

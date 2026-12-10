@@ -4,6 +4,7 @@
    They are a browser preview only; the real engine lives in src/advisor/engine/. */
 (() => {
   "use strict";
+  const SCRIPT_URL = document.currentScript && document.currentScript.src;
   const S = JSON.parse(document.getElementById("strings").textContent);
   const J = S.js;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -294,7 +295,6 @@
     function bubble(text, who) {
       const d = document.createElement("div");
       d.className = "msg " + who;
-      d.dir = st.lang === "ar" ? "rtl" : "ltr";
       d.textContent = text;
       const t = document.createElement("span"); t.className = "t"; t.textContent = now() + (who === "me" ? " ✓✓" : "");
       d.appendChild(t);
@@ -392,6 +392,42 @@
     const ro = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); ro.unobserve(e.target); } }), { threshold: 0.12 });
     rev.forEach((el) => ro.observe(el));
   }
+
+  /* ------------------------------------------------------------------
+     Phone menu
+     ------------------------------------------------------------------ */
+  (function menu() {
+    const btn = $("#menu-btn"), nav = $("#sections");
+    if (!btn) return;
+    const set = (open) => { btn.setAttribute("aria-expanded", open); nav.classList.toggle("open", open); };
+    btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+    nav.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".topbar")) set(false); });
+  })();
+
+  /* ------------------------------------------------------------------
+     PWA: offline copy and install button
+     ------------------------------------------------------------------ */
+  (function pwa() {
+    if ("serviceWorker" in navigator && SCRIPT_URL && location.protocol !== "file:") {
+      window.addEventListener("load", () => navigator.serviceWorker.register(new URL("../sw.js", SCRIPT_URL)).catch(() => {}));
+    }
+    const btn = $("#install-btn"), hint = $("#ios-hint");
+    if (!btn) return;
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (standalone) return;
+    let deferred = null;
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; btn.hidden = false; });
+    window.addEventListener("appinstalled", () => { btn.hidden = true; hint.hidden = true; });
+    // iPhone and iPad Safari have no install prompt: show the Share → Add to Home Screen hint instead.
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios) btn.hidden = false;
+    btn.addEventListener("click", async () => {
+      if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; btn.hidden = true; }
+      else hint.hidden = !hint.hidden;
+    });
+  })();
 
   const navLinks = $$(".topbar nav.sections a");
   const so = new IntersectionObserver((es) => es.forEach((e) => {

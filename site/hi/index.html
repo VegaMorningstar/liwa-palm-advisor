@@ -3,7 +3,7 @@
 <html lang="hi" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>लिवा खजूर पानी सलाहकार</title>
   <meta name="description" content="लिवा, अल धफ़रा के खजूर के खेतों के लिए हर हफ़्ते का WhatsApp सहायक। पानी जाँचें, एक नंबर भेजें, एक साफ़ सलाह पाएँ।">
   <meta name="theme-color" content="#B9773F">
@@ -11,6 +11,12 @@
   <link rel="alternate" hreflang="hi" href="https://vegamorningstar.github.io/liwa-palm-advisor/hi/">
   <link rel="alternate" hreflang="ar" href="https://vegamorningstar.github.io/liwa-palm-advisor/ar/">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest-hi.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="खजूर पानी">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -48,7 +54,10 @@
     <svg class="brand-palm" aria-hidden="true"><use href="#palm"/></svg>
     <span>लिवा खजूर <b>पानी सलाहकार</b></span>
   </a>
-  <nav class="sections" aria-label="भाग">
+  <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="sections" aria-label="मेन्यू">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav class="sections" id="sections" aria-label="भाग">
     <a href="#problem">समस्या</a>
     <a href="#how">यह कैसे काम करता है</a>
     <a href="#try">आज़माएँ</a>
@@ -105,7 +114,11 @@
     <div class="cta">
       <a class="btn btn-primary" href="#try">डेमो आज़माएँ</a>
       <a class="btn btn-ghost" href="#how">यह कैसे काम करता है</a>
+      <button type="button" class="btn btn-install" id="install-btn" hidden>
+        <svg aria-hidden="true"><use href="#i-phone"/></svg>ऐप इंस्टॉल करें
+      </button>
     </div>
+    <p class="ios-hint" id="ios-hint" hidden>इंस्टॉल करने के लिए: शेयर बटन दबाएँ, फिर “होम स्क्रीन में जोड़ें” (Add to Home Screen) चुनें।</p>
   </div>
 </section>
 
@@ -478,6 +491,7 @@
   <div class="wrap foot">
     <p><b>लिवा खजूर पानी सलाहकार</b>, Tatweer Edition 2, Track 1: पर्यावरण के लिए बनाया गया।</p>
     <p><a href="https://github.com/VegaMorningstar/liwa-palm-advisor">GitHub</a> पर ओपन सोर्स।</p>
+    <p>पहली बार खोलने के बाद यह बिना इंटरनेट के भी चलता है।</p>
     <p>यह हिन्दी अनुवाद अभी ड्राफ़्ट है; मूल भाषी इसकी जाँच कर रहे हैं।</p>
   </div>
 </footer>
