@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="खजूर पानी">
-  <link rel="stylesheet" href="../assets/style.css?v=d8622bd4ff">
+  <link rel="stylesheet" href="../assets/style.css?v=3af982391b">
 </head>
 <body>
 
@@ -60,6 +60,7 @@
   <nav class="sections" id="sections" aria-label="भाग">
     <a href="#problem">समस्या</a>
     <a href="#how">यह कैसे काम करता है</a>
+    <a href="#bot">WhatsApp बॉट</a>
     <a href="#try">आज़माएँ</a>
     <a href="#use">इस्तेमाल कैसे करें</a>
     <a href="#data">डेटा और गोपनीयता</a>
@@ -68,6 +69,8 @@
 </header>
 
 <main id="main">
+
+<p class="review-note" role="note"></p>
 
 <!-- ============ HERO ============ -->
 <section class="hero" id="top">
@@ -279,10 +282,54 @@
   </div>
 </section>
 
-<!-- ============ 3 TRY ============ -->
+<!-- ============ 3 BOT DEMO ============ -->
+<section class="section" id="bot">
+  <div class="wrap">
+    <p class="kicker">3 · WhatsApp बॉट</p>
+    <h2>बॉट को काम करते हुए देखें।</h2>
+    <p class="sub">एक मिनट से कम में WhatsApp पर पूरा एक हफ़्ता: जुड़ना, रीडिंग भेजना, सलाह पाना, फ़ॉलो-अप, और मालिक को क्या मिलता है।</p>
+
+    <div class="wa-demo" id="wa-demo">
+      <div class="wa-side">
+        <div class="wa-langs" role="group" aria-label="डेमो की भाषा">
+          <span class="lbl">डेमो की भाषा</span>
+          <button type="button" data-wl="en" lang="en">English</button>
+          <button type="button" data-wl="hi" lang="hi">हिन्दी</button>
+          <button type="button" data-wl="ar" lang="ar" dir="rtl">العربية</button>
+        </div>
+        <ol class="wa-chapters" aria-label="डेमो के हिस्से">
+          <li><button type="button" data-ch="0"><span class="n">1</span><span><b>एक बार जुड़ें</b><small>नमस्ते भेजें, भाषा चुनें, सहमति दें, और जॉइन कोड भेजें।</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="1"><span class="n">2</span><span><b>रीडिंग भेजें</b><small>मीटर पर दिखा नंबर लिखें। कोई भी अंक चलेंगे।</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="2"><span class="n">3</span><span><b>पक्का करें, एक सलाह पाएँ</b><small>बॉट नंबर दोहराता है। “हाँ” के बाद वह एक साफ़ सलाह भेजता है।</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="3"><span class="n">4</span><span><b>फ़ॉलो-अप</b><small>दो दिन बाद वह पूछता है कि क्या सलाह आज़माई गई।</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="4"><span class="n">5</span><span><b>मालिक का सारांश</b><small>हर 2–3 हफ़्ते में मालिक को खेत की एक तस्वीर मिलती है।</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="5"><span class="n">6</span><span><b>कभी भी बंद करें</b><small>“रोकें” या STOP भेजें, और नंबर मिटा दिया जाता है।</small></span><i class="bar"></i></button></li>
+        </ol>
+        <p class="wa-cap" id="wa-cap" aria-hidden="true">नमस्ते भेजें, भाषा चुनें, सहमति दें, और जॉइन कोड भेजें।</p>
+        <div class="wa-ctrl">
+          <button type="button" class="btn btn-ghost" id="wa-play">रोकें</button>
+          <button type="button" class="btn btn-ghost" id="wa-replay">फिर चलाएँ</button>
+        </div>
+        <p class="src">योजना वाले बॉट का स्क्रिप्टेड डेमो। पायलट के बाद शब्द बदल सकते हैं।</p>
+      </div>
+
+      <div class="phone wa-phone" aria-label="सलाहकार के साथ डेमो WhatsApp चैट">
+        <div class="phone-top">
+          <div class="avatar" aria-hidden="true"><svg><use href="#palm"/></svg></div>
+          <div><b>खजूर पानी सलाहकार</b><small>डेमो · आपके ब्राउज़र में चलता है</small></div>
+        </div>
+        <div class="chat wa-chat" id="wa-chat" role="log" aria-live="polite"></div>
+        <div class="quick wa-quick" id="wa-quick" aria-hidden="true"></div>
+        <div class="composer wa-composer" aria-hidden="true"><span id="wa-typing"></span><b><svg viewBox="0 0 24 24"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg></b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 TRY ============ -->
 <section class="section" id="try">
   <div class="wrap">
-    <p class="kicker">3 · आज़माएँ</p>
+    <p class="kicker">4 · आज़माएँ</p>
     <h2>देखें कि रीडिंग का क्या मतलब है।</h2>
     <p class="sub">किसी भी रीडिंग की सलाह देखने के लिए स्लाइडर खिसकाएँ। या WhatsApp डेमो आज़माएँ।</p>
 
@@ -339,7 +386,7 @@
 <!-- ============ 4 USE ============ -->
 <section class="section alt" id="use">
   <div class="wrap">
-    <p class="kicker">4 · इस्तेमाल कैसे करें</p>
+    <p class="kicker">5 · इस्तेमाल कैसे करें</p>
     <h2>हफ़्ते में लगभग पाँच मिनट।</h2>
 
     <div class="use-grid">
@@ -403,7 +450,7 @@
 <!-- ============ 5 ADVICE ============ -->
 <section class="section" id="advice">
   <div class="wrap">
-    <p class="kicker">5 · सलाह</p>
+    <p class="kicker">6 · सलाह</p>
     <h2>आपको मिलने वाले आठ संदेश</h2>
     <p class="sub">हफ़्ते में सिर्फ़ एक संदेश: इस सूची में सबसे पहला, जो आपके खेत पर लागू हो।</p>
     <ol class="ladder">
@@ -423,7 +470,7 @@
 <!-- ============ 6 BEHIND ============ -->
 <section class="section alt" id="behind">
   <div class="wrap">
-    <p class="kicker">6 · सलाह के पीछे</p>
+    <p class="kicker">7 · सलाह के पीछे</p>
     <div class="use-grid">
       <div>
         <h3>पानी के नमक के स्तर</h3>
@@ -458,7 +505,7 @@
 <!-- ============ 7 DATA ============ -->
 <section class="section" id="data">
   <div class="wrap">
-    <p class="kicker">7 · डेटा और गोपनीयता</p>
+    <p class="kicker">8 · डेटा और गोपनीयता</p>
     <h2>खुले तरीके। कोई निजी डेटा नहीं।</h2>
     <div class="use-grid">
       <div class="card">
@@ -496,7 +543,7 @@
   </div>
 </footer>
 
-<script id="strings" type="application/json">{"lang": "hi", "js": {"bands": [{"name": "स्तर 0: कम नमक", "loss": "खजूर की पैदावार में कोई नुकसान अपेक्षित नहीं।"}, {"name": "स्तर 1: थोड़ा खारा", "loss": "कुछ न बदला तो लगभग 10% तक पैदावार का नुकसान।"}, {"name": "स्तर 2: खारा", "loss": "कुछ न बदला तो लगभग 10–25% पैदावार का नुकसान।"}, {"name": "स्तर 3: बहुत खारा", "loss": "कुछ न बदला तो लगभग 25–50% पैदावार का नुकसान।"}, {"name": "स्तर 4: सुरक्षित सीमा से ऊपर", "loss": "पेड़ों के लिए गंभीर ख़तरा।"}], "act": {"STEADY": "क्या करें: पहले की तरह पानी देते रहें।", "LEACH": "क्या करें: इस हफ़्ते हर सिंचाई {pct}% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "capped": "(+30% तक सीमित। फ़ॉर्मूला इससे ज़्यादा बताता है।)", "DRAIN": "क्या करें: पानी नीचे नहीं जा रहा, इसलिए ज़्यादा पानी नमक नहीं धोएगा। पहले जल-निकासी जाँचें।", "REFER": "क्या करें: अपने कृषि विस्तार अधिकारी से संपर्क करें।"}, "loop": ["हफ़्ते में एक बार कुएँ या टंकी के पानी में मीटर डुबोएँ। नंबर रुकने तक इंतज़ार करें।", "नंबर WhatsApp पर भेजें। कोई भी अंक चलेंगे: 6.2, 6,2, ٦٫٢ या ६.२।", "सलाहकार नंबर दोहराता है: “आपने 6.2 भेजा। क्या यह सही है?” एक टैप से पक्का करें। सिर्फ़ पक्की रीडिंग गिनी जाती हैं।", "आपको अपनी भाषा में हफ़्ते की एक सलाह मिलती है। जैसे: “इस हफ़्ते हर सिंचाई 10% ज़्यादा देर चलाएँ।” दो दिन बाद यह पूछता है कि क्या आपने इसे आज़माया।"], "sat": {"block": "हिस्सा", "flag": "चिह्नित", "watch": "नज़र रखें", "cleared": "ठीक हुआ", "obs": "रीडिंग {n} / 8"}, "anim": {"w": ["कुएँ से पानी ऊपर खींचा जाता है।", "हर सिंचाई के साथ थोड़ा नमक आता है।", "पेड़ पानी पी लेता है और नमक पीछे छोड़ देता है।", "मौसम दर मौसम नमक जड़ों के पास जमा होता है।", "पेड़ कमज़ोर होता है और फ़सल घटती है।"], "a": ["कुएँ से पानी ऊपर खींचा जाता है।", "हर हफ़्ते कर्मचारी पानी जाँचता है और नंबर भेजता है।", "सलाहकार जवाब देता है: हर सिंचाई थोड़ी ज़्यादा देर चलाएँ।", "अतिरिक्त पानी नमक को जड़ों से नीचे धो देता है।", "पेड़ हर मौसम स्वस्थ रहता है।"], "season": "मौसम {n}", "play": "चलाएँ", "pause": "रोकें", "replay": "फिर चलाएँ"}}, "chat": {"en": {"method": "How is your farm irrigated?", "methods": {"drip": "Drip", "bubbler": "Bubbler", "basin": "Basin", "flood": "Flood"}, "ask": "Test your water and send me the number on the meter.", "range": "{n} is outside the meter range (0.1 to 20). Please check and send again.", "nonum": "I could not find a number. Please send just the reading, like 6.2", "confirm": "You sent {ec}. Correct?", "yes": "Yes", "no": "No", "again": "OK, please send the number again.", "STEADY": "Water salt is low ({ec}). Keep watering as usual this week.", "LEACH": "Water salt is {ec}: run each irrigation {pct}% longer this week to wash salt below the roots.", "REFER": "Water salt is {ec}, above safe limits for palms. Please contact your agricultural extension officer.", "next": "Next test: in one week. 🌴", "restart": "Start again", "ph": "Type a reading…"}, "hi": {"method": "आपके खेत में सिंचाई कैसे होती है?", "methods": {"drip": "ड्रिप", "bubbler": "बबलर", "basin": "थाला (बेसिन)", "flood": "खुला पानी (फ्लड)"}, "ask": "पानी जाँचें और मीटर पर दिखा नंबर मुझे भेजें।", "range": "{n} मीटर की सीमा (0.1 से 20) से बाहर है। कृपया जाँचकर फिर भेजें।", "nonum": "मुझे कोई नंबर नहीं मिला। कृपया सिर्फ़ रीडिंग भेजें, जैसे 6.2", "confirm": "आपने {ec} भेजा। क्या यह सही है?", "yes": "हाँ", "no": "नहीं", "again": "ठीक है, कृपया नंबर फिर से भेजें।", "STEADY": "पानी में नमक कम है ({ec})। इस हफ़्ते सिंचाई पहले जैसी रखें।", "LEACH": "पानी में नमक {ec} है: इस हफ़्ते हर सिंचाई {pct}% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "REFER": "पानी में नमक {ec} है, जो खजूर के लिए सुरक्षित सीमा से ऊपर है। कृपया अपने कृषि विस्तार अधिकारी से संपर्क करें।", "next": "अगली जाँच: एक हफ़्ते बाद। 🌴", "restart": "फिर से शुरू करें", "ph": "रीडिंग लिखें…"}, "ar": {"method": "كيف تُروى مزرعتك؟", "methods": {"drip": "تنقيط", "bubbler": "نافورات (ببلر)", "basin": "أحواض", "flood": "غمر"}, "ask": "افحص الماء وأرسل لي الرقم الظاهر على الجهاز.", "range": "الرقم {n} خارج نطاق الجهاز (0.1 إلى 20). تحقّق وأرسله مرة أخرى.", "nonum": "لم أجد رقماً. أرسل القراءة فقط، مثل 6.2", "confirm": "أرسلت {ec}. هل هذا صحيح؟", "yes": "نعم", "no": "لا", "again": "حسناً، أرسل الرقم مرة أخرى.", "STEADY": "ملوحة الماء منخفضة ({ec}). استمر في الري كالمعتاد هذا الأسبوع.", "LEACH": "ملوحة الماء {ec}: أطِل كل رية بنسبة {pct}% هذا الأسبوع لغسل الملح بعيداً عن الجذور.", "REFER": "ملوحة الماء {ec}، وهي أعلى من الحد الآمن للنخيل. تواصل مع المرشد الزراعي.", "next": "الفحص القادم: بعد أسبوع. 🌴", "restart": "ابدأ من جديد", "ph": "اكتب القراءة…"}}}</script>
-<script src="../assets/app.js?v=d8622bd4ff"></script>
+<script id="strings" type="application/json">{"lang": "hi", "js": {"bands": [{"name": "स्तर 0: कम नमक", "loss": "खजूर की पैदावार में कोई नुकसान अपेक्षित नहीं।"}, {"name": "स्तर 1: थोड़ा खारा", "loss": "कुछ न बदला तो लगभग 10% तक पैदावार का नुकसान।"}, {"name": "स्तर 2: खारा", "loss": "कुछ न बदला तो लगभग 10–25% पैदावार का नुकसान।"}, {"name": "स्तर 3: बहुत खारा", "loss": "कुछ न बदला तो लगभग 25–50% पैदावार का नुकसान।"}, {"name": "स्तर 4: सुरक्षित सीमा से ऊपर", "loss": "पेड़ों के लिए गंभीर ख़तरा।"}], "act": {"STEADY": "क्या करें: पहले की तरह पानी देते रहें।", "LEACH": "क्या करें: इस हफ़्ते हर सिंचाई {pct}% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "capped": "(+30% तक सीमित। फ़ॉर्मूला इससे ज़्यादा बताता है।)", "DRAIN": "क्या करें: पानी नीचे नहीं जा रहा, इसलिए ज़्यादा पानी नमक नहीं धोएगा। पहले जल-निकासी जाँचें।", "REFER": "क्या करें: अपने कृषि विस्तार अधिकारी से संपर्क करें।"}, "loop": ["हफ़्ते में एक बार कुएँ या टंकी के पानी में मीटर डुबोएँ। नंबर रुकने तक इंतज़ार करें।", "नंबर WhatsApp पर भेजें। कोई भी अंक चलेंगे: 6.2, 6,2, ٦٫٢ या ६.२।", "सलाहकार नंबर दोहराता है: “आपने 6.2 भेजा। क्या यह सही है?” एक टैप से पक्का करें। सिर्फ़ पक्की रीडिंग गिनी जाती हैं।", "आपको अपनी भाषा में हफ़्ते की एक सलाह मिलती है। जैसे: “इस हफ़्ते हर सिंचाई 10% ज़्यादा देर चलाएँ।” दो दिन बाद यह पूछता है कि क्या आपने इसे आज़माया।"], "sat": {"block": "हिस्सा", "flag": "चिह्नित", "watch": "नज़र रखें", "cleared": "ठीक हुआ", "obs": "रीडिंग {n} / 8"}, "anim": {"w": ["कुएँ से पानी ऊपर खींचा जाता है।", "हर सिंचाई के साथ थोड़ा नमक आता है।", "पेड़ पानी पी लेता है और नमक पीछे छोड़ देता है।", "मौसम दर मौसम नमक जड़ों के पास जमा होता है।", "पेड़ कमज़ोर होता है और फ़सल घटती है।"], "a": ["कुएँ से पानी ऊपर खींचा जाता है।", "हर हफ़्ते कर्मचारी पानी जाँचता है और नंबर भेजता है।", "सलाहकार जवाब देता है: हर सिंचाई थोड़ी ज़्यादा देर चलाएँ।", "अतिरिक्त पानी नमक को जड़ों से नीचे धो देता है।", "पेड़ हर मौसम स्वस्थ रहता है।"], "season": "मौसम {n}", "play": "चलाएँ", "pause": "रोकें", "replay": "फिर चलाएँ"}}, "chat": {"en": {"method": "How is your farm irrigated?", "methods": {"drip": "Drip", "bubbler": "Bubbler", "basin": "Basin", "flood": "Flood"}, "ask": "Test your water and send me the number on the meter.", "range": "{n} is outside the meter range (0.1 to 20). Please check and send again.", "nonum": "I could not find a number. Please send just the reading, like 6.2", "confirm": "You sent {ec}. Correct?", "yes": "Yes", "no": "No", "again": "OK, please send the number again.", "STEADY": "Water salt is low ({ec}). Keep watering as usual this week.", "LEACH": "Water salt is {ec}: run each irrigation {pct}% longer this week to wash salt below the roots.", "REFER": "Water salt is {ec}, above safe limits for palms. Please contact your agricultural extension officer.", "next": "Next test: in one week. 🌴", "restart": "Start again", "ph": "Type a reading…"}, "hi": {"method": "आपके खेत में सिंचाई कैसे होती है?", "methods": {"drip": "ड्रिप", "bubbler": "बबलर", "basin": "थाला (बेसिन)", "flood": "खुला पानी (फ्लड)"}, "ask": "पानी जाँचें और मीटर पर दिखा नंबर मुझे भेजें।", "range": "{n} मीटर की सीमा (0.1 से 20) से बाहर है। कृपया जाँचकर फिर भेजें।", "nonum": "मुझे कोई नंबर नहीं मिला। कृपया सिर्फ़ रीडिंग भेजें, जैसे 6.2", "confirm": "आपने {ec} भेजा। क्या यह सही है?", "yes": "हाँ", "no": "नहीं", "again": "ठीक है, कृपया नंबर फिर से भेजें।", "STEADY": "पानी में नमक कम है ({ec})। इस हफ़्ते सिंचाई पहले जैसी रखें।", "LEACH": "पानी में नमक {ec} है: इस हफ़्ते हर सिंचाई {pct}% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "REFER": "पानी में नमक {ec} है, जो खजूर के लिए सुरक्षित सीमा से ऊपर है। कृपया अपने कृषि विस्तार अधिकारी से संपर्क करें।", "next": "अगली जाँच: एक हफ़्ते बाद। 🌴", "restart": "फिर से शुरू करें", "ph": "रीडिंग लिखें…"}, "ar": {"method": "كيف تُروى مزرعتك؟", "methods": {"drip": "تنقيط", "bubbler": "نافورات (ببلر)", "basin": "أحواض", "flood": "غمر"}, "ask": "افحص الماء وأرسل لي الرقم الظاهر على الجهاز.", "range": "الرقم {n} خارج نطاق الجهاز (0.1 إلى 20). تحقّق وأرسله مرة أخرى.", "nonum": "لم أجد رقماً. أرسل القراءة فقط، مثل 6.2", "confirm": "أرسلت {ec}. هل هذا صحيح؟", "yes": "نعم", "no": "لا", "again": "حسناً، أرسل الرقم مرة أخرى.", "STEADY": "ملوحة الماء منخفضة ({ec}). استمر في الري كالمعتاد هذا الأسبوع.", "LEACH": "ملوحة الماء {ec}: أطِل كل رية بنسبة {pct}% هذا الأسبوع لغسل الملح بعيداً عن الجذور.", "REFER": "ملوحة الماء {ec}، وهي أعلى من الحد الآمن للنخيل. تواصل مع المرشد الزراعي.", "next": "الفحص القادم: بعد أسبوع. 🌴", "restart": "ابدأ من جديد", "ph": "اكتب القراءة…"}}, "wa": {"en": {"chapters": [{"t": "Join once", "p": "Say hi, choose a language, agree, and send the join code."}, {"t": "Send the reading", "p": "Type the number on the meter. Any digits work."}, {"t": "Confirm, get one action", "p": "The bot repeats the number. After “Yes”, it sends one clear action."}, {"t": "Follow-up", "p": "Two days later it asks if the advice was tried."}, {"t": "Owner summary", "p": "Every 2–3 weeks the owner gets one picture of the farm."}, {"t": "Stop any time", "p": "Send STOP and the number is deleted."}], "hi": "Hi", "consent": "To give you weekly advice, we keep your water readings, your farm's area and your language. We never share your name or number. Send STOP at any time to end.\nDo you agree?", "agree": "Yes, I agree", "disagree": "No", "code_ask": "Please send the join code the team gave you.", "code": "J-4827", "linked": "You're linked to farm_01 ✅\nEvery Monday, test your water and send me the number.", "reading": "6.2", "confirm": "You sent 6.2. Correct?", "yes": "Yes", "no": "No", "advice": "Water salt is 6.2: run each irrigation 10% longer this week, to wash salt below the roots.", "tip": "Hot days ahead: water early morning or evening, not at midday.", "follow": "Did you try running each irrigation 10% longer?", "fyes": "Yes", "fno": "No", "fprob": "Problem", "thanks": "Thank you! Next test: Monday. 🌴", "owner_cap": "farm_01 · last 3 weeks\nWater salt: rising (latest 6.2)\nArea C is weakening: check its drippers.\nAdvice followed: 2 of 3.", "stop": "STOP", "stopped": "Done. Your number has been deleted and messages have stopped. Send Hi to join again.", "day0": "Today", "day1": "Monday", "day2": "Wednesday", "owner_chip": "2 weeks later · owner's phone", "day3": "Any time"}, "hi": {"chapters": [{"t": "एक बार जुड़ें", "p": "नमस्ते भेजें, भाषा चुनें, सहमति दें, और जॉइन कोड भेजें।"}, {"t": "रीडिंग भेजें", "p": "मीटर पर दिखा नंबर लिखें। कोई भी अंक चलेंगे।"}, {"t": "पक्का करें, एक सलाह पाएँ", "p": "बॉट नंबर दोहराता है। “हाँ” के बाद वह एक साफ़ सलाह भेजता है।"}, {"t": "फ़ॉलो-अप", "p": "दो दिन बाद वह पूछता है कि क्या सलाह आज़माई गई।"}, {"t": "मालिक का सारांश", "p": "हर 2–3 हफ़्ते में मालिक को खेत की एक तस्वीर मिलती है।"}, {"t": "कभी भी बंद करें", "p": "“रोकें” या STOP भेजें, और नंबर मिटा दिया जाता है।"}], "hi": "नमस्ते", "consent": "हर हफ़्ते सलाह देने के लिए हम आपकी पानी की रीडिंग, आपके खेत का क्षेत्र और आपकी भाषा रखते हैं। हम आपका नाम या नंबर कभी साझा नहीं करते। बंद करने के लिए कभी भी STOP भेजें।\nक्या आप सहमत हैं?", "agree": "हाँ, मैं सहमत हूँ", "disagree": "नहीं", "code_ask": "कृपया टीम से मिला जॉइन कोड भेजें।", "code": "J-4827", "linked": "आप farm_01 से जुड़ गए हैं ✅\nहर सोमवार पानी जाँचें और मुझे नंबर भेजें।", "reading": "६.२", "confirm": "आपने 6.2 भेजा। क्या यह सही है?", "yes": "हाँ", "no": "नहीं", "advice": "पानी में नमक 6.2 है: इस हफ़्ते हर सिंचाई 10% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "tip": "आगे गर्म दिन हैं: सुबह जल्दी या शाम को पानी दें, दोपहर में नहीं।", "follow": "क्या आपने हर सिंचाई 10% ज़्यादा देर चलाई?", "fyes": "हाँ", "fno": "नहीं", "fprob": "समस्या है", "thanks": "धन्यवाद! अगली जाँच: सोमवार। 🌴", "owner_cap": "farm_01 · पिछले 3 हफ़्ते\nपानी का नमक: बढ़ रहा है (अभी 6.2)\nहिस्सा C कमज़ोर हो रहा है: वहाँ के ड्रिपर जाँचें।\nमानी गई सलाह: 3 में से 2।", "stop": "रोकें", "stopped": "हो गया। आपका नंबर मिटा दिया गया है और संदेश बंद हो गए हैं। फिर से जुड़ने के लिए नमस्ते भेजें।", "day0": "आज", "day1": "सोमवार", "day2": "बुधवार", "owner_chip": "2 हफ़्ते बाद · मालिक का फ़ोन", "day3": "कभी भी"}, "ar": {"chapters": [{"t": "انضم مرة واحدة", "p": "أرسل تحية، اختر لغتك، وافق، ثم أرسل رمز الانضمام."}, {"t": "أرسل القراءة", "p": "اكتب الرقم الظاهر على الجهاز. كل الأرقام مقبولة."}, {"t": "أكّد واحصل على إجراء واحد", "p": "يكرر البوت الرقم، وبعد «نعم» يرسل إجراءً واضحاً واحداً."}, {"t": "المتابعة", "p": "بعد يومين يسأل إن كانت النصيحة قد جُرّبت."}, {"t": "ملخص المالك", "p": "كل 2–3 أسابيع يتلقى المالك صورة واحدة للمزرعة."}, {"t": "أوقفه متى شئت", "p": "أرسل «توقف» أو STOP فيُحذف الرقم."}], "hi": "مرحبا", "consent": "لنرسل لك نصيحة أسبوعية، نحتفظ بقراءات الماء ومساحة مزرعتك ولغتك. لا نشارك اسمك أو رقمك أبداً. أرسل STOP في أي وقت للإيقاف.\nهل توافق؟", "agree": "نعم، أوافق", "disagree": "لا", "code_ask": "أرسل رمز الانضمام الذي أعطاك إياه الفريق.", "code": "J-4827", "linked": "تم ربطك بالمزرعة farm_01 ✅\nكل يوم اثنين، افحص الماء وأرسل لي الرقم.", "reading": "٦٫٢", "confirm": "أرسلت 6.2. هل هذا صحيح؟", "yes": "نعم", "no": "لا", "advice": "ملوحة الماء 6.2: أطِل كل رية بنسبة 10% هذا الأسبوع لغسل الملح إلى ما تحت الجذور.", "tip": "أيام حارة قادمة: اسقِ في الصباح الباكر أو المساء، لا وقت الظهيرة.", "follow": "هل جرّبت إطالة كل رية بنسبة 10%؟", "fyes": "نعم", "fno": "لا", "fprob": "توجد مشكلة", "thanks": "شكراً! الفحص القادم: يوم الاثنين. 🌴", "owner_cap": "farm_01 · آخر 3 أسابيع\nملوحة الماء: في ارتفاع (آخر قراءة 6.2)\nالجزء C يضعف: افحص النقّاطات فيه.\nالنصائح المنفّذة: 2 من 3.", "stop": "توقف", "stopped": "تم. حُذف رقمك وتوقفت الرسائل. أرسل «مرحبا» للانضمام مجدداً.", "day0": "اليوم", "day1": "الاثنين", "day2": "الأربعاء", "owner_chip": "بعد أسبوعين · هاتف المالك", "day3": "في أي وقت"}}}</script>
+<script src="../assets/app.js?v=3af982391b"></script>
 </body>
 </html>

@@ -58,6 +58,7 @@
   <nav class="sections" id="sections" aria-label="{{ui.nav_aria}}">
     <a href="#problem">{{nav.problem}}</a>
     <a href="#how">{{nav.how}}</a>
+    <a href="#bot">{{nav.bot}}</a>
     <a href="#try">{{nav.try}}</a>
     <a href="#use">{{nav.use}}</a>
     <a href="#data">{{nav.data}}</a>
@@ -66,6 +67,8 @@
 </header>
 
 <main id="main">
+
+<p class="review-note" role="note">{{ui.review_note}}</p>
 
 <!-- ============ HERO ============ -->
 <section class="hero" id="top">
@@ -277,7 +280,51 @@
   </div>
 </section>
 
-<!-- ============ 3 TRY ============ -->
+<!-- ============ 3 BOT DEMO ============ -->
+<section class="section" id="bot">
+  <div class="wrap">
+    <p class="kicker">{{bot.kicker}}</p>
+    <h2>{{bot.title}}</h2>
+    <p class="sub">{{bot.sub}}</p>
+
+    <div class="wa-demo" id="wa-demo">
+      <div class="wa-side">
+        <div class="wa-langs" role="group" aria-label="{{bot.lang_label}}">
+          <span class="lbl">{{bot.lang_label}}</span>
+          <button type="button" data-wl="en" lang="en">English</button>
+          <button type="button" data-wl="hi" lang="hi">हिन्दी</button>
+          <button type="button" data-wl="ar" lang="ar" dir="rtl">العربية</button>
+        </div>
+        <ol class="wa-chapters" aria-label="{{bot.chapters_aria}}">
+          <li><button type="button" data-ch="0"><span class="n">1</span><span><b>{{wa.chapters.0.t}}</b><small>{{wa.chapters.0.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="1"><span class="n">2</span><span><b>{{wa.chapters.1.t}}</b><small>{{wa.chapters.1.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="2"><span class="n">3</span><span><b>{{wa.chapters.2.t}}</b><small>{{wa.chapters.2.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="3"><span class="n">4</span><span><b>{{wa.chapters.3.t}}</b><small>{{wa.chapters.3.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="4"><span class="n">5</span><span><b>{{wa.chapters.4.t}}</b><small>{{wa.chapters.4.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="5"><span class="n">6</span><span><b>{{wa.chapters.5.t}}</b><small>{{wa.chapters.5.p}}</small></span><i class="bar"></i></button></li>
+        </ol>
+        <p class="wa-cap" id="wa-cap" aria-hidden="true">{{wa.chapters.0.p}}</p>
+        <div class="wa-ctrl">
+          <button type="button" class="btn btn-ghost" id="wa-play">{{js.anim.pause}}</button>
+          <button type="button" class="btn btn-ghost" id="wa-replay">{{js.anim.replay}}</button>
+        </div>
+        <p class="src">{{bot.note}}</p>
+      </div>
+
+      <div class="phone wa-phone" aria-label="{{phone.aria}}">
+        <div class="phone-top">
+          <div class="avatar" aria-hidden="true"><svg><use href="#palm"/></svg></div>
+          <div><b>{{phone.name}}</b><small>{{phone.status}}</small></div>
+        </div>
+        <div class="chat wa-chat" id="wa-chat" role="log" aria-live="polite"></div>
+        <div class="quick wa-quick" id="wa-quick" aria-hidden="true"></div>
+        <div class="composer wa-composer" aria-hidden="true"><span id="wa-typing"></span><b><svg viewBox="0 0 24 24"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg></b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 TRY ============ -->
 <section class="section" id="try">
   <div class="wrap">
     <p class="kicker">{{try.kicker}}</p>

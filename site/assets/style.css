@@ -88,6 +88,11 @@ code { background: var(--sand-100); padding: .05em .35em; border-radius: 6px; fo
 @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
 @media (max-width: 420px) { .brand span { display: none; } }
 
+/* translation review notice (Arabic page) */
+.review-note { margin: 0; padding: 10px clamp(16px, 4vw, 40px); background: #FFF4D6; border-bottom: 1px solid #EBCF8A; color: #5A3E12; font-size: .92rem; text-align: center; }
+.review-note:empty { display: none; }
+.review-note span { display: inline-block; opacity: .8; font-size: .85em; }
+
 /* ---------- hero ---------- */
 .hero { position: relative; min-height: min(88vh, 780px); display: grid; align-items: start; overflow: hidden; }
 .hero-art { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -379,6 +384,67 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 28px;
 .foot p:empty { display: none; }
 
 /* ---------- phones ---------- */
+/* ---------- WhatsApp bot walkthrough ---------- */
+#bot { background: linear-gradient(180deg, #F1F5EC 0%, var(--sand-50) 100%); }
+.wa-demo { display: grid; gap: 28px; margin-top: 28px; align-items: start; }
+@media (min-width: 960px) { .wa-demo { grid-template-columns: 1fr minmax(340px, 400px); gap: 48px; } }
+.wa-langs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.wa-langs .lbl { margin: 0 4px 0 0; font-weight: 700; font-size: .85rem; color: var(--ink-soft); }
+.wa-langs button { border: 1.5px solid var(--dune-deep); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 14px; font: 600 .9rem var(--sans); cursor: pointer; }
+.wa-langs button[aria-pressed="true"] { background: #075E54; border-color: #075E54; color: #fff; }
+.wa-chapters { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wa-chapters button {
+  position: relative; overflow: hidden; width: 100%; display: flex; gap: 14px; align-items: flex-start; text-align: start;
+  background: #fff; border: 1px solid rgba(36,23,15,.1); border-radius: 14px; padding: 12px 14px; cursor: pointer;
+  font: inherit; color: var(--ink); transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.wa-chapters button:hover { border-color: #128C7E; }
+.wa-chapters .n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--sand-100); color: var(--sadu-black); font-weight: 700; font-size: .9rem; transition: background .2s, color .2s; }
+.wa-chapters b { display: block; font-size: 1rem; line-height: 1.3; }
+.wa-chapters small { display: block; color: var(--ink-soft); font-size: .88rem; line-height: 1.45; margin-top: 2px; }
+.wa-chapters .bar { position: absolute; inset-inline: 0; bottom: 0; height: 3px; background: #25D366; transform: scaleX(0); transform-origin: left; transition: transform .5s ease; }
+[dir="rtl"] .wa-chapters .bar { transform-origin: right; }
+.wa-chapters button.on { border-color: #128C7E; box-shadow: 0 8px 22px rgba(7,94,84,.12); }
+.wa-chapters button.on .n { background: #075E54; color: #fff; }
+.wa-chapters button.done .n { background: #DCF8C6; color: #075E54; }
+.wa-chapters button.done .bar { transform: scaleX(1); }
+.wa-ctrl { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.wa-ctrl .btn { padding: 9px 20px; font-size: .92rem; }
+.wa-chat { height: 470px; scroll-behavior: smooth; }
+.wa-chat > * { flex-shrink: 0; }
+.wa-day { align-self: center; background: #E1F2FB; color: #3b5563; font-size: .74rem; font-weight: 600; padding: 4px 10px; border-radius: 8px; box-shadow: 0 1px 1px rgba(0,0,0,.06); margin: 4px 0; unicode-bidi: plaintext; }
+.wa-quick { min-height: 44px; padding-bottom: 6px; pointer-events: none; }
+.wa-quick span { background: #fff; color: #075E54; border: 1px solid #cfd8d4; border-radius: 999px; padding: 7px 14px; font: 600 .88rem var(--sans); animation: pop .2s ease-out; transition: background .2s, transform .2s; }
+.wa-quick span.hit { background: #DCF8C6; transform: scale(.94); }
+.wa-composer { align-items: center; }
+.wa-composer > span { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; border-radius: 999px; padding: 0 16px; background: #fff; color: var(--ink); font-size: 1rem; unicode-bidi: plaintext; }
+.wa-composer > span.on::after { content: ""; width: 2px; height: 1.1em; background: #128C7E; margin-inline-start: 2px; animation: blink 1s infinite; }
+.wa-composer > b { width: 44px; height: 44px; border-radius: 50%; background: #128C7E; display: grid; place-items: center; flex: none; }
+[dir="rtl"] .wa-composer > b svg { transform: scaleX(-1); }
+.wa-card { padding: 0; overflow: hidden; min-width: 220px; }
+.wa-card-h { background: var(--palm, #2F5D3A); color: #fff; font-weight: 700; padding: 8px 12px; font-size: .88rem; unicode-bidi: plaintext; }
+.wa-card p { margin: 0; padding: 7px 12px; display: flex; gap: 8px; align-items: baseline; font-size: .88rem; border-top: 1px solid #eee; unicode-bidi: plaintext; }
+.wa-card p:first-of-type { border-top: 0; }
+.wa-card i { flex: none; width: 9px; height: 9px; border-radius: 50%; transform: translateY(1px); }
+.wa-cap { display: none; }
+@media (max-width: 959px) {
+  .wa-demo { gap: 14px; }
+  .wa-chapters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -20px; padding: 2px 20px 4px; scroll-snap-type: x proximity; }
+  .wa-chapters::-webkit-scrollbar { display: none; }
+  .wa-chapters li { flex: none; scroll-snap-align: center; }
+  .wa-chapters button { padding: 9px 14px 11px 10px; align-items: center; gap: 8px; border-radius: 999px; white-space: nowrap; }
+  .wa-chapters .n { width: 26px; height: 26px; font-size: .82rem; }
+  .wa-chapters b { font-size: .92rem; }
+  .wa-chapters small { display: none; }
+  .wa-chapters .bar { inset-inline: 14px; bottom: 4px; border-radius: 2px; }
+  .wa-cap { display: block; margin: 12px 0 0; min-height: 3em; color: var(--ink-soft); font-size: .95rem; text-wrap: balance; }
+  .wa-ctrl { margin-top: 4px; }
+  .wa-side { display: contents; }
+  .wa-langs { order: 1; margin: 0; } .wa-chapters { order: 2; } .wa-cap { order: 3; margin: 0; }
+  .wa-phone { order: 4; } .wa-ctrl { order: 5; justify-content: center; } .wa-side .src { order: 6; margin: 0; text-align: center; }
+}
+@media (max-width: 640px) { .wa-chat { height: 400px; } .wa-chapters small { font-size: .84rem; } }
+
 @media (max-width: 640px) {
   body { font-size: 17px; }
   .hero { min-height: 0; padding-bottom: 150px; }

@@ -375,6 +375,178 @@
   })();
 
   /* ------------------------------------------------------------------
+     WhatsApp bot walkthrough: a scripted, auto-playing week on WhatsApp.
+     Follows the flows in BUILD_SPEC.md section 5 (join, reading, confirm,
+     advice, feedback, owner summary, STOP). Scripted, not a live bot.
+     ------------------------------------------------------------------ */
+  (function waDemo() {
+    const root = $("#wa-demo");
+    if (!root) return;
+    const chat = $("#wa-chat"), quick = $("#wa-quick"), typingEl = $("#wa-typing");
+    const playBtn = $("#wa-play"), chBtns = $$("[data-ch]", root), langBtns = $$("[data-wl]", root);
+    const NAMES = { en: "English", hi: "हिन्दी", ar: "العربية" };
+    const HELLO = "Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.";
+    let lang = S.lang, run = 0, playing = false, chapter = 0, started = false;
+
+    // One chapter = a list of steps. day: date chip. bot/me: bubbles.
+    // tap: show reply buttons, then "tap" one (it becomes the worker's message).
+    // type: the worker types text into the composer, then sends it. card: owner summary picture.
+    function script(l) {
+      const W = S.wa[l], C = S.chat[l];
+      return [
+        [["day", W.day0], ["type", W.hi], ["bot", HELLO], ["tap", ["English", "हिन्दी", "العربية"], NAMES[l]],
+         ["bot", W.consent], ["tap", [W.agree, W.disagree], W.agree], ["bot", W.code_ask], ["type", W.code],
+         ["bot", C.method], ["tap", Object.values(C.methods), C.methods.drip], ["bot", W.linked]],
+        [["day", W.day1], ["type", W.reading]],
+        [["bot", W.confirm], ["tap", [W.yes, W.no], W.yes], ["bot", W.advice], ["bot", W.tip]],
+        [["day", W.day2], ["bot", W.follow], ["tap", [W.fyes, W.fno, W.fprob], W.fyes], ["bot", W.thanks]],
+        [["day", W.owner_chip], ["card", W.owner_cap]],
+        [["day", W.day3], ["type", W.stop], ["bot", W.stopped]],
+      ];
+    }
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    // Waits that respect pause and cancel (a new run bumps the token).
+    async function wait(ms, token) {
+      let left = ms;
+      while (left > 0) {
+        if (token !== run) throw 0;
+        await sleep(50);
+        if (playing) left -= 50;
+      }
+      if (token !== run) throw 0;
+    }
+    const scroll = () => { chat.scrollTop = chat.scrollHeight; };
+    function add(el) { chat.appendChild(el); scroll(); return el; }
+    function bubble(text, who) {
+      const d = document.createElement("div");
+      d.className = "msg " + who; d.textContent = text;
+      const t = document.createElement("span"); t.className = "t"; t.textContent = who === "me" ? "✓✓" : "";
+      if (who === "me") d.appendChild(t);
+      return add(d);
+    }
+    function day(text) { const d = document.createElement("div"); d.className = "wa-day"; d.textContent = text; add(d); }
+    function card(text) {
+      const [head, ...rows] = text.split("\n");
+      const d = document.createElement("div"); d.className = "msg bot wa-card";
+      const h = document.createElement("div"); h.className = "wa-card-h"; h.textContent = head; d.appendChild(h);
+      const dots = ["var(--b2)", "var(--b3)", "var(--b0)"];
+      rows.forEach((r, i) => {
+        const p = document.createElement("p"); const dot = document.createElement("i");
+        dot.style.background = dots[i % dots.length]; p.append(dot, r); d.appendChild(p);
+      });
+      add(d);
+    }
+    function buttons(list) {
+      quick.innerHTML = "";
+      return list.map((label) => { const b = document.createElement("span"); b.textContent = label; quick.appendChild(b); return b; });
+    }
+
+    // Instant render (for jumping to a chapter, and for reduced motion).
+    function renderInstant(steps) {
+      for (const [k, a, b] of steps) {
+        if (k === "day") day(a);
+        else if (k === "bot") bubble(a, "bot");
+        else if (k === "type") bubble(a, "me");
+        else if (k === "tap") bubble(b, "me");
+        else if (k === "card") card(a);
+      }
+    }
+    async function animate(step, token) {
+      const [k, a, b] = step;
+      if (k === "day") { day(a); return wait(500, token); }
+      if (k === "bot") {
+        const ty = add(Object.assign(document.createElement("div"), { className: "typing", innerHTML: "<i></i><i></i><i></i>" }));
+        await wait(550, token); ty.remove();
+        bubble(a, "bot");
+        return wait(700 + Math.min(1900, a.length * 15), token);
+      }
+      if (k === "card") {
+        const ty = add(Object.assign(document.createElement("div"), { className: "typing", innerHTML: "<i></i><i></i><i></i>" }));
+        await wait(600, token); ty.remove(); card(a); return wait(3400, token);
+      }
+      if (k === "tap") {
+        const bs = buttons(a); await wait(900, token);
+        const hit = bs[a.indexOf(b)]; if (hit) hit.classList.add("hit");
+        await wait(450, token); quick.innerHTML = "";
+        bubble(b, "me"); return wait(600, token);
+      }
+      if (k === "type") {
+        typingEl.classList.add("on");
+        for (const ch of [...a]) { typingEl.textContent += ch; await wait(95, token); }
+        await wait(350, token);
+        typingEl.textContent = ""; typingEl.classList.remove("on");
+        bubble(a, "me"); return wait(600, token);
+      }
+    }
+
+    const cap = $("#wa-cap"), strip = $(".wa-chapters", root);
+    function mark(i, done) {
+      // Phone layout: the chapters are a sideways strip; keep the current one in view
+      // and show its description under the strip.
+      const cur = chBtns[Math.min(i, chBtns.length - 1)];
+      if (cap) cap.textContent = $("small", cur).textContent;
+      if (strip.scrollWidth > strip.clientWidth) {
+        const li = cur.parentElement;
+        strip.scrollTo({ left: li.offsetLeft - (strip.clientWidth - li.offsetWidth) / 2, behavior: reduceMotion ? "auto" : "smooth" });
+      }
+      chBtns.forEach((btn, j) => {
+        btn.classList.toggle("on", j === i);
+        btn.classList.toggle("done", j < i || (done && j === i));
+        btn.setAttribute("aria-current", j === i ? "step" : "false");
+      });
+    }
+    function setPlaying(p) {
+      playing = p;
+      playBtn.textContent = p ? J.anim.pause : J.anim.play;
+      root.classList.toggle("paused", !p);
+    }
+
+    async function playFrom(i) {
+      const token = ++run, chs = script(lang);
+      chat.innerHTML = ""; quick.innerHTML = ""; typingEl.textContent = ""; typingEl.classList.remove("on");
+      chs.slice(0, i).forEach(renderInstant);
+      if (reduceMotion) {
+        renderInstant(chs[i]); chapter = i; mark(i, true); setPlaying(false); return;
+      }
+      setPlaying(true);
+      try {
+        for (let c = i; c < chs.length; c++) {
+          chapter = c; mark(c, false);
+          const bar = $(".bar", chBtns[c]);
+          const steps = chs[c];
+          for (let s = 0; s < steps.length; s++) {
+            bar.style.transform = `scaleX(${s / steps.length})`;
+            await animate(steps[s], token);
+          }
+          bar.style.transform = "scaleX(1)";
+          await wait(500, token);
+        }
+        mark(chs.length, true); setPlaying(false); chapter = chs.length;
+      } catch (_) { /* cancelled by a newer run */ }
+    }
+    function resetBars() { $$(".bar", root).forEach((b) => (b.style.transform = "")); }
+
+    chBtns.forEach((btn) => btn.addEventListener("click", () => { resetBars(); playFrom(+btn.dataset.ch); }));
+    playBtn.addEventListener("click", () => {
+      if (chapter >= chBtns.length) { resetBars(); return playFrom(0); }
+      if (reduceMotion) return playFrom(Math.min(chapter + 1, chBtns.length - 1));
+      setPlaying(!playing);
+    });
+    $("#wa-replay").addEventListener("click", () => { resetBars(); playFrom(0); });
+    function setLang(l) {
+      lang = l;
+      langBtns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.wl === l));
+      chat.setAttribute("lang", l); chat.dir = l === "ar" ? "rtl" : "ltr";
+      quick.setAttribute("lang", l); quick.dir = chat.dir;
+    }
+    langBtns.forEach((b) => b.addEventListener("click", () => { setLang(b.dataset.wl); if (started) { resetBars(); playFrom(0); } }));
+    setLang(lang);
+    setPlaying(false);
+    onView(root, () => { started = true; playFrom(0); }, 0.3);
+  })();
+
+  /* ------------------------------------------------------------------
      Hero parallax, reveal on scroll, active nav
      ------------------------------------------------------------------ */
   if (!reduceMotion) {

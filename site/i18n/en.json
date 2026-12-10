@@ -10,14 +10,16 @@
     "brand_aria": "Liwa Palm Water Advisor, back to top",
     "nav_aria": "Sections",
     "lang_aria": "Language",
-    "menu": "Menu"
+    "menu": "Menu",
+    "review_note": ""
   },
   "nav": {
     "problem": "The problem",
     "how": "How it works",
     "try": "Try it",
     "use": "How to use",
-    "data": "Data & privacy"
+    "data": "Data & privacy",
+    "bot": "WhatsApp bot"
   },
   "hero": {
     "eyebrow": "Al Dhafra · Liwa Oasis",
@@ -70,7 +72,7 @@
     "not": "<strong>What it does not do:</strong> satellites cannot see salt in the soil. They only show how healthy the palms look. The salt number comes only from the worker's meter."
   },
   "try": {
-    "kicker": "3 · Try it",
+    "kicker": "4 · Try it",
     "title": "See what a reading means.",
     "sub": "Move the slider to see the advice for any reading. Or try the WhatsApp demo.",
     "noscript": "The salt check and chat demo need JavaScript. The rest of this page works without it."
@@ -98,7 +100,7 @@
     "note": "Demo only. Nothing is sent anywhere. It uses the salt reading only; the real advisor also uses weather and satellite data."
   },
   "use": {
-    "kicker": "4 · How to use it",
+    "kicker": "5 · How to use it",
     "title": "About five minutes a week.",
     "workers": "For farm workers",
     "w1": "<b>Join once.</b> Message the advisor on WhatsApp, choose your language, agree to the terms, and send the join code from the team.",
@@ -117,7 +119,7 @@
     "o_img": "Example of the owner's summary picture: water salt readings over time, and the health of each part of the farm."
   },
   "advice": {
-    "kicker": "5 · The advice",
+    "kicker": "6 · The advice",
     "title": "The eight messages you might get",
     "sub": "You get only one message a week: the first one on this list that applies to your farm.",
     "m1_t": "Time to test",
@@ -139,7 +141,7 @@
     "hot": "On days of 42 °C or hotter, every message also says: “Water early morning or evening, not at midday.”"
   },
   "behind": {
-    "kicker": "6 · Behind the advice",
+    "kicker": "7 · Behind the advice",
     "bands_t": "Water salt bands",
     "bands_sub": "From FAO Paper 29, for date palms. The meter's mS/cm is the same as dS/m.",
     "th1": "Meter reading",
@@ -156,7 +158,7 @@
     "illus": "Example with made-up numbers, to show the rule. Not real farm data."
   },
   "data": {
-    "kicker": "7 · Data and privacy",
+    "kicker": "8 · Data and privacy",
     "title": "Open methods. No personal data.",
     "privacy_t": "Privacy",
     "p1": "We collect water readings, the farm's area on a map, and your language.",
@@ -284,5 +286,67 @@
     "install": "Install app",
     "ios": "To install: tap the Share button, then “Add to Home Screen”.",
     "offline": "Works offline after your first visit."
+  },
+  "bot": {
+    "kicker": "3 · The WhatsApp bot",
+    "title": "See the bot in action.",
+    "sub": "A full week on WhatsApp in under a minute: joining, sending a reading, getting advice, the follow-up, and what the owner receives.",
+    "note": "Scripted demo of the planned bot. Wording may change after the pilot.",
+    "lang_label": "Demo language",
+    "chapters_aria": "Chapters of the demo"
+  },
+  "wa": {
+    "chapters": [
+      {
+        "t": "Join once",
+        "p": "Say hi, choose a language, agree, and send the join code."
+      },
+      {
+        "t": "Send the reading",
+        "p": "Type the number on the meter. Any digits work."
+      },
+      {
+        "t": "Confirm, get one action",
+        "p": "The bot repeats the number. After “Yes”, it sends one clear action."
+      },
+      {
+        "t": "Follow-up",
+        "p": "Two days later it asks if the advice was tried."
+      },
+      {
+        "t": "Owner summary",
+        "p": "Every 2–3 weeks the owner gets one picture of the farm."
+      },
+      {
+        "t": "Stop any time",
+        "p": "Send STOP and the number is deleted."
+      }
+    ],
+    "hi": "Hi",
+    "consent": "To give you weekly advice, we keep your water readings, your farm's area and your language. We never share your name or number. Send STOP at any time to end.\nDo you agree?",
+    "agree": "Yes, I agree",
+    "disagree": "No",
+    "code_ask": "Please send the join code the team gave you.",
+    "code": "J-4827",
+    "linked": "You're linked to farm_01 ✅\nEvery Monday, test your water and send me the number.",
+    "reading": "6.2",
+    "confirm": "You sent 6.2. Correct?",
+    "yes": "Yes",
+    "no": "No",
+    "advice": "Water salt is 6.2: run each irrigation 10% longer this week, to wash salt below the roots.",
+    "tip": "Hot days ahead: water early morning or evening, not at midday.",
+    "follow": "Did you try running each irrigation 10% longer?",
+    "fyes": "Yes",
+    "fno": "No",
+    "fprob": "Problem",
+    "thanks": "Thank you! Next test: Monday. 🌴",
+    "owner_cap": "farm_01 · last 3 weeks\nWater salt: rising (latest 6.2)\nArea C is weakening: check its drippers.\nAdvice followed: 2 of 3.",
+    "stop": "STOP",
+    "stopped": "Done. Your number has been deleted and messages have stopped. Send Hi to join again.",
+    "day0": "Today",
+    "day1": "Monday",
+    "day2": "Wednesday",
+    "owner_chip": "2 weeks later · owner's phone",
+    "day3": "Any time"
   }
 }

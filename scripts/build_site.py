@@ -76,6 +76,7 @@ def main() -> int:
     # never mix a new page with an old cached stylesheet or script.
     v = asset_version()
     chat_all = {code: data[code]["chat"] for code, *_ in LANGS}
+    wa_all = {code: data[code]["wa"] for code, *_ in LANGS}
 
     for code, direction, folder, _ in LANGS:
         d = data[code]
@@ -89,7 +90,7 @@ def main() -> int:
         alternates = "\n".join(
             f'  <link rel="alternate" hreflang="{c2}" href="{PUBLIC_URL}{f2}">' for c2, _, f2, _ in LANGS
         )
-        strings = json.dumps({"lang": code, "js": d["js"], "chat": chat_all}, ensure_ascii=False).replace("</", "<\\/")
+        strings = json.dumps({"lang": code, "js": d["js"], "chat": chat_all, "wa": wa_all}, ensure_ascii=False).replace("</", "<\\/")
         special = {"lang": code, "dir": direction, "base": base, "switcher": switcher,
                    "alternates": alternates, "strings_json": strings, "v": v}
 
