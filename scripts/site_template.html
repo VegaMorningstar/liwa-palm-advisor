@@ -7,6 +7,23 @@
   <title>{{meta.title}}</title>
   <meta name="description" content="{{meta.desc}}">
   <meta name="theme-color" content="#B9773F">
+  <link rel="canonical" href="{{page_url}}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{meta.title}}">
+  <meta property="og:title" content="{{meta.title}}">
+  <meta property="og:description" content="{{meta.desc}}">
+  <meta property="og:url" content="{{page_url}}">
+  <meta property="og:image" content="{{og_image}}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{meta.title}}: {{meta.tagline}}">
+  <meta property="og:locale" content="{{og_locale}}">
+{{og_alt_locales}}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{meta.title}}">
+  <meta name="twitter:description" content="{{meta.desc}}">
+  <meta name="twitter:image" content="{{og_image}}">
+  <meta name="twitter:image:alt" content="{{meta.title}}: {{meta.tagline}}">
 {{alternates}}
   <link rel="icon" href="{{base}}assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="{{base}}manifest-{{lang}}.webmanifest">
@@ -16,6 +33,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="{{pwa.short}}">
   <link rel="stylesheet" href="{{base}}assets/style.css?v={{v}}">
+  <noscript><style>.js-only { display: none !important; }</style></noscript>
 </head>
 <body>
 
@@ -44,6 +62,7 @@
   <symbol id="i-chat" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 26l2-6A11 11 0 1 1 11 24z"/><path d="M11 14h10M11 18h6"/></g></symbol>
   <symbol id="i-rinse" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h14a4 4 0 0 1 4 4v2"/><path d="M24 17v1M20 21v1M28 21v1M24 25v1"/></g></symbol>
   <symbol id="i-sun" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="16" r="6"/><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M6 26l3-3M23 9l3-3"/></g></symbol>
+  <symbol id="i-people" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="10" r="4"/><circle cx="22" cy="12" r="3"/><path d="M3 27c0-5 4-9 8-9s8 4 8 9M18 27c0-4 2-7 5-7s6 3 6 7"/></g></symbol>
   <symbol id="i-sat" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="8" height="8" rx="1"/><path d="M3 9h7v14H3zM22 9h7v14h-7zM16 20v5M12 28h8"/></g></symbol>
 </svg>
 
@@ -62,11 +81,15 @@
     <a href="#try">{{nav.try}}</a>
     <a href="#use">{{nav.use}}</a>
     <a href="#data">{{nav.data}}</a>
+    <a href="#awareness">{{nav.awareness}}</a>
+    <a href="#status">{{nav.status}}</a>
   </nav>
   {{switcher}}
 </header>
 
 <main id="main">
+
+<noscript><p class="noscript-note">{{ui.noscript}}</p></noscript>
 
 <p class="review-note" role="note">{{ui.review_note}}</p>
 
@@ -142,13 +165,25 @@
       <p>{{problem.p3}}</p>
     </div>
 
+    <div class="numbers">
+      <h3>{{problem.numbers_t}}</h3>
+      <p class="help">{{problem.numbers_sub}}</p>
+      <ul class="num-grid">
+      <li class="num card"><b dir="ltr">{{problem.numbers.0.v}}</b><p>{{problem.numbers.0.t}}</p><a class="num-src" href="https://www.gulftoday.ae/news/2025/08/05/groundwater-meets-71-per-cent-of-abu-dhabis-total-water-needs" rel="noopener">{{ui.source}}: {{problem.numbers.0.src}}</a></li>
+      <li class="num card"><b dir="ltr">{{problem.numbers.1.v}}</b><p>{{problem.numbers.1.t}}</p><a class="num-src" href="https://www.gulftoday.ae/news/2025/08/05/groundwater-meets-71-per-cent-of-abu-dhabis-total-water-needs" rel="noopener">{{ui.source}}: {{problem.numbers.1.src}}</a></li>
+      <li class="num card"><b dir="ltr">{{problem.numbers.2.v}}</b><p>{{problem.numbers.2.t}}</p><a class="num-src" href="https://gulfnews.com/uae/environment/abu-dhabi-turns-to-artificial-intelligence-to-tackle-soil-salinity-crisis-1.500278606" rel="noopener">{{ui.source}}: {{problem.numbers.2.src}}</a></li>
+      <li class="num card"><b dir="ltr">{{problem.numbers.3.v}}</b><p>{{problem.numbers.3.t}}</p><a class="num-src" href="https://fao.org/fileadmin/user_upload/GSP/GSOWA23/GSOWA23_Presentations/DAY_2/Theme2-03-_Bayan_Athamneh-GSOWA23-_Abu_Dhabi_s_Integrated_Approach.pdf" rel="noopener">{{ui.source}}: {{problem.numbers.3.src}}</a></li>
+      <li class="num card"><b dir="ltr">{{problem.numbers.4.v}}</b><p>{{problem.numbers.4.t}}</p><a class="num-src" href="https://www.wam.ae/en/article/c2rsyii-agricultural-transformation-strategy-drives-more" rel="noopener">{{ui.source}}: {{problem.numbers.4.src}}</a></li>
+      </ul>
+    </div>
+
     <figure class="anim card" id="anim">
       <div class="anim-head">
         <div>
           <h3>{{anim.title}}</h3>
           <p class="help">{{anim.sub}}</p>
         </div>
-        <div class="mode" role="group" aria-label="{{anim.title}}">
+        <div class="mode js-only" role="group" aria-label="{{anim.title}}">
           <button type="button" data-mode="without" aria-pressed="true">{{anim.without}}</button>
           <button type="button" data-mode="with" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sprout"/></svg>{{anim.with}}</button>
         </div>
@@ -226,7 +261,7 @@
         <div class="mtr"><span>{{anim.health}}</span><div class="track"><i id="m-health" class="good"></i></div></div>
         <div class="mtr"><span>{{anim.salt}}</span><div class="track"><i id="m-salt" class="salt"></i></div></div>
       </div>
-      <div class="anim-ctrl">
+      <div class="anim-ctrl js-only">
         <button type="button" class="btn-sm" id="anim-play">{{anim.play}}</button>
         <div class="steps-dots" id="anim-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
@@ -289,11 +324,12 @@
 
     <div class="wa-demo" id="wa-demo">
       <div class="wa-side">
-        <div class="wa-langs" role="group" aria-label="{{bot.lang_label}}">
+        <div class="wa-langs js-only" role="group" aria-label="{{bot.lang_label}}">
           <span class="lbl">{{bot.lang_label}}</span>
           <button type="button" data-wl="en" lang="en">English</button>
           <button type="button" data-wl="hi" lang="hi">हिन्दी</button>
           <button type="button" data-wl="ar" lang="ar" dir="rtl">العربية</button>
+          <button type="button" data-wl="ur" lang="ur" dir="rtl">اردو</button>
         </div>
         <ol class="wa-chapters" aria-label="{{bot.chapters_aria}}">
           <li><button type="button" data-ch="0"><span class="n">1</span><span><b>{{wa.chapters.0.t}}</b><small>{{wa.chapters.0.p}}</small></span><i class="bar"></i></button></li>
@@ -304,7 +340,7 @@
           <li><button type="button" data-ch="5"><span class="n">6</span><span><b>{{wa.chapters.5.t}}</b><small>{{wa.chapters.5.p}}</small></span><i class="bar"></i></button></li>
         </ol>
         <p class="wa-cap" id="wa-cap" aria-hidden="true">{{wa.chapters.0.p}}</p>
-        <div class="wa-ctrl">
+        <div class="wa-ctrl js-only">
           <button type="button" class="btn btn-ghost" id="wa-play">{{js.anim.pause}}</button>
           <button type="button" class="btn btn-ghost" id="wa-replay">{{js.anim.replay}}</button>
         </div>
@@ -316,9 +352,15 @@
           <div class="avatar" aria-hidden="true"><svg><use href="#palm"/></svg></div>
           <div><b>{{phone.name}}</b><small>{{phone.status}}</small></div>
         </div>
-        <div class="chat wa-chat" id="wa-chat" role="log" aria-live="polite"></div>
+        <div class="chat wa-chat" id="wa-chat" role="log" aria-live="polite"><noscript>
+          <div class="wa-day">{{wa.day0}}</div><div class="msg me">{{wa.hi}}</div><div class="msg bot">{{wa.consent}}</div><div class="msg me">{{wa.agree}}</div>
+          <div class="msg bot">{{wa.code_ask}}</div><div class="msg me">{{wa.code}}</div><div class="msg bot">{{wa.linked}}</div>
+          <div class="wa-day">{{wa.day1}}</div><div class="msg me">{{wa.reading}}</div><div class="msg bot">{{wa.confirm}}</div><div class="msg me">{{wa.yes}}</div>
+          <div class="msg bot">{{wa.advice}}</div><div class="wa-day">{{wa.day2}}</div><div class="msg bot">{{wa.follow}}</div><div class="msg me">{{wa.fyes}}</div><div class="msg bot">{{wa.thanks}}</div>
+          <div class="wa-day">{{wa.day3}}</div><div class="msg me">{{wa.stop}}</div><div class="msg bot">{{wa.stopped}}</div>
+        </noscript></div>
         <div class="quick wa-quick" id="wa-quick" aria-hidden="true"></div>
-        <div class="composer wa-composer" aria-hidden="true"><span id="wa-typing"></span><b><svg viewBox="0 0 24 24"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg></b></div>
+        <div class="composer wa-composer js-only" aria-hidden="true"><span id="wa-typing"></span><b><svg viewBox="0 0 24 24"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg></b></div>
       </div>
     </div>
   </div>
@@ -356,7 +398,7 @@
         </fieldset>
         <label class="check"><input type="checkbox" id="pools"> {{calc.pools}}</label>
         <div class="result" id="calc-result" aria-live="polite"></div>
-        <p class="src">{{calc.src}}</p>
+        <p class="src">{{calc.src}} <span class="tune">{{ui.tune}}</span></p>
       </div>
 
       <div class="phone" aria-label="{{phone.aria}}">
@@ -452,16 +494,16 @@
     <h2>{{advice.title}}</h2>
     <p class="sub">{{advice.sub}}</p>
     <ol class="ladder">
-      <li class="lv-info"><details><summary><span class="pri">1</span>{{advice.m1_t}}</summary><p>{{advice.m1_p}}</p></details></li>
+      <li class="lv-info"><details><summary><span class="pri">1</span>{{advice.m1_t}}</summary><p>{{advice.m1_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
       <li class="lv-alert"><details><summary><span class="pri">2</span>{{advice.m2_t}}</summary><p>{{advice.m2_p}}</p></details></li>
       <li class="lv-warn"><details><summary><span class="pri">3</span>{{advice.m3_t}}</summary><p>{{advice.m3_p}}</p></details></li>
       <li class="lv-warn"><details><summary><span class="pri">4</span>{{advice.m4_t}}</summary><p>{{advice.m4_p}}</p></details></li>
       <li class="lv-water"><details><summary><span class="pri">5</span>{{advice.m5_t}}</summary><p>{{advice.m5_p}}</p></details></li>
-      <li class="lv-sun"><details><summary><span class="pri">6</span>{{advice.m6_t}}</summary><p>{{advice.m6_p}}</p></details></li>
-      <li class="lv-sun"><details><summary><span class="pri">7</span>{{advice.m7_t}}</summary><p>{{advice.m7_p}}</p></details></li>
+      <li class="lv-sun"><details><summary><span class="pri">6</span>{{advice.m6_t}}</summary><p>{{advice.m6_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
+      <li class="lv-sun"><details><summary><span class="pri">7</span>{{advice.m7_t}}</summary><p>{{advice.m7_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
       <li class="lv-ok"><details><summary><span class="pri">8</span>{{advice.m8_t}}</summary><p>{{advice.m8_p}}</p></details></li>
     </ol>
-    <p class="hot"><svg aria-hidden="true"><use href="#i-sun"/></svg>{{advice.hot}}</p>
+    <p class="hot"><svg aria-hidden="true"><use href="#i-sun"/></svg><span>{{advice.hot}} <span class="tune">{{ui.tune}}</span></span></p>
   </div>
 </section>
 
@@ -486,7 +528,7 @@
       </div>
       <div>
         <h3>{{behind.sat_t}}</h3>
-        <p class="help">{{behind.sat_sub}}</p>
+        <p class="help">{{behind.sat_sub}} <span class="tune">{{ui.tune}}</span></p>
         <div class="sat">
           <div class="sat-blocks" id="sat-blocks" aria-live="polite"></div>
           <label class="sat-slider">
@@ -500,7 +542,7 @@
   </div>
 </section>
 
-<!-- ============ 7 DATA ============ -->
+<!-- ============ 8 DATA ============ -->
 <section class="section" id="data">
   <div class="wrap">
     <p class="kicker">{{data.kicker}}</p>
@@ -523,9 +565,106 @@
           <li>{{data.s3}}</li>
           <li>{{data.s4}}</li>
           <li>{{data.s5}}</li>
+          <li>{{data.s6}}</li>
         </ul>
       </div>
     </div>
+  </div>
+</section>
+
+<div class="sadu" role="presentation"></div>
+
+<!-- ============ 9 AWARENESS ============ -->
+<section class="section alt" id="awareness">
+  <div class="wrap">
+    <p class="kicker">{{awareness.kicker}}</p>
+    <h2>{{awareness.title}}</h2>
+    <p class="sub">{{awareness.sub}}</p>
+    <div class="aw-grid">
+      <article class="card aw">
+        <div class="ic ic-sat" aria-hidden="true"><svg><use href="#i-sprout"/></svg></div>
+        <h3>{{awareness.owners_t}}</h3>
+        <p>{{awareness.owners_p}}</p>
+        <p class="aw-do"><b>{{awareness.do}}</b>{{awareness.owners_do}}</p>
+      </article>
+      <article class="card aw">
+        <div class="ic ic-water" aria-hidden="true"><svg><use href="#i-meter"/></svg></div>
+        <h3>{{awareness.workers_t}}</h3>
+        <p>{{awareness.workers_p}}</p>
+        <p class="aw-do"><b>{{awareness.do}}</b>{{awareness.workers_do}}</p>
+      </article>
+      <article class="card aw">
+        <div class="ic ic-people" aria-hidden="true"><svg><use href="#i-people"/></svg></div>
+        <h3>{{awareness.community_t}}</h3>
+        <p>{{awareness.community_p}}</p>
+        <p class="aw-do"><b>{{awareness.do}}</b>{{awareness.community_do}}</p>
+      </article>
+    </div>
+    <div class="card aw-how">
+      <svg class="aw-how-ic" aria-hidden="true"><use href="#i-chat"/></svg>
+      <div>
+        <h3>{{awareness.how_t}}</h3>
+        <p>{{awareness.how_p}}</p>
+        <p class="aw-langs"><span lang="ar" dir="rtl">العربية</span><span lang="hi">हिन्दी</span><span lang="ur" dir="rtl">اردو</span><span lang="en">English</span></p>
+      </div>
+    </div>
+    <p class="illus">{{awareness.status_note}}</p>
+  </div>
+</section>
+
+<!-- ============ 10 COMMUNITY SCIENCE ============ -->
+<section class="section" id="community">
+  <div class="wrap">
+    <p class="kicker">{{community.kicker}}</p>
+    <h2>{{community.title}}</h2>
+    <div class="cs-grid">
+      <div class="prose">
+        <p>{{community.p1}}</p>
+        <p>{{community.p2}}</p>
+        <p class="illus">{{community.note}}</p>
+      </div>
+      <div class="card">
+        <h3>{{community.ready_t}}</h3>
+        <ul class="ticks">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.0}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.1}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.2}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.3}}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 BUILD STATUS ============ -->
+<section class="section alt" id="status">
+  <div class="wrap">
+    <p class="kicker">{{status.kicker}}</p>
+    <h2>{{status.title}}</h2>
+    <p class="sub">{{status.updated}}</p>
+    <div class="use-grid">
+      <div class="card st st-done">
+        <h3>{{status.works_t}}</h3>
+        <ul class="ticks">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{status.works.0}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{status.works.1}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{status.works.2}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{status.works.3}}</li>
+        </ul>
+      </div>
+      <div class="card st st-next">
+        <h3>{{status.next_t}}</h3>
+        <ol class="next-list">
+          <li>{{status.next.0}}</li>
+          <li>{{status.next.1}}</li>
+          <li>{{status.next.2}}</li>
+          <li>{{status.next.3}}</li>
+          <li>{{status.next.4}}</li>
+          <li>{{status.next.5}}</li>
+        </ol>
+      </div>
+    </div>
+    <p class="st-repo"><a class="btn btn-primary" href="https://github.com/VegaMorningstar/liwa-palm-advisor">{{status.repo}}</a></p>
   </div>
 </section>
 

@@ -1,7 +1,8 @@
 {
   "meta": {
     "title": "Liwa Palm Water Advisor",
-    "desc": "A weekly WhatsApp helper for date palm farms in Liwa, Al Dhafra. Test the water, send one number, get one clear action."
+    "desc": "A weekly WhatsApp helper for date palm farms in Liwa, Al Dhafra. Test the water, send one number, get one clear action.",
+    "tagline": "Test the water. Send one number. Get one clear action."
   },
   "ui": {
     "skip": "Skip to content",
@@ -11,7 +12,10 @@
     "nav_aria": "Sections",
     "lang_aria": "Language",
     "menu": "Menu",
-    "review_note": ""
+    "review_note": "",
+    "tune": "Starting setting, tuned during the pilot",
+    "source": "Source",
+    "noscript": "Some demos on this page need JavaScript. All the text, figures and sources work without it."
   },
   "nav": {
     "problem": "The problem",
@@ -19,7 +23,9 @@
     "try": "Try it",
     "use": "How to use",
     "data": "Data & privacy",
-    "bot": "WhatsApp bot"
+    "bot": "WhatsApp bot",
+    "awareness": "Awareness",
+    "status": "Build status"
   },
   "hero": {
     "eyebrow": "Al Dhafra · Liwa Oasis",
@@ -36,14 +42,43 @@
     "n2": "1 number",
     "t2": "sent on WhatsApp",
     "n3": "1 action",
-    "t3": "back, in English, Hindi or Arabic"
+    "t3": "back, in English, Hindi, Arabic or Urdu"
   },
   "problem": {
     "kicker": "1 · The problem",
     "title": "Salt builds up slowly, and the palms pay for it.",
     "p1": "Liwa's date palms are watered mostly from wells, and well water can carry salt. Each irrigation leaves a little salt in the soil. Over the seasons, it builds up around the roots.",
     "p2": "Date palms handle salt better than most crops, but not without limit. FAO guidance says yield starts to fall when irrigation water goes above about <strong><span dir=\"ltr\">2.7 dS/m</span></strong>. The damage is slow. By the time it shows on the fronds, part of the harvest is already lost.",
-    "p3": "A handheld meter measures water salt in one minute. What is missing is a simple way to turn that number into <em>what to do this week</em>."
+    "p3": "A handheld meter measures water salt in one minute. What is missing is a simple way to turn that number into <em>what to do this week</em>.",
+    "numbers_t": "The problem in numbers",
+    "numbers_sub": "Published figures for Abu Dhabi emirate. Each one links to its source.",
+    "numbers": [
+      {
+        "v": "~97%",
+        "t": "of Abu Dhabi's groundwater is highly or moderately saline.",
+        "src": "EAD Climate Change Adaptation Plan 2025–2050, via Gulf Today, 5 Aug 2025"
+      },
+      {
+        "v": "~20×",
+        "t": "Groundwater used in 2023 was about 20 times the natural recharge.",
+        "src": "EAD Climate Change Adaptation Plan 2025–2050, via Gulf Today, 5 Aug 2025"
+      },
+      {
+        "v": "~60%",
+        "t": "of surface soil samples in Al Dhafra are in the “very high salinity” class.",
+        "src": "EAD Climate Change Adaptation Plan 2025–2050, via Gulf News, 22 Sep 2025"
+      },
+      {
+        "v": ">80%",
+        "t": "of irrigated land in Abu Dhabi emirate is affected by salinity.",
+        "src": "EAD Soil Quality Section presentation, FAO GSOWA23"
+      },
+      {
+        "v": "49%",
+        "t": "cut in irrigation water per hectare, the target of ADAFSA's strategy: from 24,700 to 12,700 m³ per hectare.",
+        "src": "ADAFSA Agricultural Transformation Strategy, via WAM, 16 Oct 2026"
+      }
+    ]
   },
   "how": {
     "kicker": "2 · How it works",
@@ -109,7 +144,7 @@
     "w4": "<b>Send the number</b> on WhatsApp. Arabic and Hindi digits also work.",
     "w5": "<b>Confirm</b> with one tap, then follow the one action you get back.",
     "w6": "<b>Rinse the probe</b> with clean water.",
-    "w_note": "Detailed meter steps, calibration and care will follow Hanna's official HI98304 manual.",
+    "w_note": "Detailed meter steps, calibration and care will follow Hanna's official <a href=\"https://pages.hannainst.com/hubfs/product-manuals/IST98304N_06_18.pdf\">HI98304</a> manual.",
     "owners": "For farm owners",
     "o1": "Every 2–3 weeks you get <b>one picture</b> on WhatsApp: the water salt trend, which parts of the farm look weak, and which advice was followed.",
     "o2": "The team maps your farm once, at sign-up.",
@@ -170,7 +205,8 @@
     "s2": "Landsat imagery courtesy of the U.S. Geological Survey.",
     "s3": "Weather: <a href=\"https://open-meteo.com/\">Open-Meteo</a>, CC BY 4.0.",
     "s4": "FAO Irrigation and Drainage Papers <a href=\"https://www.fao.org/3/t0234e/T0234E03.htm\">29</a> and <a href=\"https://www.fao.org/3/x0490e/x0490e0b.htm\">56</a>.",
-    "s5": "Soil salinity background: Environment Agency – Abu Dhabi."
+    "s5": "Soil salinity background: Environment Agency – Abu Dhabi, <a href=\"https://arcgis.sdi.abudhabi.ae/agspublish/rest/services/OpenData/ADSDI_OpenData/MapServer/181\">soil salinity map layer (0–50 cm)</a>, open data.",
+    "s6": "Urdu font: Noto Nastaliq Urdu, SIL Open Font License 1.1."
   },
   "footer": {
     "built": "<b>Liwa Palm Water Advisor</b>, built for Tatweer Edition 2, Track 1: Environment.",
@@ -203,7 +239,7 @@
     "act": {
       "STEADY": "What to do: keep watering as usual.",
       "LEACH": "What to do: run each irrigation {pct}% longer this week, to wash salt below the roots.",
-      "capped": "(Limited to +30%. The formula asks for more.)",
+      "capped": "(Limited to +30%, a starting setting tuned during the pilot. The formula asks for more.)",
       "DRAIN": "What to do: the water is not draining, so extra water will not wash the salt away. Check the drainage first.",
       "REFER": "What to do: contact your agricultural extension officer."
     },
@@ -348,5 +384,59 @@
     "day2": "Wednesday",
     "owner_chip": "2 weeks later · owner's phone",
     "day3": "Any time"
+  },
+  "awareness": {
+    "kicker": "9 · Awareness campaign",
+    "title": "Salt you cannot see is still a problem.",
+    "sub": "Alongside the advisor, we are preparing a simple campaign in Arabic, Hindi, Urdu and English, so that owners, workers and the wider community see irrigation salinity as a real problem, and each person knows what they can do.",
+    "do": "What you can do",
+    "owners_t": "Farm owners",
+    "owners_p": "Salt damage is slow, so it is easy to miss until the harvest drops.",
+    "owners_do": "Ask for a water test every week, and look at the summary picture every 2–3 weeks.",
+    "workers_t": "Farm workers",
+    "workers_p": "You see the water and the palms every day, before anyone else.",
+    "workers_do": "Test once a week, send the number, and say when something looks wrong, like blocked drippers or standing water.",
+    "community_t": "The wider community",
+    "community_p": "Farms across the area depend on groundwater, so falling water quality affects everyone.",
+    "community_do": "Talk about water salt with neighbours, and use water carefully.",
+    "how_t": "How we will reach people",
+    "how_p": "Short messages and pictures on WhatsApp, a one-page guide for each farm, and showing the meter in person. Every material in all four languages.",
+    "status_note": "Planned: the materials are being prepared and will be checked by native speakers."
+  },
+  "community": {
+    "kicker": "10 · Long term",
+    "title": "Community science: a shared record of water salt.",
+    "p1": "Later, with meters on more farms, confirmed readings could build an open, anonymised record of irrigation water salinity across Liwa, shown by area, never by farm or person.",
+    "p2": "It would complement monitoring by the Environment Agency – Abu Dhabi, not replace it.",
+    "ready_t": "Already designed in",
+    "ready": [
+      "Only confirmed readings are stored.",
+      "The meter model is recorded with every reading.",
+      "Consent is stored for every user.",
+      "Farms and people have anonymised IDs."
+    ],
+    "note": "Not built yet. This is the long-term plan."
+  },
+  "status": {
+    "kicker": "11 · Build status",
+    "title": "Where the project stands",
+    "updated": "Last updated: 10 December 2026.",
+    "works_t": "Works now",
+    "works": [
+      "This website in four languages, installable and usable offline.",
+      "The salt check and chat demo, using the advisor's salt rules in your browser.",
+      "The scripted WhatsApp walkthrough.",
+      "The project structure, and a constants file that lists every value the advice engine will use, with its source."
+    ],
+    "next_t": "Next",
+    "next": [
+      "Check every data source: weather, satellite and the EAD layer.",
+      "The advice engine, with unit tests.",
+      "The live WhatsApp bot.",
+      "The owner summary picture and the satellite backtest.",
+      "Native-speaker review of the Hindi, Arabic and Urdu text.",
+      "A pilot with at least two Liwa farms."
+    ],
+    "repo": "See the code and progress on GitHub"
   }
 }

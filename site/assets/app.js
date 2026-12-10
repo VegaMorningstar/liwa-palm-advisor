@@ -12,6 +12,11 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  // Languages the bot speaks; the language picker message is in all of them.
+  const LANGS = ["en", "hi", "ar", "ur"];
+  const RTL = new Set(["ar", "ur"]);
+  const LANG_NAMES = { en: "English", hi: "हिन्दी", ar: "العربية", ur: "اردو" };
+  const HELLO_ALL = "Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.\nالسلام علیکم! اپنی زبان منتخب کریں۔";
   const onView = (el, fn, threshold = 0.35) => {
     if (!el) return;
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { threshold });
@@ -276,7 +281,8 @@
     const input = $("#chat-input"), sendBtn = $("button", form);
     const T = S.chat;
     const st = { lang: S.lang, method: null, step: "lang", pending: null };
-    const now = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    // Message times in the chat's own language and digits, 24-hour clock (no "AM/PM" in English).
+    const now = () => new Date().toLocaleTimeString(st.lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
     // Accept Western, Arabic-Indic (٠-٩), Extended Arabic-Indic (۰-۹) and Devanagari (०-९) digits,
     // and comma or Arabic decimal separator (٫) as the decimal point. BUILD_SPEC.md 5.3.
@@ -325,14 +331,13 @@
     }
     async function start() {
       chat.innerHTML = ""; st.step = "lang"; enableInput(false);
-      await bot("Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.");
-      const names = { en: "English", hi: "हिन्दी", ar: "العربية" };
-      const order = [S.lang, ...["en", "hi", "ar"].filter((l) => l !== S.lang)];
-      chips(order.map((l) => [names[l], () => pickLang(l)]));
+      await bot(HELLO_ALL);
+      const order = [S.lang, ...LANGS.filter((l) => l !== S.lang)];
+      chips(order.map((l) => [LANG_NAMES[l], () => pickLang(l)]));
     }
     async function pickLang(l) {
       st.lang = l; chips([]);
-      bubble({ en: "English", hi: "हिन्दी", ar: "العربية" }[l], "me");
+      bubble(LANG_NAMES[l], "me");
       await bot(T[l].method);
       chips(Object.entries(T[l].methods).map(([k, label]) => [label, () => pickMethod(k, label)]));
     }
@@ -384,8 +389,6 @@
     if (!root) return;
     const chat = $("#wa-chat"), quick = $("#wa-quick"), typingEl = $("#wa-typing");
     const playBtn = $("#wa-play"), chBtns = $$("[data-ch]", root), langBtns = $$("[data-wl]", root);
-    const NAMES = { en: "English", hi: "हिन्दी", ar: "العربية" };
-    const HELLO = "Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.";
     let lang = S.lang, run = 0, playing = false, chapter = 0, started = false;
 
     // One chapter = a list of steps. day: date chip. bot/me: bubbles.
@@ -394,7 +397,7 @@
     function script(l) {
       const W = S.wa[l], C = S.chat[l];
       return [
-        [["day", W.day0], ["type", W.hi], ["bot", HELLO], ["tap", ["English", "हिन्दी", "العربية"], NAMES[l]],
+        [["day", W.day0], ["type", W.hi], ["bot", HELLO_ALL], ["tap", LANGS.map((x) => LANG_NAMES[x]), LANG_NAMES[l]],
          ["bot", W.consent], ["tap", [W.agree, W.disagree], W.agree], ["bot", W.code_ask], ["type", W.code],
          ["bot", C.method], ["tap", Object.values(C.methods), C.methods.drip], ["bot", W.linked]],
         [["day", W.day1], ["type", W.reading]],
@@ -537,7 +540,7 @@
     function setLang(l) {
       lang = l;
       langBtns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.wl === l));
-      chat.setAttribute("lang", l); chat.dir = l === "ar" ? "rtl" : "ltr";
+      chat.setAttribute("lang", l); chat.dir = RTL.has(l) ? "rtl" : "ltr";
       quick.setAttribute("lang", l); quick.dir = chat.dir;
     }
     langBtns.forEach((b) => b.addEventListener("click", () => { setLang(b.dataset.wl); if (started) { resetBars(); playFrom(0); } }));
@@ -561,10 +564,24 @@
       });
     }, { passive: true });
 
+  }
+
+  // Reveal on scroll. Content is visible by default: nothing is hidden before the
+  // script runs, so the page is complete without JS, in print and in full-page
+  // screenshots. An element gets the short fade-up (.rise) only when it is about to
+  // enter the viewport from below; elements already on screen are left alone.
+  if (!reduceMotion && "IntersectionObserver" in window) {
     const rev = $$(".section h2, .section .card, .fact, .loop, .loop-panel, .sat, .phone, .ladder li, .not-box, .bands, .funnel");
-    rev.forEach((el, k) => { el.classList.add("reveal"); el.style.transitionDelay = (k % 3) * 70 + "ms"; });
-    const ro = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); ro.unobserve(e.target); } }), { threshold: 0.12 });
+    const ro = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      ro.unobserve(e.target);
+      if (e.boundingClientRect.top >= window.innerHeight) {
+        e.target.style.animationDelay = (rev.indexOf(e.target) % 3) * 70 + "ms";
+        e.target.classList.add("rise");
+      }
+    }), { threshold: 0.01, rootMargin: "0px 0px 15% 0px" });
     rev.forEach((el) => ro.observe(el));
+    window.addEventListener("beforeprint", () => rev.forEach((el) => el.classList.remove("rise")));
   }
 
   /* ------------------------------------------------------------------
@@ -606,7 +623,7 @@
   const navLinks = $$(".topbar nav.sections a");
   const so = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
-    const id = { advice: "use", behind: "data" }[e.target.id] || e.target.id;
+    const id = { advice: "use", behind: "data", community: "awareness" }[e.target.id] || e.target.id;
     navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
   }), { rootMargin: "-45% 0px -50% 0px" });
   $$("main section[id]").forEach((s) => so.observe(s));

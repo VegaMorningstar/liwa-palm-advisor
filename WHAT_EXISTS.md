@@ -13,12 +13,13 @@
 | EAD soil salinity layer (open data, layer 181) | Regional background only | Credit Environment Agency – Abu Dhabi |
 | WhatsApp Cloud API (Meta) | Messaging with workers and owners | Meta platform terms |
 | Hanna HI98304 EC meter | Water salinity readings in the field | Commercial hardware |
+| Noto Nastaliq Urdu font (Noto Project) | Urdu text on the website | SIL Open Font License 1.1 |
 | Python libraries: FastAPI, httpx, earthengine-api, geopandas, shapely, pandas, matplotlib | Service, data access, analysis, charts | Open source |
 
 ## What is new (built in this project)
 
 - An advice engine that turns one water reading, the weather forecast and palm stress into **one** weekly action per farm, expressed as a % change from the farm's usual practice.
 - A per-block palm stress detector: robust z-score of SAVI against the block's own same-season baseline.
-- A WhatsApp flow in English, Hindi and Arabic, designed for farm workers: send a number, confirm it, get one action.
+- A WhatsApp flow in English, Hindi, Arabic and Urdu, designed for farm workers: send a number, confirm it, get one action.
 - A one-screen owner summary image.
 - A Landsat backtest of SAVI decline over Liwa farm areas.

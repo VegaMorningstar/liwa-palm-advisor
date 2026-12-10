@@ -1,10 +1,11 @@
-"""Build the static website in three languages.
+"""Build the static website in four languages.
 
-Reads scripts/site_template.html and site/i18n/{en,hi,ar}.json and writes:
+Reads scripts/site_template.html and site/i18n/{en,hi,ar,ur}.json and writes:
   site/index.html     (English)
   site/hi/index.html  (Hindi)
   site/ar/index.html  (Arabic, right-to-left)
-  site/manifest-{en,hi,ar}.webmanifest  (PWA manifests, one per language)
+  site/ur/index.html  (Urdu, right-to-left, Nastaliq font)
+  site/manifest-{en,hi,ar,ur}.webmanifest  (PWA manifests, one per language)
   site/sw.js          (service worker: offline copy of the site)
 
 Fails if any language is missing a string that another language has, or if the
@@ -28,7 +29,10 @@ LANGS = [
     ("en", "ltr", "", "English"),
     ("hi", "ltr", "hi/", "हिन्दी"),
     ("ar", "rtl", "ar/", "العربية"),
+    ("ur", "rtl", "ur/", "اردو"),
 ]
+# Open Graph locale for each language (link previews in WhatsApp, X, etc.)
+OG_LOCALE = {"en": "en_US", "hi": "hi_IN", "ar": "ar_AE", "ur": "ur_PK"}
 
 
 def flat_keys(obj, prefix=""):
@@ -88,11 +92,17 @@ def main() -> int:
             switch_links.append(f'<a href="{href}" lang="{c2}" hreflang="{c2}"{current}>{name}</a>')
         switcher = f'<nav class="langs" aria-label="{d["ui"]["lang_aria"]}">{"".join(switch_links)}</nav>'
         alternates = "\n".join(
-            f'  <link rel="alternate" hreflang="{c2}" href="{PUBLIC_URL}{f2}">' for c2, _, f2, _ in LANGS
+            [f'  <link rel="alternate" hreflang="{c2}" href="{PUBLIC_URL}{f2}">' for c2, _, f2, _ in LANGS]
+            + [f'  <link rel="alternate" hreflang="x-default" href="{PUBLIC_URL}">']
+        )
+        og_alt_locales = "\n".join(
+            f'  <meta property="og:locale:alternate" content="{OG_LOCALE[c2]}">' for c2, *_ in LANGS if c2 != code
         )
         strings = json.dumps({"lang": code, "js": d["js"], "chat": chat_all, "wa": wa_all}, ensure_ascii=False).replace("</", "<\\/")
         special = {"lang": code, "dir": direction, "base": base, "switcher": switcher,
-                   "alternates": alternates, "strings_json": strings, "v": v}
+                   "alternates": alternates, "strings_json": strings, "v": v,
+                   "page_url": PUBLIC_URL + folder, "og_image": f"{PUBLIC_URL}assets/og/og-{code}.png",
+                   "og_locale": OG_LOCALE[code], "og_alt_locales": og_alt_locales}
 
         missing = []
 
@@ -149,10 +159,10 @@ def asset_version() -> str:
 
 
 PRECACHE = [
-    "./", "./hi/", "./ar/",
+    "./", "./hi/", "./ar/", "./ur/",
     "./assets/style.css?v={v}", "./assets/app.js?v={v}", "./assets/favicon.svg",
     "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/apple-touch-icon.png",
-    "./manifest-en.webmanifest", "./manifest-hi.webmanifest", "./manifest-ar.webmanifest",
+    "./manifest-en.webmanifest", "./manifest-hi.webmanifest", "./manifest-ar.webmanifest", "./manifest-ur.webmanifest",
 ]
 
 

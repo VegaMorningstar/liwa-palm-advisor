@@ -1,6 +1,6 @@
 # Liwa Palm Water Advisor
 
-A WhatsApp advisor for date palm farms in Liwa, Abu Dhabi. Each week a farm worker tests the irrigation water with a handheld EC meter and sends the number to the bot. The bot replies with **one** action in English, Hindi or Arabic: water longer, water less, or check a block that looks weak.
+A WhatsApp advisor for date palm farms in Liwa, Abu Dhabi. Each week a farm worker tests the irrigation water with a handheld EC meter and sends the number to the bot. The bot replies with **one** action in English, Hindi, Arabic or Urdu: water longer, water less, or check a block that looks weak.
 
 The advice combines three inputs:
 - the confirmed water salinity reading, banded with FAO Paper 29 date palm tolerances
@@ -35,9 +35,9 @@ earthengine authenticate
 
 ## Website
 
-Live at https://vegamorningstar.github.io/liwa-palm-advisor/ in English, Hindi (`/hi/`) and Arabic (`/ar/`).
+Live at https://vegamorningstar.github.io/liwa-palm-advisor/ in English, Hindi (`/hi/`), Arabic (`/ar/`) and Urdu (`/ur/`). The Hindi, Arabic and Urdu text are drafts until checked by native speakers.
 
-All page text lives in `site/i18n/{en,hi,ar}.json`; the layout is `scripts/site_template.html`. After editing either, rebuild:
+All page text lives in `site/i18n/{en,hi,ar,ur}.json`; the layout is `scripts/site_template.html`. After editing either, rebuild:
 
 ```bash
 python3 scripts/build_site.py      # fails if a language is missing a string
@@ -46,7 +46,13 @@ python3 -m http.server -d site 8765  # preview at http://127.0.0.1:8765
 
 The Pages workflow also runs the build on every push.
 
-The site is a PWA: it can be installed to a phone's home screen and works offline after the first visit. The build also writes the three manifests (`site/manifest-*.webmanifest`) and the service worker (`site/sw.js`).
+Link-preview images (Open Graph / Twitter, `site/assets/og/og-*.png`) are made from the same JSON text. To regenerate them after changing the title or tagline, serve the site as above, install Playwright anywhere (`npm i playwright`), and run `NODE_PATH=<that folder>/node_modules node scripts/make_og_images.cjs`.
+
+Urdu uses the Noto Nastaliq Urdu font, self-hosted in `site/assets/fonts/` under the SIL Open Font License (`OFL.txt` alongside it).
+
+Every published figure on the page links to its source. Thresholds that do not come from FAO (10+ days without a reading, 42 °C, ±15% weekly change, the −1.5/−1.0 stress flag and the +30% cap) are labelled on the page as starting settings, tuned during the pilot.
+
+The site is a PWA: it can be installed to a phone's home screen and works offline after the first visit. The build also writes the four manifests (`site/manifest-*.webmanifest`) and the service worker (`site/sw.js`).
 
 ## Privacy
 
