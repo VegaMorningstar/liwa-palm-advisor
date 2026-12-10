@@ -1,8 +1,8 @@
 # What exists and what is new
 
-## Existing tools, data and libraries we build on
+## Existing tools, data and libraries I build on
 
-| Item | What we use it for | Licence / terms |
+| Item | What I use it for | Licence / terms |
 |---|---|---|
 | Sentinel-2 SR Harmonized (Copernicus, via Earth Engine) | Per-block SAVI for palm stress | Free and open, attribution required |
 | Landsat 5/7/8/9 Collection 2 Level-2 (USGS, via Earth Engine) | 2010–2026 SAVI backtest | Public domain |
