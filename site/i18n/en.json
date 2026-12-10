@@ -85,7 +85,9 @@
     "title": "Every week: one test in, one action out.",
     "sub": "The farm worker does four quick steps. Behind the scenes, the advisor checks three things and picks the single most important action.",
     "loop_title": "The worker's four steps",
-    "checks_title": "What the advisor checks"
+    "checks_title": "What the advisor checks",
+    "enough_t": "Just enough, not more",
+    "enough_p": "Too little water lets salt build up around the roots. Too much wastes groundwater and carries salt back down to the aquifer. The advisor uses each farm's own water reading to suggest just enough extra water to keep salt away from the roots, and none at all where the soil doesn't drain. This protects both the soil and the groundwater."
   },
   "loop": {
     "aria": "The four weekly steps",
@@ -124,7 +126,8 @@
     "basin": "Basin",
     "flood": "Flood",
     "pools": "Water stays on the surface for a long time after irrigation",
-    "src": "Salt bands from FAO Paper 29 (date palm). Extra water from the FAO leaching formula, rounded to 5% and capped at +30% for safety. These are guidelines: newer research questions the exact limits."
+    "src": "Salt bands from FAO Paper 29 (date palm). Extra water from the FAO leaching formula, rounded to 5% and capped at +30% for safety. These are guidelines: newer research questions the exact limits.",
+    "enough": "Just enough water: protects the palms, the soil and the groundwater."
   },
   "phone": {
     "aria": "Demo WhatsApp chat with the advisor",

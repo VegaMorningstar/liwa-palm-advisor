@@ -311,6 +311,13 @@
       </article>
     </div>
     <div class="funnel" aria-hidden="true"><span></span><span></span><span></span><b><svg><use href="#i-sprout"/></svg></b></div>
+    <aside class="enough" aria-labelledby="enough-t">
+      <div class="enough-ic" aria-hidden="true"><svg><use href="#i-drop"/></svg></div>
+      <div>
+        <h3 id="enough-t">{{how.enough_t}}</h3>
+        <p>{{how.enough_p}}</p>
+      </div>
+    </aside>
     <div class="not-box">{{checks.not}}</div>
   </div>
 </section>
@@ -398,6 +405,7 @@
         </fieldset>
         <label class="check"><input type="checkbox" id="pools"> {{calc.pools}}</label>
         <div class="result" id="calc-result" aria-live="polite"></div>
+        <p class="enough-line"><svg aria-hidden="true"><use href="#i-drop"/></svg>{{calc.enough}}</p>
         <p class="src">{{calc.src}} <span class="tune">{{ui.tune}}</span></p>
       </div>
 

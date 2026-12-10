@@ -11,6 +11,7 @@ A running list of every AI tool used in this project and what it was used for. T
 | 2026-12-10 | Claude Code (Anthropic) | Fix for stale cached CSS/JS (versioned asset URLs), design polish, automated browser checks of the animation, calculator and chat | Team review on desktop and phone |
 | 2026-12-10 | Claude Code (Anthropic) | Arabic "under review by a native speaker" notice, and the scripted WhatsApp bot walkthrough on the website (`#bot` section, en/hi/ar) | Bot wording checked against BUILD_SPEC.md section 5; Hindi/Arabic still drafts pending native-speaker review |
 | 2026-12-10 | Claude Code (Anthropic) | Website upgrade: Urdu draft translation (`site/i18n/ur.json`, `/ur/`), "problem in numbers" block, awareness / community science / build status sections and their hi/ar/ur text, starting-setting labels, always-visible reveal fix, Open Graph images and tags, no-JS fallback, Playwright checks | Every figure checked against its linked source page; Hindi/Arabic/Urdu text still drafts pending native-speaker review |
+| 2026-12-10 | Claude Code (Anthropic) | "Just enough, not more" callout and one-line summary on the website, with Hindi, Arabic and Urdu draft translations | English text supplied by the team; translations pending native-speaker review |
 
 ## Planned
 
