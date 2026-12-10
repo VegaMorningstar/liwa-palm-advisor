@@ -1,0 +1,16 @@
+{
+  "type": "FeatureCollection",
+  "name": "farms.example (SYNTHETIC - not a real farm location)",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "farm_id": "farm_01", "block_id": "block_01a", "irrigation_method": "drip" },
+      "geometry": { "type": "Polygon", "coordinates": [[[0.000, 0.000], [0.002, 0.000], [0.002, 0.002], [0.000, 0.002], [0.000, 0.000]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "farm_id": "farm_01", "block_id": "block_01b", "irrigation_method": "drip" },
+      "geometry": { "type": "Polygon", "coordinates": [[[0.002, 0.000], [0.004, 0.000], [0.004, 0.002], [0.002, 0.002], [0.002, 0.000]]] }
+    }
+  ]
+}

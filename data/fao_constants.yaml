@@ -1,0 +1,61 @@
+# Every constant used by the advice engine, with its source.
+# Rule: no number enters engine/ unless it is listed here with a source or
+# explicitly marked as a tunable design parameter.
+
+date_palm_kc:
+  # FAO Irrigation and Drainage Paper 56, Table 12 (date palm)
+  # https://www.fao.org/3/x0490e/x0490e0b.htm
+  ini: 0.90
+  mid: 0.95
+  end: 0.95
+  use_for_mature_palms: 0.95
+
+date_palm_salt_tolerance:
+  # FAO Irrigation and Drainage Paper 29, Table 4 (date palm)
+  # https://www.fao.org/3/t0234e/T0234E03.htm
+  # ECe = soil saturation extract; ECw = irrigation water. Units dS/m.
+  # Caveat: a published review (Experimental Agriculture, "Water relations and
+  # irrigation requirements of the date palm") notes newer Israeli evidence
+  # questions the 4.0 dS/m soil threshold. Treat the bands as guidance.
+  yield_potential:
+    - { pct: 100, ece_ds_m: 4.0,  ecw_ds_m: 2.7 }
+    - { pct: 90,  ece_ds_m: 6.8,  ecw_ds_m: 4.5 }
+    - { pct: 75,  ece_ds_m: 11.0, ecw_ds_m: 7.3 }
+    - { pct: 50,  ece_ds_m: 18.0, ecw_ds_m: 12.0 }
+    - { pct: 0,   ece_ds_m: 32.0, ecw_ds_m: 21.0 }
+
+water_bands:
+  # Band edges on ECw (dS/m), taken from the FAO-29 ECw column above.
+  # band 0: < 2.7 | 1: 2.7-4.5 | 2: 4.5-7.3 | 3: 7.3-12 | 4: >= 12
+  edges_ecw_ds_m: [2.7, 4.5, 7.3, 12.0]
+
+meter:
+  # Hanna HI98304 reads mS/cm. 1 mS/cm = 1 dS/m, so no conversion.
+  model: HI98304
+  unit: mS/cm
+  plausible_min: 0.1   # spec section 5.3; meter range, confirm against the manual
+  plausible_max: 20.0
+
+leaching:
+  # FAO Irrigation and Drainage Paper 29, leaching requirement equations.
+  surface:   # flood / basin:  LR = ECw / (5*ECe - ECw)
+    ece_target_ds_m: 4.0      # 100% yield threshold (FAO-29 Table 4)
+  high_frequency:   # drip / bubbler:  LR = ECw / (2*max_ECe)
+    max_ece_ds_m: 32.0        # 0% yield (FAO-29 Table 4)
+  applied_water_factor: "1 / (1 - LR)"
+
+# --- Tunable design parameters (NOT from literature; chosen in BUILD_SPEC.md) ---
+design_parameters:
+  leach_extra_cap_pct: 30          # MVP cap on extra water, spec 4.5
+  leach_rounding_pct: 5
+  heat_change_threshold_pct: 15    # HEAT_UP / HEAT_DOWN trigger, spec 4.7
+  hot_day_tmax_c: 42               # early-morning watering hint, spec 4.7
+  no_reading_days: 10              # ASK_READING trigger, spec 4.7
+  stress:
+    min_cloud_free_pct: 70
+    baseline_window_days: 15
+    baseline_years: 3
+    z_flag: -1.5
+    z_clear: -1.0
+    consecutive_obs: 2
+    mad_scale: 1.4826              # MAD -> sigma for normal data

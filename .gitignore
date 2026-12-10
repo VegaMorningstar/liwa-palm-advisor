@@ -1,0 +1,21 @@
+# Secrets and local state
+.env
+*.db
+*.sqlite
+*.sqlite3
+secrets/
+
+# Real farm geometry (never commit; only farms.example.geojson is public)
+data/farms.geojson
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+.vscode/
