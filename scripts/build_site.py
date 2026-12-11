@@ -213,7 +213,13 @@ def main() -> int:
             for c2, _, f2, name in LANGS:
                 current = ' aria-current="true"' if c2 == code else ""
                 switch_links.append(f'<a href="{base}{f2}{pfolder}" lang="{c2}" hreflang="{c2}"{current}>{name}</a>')
-            switcher = f'<nav class="langs" aria-label="{d["ui"]["lang_aria"]}">{"".join(switch_links)}</nav>'
+            # Two forms of the same links: the full row of four names (wide screens) and, on
+            # phones, a small menu showing the current language (CSS shows one or the other).
+            cur_name = next(n for c2, _, _, n in LANGS if c2 == code)
+            switcher = (f'<nav class="langs" aria-label="{d["ui"]["lang_aria"]}">{"".join(switch_links)}</nav>'
+                        f'<details class="lang-menu"><summary><svg aria-hidden="true"><use href="#i-globe"/></svg>'
+                        f'<span class="sr-only">{d["ui"]["lang_aria"]}: </span><span lang="{code}">{cur_name}</span></summary>'
+                        f'<nav class="lang-menu-list" aria-label="{d["ui"]["lang_aria"]}">{"".join(switch_links)}</nav></details>')
 
             nav_links = []
             for p2, f2, k2 in PAGES:

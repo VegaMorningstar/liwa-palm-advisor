@@ -37,7 +37,7 @@ TASKS = [
     (8, "Find the data sources", [".door.d-partners", '.on-page a[href="#sources"]'], ("visible", "#sources")),
     (9, "Look up the word SAVI", [".door-more a", '.gl-jump a[href="#g-savi"]'], ("visible", "#g-savi")),
     (10, "Check what works today", [".door.d-status"], ("visible", "main h1")),
-    (11, "Switch to Arabic", ['.langs a[hreflang="ar"]'], ("lang", "ar")),
+    (11, "Switch to Arabic", ['.lang-menu summary', '.lang-menu-list a[hreflang="ar"]'], ("lang", "ar")),
     (12, "Turn on the night theme", [".foot-tools [data-theme-toggle]"], ("theme", "night")),
 ]
 

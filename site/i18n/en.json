@@ -542,8 +542,9 @@
     "w_label": "Extra water, on top of what the palm uses",
     "less": "Less",
     "more": "More",
-    "soil": "Average salt around the roots",
+    "soil": "Salt in the soil around the roots",
     "soil_unit": "soil salt number",
+    "not_meter": "Soil, not water: the soil around the roots gets saltier than the water you give. Don't compare this number with your meter or the salt bands table.",
     "harvest_label": "Expected harvest",
     "left": "Turn left",
     "right": "Turn right",
@@ -688,6 +689,7 @@
   "jr": {
     "title": "From space to the roots",
     "sub": "Scroll to travel: from real satellite pictures of Liwa, down to one farm, among its palms, and under the ground where the salt builds up.",
+    "skip": "Skip the journey, go to the map",
     "keys": "Scroll, or use the numbered buttons. Arrow keys: up and down move between chapters, left and right turn the view. You can also drag the picture.",
     "nav": "Journey chapters and view",
     "c0_t": "Liwa from space",
@@ -704,6 +706,7 @@
     "drawing": "From here on, a drawing to explain the idea, not one real farm."
   },
   "orion": {
+    "name": "Orion",
     "aria": "The constellation Orion, drawn in the night sky. Tap a star for its name.",
     "betelgeuse_n": "Betelgeuse",
     "betelgeuse": "Betelgeuse: from the Arabic yad al-jawzāʾ, “hand of al-Jawzāʾ”.",
@@ -724,6 +727,7 @@
   },
   "mc": {
     "launch": "Ask Jamal",
+    "launch_aria": "Ask Jamal, project helper chat",
     "name": "Jamal, the project helper",
     "status": "Preview, not live yet",
     "hello": "Marhaba! I'm Jamal. I can answer simple questions about this project. Pick one:",

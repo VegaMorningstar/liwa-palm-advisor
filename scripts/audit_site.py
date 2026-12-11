@@ -258,7 +258,8 @@ def check_page(browser, base: str, lang: str, page_id: str, theme: str, vp: str,
     ctx.add_init_script(f"localStorage.setItem('theme', '{theme}')")
     page = ctx.new_page()
     problems: list[str] = []
-    page.on("console", lambda m: m.type == "error" and problems.append(f"console error: {m.text[:160]}"))
+    page.on("console", lambda m: (m.type == "error" or "Offline copy not set up" in m.text)
+            and problems.append(f"console {m.type}: {m.text[:160]}"))
     page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
     origin = base.split("/")[2]
 
@@ -320,6 +321,46 @@ def check_page(browser, base: str, lang: str, page_id: str, theme: str, vp: str,
     print(f"  {lang:2} {page_id:8} {theme:5} {vp:9}  anim {fit['animH']:4}px  wa-demo {fit['waH']:4}px  room {fit['room']:4}px  "
           f"contrast-skipped {con['skipped']:3}  {'OK' if not problems else f'{len(problems)} problem(s)'}")
     ctx.close()
+    return problems
+
+
+def check_offline(browser, base: str) -> list[str]:
+    """The offline copy: the service worker registers and takes over the page; after one
+    online visit per language, every home page and a never-visited door page open offline."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844})
+    page = ctx.new_page()
+    problems: list[str] = []
+    page.on("console", lambda m: (m.type == "error" or "Offline copy not set up" in m.text)
+            and problems.append(f"console {m.type}: {m.text[:160]}"))
+    page.goto(base, wait_until="load")
+    try:
+        page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.ready.then(() => true)", timeout=20000)
+        page.evaluate("navigator.serviceWorker.ready")
+    except Exception as e:  # noqa: BLE001
+        problems.append(f"service worker never became ready: {str(e).splitlines()[0]}")
+    page.reload(wait_until="load")
+    if not page.evaluate("!!navigator.serviceWorker.controller"):
+        problems.append("service worker does not control the page after a reload")
+    # The promise is "works offline after your first visit": visit each language's home
+    # page once online (that caches its font), then the door pages must open offline
+    # from the precache without ever having been visited.
+    for lang in LANGS:
+        page.goto(base + LANGS[lang], wait_until="networkidle")
+    page.wait_for_timeout(1000)
+    ctx.set_offline(True)
+    page.on("requestfailed", lambda r: problems.append(f"offline: could not load {r.url.replace(base, '/')}"))
+    for lang in LANGS:
+        for pid in ("home", "worker"):
+            url = base + LANGS[lang] + PAGES[pid]
+            try:
+                res = page.goto(url, wait_until="domcontentloaded")
+                h1 = page.evaluate("document.querySelector('h1') && document.querySelector('h1').textContent.trim()")
+                if not res or res.status != 200 or not h1:
+                    problems.append(f"offline: {url} gave {res and res.status}, heading {h1!r}")
+            except Exception as e:  # noqa: BLE001
+                problems.append(f"offline: {url} failed: {str(e).splitlines()[0]}")
+    ctx.close()
+    print(f"  offline copy  {'OK' if not problems else f'{len(problems)} problem(s)'}")
     return problems
 
 
@@ -388,6 +429,7 @@ def main() -> int:
                     for vp in args.viewports:
                         shots = not args.no_shots and (args.shots_all or (vp in SHOT_VIEWPORTS and theme == "day"))
                         report[f"{lang} {pid} {theme} {vp}"] = check_page(browser, base, lang, pid, theme, vp, shots, externals, deep)
+        report["offline copy"] = check_offline(browser, base)
         browser.close()
     report["deep links"] = check_deep(deep, base)
 

@@ -690,12 +690,26 @@
     document.addEventListener("click", (e) => { if (!e.target.closest(".topbar")) set(false); });
   })();
 
+  // Phone language menu: close on Escape (focus back on it) or a tap elsewhere.
+  (function langMenu() {
+    const m = $(".lang-menu");
+    if (!m) return;
+    document.addEventListener("click", (e) => { if (m.open && !e.target.closest(".lang-menu")) m.open = false; });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && m.open) { m.open = false; m.querySelector("summary").focus(); } });
+  })();
+
   /* ------------------------------------------------------------------
      PWA: offline copy and install button
      ------------------------------------------------------------------ */
   (function pwa() {
     if ("serviceWorker" in navigator && SCRIPT_URL && location.protocol !== "file:") {
-      window.addEventListener("load", () => navigator.serviceWorker.register(new URL("../sw.js", SCRIPT_URL)).catch(() => {}));
+      // Register once the page is idle, so the worker's script fetch never competes with
+      // the page's own files. On failure, log the real cause: the browser's own message
+      // ("An unknown error occurred when fetching the script") hides it.
+      const reg = () => navigator.serviceWorker.register(new URL("../sw.js", SCRIPT_URL))
+        .catch((e) => console.warn("Offline copy not set up:", e && e.name, e && e.message));
+      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
+      window.addEventListener("load", () => idle(reg, { timeout: 4000 }));
     }
     const btn = $("#install-btn"), hint = $("#ios-hint");
     if (!btn) return;

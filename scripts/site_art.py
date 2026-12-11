@@ -260,67 +260,107 @@ def orion() -> str:
       <g class="ori-glow">{glows}</g>
     </svg>
     {btns}
+    <span class="ori-name" aria-hidden="true">{{{{orion.name}}}}</span>
     <p class="ori-tip" id="ori-tip" role="status" hidden></p>
   </div>"""
 
 
-def mascot(size_class: str = "") -> str:
-    """The assistant's mascot: a camel in sunglasses, head and shoulders, shaded like a glossy
-    illustration (layered gradients, rim light and fur strokes). A design preview."""
-    fur = "".join(f'<path d="{p}"/>' for p in [
-        "M92 150 C96 160 98 170 98 182", "M104 152 C107 163 108 174 107 186", "M150 152 C147 164 146 176 147 188",
-        "M162 150 C158 162 157 172 158 184", "M88 118 C92 124 94 130 94 136", "M170 118 C166 124 164 130 164 136",
-        "M100 52 C104 48 110 46 116 46", "M146 48 C152 48 158 52 162 56"])
-    return f"""<svg class="mascot {size_class}" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+def mascot(size_class: str = "", full: bool = False) -> str:
+    """The assistant's mascot: a camel in aviator sunglasses, head and shoulders, drawn as a
+    glossy, dimensional illustration: one key light from the upper left, soft shadow and a
+    rim light on the right, fur texture, a desert reflected in the lenses. A design preview."""
+    head = ("M128 38 C150 38 170 50 176 72 C182 92 180 108 172 124 C166 136 166 146 170 160 "
+            "C176 182 166 204 128 206 C90 204 80 182 86 160 C90 146 90 136 84 124 C76 108 74 92 80 72 C86 50 106 38 128 38 Z")
+    lens_l = "M83 86 C83 78 91 75 105 75 C119 75 126 79 125 88 C124 103 115 113 103 113 C91 113 83 101 83 86 Z"
+    lens_r = "M173 86 C173 78 165 75 151 75 C137 75 130 79 131 88 C132 103 141 113 153 113 C165 113 173 101 173 86 Z"
+    def lens(d, side):
+        return (f'<path d="{d}" fill="url(#m-lens)"/>'
+                f'<g clip-path="url(#m-clip-{side})">'
+                f'<path d="M70 104 C86 96 100 100 112 96 C126 92 140 98 186 94 L186 120 L70 120 Z" fill="#8A4A24" opacity=".75"/>'
+                f'<circle cx="{118 if side == "l" else 164}" cy="95" r="3.2" fill="#FFE2A6" opacity=".9"/>'
+                f'<path d="M{88 if side == "l" else 136} 92 L{104 if side == "l" else 152} 76 L{112 if side == "l" else 160} 76 L{94 if side == "l" else 142} 96 Z" fill="#fff" opacity=".55"/>'
+                f'<path d="M{97 if side == "l" else 145} 100 L{116 if side == "l" else 164} 80 L{119 if side == "l" else 167} 81 L{100 if side == "l" else 148} 102 Z" fill="#fff" opacity=".3"/>'
+                f'</g><path d="{d}" fill="none" stroke="url(#m-gold)" stroke-width="3"/>')
+    # The page shows Jamal small (launcher, chat avatar): crop to the head so the face reads.
+    return f"""<svg class="mascot {size_class}" viewBox="{'0 0 240 240' if full else '34 16 190 190'}" aria-hidden="true" focusable="false">
     <defs>
-      <radialGradient id="m-head" cx=".42" cy=".3" r=".75">
-        <stop offset="0" stop-color="#F3C891"/><stop offset=".5" stop-color="#D9A061"/><stop offset="1" stop-color="#A9693A"/>
+      <radialGradient id="m-head" cx=".38" cy=".26" r=".85">
+        <stop offset="0" stop-color="#F6D3A0"/><stop offset=".38" stop-color="#DDA569"/><stop offset=".75" stop-color="#B57841"/><stop offset="1" stop-color="#8C5428"/>
       </radialGradient>
-      <linearGradient id="m-neck" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#C98D52"/><stop offset="1" stop-color="#8F582F"/>
+      <radialGradient id="m-muzzle" cx=".42" cy=".3" r=".8">
+        <stop offset="0" stop-color="#FCE8C8"/><stop offset=".55" stop-color="#E9C08C"/><stop offset="1" stop-color="#B98451"/>
+      </radialGradient>
+      <linearGradient id="m-neck" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#C88C52"/><stop offset=".6" stop-color="#A86E3B"/><stop offset="1" stop-color="#7C4A24"/>
       </linearGradient>
-      <radialGradient id="m-muzzle" cx=".5" cy=".35" r=".7">
-        <stop offset="0" stop-color="#FBE3C0"/><stop offset=".7" stop-color="#E7BE8A"/><stop offset="1" stop-color="#C99660"/>
-      </radialGradient>
       <linearGradient id="m-tuft" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#B9773F"/><stop offset="1" stop-color="#7F4A25"/>
+        <stop offset="0" stop-color="#C98A4C"/><stop offset="1" stop-color="#7A4422"/>
       </linearGradient>
-      <linearGradient id="m-lens" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#3A4E6E"/><stop offset=".45" stop-color="#15202F"/><stop offset="1" stop-color="#0B1119"/>
+      <linearGradient id="m-lens" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#121A33"/><stop offset=".5" stop-color="#34355A"/><stop offset=".78" stop-color="#B8693A"/><stop offset="1" stop-color="#F0A85E"/>
       </linearGradient>
-      <linearGradient id="m-frame" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#4A3A2C"/><stop offset="1" stop-color="#16100B"/>
+      <linearGradient id="m-gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FBE6A8"/><stop offset=".45" stop-color="#C9962F"/><stop offset="1" stop-color="#6E4A0E"/>
       </linearGradient>
-      <filter id="m-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+      <linearGradient id="m-scarf" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3E8A4B"/><stop offset="1" stop-color="#1B4325"/>
+      </linearGradient>
+      <pattern id="m-check" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+        <path d="M0 4h8M4 0v8" stroke="#E9F3DF" stroke-width="1.1" opacity=".35"/>
+      </pattern>
+      <clipPath id="m-clip-head"><path d="{head}"/></clipPath>
+      <clipPath id="m-clip-l"><path d="{lens_l}"/></clipPath>
+      <clipPath id="m-clip-r"><path d="{lens_r}"/></clipPath>
+      <filter id="m-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="m-blur2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+      <filter id="m-fur" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".9 .25" numOctaves="2" seed="7"/>
+        <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .2  0 0 0 0 .08  0 0 0 .9 -.32"/>
+      </filter>
     </defs>
-    <ellipse cx="128" cy="232" rx="70" ry="8" fill="#3B2412" opacity=".18"/>
-    <path fill="url(#m-neck)" d="M84 240 C84 206 92 178 104 156 L156 152 C168 176 176 206 176 240 Z"/>
-    <path fill="#FFE3B6" opacity=".35" d="M156 152 C168 176 176 206 176 240 L168 240 C166 206 160 178 150 158 Z"/>
-    <g fill="none" stroke="#7A4524" stroke-width="1.4" stroke-linecap="round" opacity=".35">{fur}</g>
-    <path fill="#B47A45" d="M84 64 C72 50 70 38 78 31 C88 34 96 46 98 58 Z"/>
-    <path fill="#E8B985" d="M85 59 C78 49 77 42 80 37 C86 41 91 49 92 56 Z"/>
-    <path fill="#B47A45" d="M174 64 C186 50 188 38 180 31 C170 34 162 46 160 58 Z"/>
-    <path fill="#E8B985" d="M173 59 C180 49 181 42 178 37 C172 41 167 49 166 56 Z"/>
-    <path fill="url(#m-head)" d="M80 82 C80 50 104 32 130 32 C158 32 180 52 180 82 C180 100 174 112 170 124 C176 140 180 154 176 168 C172 188 152 200 130 200 C106 200 88 188 84 170 C80 154 84 140 90 126 C83 112 80 98 80 82 Z"/>
-    <path fill="#8F542B" opacity=".28" d="M90 126 C84 140 80 154 84 170 C88 188 106 200 130 200 C112 194 100 182 98 166 C96 150 100 138 104 128 Z"/>
-    <path fill="#FFF0D6" opacity=".55" filter="url(#m-soft)" d="M104 52 C114 44 136 42 148 50 C138 50 120 54 110 62 Z"/>
-    <path fill="none" stroke="#FFE7C2" stroke-width="2.5" opacity=".7" stroke-linecap="round" d="M176 76 C178 92 174 106 168 120"/>
-    <path fill="url(#m-tuft)" d="M100 48 C98 30 112 20 124 26 C126 14 144 12 150 24 C160 18 172 28 166 40 C172 44 170 52 164 54 C150 44 118 42 100 48 Z"/>
-    <path fill="none" stroke="#D99E62" stroke-width="1.6" stroke-linecap="round" opacity=".8" d="M112 36 C116 30 122 28 126 30 M134 26 C140 22 146 24 148 28 M154 34 C158 32 162 34 164 38"/>
-    <ellipse fill="url(#m-muzzle)" cx="130" cy="168" rx="42" ry="30"/>
-    <path fill="#FFF7EA" opacity=".55" filter="url(#m-soft)" d="M110 152 C120 146 140 146 150 152 C140 154 122 156 110 152 Z"/>
-    <path fill="none" stroke="#5A3218" stroke-width="3" stroke-linecap="round" d="M110 160 C113 155 119 155 121 161 M150 160 C147 155 141 155 139 161"/>
-    <path fill="none" stroke="#6A3A1C" stroke-width="2.4" stroke-linecap="round" d="M130 168 L130 178 M106 182 C116 192 144 192 154 182"/>
-    <path fill="#C27E6A" d="M114 186 C122 196 138 196 146 186 C140 190 120 190 114 186 Z"/>
-    <path fill="none" stroke="#3E2414" stroke-width="2" stroke-linecap="round" d="M98 74 l-3 -6 M104 72 l-1 -7 M110 72 l1 -7 M150 72 l-1 -7 M156 72 l1 -7 M162 74 l3 -6"/>
-    <path fill="none" stroke="url(#m-frame)" stroke-width="4" stroke-linecap="round" d="M86 90 L80 86 M174 90 L180 86"/>
-    <path fill="url(#m-lens)" stroke="url(#m-frame)" stroke-width="4" d="M86 84 C86 76 94 74 108 74 C122 74 128 78 128 86 C128 100 120 108 106 108 C94 108 86 98 86 84 Z"/>
-    <path fill="url(#m-lens)" stroke="url(#m-frame)" stroke-width="4" d="M174 84 C174 76 166 74 152 74 C138 74 132 78 132 86 C132 100 140 108 154 108 C166 108 174 98 174 84 Z"/>
-    <path fill="none" stroke="url(#m-frame)" stroke-width="4" d="M127 84 C129 80 131 80 133 84"/>
-    <path fill="#FFFFFF" opacity=".55" d="M93 82 C96 78 104 77 110 78 L98 98 C94 95 92 88 93 82 Z"/>
-    <path fill="#FFFFFF" opacity=".5" d="M140 80 C146 77 156 77 162 79 L148 100 C142 96 139 88 140 80 Z"/>
-    <path fill="#9FD4FF" opacity=".35" d="M112 100 C118 98 122 94 124 88 C124 96 120 104 112 106 Z"/>
-    <path fill="#9FD4FF" opacity=".3" d="M158 100 C164 98 168 94 170 88 C170 96 166 104 158 106 Z"/>
+    <ellipse cx="128" cy="234" rx="74" ry="7" fill="#3B2412" opacity=".2"/>
+    <!-- neck and scarf -->
+    <path fill="url(#m-neck)" d="M92 240 C94 214 100 198 106 184 L150 184 C156 198 162 214 164 240 Z"/>
+    <ellipse cx="128" cy="206" rx="40" ry="9" fill="#4A2810" opacity=".45" filter="url(#m-blur2)"/>
+    <path fill="url(#m-scarf)" d="M84 224 C102 210 154 210 172 224 L174 240 L82 240 Z"/>
+    <path fill="url(#m-check)" d="M84 224 C102 210 154 210 172 224 L174 240 L82 240 Z"/>
+    <path fill="none" stroke="#7FC08A" stroke-width="1.6" opacity=".7" d="M88 222 C106 211 150 211 168 222"/>
+    <path fill="url(#m-scarf)" d="M150 222 C160 228 166 236 164 240 L150 240 C152 234 150 228 146 224 Z"/>
+    <!-- ears -->
+    <path fill="#A86C3A" d="M90 66 C76 62 64 50 66 40 C77 39 90 47 96 58 Z"/>
+    <path fill="#E7B987" d="M88 61 C79 57 72 50 72 45 C79 46 87 51 91 57 Z"/>
+    <path fill="#8E5A2E" d="M166 66 C180 62 192 50 190 40 C179 39 166 47 160 58 Z"/>
+    <path fill="#D9A673" d="M168 61 C177 57 184 50 184 45 C177 46 169 51 165 57 Z"/>
+    <!-- head: base, fur, light and shadow, all clipped to the head -->
+    <path fill="url(#m-head)" d="{head}"/>
+    <g clip-path="url(#m-clip-head)">
+      <rect x="70" y="30" width="120" height="180" filter="url(#m-fur)" opacity=".55"/>
+      <ellipse cx="192" cy="132" rx="34" ry="96" fill="#5E3014" opacity=".42" filter="url(#m-blur)"/>
+      <ellipse cx="102" cy="66" rx="26" ry="16" fill="#FFF3DD" opacity=".6" filter="url(#m-blur)"/>
+      <ellipse cx="128" cy="120" rx="52" ry="10" fill="#5A2F12" opacity=".38" filter="url(#m-blur)"/>
+      <!-- muzzle -->
+      <path fill="url(#m-muzzle)" d="M96 150 C104 136 152 136 160 150 C172 168 168 200 128 204 C88 200 84 168 96 150 Z"/>
+      <ellipse cx="116" cy="152" rx="16" ry="6" fill="#FFF8EC" opacity=".7" filter="url(#m-blur2)"/>
+      <ellipse cx="160" cy="180" rx="14" ry="26" fill="#6B3A18" opacity=".3" filter="url(#m-blur)"/>
+    </g>
+    <path fill="none" stroke="#FFE6C2" stroke-width="2.2" stroke-linecap="round" opacity=".75" d="M175 80 C179 96 177 110 170 124 M168 158 C173 172 171 186 162 196"/>
+    <!-- forelock -->
+    <path fill="url(#m-tuft)" d="M100 52 C95 34 110 24 122 30 C126 17 145 17 149 30 C161 23 172 36 163 49 C150 41 113 42 100 52 Z"/>
+    <path fill="none" stroke="#EAB67A" stroke-width="1.5" stroke-linecap="round" opacity=".85" d="M108 40 C112 33 118 31 122 33 M131 27 C137 23 143 24 146 29 M153 35 C157 33 161 35 162 40"/>
+    <!-- nostrils, split lip, mouth -->
+    <path fill="#3A1D0B" d="M104 163 C105 156 111 150 118 150 C117 155 111 161 104 163 Z"/>
+    <path fill="#3A1D0B" d="M152 163 C151 156 145 150 138 150 C139 155 145 161 152 163 Z"/>
+    <path fill="none" stroke="#FFF2DC" stroke-width="1.3" stroke-linecap="round" opacity=".75" d="M106 166 C110 163 114 160 117 156 M150 166 C146 163 142 160 139 156"/>
+    <path fill="none" stroke="#6A3A1C" stroke-width="2.2" stroke-linecap="round" d="M128 172 L128 186"/>
+    <path fill="#B0705A" d="M110 192 C118 202 138 202 146 192 C138 197 118 197 110 192 Z"/>
+    <path fill="none" stroke="#5A3018" stroke-width="2.6" stroke-linecap="round" d="M102 184 C110 194 122 195 128 187 C134 195 146 194 154 184"/>
+    <path fill="none" stroke="#5A3018" stroke-width="2" stroke-linecap="round" d="M100 181 l3 4 M156 181 l-3 4"/>
+    <!-- sunglasses: shadow on the face, arms, gold aviator frame, lenses reflecting dunes and the sun -->
+    <path d="M86 112 C96 120 116 120 126 110 M130 110 C140 120 160 120 170 112" fill="none" stroke="#4A2410" stroke-width="5" opacity=".35" filter="url(#m-blur2)"/>
+    <path fill="none" stroke="url(#m-gold)" stroke-width="3" stroke-linecap="round" d="M83 84 L74 78 M173 84 L182 78"/>
+    {lens("M83 86 C83 78 91 75 105 75 C119 75 126 79 125 88 C124 103 115 113 103 113 C91 113 83 101 83 86 Z", "l")}
+    {lens("M173 86 C173 78 165 75 151 75 C137 75 130 79 131 88 C132 103 141 113 153 113 C165 113 173 101 173 86 Z", "r")}
+    <path fill="none" stroke="url(#m-gold)" stroke-width="3" stroke-linecap="round" d="M125 85 C127 81 129 81 131 85 M108 75 C120 70 136 70 148 75"/>
   </svg>"""
 
 

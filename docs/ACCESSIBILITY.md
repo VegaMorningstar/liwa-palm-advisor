@@ -14,18 +14,24 @@ Target: WCAG 2.2 level AA, in English, Hindi, Arabic and Urdu, in the light and 
 **Finding your way**
 - Home has one headline, one button ("Try the demo") and six doors; every door page has breadcrumbs, an
   "On this page" row, "Learn more" sections that open on request, and one next step at the end.
+- On laptops and tablets (720 px and wider) the six doors are a visible bar in the header, with the current page
+  highlighted; below 720 px they are behind the menu button. On phones the language choice is a small menu
+  showing the current language, so the header is not crowded.
 - Skip link, landmarks (`header`, `nav`, `main`, `footer`), one `h1` per page, headings in order.
 - 12 common tasks take 3 taps or fewer on a phone in every language: [USABILITY_TASKS.md](USABILITY_TASKS.md).
 
 **Seeing**
-- Text contrast meets AA (4.5:1, or 3:1 for large text) in both themes, checked by `scripts/audit_site.py`,
-  including the headline over the drawn sky (checked against the real pixels behind each letter).
+- Text contrast meets AA (4.5:1, or 3:1 for large text) in both themes, checked by `scripts/audit_site.py`
+  for every text element down the whole page. Where the background is a gradient (the night sky gets lighter
+  and darker down the page), the check uses the worst colour of that gradient. The headline over the drawn sky
+  is checked against the real pixels behind each letter.
 - Colours never carry meaning alone: salt bands, map layers and harvest bars also have words and numbers.
 - Map change colours are orange and blue (safe for the common colour-blindness types).
 
 **Moving and tapping**
 - Buttons and controls are at least 44 x 44 px (glossary words inside a sentence are exempt, as WCAG 2.5.8
   allows for inline targets). Everything works with a keyboard; focus is always visible.
+- When the 3D journey's floating chapter bar is showing, focused controls scroll in above it, never behind it.
 - The search dialog and the assistant panel close with Escape and return focus to the button that opened them.
 
 **Motion, battery and data**
@@ -48,20 +54,28 @@ Target: WCAG 2.2 level AA, in English, Hindi, Arabic and Urdu, in the light and 
 - Controls: scroll; chapter buttons 1–4 (`aria-current` on the chapter shown); arrow keys while focus is in the
   journey (up/down: chapter, left/right: turn the view); drag; pause. Chapter changes are announced.
 - Labels on the picture say "Real satellite data" (chapter 1) or "Drawing" (chapters 2–4).
+- A "Skip the journey" link at its start goes straight to the map.
+- Chapter 4's soil salt number is styled as soil (earth colours) with a note under it: it is not the meter's
+  water number, so it must not be read against the water salt bands.
 
 ## How it is checked
 
 | Check | How | Result (11 Dec 2026) |
 |---|---|---|
-| Site audit: layout, contrast, tap targets, links, console errors | `python scripts/audit_site.py` (4 languages x 8 pages x 2 themes x 5 screen sizes) | 320 of 320 page checks pass (one fade-in check failed once while the 3D was rendering in software, and passed twice on re-run) |
-| axe-core 4 (WCAG 2.0/2.1/2.2 A and AA, best practice) | every page, 4 languages, 2 themes, phone and laptop | 0 violations after fixes (see below) |
-| Lighthouse (phone profile, light theme) | home, worker, proof pages | Accessibility 100 on all three |
+| Site audit: layout, contrast, tap targets, links, console errors, offline copy | `python scripts/audit_site.py` (4 languages x 8 pages x 2 themes x 5 screen sizes, plus the offline check) | 321 of 322 checks pass on the full run; the one failure (Urdu proof page, night, 1920 px: a fade-in still running while the 3D rendered in software, and a connection dropped by the local test server) passed on two re-runs |
+| Offline copy | part of the audit: the service worker registers and takes over the page; after one online visit per language, every home page and a never-visited door page open with the network off | pass |
+| axe-core 4 (WCAG 2.0/2.1/2.2 A and AA, best practice) | every page, 4 languages, 2 themes, at 390, 1024 and 1366 px | 0 violations |
+| Lighthouse (phone profile, light theme) | home, how, proof pages | Accessibility 100 on all three; performance 97, 97, 91 |
 | Usability tasks | `python scripts/usability_test.py` | 48/48 |
+| Keyboard focus in the 3D journey | focus each control on a phone with 3D on | none ends up behind the floating chapter bar |
 
 axe findings that were fixed: the chapter buttons' names did not include their visible number; the Hindi logo
 link's name did not match its visible text; Orion's belt stars and the map layer choices were too close
-together on phones. One axe report remains a false alarm: when the page is scrolled to the top, the layer
-choices in chapter 1 are partly under the page header; with chapter 1 on screen axe reports nothing.
+together on phones. The map layer choices in the 3D journey are now whole-pill targets (about 99 x 57 px),
+so they stay large enough even while the floating chapter bar passes over part of them.
+
+The assistant launcher has an explicit name ("Ask Jamal, project helper chat", in each language) that starts
+with its visible words.
 
 pa11y was not run separately: it uses the same axe-core rules as the check above.
 

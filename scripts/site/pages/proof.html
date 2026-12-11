@@ -19,7 +19,10 @@
     <h2 id="jr-t">{{jr.title}}</h2>
     <p class="sub">{{jr.sub}}</p>
     <p class="help jr-3d-only">{{jr.keys}}</p>
-    <button type="button" class="btn-small btn-ghost jr-mode" id="jr-mode" hidden></button>
+    <div class="jr-intro-row">
+      <button type="button" class="btn-small btn-ghost jr-mode" id="jr-mode" hidden></button>
+      <a class="more-link jr-skip" href="#map">{{jr.skip}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
   </div>
 
   <div class="jr-stage" aria-hidden="true">
@@ -97,9 +100,10 @@
           </div>
         </div>
         <div class="rz-out">
-          <div><span>{{rz.soil}}</span><b id="rz-soil" dir="ltr">13.0</b><small>{{rz.soil_unit}}</small></div>
+          <div class="rz-soilbox"><span>{{rz.soil}}</span><b id="rz-soil" dir="ltr">13.0</b><small>{{rz.soil_unit}}</small></div>
           <div><span>{{rz.harvest_label}}</span><b id="rz-yield">71%</b><i class="rz-bar"><i id="rz-yield-bar"></i></i></div>
         </div>
+        <p class="rz-not-meter" id="rz-not-meter">{{rz.not_meter}}</p>
         <p class="sr-only" id="rz-live" aria-live="polite"></p>
         <details class="xp">
           <summary>{{ui.details}}</summary>

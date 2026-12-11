@@ -218,16 +218,14 @@
     <h2>{{awareness.title}}</h2>
     <p class="sub">{{awareness.sub}}</p>
     <div class="aw-grid">
-      <article class="card aw">
+      <article class="card aw aw-short">
         <div class="ic ic-sat" aria-hidden="true"><svg><use href="#i-sprout"/></svg></div>
-        <h3>{{awareness.owners_t}}</h3>
-        <p>{{awareness.owners_p}}</p>
+        <h3><a href="{{root}}owner/">{{awareness.owners_t}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
         <p class="aw-do"><b>{{awareness.do}}</b>{{awareness.owners_do}}</p>
       </article>
-      <article class="card aw">
+      <article class="card aw aw-short">
         <div class="ic ic-water" aria-hidden="true"><svg><use href="#i-meter"/></svg></div>
-        <h3>{{awareness.workers_t}}</h3>
-        <p>{{awareness.workers_p}}</p>
+        <h3><a href="{{root}}worker/">{{awareness.workers_t}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
         <p class="aw-do"><b>{{awareness.do}}</b>{{awareness.workers_do}}</p>
       </article>
       <article class="card aw">
@@ -254,7 +252,7 @@
 
 <!-- Assistant: design preview only. Answers are written in advance; nothing is sent anywhere. -->
 <div class="mc js-only" id="mc">
-  <button type="button" class="mc-launch" id="mc-launch" aria-expanded="false" aria-controls="mc-panel">
+  <button type="button" class="mc-launch" id="mc-launch" aria-label="{{mc.launch_aria}}" aria-expanded="false" aria-controls="mc-panel">
     {{mascot_svg}}<span class="mc-launch-t">{{mc.launch}}</span>
   </button>
   <section class="mc-panel" id="mc-panel" aria-labelledby="mc-title" hidden>

@@ -23,7 +23,7 @@ python scripts/usability_test.py
 | 8 | Find the data sources | Officers, researchers and partners → "Sources" | `#sources` on screen |
 | 9 | Look up the word SAVI | Glossary link → "SAVI" | `#g-savi` on screen |
 | 10 | Check what works today | Build status | The status page |
-| 11 | Switch to Arabic | العربية | The page is in Arabic |
+| 11 | Switch to Arabic | Language menu (🌐) → العربية | The page is in Arabic |
 | 12 | Turn on the night theme | "Night theme" (top bar, or the footer on small phones) | Night theme on |
 
 The labels above are the English ones; the test taps the same controls in every language.
