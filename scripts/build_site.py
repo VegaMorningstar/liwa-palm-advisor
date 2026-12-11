@@ -1,28 +1,35 @@
-"""Build the static website in four languages.
+"""Build the static website: a short home page and one page per "door", in four languages.
 
-Reads scripts/site_template.html and site/i18n/{en,hi,ar,ur}.json and writes:
-  site/index.html     (English)
-  site/hi/index.html  (Hindi)
-  site/ar/index.html  (Arabic, right-to-left)
-  site/ur/index.html  (Urdu, right-to-left, Nastaliq font)
-  site/manifest-{en,hi,ar,ur}.webmanifest  (PWA manifests, one per language)
-  site/sw.js          (service worker: offline copy of the site)
+Reads scripts/site/base.html (head, top bar, footer), scripts/site/pages/<page>.html (each
+page's body) and site/i18n/{en,hi,ar,ur}.json, and writes:
 
-Fails if any language is missing a string that another language has, or if the
-template uses a key that does not exist. Run:  python3 scripts/build_site.py
+  site/index.html, site/<page>/index.html            English
+  site/hi/..., site/ar/..., site/ur/...               Hindi, Arabic (RTL), Urdu (RTL, Nastaliq)
+  site/search-index.json                              text of every page in every language, for the search box
+  site/manifest-{en,hi,ar,ur}.webmanifest             PWA manifests, one per language
+  site/sw.js                                          service worker: offline copy of the site
+
+Fails if any language is missing a string that another language has, or if a template uses
+a key that does not exist. Run:  python3 scripts/build_site.py
 """
 from __future__ import annotations
 
 import hashlib
+import html
 import json
+import os
 import re
 import sys
 from datetime import UTC, datetime, timedelta
+from html.parser import HTMLParser
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from site_art import art_defs, hero_art, scene_band, orion, mascot  # noqa: E402  (drawings, language-free)
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
-TEMPLATE = ROOT / "scripts" / "site_template.html"
+TPL = ROOT / "scripts" / "site"
 PUBLIC_URL = "https://vegamorningstar.github.io/liwa-palm-advisor/"
 
 # code, text direction, output folder, name shown in the switcher
@@ -32,7 +39,21 @@ LANGS = [
     ("ar", "rtl", "ar/", "العربية"),
     ("ur", "rtl", "ur/", "اردو"),
 ]
-# Open Graph locale for each language (link previews in WhatsApp, X, etc.)
+# page id, folder, nav key (None: not in the top menu)
+PAGES = [
+    ("home", "", None),
+    ("worker", "worker/", "worker"),
+    ("owner", "owner/", "owner"),
+    ("how", "how/", "how"),
+    ("proof", "proof/", "proof"),
+    ("partners", "partners/", "partners"),
+    ("status", "status/", "status"),
+    ("glossary", "glossary/", None),
+]
+# Extra scripts per page (ES modules). app.js runs on every page.
+PAGE_SCRIPTS = {
+    "proof": ["assets/rz/ui.js", "assets/map/map.js", "assets/journey/journey.js"],
+}
 OG_LOCALE = {"en": "en_US", "hi": "hi_IN", "ar": "ar_AE", "ur": "ur_PK"}
 
 
@@ -76,6 +97,79 @@ def build_date(code: str) -> str:
     return f"{d.day} {MONTHS[code][d.month - 1]} {d.year}"
 
 
+def write_atomic(path: Path, text: str) -> None:
+    """Write via a temporary file and rename, so the local server never serves half a file
+    (a half-written sw.js makes the browser's update check fail)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, "utf-8")
+    os.replace(tmp, path)
+
+
+# ---------------- search index ----------------
+class Blocks(HTMLParser):
+    """Collects the text of every element marked data-s (a search block) in <main>.
+    The block's title is its first heading or summary; its link is its id."""
+
+    VOID = {"br", "img", "input", "hr", "meta", "link", "source", "use", "path", "circle", "rect", "area", "col", "wbr"}
+    HEAD = {"h1", "h2", "h3", "h4", "summary"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []        # open tags
+        self.blocks = []       # [id, title, text parts]
+        self.open = []         # indices into stack where a block starts
+        self.skip = 0          # inside svg/script/style/template
+        self.head = None       # collecting a title
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.VOID:
+            return
+        a = dict(attrs)
+        self.stack.append(tag)
+        if tag in ("svg", "script", "style", "template", "noscript") or "data-s-skip" in a:
+            self.skip += 1
+            self.stack[-1] = (tag, "skip")
+        if "data-s" in a and a.get("id"):
+            self.blocks.append([a["id"], "", []])
+            self.open.append((len(self.stack), len(self.blocks) - 1))
+        if tag in self.HEAD and self.open and not self.blocks[self.open[-1][1]][1]:
+            self.head = []
+
+    def handle_endtag(self, tag):
+        if tag in self.VOID or not self.stack:
+            return
+        top = self.stack.pop()
+        if isinstance(top, tuple):
+            self.skip -= 1
+            top = top[0]
+        if self.head is not None and top in self.HEAD:
+            self.blocks[self.open[-1][1]][1] = " ".join("".join(self.head).split())
+            self.head = None
+        while self.open and self.open[-1][0] > len(self.stack):
+            self.open.pop()
+
+    def handle_data(self, data):
+        if self.skip or not self.open:
+            return
+        if self.head is not None:
+            self.head.append(data)
+        for _, i in self.open:
+            self.blocks[i][2].append(data)
+
+
+def search_entries(page_html: str, lang: str, url: str):
+    p = Blocks()
+    p.feed(page_html)
+    out = []
+    for bid, title, parts in p.blocks:
+        text = " ".join(" ".join(parts).split())
+        if title and text.startswith(title):
+            text = text[len(title):].strip()
+        out.append({"l": lang, "u": f"{url}#{bid}", "t": title or text[:60], "x": text[:700]})
+    return out
+
+
 def main() -> int:
     data = {code: json.loads((SITE / "i18n" / f"{code}.json").read_text("utf-8")) for code, *_ in LANGS}
 
@@ -90,57 +184,88 @@ def main() -> int:
         print("Translation keys do not match:\n  " + "\n  ".join(errors), file=sys.stderr)
         return 1
 
-    template = TEMPLATE.read_text("utf-8")
-    # Version tag for CSS/JS URLs: a new tag whenever either file changes, so browsers
-    # never mix a new page with an old cached stylesheet or script.
+    base_tpl = (TPL / "base.html").read_text("utf-8")
+    page_tpl = {pid: (TPL / "pages" / f"{pid}.html").read_text("utf-8") for pid, *_ in PAGES}
     v = asset_version()
     chat_all = {code: data[code]["chat"] for code, *_ in LANGS}
     wa_all = {code: data[code]["wa"] for code, *_ in LANGS}
+    art = {"art_defs": art_defs(), "hero_art": hero_art(), "scene_band": scene_band(), "orion_svg": orion(), "mascot_svg": mascot()}
+    index = []
+    written = []
 
-    for code, direction, folder, _ in LANGS:
+    for code, direction, lfolder, _ in LANGS:
         d = data[code]
-        # "Last updated" in Build status is the build date.
         d["status"]["updated"] = d["status"]["updated"].replace("{date}", build_date(code))
-        base = "../" if folder else ""
-        switch_links = []
-        for c2, _, f2, name in LANGS:
-            current = ' aria-current="page"' if c2 == code else ""
-            href = base + f2 if (base + f2) else "./"
-            switch_links.append(f'<a href="{href}" lang="{c2}" hreflang="{c2}"{current}>{name}</a>')
-        switcher = f'<nav class="langs" aria-label="{d["ui"]["lang_aria"]}">{"".join(switch_links)}</nav>'
-        alternates = "\n".join(
-            [f'  <link rel="alternate" hreflang="{c2}" href="{PUBLIC_URL}{f2}">' for c2, _, f2, _ in LANGS]
-            + [f'  <link rel="alternate" hreflang="x-default" href="{PUBLIC_URL}">']
-        )
-        og_alt_locales = "\n".join(
-            f'  <meta property="og:locale:alternate" content="{OG_LOCALE[c2]}">' for c2, *_ in LANGS if c2 != code
-        )
-        strings = json.dumps({"lang": code, "js": d["js"], "chat": chat_all, "wa": wa_all}, ensure_ascii=False).replace("</", "<\\/")
-        special = {"lang": code, "dir": direction, "base": base, "switcher": switcher,
-                   "alternates": alternates, "strings_json": strings, "v": v,
-                   "page_url": PUBLIC_URL + folder, "og_image": f"{PUBLIC_URL}assets/og/og-{code}.png",
-                   "og_locale": OG_LOCALE[code], "og_alt_locales": og_alt_locales}
+        glossary = [{"id": t["id"], "t": t["t"], "alt": t["alt"], "d": t["d"]} for t in d["gl"]["terms"]]
+        gl_list = "\n".join(
+            f'      <div class="g-item" id="g-{t["id"]}" data-s><dt>{t["t"]}</dt><dd>{t["d"]}</dd></div>'
+            for t in sorted(d["gl"]["terms"], key=lambda t: t["t"].lower()))
+        gl_jump = (f'<nav class="on-page gl-jump" aria-label="{d["ui"]["on_page"]}">'
+                   + "".join(f'<a href="#g-{t["id"]}">{t["t"]}</a>' for t in sorted(d["gl"]["terms"], key=lambda t: t["t"].lower()))
+                   + "</nav>")
+        for pid, pfolder, navkey in PAGES:
+            depth = (1 if lfolder else 0) + (1 if pfolder else 0)
+            base = "../" * depth                      # to the site root
+            root = base + lfolder                     # to this language's home page
+            here = lfolder + pfolder                  # this page, from the site root
 
-        missing = []
+            switch_links = []
+            for c2, _, f2, name in LANGS:
+                current = ' aria-current="true"' if c2 == code else ""
+                switch_links.append(f'<a href="{base}{f2}{pfolder}" lang="{c2}" hreflang="{c2}"{current}>{name}</a>')
+            switcher = f'<nav class="langs" aria-label="{d["ui"]["lang_aria"]}">{"".join(switch_links)}</nav>'
 
-        def sub(m):
-            key = m.group(1)
-            if key in special:
-                return special[key]
-            try:
-                return lookup(d, key)
-            except KeyError:
-                missing.append(key)
-                return ""
+            nav_links = []
+            for p2, f2, k2 in PAGES:
+                if not k2:
+                    continue
+                cur = ' aria-current="page"' if p2 == pid else ""
+                nav_links.append(f'<a href="{root}{f2}"{cur}>{d["nav"][k2]}</a>')
 
-        html = re.sub(r"\{\{\s*([\w.]+)\s*\}\}", sub, template)
-        if missing:
-            print(f"{code}: template uses unknown keys: {sorted(set(missing))}", file=sys.stderr)
-            return 1
-        out = SITE / folder / "index.html"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(html, "utf-8")
-        print(f"wrote {out.relative_to(ROOT)}")
+            title = d["meta"]["title"] if pid == "home" else f'{d["pg"][pid]["title"]} · {d["meta"]["title"]}'
+            desc = d["meta"]["desc"] if pid == "home" else re.sub(r"<[^>]+>", "", d["pg"][pid]["answer"])
+            crumbs = "" if pid == "home" else (
+                f'<nav class="crumbs wrap" aria-label="{d["ui"]["crumbs"]}"><ol>'
+                f'<li><a href="{root}">{d["ui"]["home"]}</a></li>'
+                f'<li><span aria-current="page">{d["pg"][pid]["title"]}</span></li></ol></nav>')
+            alternates = "\n".join(
+                [f'  <link rel="alternate" hreflang="{c2}" href="{PUBLIC_URL}{f2}{pfolder}">' for c2, _, f2, _ in LANGS]
+                + [f'  <link rel="alternate" hreflang="x-default" href="{PUBLIC_URL}{pfolder}">'])
+            og_alt = "\n".join(f'  <meta property="og:locale:alternate" content="{OG_LOCALE[c2]}">' for c2, *_ in LANGS if c2 != code)
+            strings = json.dumps({"lang": code, "page": pid, "js": d["js"], "chat": chat_all, "wa": wa_all,
+                                  "gl": glossary, "mc": d["mc"]["faq"], "root": root, "base": base},
+                                 ensure_ascii=False).replace("</", "<\\/")
+            scripts = "\n".join(f'<script type="module" src="{base}{s}?v={v}"></script>' for s in PAGE_SCRIPTS.get(pid, []))
+            special = {"lang": code, "dir": direction, "base": base, "root": root, "page": pid,
+                       "switcher": switcher, "nav_links": "\n    ".join(nav_links), "crumbs": crumbs,
+                       "page_title": html.escape(re.sub(r"<[^>]+>", "", title), quote=False),
+                       "page_desc": html.escape(desc, quote=True),
+                       "alternates": alternates, "strings_json": strings, "v": v,
+                       "page_url": PUBLIC_URL + here, "og_image": f"{PUBLIC_URL}assets/og/og-{code}.png",
+                       "og_locale": OG_LOCALE[code], "og_alt_locales": og_alt, "page_scripts": scripts, "gl_list": gl_list, "gl_jump": gl_jump, **art}
+
+            missing = []
+
+            def sub(m):
+                key = m.group(1)
+                if key in special:
+                    return special[key]
+                try:
+                    return lookup(d, key)
+                except KeyError:
+                    missing.append(key)
+                    return ""
+
+            src = base_tpl.replace("{{page_body}}", page_tpl[pid])
+            # Two passes: drawings and page bodies may themselves contain {{keys}}.
+            out_html = re.sub(r"\{\{\s*([\w.]+)\s*\}\}", sub, re.sub(r"\{\{\s*([\w.]+)\s*\}\}", sub, src))
+            if missing:
+                print(f"{code}/{pid}: template uses unknown keys: {sorted(set(missing))}", file=sys.stderr)
+                return 1
+            out = SITE / here / "index.html"
+            write_atomic(out, out_html)
+            written.append(out)
+            index += search_entries(out_html, code, here)
 
         # PWA manifest for this language. Scope is the whole site so the
         # language switcher stays inside the installed app.
@@ -151,7 +276,7 @@ def main() -> int:
             "description": d["meta"]["desc"],
             "lang": code,
             "dir": direction,
-            "start_url": f"./{folder}",
+            "start_url": f"./{lfolder}",
             "scope": "./",
             "display": "standalone",
             "background_color": "#FCF7EE",
@@ -162,8 +287,10 @@ def main() -> int:
                 {"src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
             ],
         }
-        (SITE / f"manifest-{code}.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", "utf-8")
+        write_atomic(SITE / f"manifest-{code}.webmanifest", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
+    write_atomic(SITE / "search-index.json", json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+    print(f"wrote {len(written)} pages, search index with {len(index)} entries")
     write_service_worker(v)
     return 0
 
@@ -172,20 +299,25 @@ def asset_version() -> str:
     h = hashlib.sha256()
     for f in ("assets/style.css", "assets/app.js"):
         h.update((SITE / f).read_bytes())
+    for f in sorted((SITE / "assets" / "journey").glob("*.js")) + [SITE / "assets/rz/ui.js", SITE / "assets/map/map.js"]:
+        if f.exists():
+            h.update(f.read_bytes())
     return h.hexdigest()[:10]
 
 
-PRECACHE = [
-    "./", "./hi/", "./ar/", "./ur/",
-    "./assets/style.css?v={v}", "./assets/app.js?v={v}", "./assets/favicon.svg",
-    "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/apple-touch-icon.png",
-    "./manifest-en.webmanifest", "./manifest-hi.webmanifest", "./manifest-ar.webmanifest", "./manifest-ur.webmanifest",
-]
+def precache_list(v):
+    pages = [f"./{lf}{pf}" for _, _, lf, _ in LANGS for _, pf, _ in PAGES]
+    return pages + [
+        f"./assets/style.css?v={v}", f"./assets/app.js?v={v}", "./assets/favicon.svg", "./search-index.json",
+        "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/apple-touch-icon.png",
+        "./manifest-en.webmanifest", "./manifest-hi.webmanifest", "./manifest-ar.webmanifest", "./manifest-ur.webmanifest",
+    ]
 
 
 def write_service_worker(v):
-    """Cache name is a hash of the precached files, so every change ships a fresh cache."""
-    precache = [p.format(v=v) for p in PRECACHE]
+    """Cache name is a hash of the precached files, so every change ships a fresh cache.
+    Each file is cached on its own: one file that fails to load no longer fails the whole install."""
+    precache = precache_list(v)
     h = hashlib.sha256()
     for rel in precache:
         path = SITE / (rel[2:].split("?")[0] + ("index.html" if rel.endswith("/") else ""))
@@ -196,7 +328,11 @@ const CACHE = "palm-water-{version}";
 const PRECACHE = {json.dumps(precache)};
 
 self.addEventListener("install", (e) => {{
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, {{ cache: "reload" }})))).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.allSettled(PRECACHE.map((u) => c.add(new Request(u, {{ cache: "reload" }})))))
+      .then(() => self.skipWaiting())
+  );
 }});
 
 self.addEventListener("activate", (e) => {{
@@ -210,8 +346,8 @@ self.addEventListener("activate", (e) => {{
 self.addEventListener("fetch", (e) => {{
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
-  // Map tiles and the map library are large: leave them to the browser's normal cache, not the offline copy.
-  if (/\\/maps\\/|\\/assets\\/map\\/vendor\\//.test(new URL(req.url).pathname)) return;
+  // Map tiles, the map library and the 3D files are large: leave them to the browser's normal cache.
+  if (/\\/maps\\/|\\/assets\\/map\\/vendor\\/|\\/assets\\/journey\\/.*\\.(bin|jpg|png|webp)$/.test(new URL(req.url).pathname)) return;
   if (req.mode === "navigate") {{
     // Pages: try the network first so updates show, fall back to the saved copy offline.
     e.respondWith(
@@ -227,13 +363,13 @@ self.addEventListener("fetch", (e) => {{
       const fresh = fetch(req).then((res) => {{
         if (res.ok) {{ const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }}
         return res;
-      }}).catch(() => cached);
+      }}).catch(() => cached || Response.error());
       return cached || fresh;
     }})
   );
 }});
 """
-    (SITE / "sw.js").write_text(sw, "utf-8")
+    write_atomic(SITE / "sw.js", sw)
     print(f"wrote site/sw.js (cache {version})")
 
 

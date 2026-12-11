@@ -1,0 +1,95 @@
+<!-- ============ FARM OWNER: what do I get, how do I join ============ -->
+<header class="page-head d-owner" id="top" data-s>
+  <div class="wrap">
+    <p class="kicker">{{pg.owner.kicker}}</p>
+    <h1>{{pg.owner.title}}</h1>
+    <p class="answer">{{pg.owner.answer}}</p>
+    <p class="hero-badge"><svg aria-hidden="true"><use href="#i-sprout"/></svg>{{hero.badge}}</p>
+    <nav class="on-page" aria-label="{{ui.on_page}}">
+      <a href="#get">{{pg.owner.j1}}</a><a href="#join">{{pg.owner.j2}}</a><a href="#privacy">{{pg.owner.j3}}</a>
+    </nav>
+  </div>
+  {{scene_band}}
+</header>
+
+<section class="section" id="get" data-s>
+  <div class="wrap">
+    <h2>{{pg.owner.get_t}}</h2>
+    <div class="use-grid">
+      <div class="card">
+        <h3>{{use.owners}}</h3>
+        <figure class="owner-img">
+          <svg viewBox="0 0 320 200" role="img" aria-label="{{use.o_img}}" dir="ltr">
+            <rect width="320" height="200" rx="14" fill="#FFFDF9" stroke="#EFD9B5"/>
+            <rect x="0" y="0" width="320" height="30" rx="14" fill="#3E5A35"/><rect y="16" width="320" height="14" fill="#3E5A35"/>
+            <text x="14" y="20" fill="#fff" font-size="12" font-weight="700">farm_01</text>
+            <g transform="translate(280 9)" fill="#F3E6CF"><use href="#palm" width="10" height="16"/></g>
+            <rect x="20" y="138" width="170" height="10" fill="#3E7D4A" opacity=".15"/>
+            <rect x="20" y="108" width="170" height="30" fill="#A7A33A" opacity=".15"/>
+            <rect x="20" y="48" width="170" height="60" fill="#D99A2B" opacity=".13"/>
+            <polyline class="draw" points="28,130 58,124 88,118 118,104 148,96 178,90" fill="none" stroke="#8E2A1E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="#8E2A1E"><circle cx="28" cy="130" r="3.5"/><circle cx="58" cy="124" r="3.5"/><circle cx="88" cy="118" r="3.5"/><circle cx="118" cy="104" r="3.5"/><circle cx="148" cy="96" r="3.5"/><circle cx="178" cy="90" r="3.5"/></g>
+            <path d="M20 158H190" stroke="#C9B9A0"/>
+            <g font-size="10" fill="#5B4636" font-weight="700" text-anchor="middle">
+              <rect x="210" y="48" width="44" height="44" rx="8" fill="#E3EAD6"/><text x="232" y="74">A</text>
+              <rect x="262" y="48" width="44" height="44" rx="8" fill="#E3EAD6"/><text x="284" y="74">B</text>
+              <rect x="210" y="100" width="44" height="44" rx="8" fill="#FBE3DA" stroke="#8E2A1E" stroke-width="2"/><text x="232" y="126">C</text>
+              <rect x="262" y="100" width="44" height="44" rx="8" fill="#E3EAD6"/><text x="284" y="126">D</text>
+            </g>
+            <g transform="translate(212 162)" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 8l4 4 8-9" stroke="#3E7D4A"/><path d="M26 8l4 4 8-9" stroke="#3E7D4A"/><path d="M52 4l8 8M60 4l-8 8" stroke="#8E2A1E"/><path d="M74 8l4 4 8-9" stroke="#3E7D4A"/>
+            </g>
+          </svg>
+          <figcaption class="illus">{{pg.owner.img_note}}</figcaption>
+        </figure>
+        <ul class="steps plain">
+          <li>{{use.o1}}</li>
+          <li>{{use.o2}}</li>
+          <li>{{use.o3}}</li>
+        </ul>
+      </div>
+      <div class="card aw">
+        <div class="ic ic-sat" aria-hidden="true"><svg><use href="#i-sprout"/></svg></div>
+        <h3>{{pg.owner.why_t}}</h3>
+        <p>{{awareness.owners_p}}</p>
+        <p class="aw-do"><b>{{awareness.do}}</b>{{awareness.owners_do}}</p>
+        <details class="xp"><summary>{{ui.learn_more}}</summary>
+          <p>{{problem.p1}}</p>
+          <p><a href="{{root}}how/#problem">{{pg.owner.problem_link}}</a></p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="join" data-s>
+  <div class="wrap">
+    <div class="join card">
+      <svg class="join-palm" aria-hidden="true"><use href="#palm"/></svg>
+      <div>
+        <h2>{{use.join_t}}</h2>
+        <p>{{use.join_p}}</p>
+        <p class="join-more">{{involved.contact}}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="privacy" data-s>
+  <div class="wrap">
+    <h2>{{pg.owner.privacy_t}}</h2>
+    <ul class="steps plain cols2">
+      <li>{{data.p1}}</li>
+      <li>{{data.p2}}</li>
+      <li>{{data.p3}}</li>
+      <li>{{data.p4}}</li>
+    </ul>
+    <p><a class="more-link" href="{{root}}partners/#data">{{pg.owner.privacy_more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+<aside class="next-step wrap" aria-labelledby="next-owner">
+  <h2 id="next-owner">{{ui.next_step}}</h2>
+  <p>{{pg.owner.next_p}}</p>
+  <a class="btn btn-primary" href="{{root}}how/#bot">{{pg.owner.next_a}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</aside>

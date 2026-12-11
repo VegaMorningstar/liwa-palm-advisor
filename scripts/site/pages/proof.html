@@ -1,0 +1,251 @@
+<!-- ============ SEE THE PROOF: satellite data, the root-zone model, the advice rules ============ -->
+<header class="page-head d-proof" id="top" data-s>
+  <div class="wrap">
+    <p class="kicker">{{pg.proof.kicker}}</p>
+    <h1>{{pg.proof.title}}</h1>
+    <p class="answer">{{pg.proof.answer}}</p>
+    <nav class="on-page" aria-label="{{ui.on_page}}">
+      <a href="#journey">{{pg.proof.j1}}</a><a href="#map">{{pg.proof.j2}}</a><a href="#advice">{{pg.proof.j3}}</a><a href="#behind">{{pg.proof.j4}}</a>
+    </nav>
+  </div>
+  {{scene_band}}
+</header>
+
+<!-- One journey: from space, down to a farm, among the palms, under the ground.
+     3D (three.js) when the device can afford it; otherwise each chapter is a card with a still picture.
+     The root-zone numbers and table always work, with or without 3D. -->
+<section class="jr" id="journey" aria-labelledby="jr-t" data-s>
+  <div class="wrap jr-intro">
+    <h2 id="jr-t">{{jr.title}}</h2>
+    <p class="sub">{{jr.sub}}</p>
+    <p class="help jr-3d-only">{{jr.keys}}</p>
+    <button type="button" class="btn-small btn-ghost jr-mode" id="jr-mode" hidden></button>
+  </div>
+
+  <div class="jr-stage" aria-hidden="true">
+    <div class="jr-haze"></div>
+    <p class="jr-label" id="jr-label"></p>
+  </div>
+
+  <div class="jr-ui js-only" role="group" aria-label="{{jr.nav}}" hidden>
+    <button type="button" data-go="0" aria-label="1. {{jr.c0_t}}">1</button>
+    <button type="button" data-go="1" aria-label="2. {{jr.c1_t}}">2</button>
+    <button type="button" data-go="2" aria-label="3. {{jr.c2_t}}">3</button>
+    <button type="button" data-go="3" aria-label="4. {{jr.c3_t}}">4</button>
+    <span class="jr-sep" aria-hidden="true"></span>
+    <button type="button" data-orbit="-1" aria-label="{{rz.left}}" title="{{rz.left}}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <button type="button" data-orbit="1" aria-label="{{rz.right}}" title="{{rz.right}}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
+    <button type="button" id="jr-pause" aria-pressed="false" aria-label="{{js.rz.pause}}" title="{{js.rz.pause}}"><svg class="i-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg></button>
+  </div>
+
+  <ol class="jr-steps">
+    <li class="jr-step" id="j-space" data-ch="0">
+      <div class="jr-card">
+        <p class="jr-n">1 / 4</p>
+        <h3>{{jr.c0_t}}</h3>
+        <img class="jr-still" src="{{base}}assets/journey/still-0.jpg" width="1200" height="800" alt="{{jr.c0_alt}}" loading="lazy" decoding="async">
+        <p>{{jr.c0_p}}</p>
+        <fieldset class="lm-layers jr-layers js-only jr-3d-only">
+          <legend>{{lm.show}}</legend>
+          <label><input type="radio" name="jr-layer" value="sat" data-lg="{{lm.lg_sat}}" checked> {{lm.l_sat}}</label>
+          <label><input type="radio" name="jr-layer" value="veg" data-lg="{{lm.lg_veg}}"> {{lm.l_veg}}</label>
+          <label><input type="radio" name="jr-layer" value="chg" data-lg="{{lm.lg_loss}} {{lm.lg_gain}}"> {{lm.l_chg}}</label>
+        </fieldset>
+        <p class="jr-legend jr-3d-only" id="jr-legend">{{lm.lg_sat}}</p>
+        <p class="src">{{jr.c0_src}}</p>
+      </div>
+    </li>
+    <li class="jr-step" id="j-farm" data-ch="1">
+      <div class="jr-card">
+        <p class="jr-n">2 / 4</p>
+        <h3>{{jr.c1_t}}</h3>
+        <img class="jr-still" src="{{base}}assets/journey/still-1.jpg" width="1200" height="800" alt="{{jr.c1_alt}}" loading="lazy" decoding="async">
+        <p>{{jr.c1_p}}</p>
+        <p class="illus">{{jr.drawing}}</p>
+      </div>
+    </li>
+    <li class="jr-step" id="j-palms" data-ch="2">
+      <div class="jr-card">
+        <p class="jr-n">3 / 4</p>
+        <h3>{{jr.c2_t}}</h3>
+        <img class="jr-still" src="{{base}}assets/journey/still-2.jpg" width="1200" height="800" alt="{{jr.c2_alt}}" loading="lazy" decoding="async">
+        <p>{{jr.c2_p}}</p>
+        <p class="illus">{{jr.drawing}}</p>
+      </div>
+    </li>
+    <li class="jr-step" id="j-roots" data-ch="3">
+      <div class="jr-card rz" id="rz" data-s>
+        <p class="jr-n">4 / 4</p>
+        <h3 id="rootzone">{{jr.c3_t}}</h3>
+        <img class="jr-still" src="{{base}}assets/journey/still-3.jpg" width="1200" height="800" alt="{{rz.alt}}" loading="lazy" decoding="async">
+        <p class="rz-intro">{{rz.sub}}</p>
+        <div class="rz-ctl">
+          <label for="rz-ec">{{rz.ec_label}}</label>
+          <div class="rz-step">
+            <button type="button" class="js-only" data-ec="-1" aria-label="{{rz.less}}">−</button>
+            <output id="rz-ec-out" for="rz-ec" dir="ltr">6.2</output>
+            <button type="button" class="js-only" data-ec="1" aria-label="{{rz.more}}">+</button>
+          </div>
+          <input type="range" id="rz-ec" min="0.5" max="15" step="0.1" value="6.2" class="js-only">
+        </div>
+        <div class="rz-ctl">
+          <span class="lbl" id="rz-w-lbl">{{rz.w_label}}</span>
+          <div class="rz-step" role="group" aria-labelledby="rz-w-lbl">
+            <button type="button" class="js-only" data-w="-1" aria-label="{{rz.less}}">−</button>
+            <output id="rz-w-out" aria-live="off" dir="ltr">+11%</output>
+            <button type="button" class="js-only" data-w="1" aria-label="{{rz.more}}">+</button>
+          </div>
+        </div>
+        <div class="rz-out">
+          <div><span>{{rz.soil}}</span><b id="rz-soil" dir="ltr">13.0</b><small>{{rz.soil_unit}}</small></div>
+          <div><span>{{rz.harvest_label}}</span><b id="rz-yield">71%</b><i class="rz-bar"><i id="rz-yield-bar"></i></i></div>
+        </div>
+        <p class="sr-only" id="rz-live" aria-live="polite"></p>
+        <details class="xp">
+          <summary>{{ui.details}}</summary>
+          <table class="rz-table">
+            <caption>{{rz.table_cap}}</caption>
+            <thead><tr><th scope="col">{{rz.th_layer}}</th><th scope="col">{{rz.th_salt}}</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">{{rz.layer1}}</th><td><span id="rz-l0" dir="ltr"></span><i class="rz-bar"><i id="rz-b0"></i></i></td></tr>
+              <tr><th scope="row">{{rz.layer2}}</th><td><span id="rz-l1" dir="ltr"></span><i class="rz-bar"><i id="rz-b1"></i></i></td></tr>
+              <tr><th scope="row">{{rz.layer3}}</th><td><span id="rz-l2" dir="ltr"></span><i class="rz-bar"><i id="rz-b2"></i></i></td></tr>
+              <tr><th scope="row">{{rz.layer4}}</th><td><span id="rz-l3" dir="ltr"></span><i class="rz-bar"><i id="rz-b3"></i></i></td></tr>
+              <tr><th scope="row">{{rz.drain}}</th><td><span id="rz-drain" dir="ltr"></span></td></tr>
+            </tbody>
+          </table>
+          <p>{{rz.method}}</p>
+          <p>{{rz.limits}}</p>
+          <p><a href="https://www.fao.org/4/t0234e/T0234E02.htm" rel="noopener">{{rz.src}}</a></p>
+        </details>
+        <p class="illus">{{rz.illus}}</p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<!-- The real map, to explore -->
+<section class="section" id="map" data-s>
+  <div class="wrap">
+    <h2>{{lm.title}}</h2>
+    <p class="sub">{{lm.sub}}</p>
+    <figure class="lm card" id="lm" data-tiles="{{base}}maps/liwa/" data-layer="sat">
+      <div class="lm-head">
+        <h3>{{lm.h3}}</h3>
+        <p class="help lm-map-only">{{lm.help}}</p>
+      </div>
+      <div class="lm-canvas">
+        <button type="button" class="rz-mode" id="lm-mode" hidden></button>
+        <img class="lm-still" src="{{base}}maps/liwa/still-sat.jpg" width="1200" height="900" alt="" loading="lazy" decoding="async">
+        <div id="lm-map"></div>
+        <div class="rz-cam lm-cam js-only" role="group" aria-label="{{lm.cam}}" hidden>
+          <button type="button" data-cam="rot:-1" aria-label="{{rz.left}}" title="{{rz.left}}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+          <button type="button" data-cam="rot:1" aria-label="{{rz.right}}" title="{{rz.right}}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
+          <button type="button" data-cam="zoom:1" aria-label="{{rz.zin}}" title="{{rz.zin}}">+</button>
+          <button type="button" data-cam="zoom:-1" aria-label="{{rz.zout}}" title="{{rz.zout}}">−</button>
+          <button type="button" id="lm-tilt" data-cam="tilt" aria-pressed="false" aria-label="{{lm.tilt}}" title="{{lm.tilt}}">3D</button>
+          <button type="button" data-cam="reset" aria-label="{{lm.reset}}" title="{{lm.reset}}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+        </div>
+      </div>
+      <div class="lm-side">
+        <fieldset class="lm-layers js-only">
+          <legend>{{lm.show}}</legend>
+          <label><input type="radio" name="lm-layer" value="sat" data-lg="{{lm.lg_sat}}" checked> {{lm.l_sat}}</label>
+          <label><input type="radio" name="lm-layer" value="veg" data-lg="{{lm.lg_veg}}"> {{lm.l_veg}}</label>
+          <label><input type="radio" name="lm-layer" value="chg" data-lg="{{lm.lg_loss}} {{lm.lg_gain}}"> {{lm.l_chg}}</label>
+        </fieldset>
+        <div class="lm-legend">
+          <p class="lg-sat">{{lm.lg_sat}}</p>
+          <p class="lg-veg"><span class="lm-ramp" aria-hidden="true"></span> <span>{{lm.lg_veg}}</span></p>
+          <p class="lg-chg"><span><i class="sw sw-loss" aria-hidden="true"></i> {{lm.lg_loss}}</span> <span><i class="sw sw-gain" aria-hidden="true"></i> {{lm.lg_gain}}</span></p>
+        </div>
+        <div class="lm-views js-only" role="group" aria-label="{{lm.views}}" hidden>
+          <button type="button" class="btn-small" data-view="all">{{lm.v_all}}</button>
+          <button type="button" class="btn-small" data-view="close">{{lm.v_close}}</button>
+          <button type="button" class="btn-small" data-view="3d">{{lm.v_3d}}</button>
+        </div>
+        <div class="rz-out lm-out">
+          <div><span>{{lm.o_veg}}</span><b id="lm-veg-now" dir="ltr">–</b><small>{{lm.km2}}</small></div>
+          <div><span>{{lm.o_change}}</span><b dir="ltr"><span class="c-loss" id="lm-loss">–</span> / <span class="c-gain" id="lm-gain">–</span></b><small>{{lm.o_change_unit}}</small></div>
+        </div>
+        <p class="lm-summary" id="lm-summary">{{lm.summary_static}}</p>
+        <p class="sr-only" id="lm-live" aria-live="polite"></p>
+        <details class="xp">
+          <summary>{{ui.details}}</summary>
+          <p id="lm-dates"></p>
+          <p id="lm-range"></p>
+          <p>{{lm.method}}</p>
+          <p>{{lm.not_salt}}</p>
+          <p>{{lm.limits}}</p>
+          <p id="lm-relief"></p>
+          <p class="lm-credits">{{lm.credit_s2}} {{lm.credit_dem}} {{lm.credit_ml}}</p>
+        </details>
+        <p class="rz-nogl lm-nogl">{{lm.nogl}}</p>
+      </div>
+      <figcaption class="illus">{{lm.cap}}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- The advice -->
+<section class="section alt" id="advice" data-s>
+  <div class="wrap">
+    <h2>{{advice.title}}</h2>
+    <p class="sub">{{advice.sub}}</p>
+    <ol class="ladder">
+      <li class="lv-info"><details><summary><span class="pri">1</span><span class="lt"><b>{{advice.m1_t}}</b><em>{{advice.m1_do}}</em></span></summary><p>{{advice.m1_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
+      <li class="lv-alert"><details><summary><span class="pri">2</span><span class="lt"><b>{{advice.m2_t}}</b><em>{{advice.m2_do}}</em></span></summary><p>{{advice.m2_p}}</p></details></li>
+      <li class="lv-warn"><details><summary><span class="pri">3</span><span class="lt"><b>{{advice.m3_t}}</b><em>{{advice.m3_do}}</em></span></summary><p>{{advice.m3_p}}</p></details></li>
+      <li class="lv-warn"><details><summary><span class="pri">4</span><span class="lt"><b>{{advice.m4_t}}</b><em>{{advice.m4_do}}</em></span></summary><p>{{advice.m4_p}}</p></details></li>
+      <li class="lv-water"><details><summary><span class="pri">5</span><span class="lt"><b>{{advice.m5_t}}</b><em>{{advice.m5_do}}</em></span></summary><p>{{advice.m5_p}}</p></details></li>
+      <li class="lv-drain"><details><summary><span class="pri">5</span><span class="lt"><b>{{advice.m5b_t}}</b><em>{{advice.m5b_do}}</em></span></summary><p>{{advice.m5b_p}}</p></details></li>
+      <li class="lv-sun"><details><summary><span class="pri">6</span><span class="lt"><b>{{advice.m6_t}}</b><em>{{advice.m6_do}}</em></span></summary><p>{{advice.m6_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
+      <li class="lv-less"><details><summary><span class="pri">7</span><span class="lt"><b>{{advice.m7_t}}</b><em>{{advice.m7_do}}</em></span></summary><p>{{advice.m7_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
+      <li class="lv-ok"><details><summary><span class="pri">8</span><span class="lt"><b>{{advice.m8_t}}</b><em>{{advice.m8_do}}</em></span></summary><p>{{advice.m8_p}}</p></details></li>
+    </ol>
+    <p class="hot"><svg aria-hidden="true"><use href="#i-sun"/></svg><span>{{advice.hot}} <span class="tune">{{ui.tune}}</span></span></p>
+  </div>
+</section>
+
+<!-- Behind the advice -->
+<section class="section" id="behind" data-s>
+  <div class="wrap">
+    <h2>{{pg.proof.behind_t}}</h2>
+    <div class="use-grid">
+      <div id="bands" data-s>
+        <h3>{{behind.bands_t}}</h3>
+        <p class="help">{{behind.bands_sub}}</p>
+        <table class="bands">
+          <thead><tr><th scope="col">{{behind.th1}}</th><th scope="col">{{behind.th2}}</th></tr></thead>
+          <tbody>
+            <tr><td><i class="sw b0"></i><b>{{behind.n0}}</b> <span class="rng" dir="ltr">{{behind.r0}}</span></td><td>{{behind.b0}}</td></tr>
+            <tr><td><i class="sw b1"></i><b>{{behind.n1}}</b> <span class="rng" dir="ltr">2.7 – 4.5</span></td><td>{{behind.b1}}</td></tr>
+            <tr><td><i class="sw b2"></i><b>{{behind.n2}}</b> <span class="rng" dir="ltr">4.5 – 7.3</span></td><td>{{behind.b2}}</td></tr>
+            <tr><td><i class="sw b3"></i><b>{{behind.n3}}</b> <span class="rng" dir="ltr">7.3 – 12</span></td><td>{{behind.b3}}</td></tr>
+            <tr><td><i class="sw b4"></i><b>{{behind.n4}}</b> <span class="rng" dir="ltr">{{behind.r4}}</span></td><td>{{behind.b4}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="flag" data-s>
+        <h3>{{behind.sat_t}}</h3>
+        <p class="help">{{behind.sat_sub}}</p>
+        <details class="xp"><summary>{{ui.details}}</summary><p>{{behind.sat_details}} <span class="tune">{{ui.tune}}</span></p></details>
+        <div class="sat">
+          <div class="sat-blocks" id="sat-blocks" aria-live="polite"></div>
+          <label class="sat-slider">
+            <span id="sat-week"></span>
+            <input type="range" id="sat-range" min="1" max="8" value="1" dir="ltr">
+          </label>
+          <p class="illus">{{behind.illus}}</p>
+        </div>
+      </div>
+    </div>
+    <p><a class="more-link" href="{{root}}partners/#sources">{{pg.proof.sources_link}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+<aside class="next-step wrap" aria-labelledby="next-proof">
+  <h2 id="next-proof">{{ui.next_step}}</h2>
+  <p>{{pg.proof.next_p}}</p>
+  <a class="btn btn-primary" href="{{root}}partners/">{{pg.proof.next_a}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</aside>

@@ -1,11 +1,14 @@
 #!/bin/sh
-# Bundle the root-zone explorer. Needs node; installs nothing into the repo.
+# Bundle the 3D journey (proof page). Needs node; installs nothing into the repo.
 #   ESBUILD=<path to esbuild> THREE_DIR=<folder containing node_modules/three> sh scripts/3d/build.sh
+# Out: site/assets/journey/journey.js (small loader, no three.js) and scene.js (three.js + the scene, loaded on demand).
+#      site/assets/rz/model.js and ui.js (root-zone controls, work without 3D).
 set -e
-here="$(cd "$(dirname "$0")" && pwd)"; out="$here/../../site/assets/rz"
-mkdir -p "$out"
-cp "$here/model.js" "$here/ui.js" "$out/"
-NODE_PATH="$THREE_DIR/node_modules" "$ESBUILD" "$here/scene.js" --bundle --format=esm --minify \
-  --target=es2020 --outfile="$out/scene.js" --legal-comments=eof
-cp "$THREE_DIR/node_modules/three/LICENSE" "$out/THREE-LICENSE.txt"
-ls -l "$out"
+here="$(cd "$(dirname "$0")" && pwd)"; site="$here/../../site/assets"
+mkdir -p "$site/journey" "$site/rz"
+cp "$here/model.js" "$here/ui.js" "$site/rz/"
+"$ESBUILD" "$here/journey.js" --format=esm --minify --target=es2020 --outfile="$site/journey/journey.js"
+NODE_PATH="$THREE_DIR/node_modules" "$ESBUILD" "$here/journey-scene.js" --bundle --format=esm --minify \
+  --target=es2020 --outfile="$site/journey/scene.js" --legal-comments=eof
+cp "$THREE_DIR/node_modules/three/LICENSE" "$site/journey/THREE-LICENSE.txt"
+ls -l "$site/journey"

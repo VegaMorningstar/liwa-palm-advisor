@@ -1,0 +1,93 @@
+<!-- ============ OFFICERS, RESEARCHERS AND PARTNERS ============ -->
+<header class="page-head d-partners" id="top" data-s>
+  <div class="wrap">
+    <p class="kicker">{{pg.partners.kicker}}</p>
+    <h1>{{pg.partners.title}}</h1>
+    <p class="answer">{{pg.partners.answer}}</p>
+    <nav class="on-page" aria-label="{{ui.on_page}}">
+      <a href="#involved">{{pg.partners.j1}}</a><a href="#data">{{pg.partners.j2}}</a><a href="#sources">{{pg.partners.j3}}</a><a href="#community">{{pg.partners.j4}}</a>
+    </nav>
+  </div>
+  {{scene_band}}
+</header>
+
+<section class="section" id="involved" data-s>
+  <div class="wrap">
+    <h2>{{involved.title}}</h2>
+    <p class="sub">{{involved.sub}}</p>
+    <div class="use-grid inv-grid">
+      <article class="card inv">
+        <div class="ic ic-sat" aria-hidden="true"><svg><use href="#i-sprout"/></svg></div>
+        <h3>{{involved.farms_t}}</h3>
+        <p>{{involved.farms_p}}</p>
+      </article>
+      <article class="card inv">
+        <div class="ic ic-people" aria-hidden="true"><svg><use href="#i-people"/></svg></div>
+        <h3>{{involved.partners_t}}</h3>
+        <p>{{involved.partners_p}}</p>
+      </article>
+    </div>
+    <div class="inv-contact">
+      <p>{{involved.contact}}</p>
+      <a class="btn btn-primary" href="https://github.com/VegaMorningstar/liwa-palm-advisor">{{involved.github}}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="data" data-s>
+  <div class="wrap">
+    <h2>{{data.title}}</h2>
+    <div class="use-grid">
+      <div class="card" id="privacy" data-s>
+        <h3>{{data.privacy_t}}</h3>
+        <ul class="steps plain">
+          <li>{{data.p1}}</li>
+          <li>{{data.p2}}</li>
+          <li>{{data.p3}}</li>
+          <li>{{data.p4}}</li>
+        </ul>
+      </div>
+      <div class="card" id="sources" data-s>
+        <h3>{{data.sources_t}}</h3>
+        <ul class="steps plain">
+          <li>{{data.s1}}</li>
+          <li>{{data.s2}}</li>
+          <li>{{data.s3}}</li>
+          <li>{{data.s4}}</li>
+          <li>{{data.s5}}</li>
+          <li>{{lm.credit_dem}}</li>
+          <li>{{lm.credit_ml}}</li>
+          <li>{{data.s6}}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="community" data-s>
+  <div class="wrap">
+    <h2>{{community.title}}</h2>
+    <div class="cs-grid">
+      <div class="prose">
+        <p>{{community.p1}}</p>
+        <p>{{community.p2}}</p>
+        <p class="illus">{{community.note}}</p>
+      </div>
+      <div class="card">
+        <h3>{{community.ready_t}}</h3>
+        <ul class="ticks">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.0}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.1}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.2}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.3}}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<aside class="next-step wrap" aria-labelledby="next-partners">
+  <h2 id="next-partners">{{ui.next_step}}</h2>
+  <p>{{pg.partners.next_p}}</p>
+  <a class="btn btn-primary" href="{{root}}status/">{{pg.partners.next_a}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</aside>

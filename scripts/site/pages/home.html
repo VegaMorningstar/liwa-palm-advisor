@@ -1,0 +1,32 @@
+<!-- ============ HOME: one headline, one sentence, one action, then the doors ============ -->
+<section class="hero" id="top" data-s>
+  {{hero_art}}
+  {{orion_svg}}
+  <div class="hero-copy">
+    <p class="eyebrow">{{hero.eyebrow}}</p>
+    <h1>{{hero.title}}</h1>
+    <p class="lede">{{home.lede}}</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="{{root}}worker/#try">{{hero.cta1}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="facts wrap" aria-label="{{facts.aria}}">
+  <div class="fact"><svg class="fi" aria-hidden="true"><use href="#i-meter"/></svg><b>{{facts.n1}}</b><span>{{facts.t1}}</span></div>
+  <div class="fact"><svg class="fi" aria-hidden="true"><use href="#i-chat"/></svg><b>{{facts.n2}}</b><span>{{facts.t2}}</span></div>
+  <div class="fact"><svg class="fi" aria-hidden="true"><use href="#i-sprout"/></svg><b>{{facts.n3}}</b><span>{{facts.t3}}</span></div>
+</section>
+
+<section class="doors wrap" id="doors" aria-labelledby="doors-t" data-s>
+  <h2 id="doors-t">{{home.doors_t}}</h2>
+  <ul class="door-grid">
+    <li><a class="door d-worker" href="{{root}}worker/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-meter"/></svg></span><span class="door-t">{{pg.worker.title}}</span><span class="door-p">{{doors.worker}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    <li><a class="door d-owner" href="{{root}}owner/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-leaf"/></svg></span><span class="door-t">{{pg.owner.title}}</span><span class="door-p">{{doors.owner}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    <li><a class="door d-how" href="{{root}}how/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-chat"/></svg></span><span class="door-t">{{pg.how.title}}</span><span class="door-p">{{doors.how}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    <li><a class="door d-proof" href="{{root}}proof/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-sat"/></svg></span><span class="door-t">{{pg.proof.title}}</span><span class="door-p">{{doors.proof}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    <li><a class="door d-partners" href="{{root}}partners/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-people"/></svg></span><span class="door-t">{{pg.partners.title}}</span><span class="door-p">{{doors.partners}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    <li><a class="door d-status" href="{{root}}status/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-flag"/></svg></span><span class="door-t">{{pg.status.title}}</span><span class="door-p">{{doors.status}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+  </ul>
+  <p class="door-more"><svg aria-hidden="true"><use href="#i-book"/></svg><a href="{{root}}glossary/">{{doors.glossary}}</a></p>
+</section>

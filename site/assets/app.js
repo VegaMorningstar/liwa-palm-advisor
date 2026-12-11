@@ -713,18 +713,228 @@
     });
   })();
 
-  const navLinks = $$(".topbar nav.sections a"), more = $(".nav-more");
-  const so = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const id = { advice: "use", behind: "use" }[e.target.id] || e.target.id;
-    navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + id));
-    if (more) more.classList.toggle("on", !!$(`a[href="#${id}"]`, more));
-  }), { rootMargin: "-45% 0px -50% 0px" });
-  // The "Project" menu closes after a pick, on Escape and on a click elsewhere.
-  if (more) {
-    more.addEventListener("click", (e) => { if (e.target.closest("a")) more.open = false; });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && more.open) { more.open = false; $("summary", more).focus(); } });
-    document.addEventListener("click", (e) => { if (!e.target.closest(".nav-more")) more.open = false; });
+  /* ------------------------------------------------------------------
+     Old one-page links (/#try, /#map ...) go to the page that now holds that part.
+     ------------------------------------------------------------------ */
+  if (S.page === "home" && location.hash) {
+    const moved = { problem: "how/#problem", how: "how/#how", bot: "how/#bot", "wa-demo": "how/#bot", anim: "how/#problem", with: "how/#with",
+      awareness: "how/#awareness", try: "worker/#try", use: "worker/", advice: "proof/#advice", behind: "proof/#behind",
+      rootzone: "proof/#j-roots", rz: "proof/#j-roots", map: "proof/#map", lm: "proof/#map", involved: "partners/#involved",
+      data: "partners/#data", community: "partners/#community", status: "status/" }[location.hash.slice(1)];
+    if (moved) location.replace(S.root + moved);
   }
-  $$("main section[id]").forEach((s) => so.observe(s));
+
+  // One polite live region for short announcements (theme, Lite mode).
+  const live = document.createElement("p");
+  live.className = "sr-only"; live.setAttribute("aria-live", "polite");
+  document.body.appendChild(live);
+  const say = (t) => { live.textContent = ""; setTimeout(() => (live.textContent = t), 30); };
+  const U = J.ui;
+
+  /* ------------------------------------------------------------------
+     Night theme and Lite mode (both remembered on this device)
+     ------------------------------------------------------------------ */
+  (function displayToggles() {
+    const html = document.documentElement, meta = $('meta[name="theme-color"]');
+    const themeBtns = $$("[data-theme-toggle]"), liteBtns = $$("[data-lite-toggle]");
+    const sync = () => {
+      const night = html.getAttribute("data-theme") === "night", lite = html.classList.contains("lite");
+      themeBtns.forEach((b) => b.setAttribute("aria-pressed", String(night)));
+      liteBtns.forEach((b) => b.setAttribute("aria-pressed", String(lite)));
+      if (meta) meta.content = night ? "#14163A" : "#B9773F";
+    };
+    themeBtns.forEach((b) => b.addEventListener("click", () => {
+      const night = html.getAttribute("data-theme") !== "night";
+      if (night) html.setAttribute("data-theme", "night"); else html.removeAttribute("data-theme");
+      try { localStorage.setItem("theme", night ? "night" : "day"); } catch (_) {}
+      sync(); say(night ? U.night_on : U.night_off);
+      window.dispatchEvent(new CustomEvent("themechange", { detail: { night } }));
+    }));
+    liteBtns.forEach((b) => b.addEventListener("click", () => {
+      const lite = !html.classList.contains("lite");
+      html.classList.toggle("lite", lite);
+      try { localStorage.setItem("lite", lite ? "1" : "0"); } catch (_) {}
+      sync(); say(lite ? U.lite_on : U.lite_off);
+      window.dispatchEvent(new CustomEvent("litechange", { detail: { lite } }));
+    }));
+    // Low battery (where the browser tells): switch to Lite mode unless the reader chose otherwise.
+    if (navigator.getBattery) navigator.getBattery().then((bat) => {
+      const check = () => {
+        let chosen = null; try { chosen = localStorage.getItem("lite"); } catch (_) {}
+        if (chosen === null && !bat.charging && bat.level <= 0.2 && !html.classList.contains("lite")) {
+          html.classList.add("lite"); sync(); window.dispatchEvent(new CustomEvent("litechange", { detail: { lite: true } }));
+        }
+      };
+      check(); bat.addEventListener("levelchange", check); bat.addEventListener("chargingchange", check);
+    }).catch(() => {});
+    sync();
+  })();
+
+  /* ------------------------------------------------------------------
+     Search across every page in all four languages.
+     The index (search-index.json) is written by the build; loaded on first use.
+     ------------------------------------------------------------------ */
+  (function search() {
+    const dlg = $("#search"), btn = $("#search-btn"), q = $("#search-q"), res = $("#search-res"), status = $("#search-live");
+    if (!dlg || !btn || typeof dlg.showModal !== "function") { if (btn) btn.hidden = true; return; }
+    let index = null, loading = null, timer = 0;
+    // Fold case, accents and letter variants, so "مزرعه" finds "مزرعة" and "6,2" finds "6.2".
+    const fold = (t) => t.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "")
+      .replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, (c) => c.charCodeAt(0) - 0x6F0)
+      .replace(/[०-९]/g, (c) => c.charCodeAt(0) - 0x966)
+      .replace(/[أإآٱ]/g, "ا").replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[ةۀہ]/g, "ه").replace(/ـ/g, "")
+      .replace(/[“”«»"'’‘]/g, "");
+    const load = () => loading || (loading = fetch(S.base + "search-index.json").then((r) => r.json()).then((d) => {
+      index = d.map((e) => ({ ...e, ft: fold(e.t), fx: fold(e.x) }));
+    }).catch(() => { index = []; }));
+    const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    function snippet(text, ftext, tok) {
+      const i = Math.max(0, ftext.indexOf(tok));
+      const a = Math.max(0, i - 50), b = Math.min(text.length, i + 110);
+      // Folding keeps positions close enough for a short excerpt; the mark is best effort.
+      const part = (a ? "…" : "") + text.slice(a, b) + (b < text.length ? "…" : "");
+      return esc(part);
+    }
+    function run() {
+      const raw = q.value.trim();
+      res.innerHTML = "";
+      if (!raw) { status.textContent = ""; return; }
+      if (!index) { load().then(run); return; }
+      const toks = fold(raw).split(/\s+/).filter(Boolean);
+      const hits = [];
+      for (const e of index) {
+        if (!toks.every((t) => e.ft.includes(t) || e.fx.includes(t))) continue;
+        let score = (e.l === S.lang ? 100 : 0);
+        toks.forEach((t) => { if (e.ft.includes(t)) score += 20; const k = e.fx.indexOf(t); if (k >= 0) score += 10 - Math.min(9, k / 80); });
+        hits.push([score, e]);
+      }
+      hits.sort((a, b) => b[0] - a[0]);
+      const top = hits.slice(0, 24);
+      top.forEach(([, e]) => {
+        const li = document.createElement("li"), a = document.createElement("a");
+        a.href = S.base + e.u; a.lang = e.l; a.dir = e.l === "ar" || e.l === "ur" ? "rtl" : "ltr";
+        a.innerHTML = (e.l !== S.lang ? `<span class="s-lang">${esc(U.langs[e.l])}</span>` : "") +
+          `<b>${esc(e.t)}</b><small>${snippet(e.x, e.fx, toks[0])}</small>`;
+        a.addEventListener("click", () => dlg.close());
+        li.appendChild(a); res.appendChild(li);
+      });
+      status.textContent = top.length ? fill(U.search_n, { n: hits.length }) : fill(U.search_none, { q: raw });
+      if (!top.length) { const li = document.createElement("li"); li.className = "search-help"; li.textContent = status.textContent; res.appendChild(li); }
+    }
+    const open = () => { load(); dlg.showModal(); q.focus(); q.select(); };
+    btn.addEventListener("click", open);
+    $("#search-close").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", () => btn.focus());
+    q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 120); });
+    q.addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { const f = $("a", res); if (f) { e.preventDefault(); f.focus(); } } });
+    res.addEventListener("keydown", (e) => {
+      const links = $$("a", res), k = links.indexOf(document.activeElement);
+      if (k < 0 || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
+      e.preventDefault();
+      const n = k + (e.key === "ArrowDown" ? 1 : -1);
+      if (n < 0) q.focus(); else if (links[n]) links[n].focus();
+    });
+    document.addEventListener("keydown", (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+      if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); if (!dlg.open) open(); }
+    });
+  })();
+
+  /* ------------------------------------------------------------------
+     Glossary: the first use of each technical word on a page gets a dotted
+     line; tapping it shows a plain-language meaning under the paragraph.
+     ------------------------------------------------------------------ */
+  (function glossary() {
+    if (S.page === "glossary" || !S.gl) return;
+    const main = $("#main");
+    const SKIP = "a, button, summary, h1, h2, h3, h4, label, legend, script, style, svg, code, output, input, select, textarea, .phone, .chat, .wa-demo, .gl-pop, .mc, .search, .jr-ui, .lm-credits, .on-page, .crumbs, .door, .num-src, .review-note, noscript";
+    const latin = /^[\x00-\x7F]+$/;
+    const isWord = (c) => !!c && /[\p{L}\p{N}]/u.test(c);
+    let n = 0;
+    S.gl.forEach((term) => {
+      const forms = term.alt.split("|").filter(Boolean);
+      const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+        acceptNode: (node) => {
+          const el = node.parentElement;
+          if (!el || el.closest(SKIP) || !el.closest("p, li, td, dd")) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      });
+      let node;
+      while ((node = walker.nextNode())) {
+        const text = node.nodeValue, low = text.toLowerCase();
+        let at = -1, len = 0;
+        for (const f of forms) {
+          const fl = f.toLowerCase();
+          let i = low.indexOf(fl);
+          while (i >= 0 && latin.test(f) && (isWord(text[i - 1]) || isWord(text[i + f.length]))) i = low.indexOf(fl, i + 1);
+          if (i >= 0 && (at < 0 || i < at)) { at = i; len = f.length; }
+        }
+        if (at < 0) continue;
+        const id = "glp-" + term.id + "-" + (n++);
+        const after = node.splitText(at); after.splitText(len);
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "gl-term"; b.textContent = after.nodeValue;
+        b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", id);
+        after.replaceWith(b);
+        const host = b.closest("p, li, td, dd");
+        const pop = document.createElement("span");
+        pop.className = "gl-pop"; pop.id = id; pop.hidden = true;
+        pop.textContent = term.t + ": " + term.d + " ";
+        const more = document.createElement("a"); more.href = S.root + "glossary/#g-" + term.id; more.textContent = U.gl_more;
+        pop.appendChild(more);
+        host.appendChild(pop);
+        b.addEventListener("click", () => {
+          const open = b.getAttribute("aria-expanded") !== "true";
+          b.setAttribute("aria-expanded", String(open)); pop.hidden = !open;
+        });
+        break; // first use on the page only
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const b = document.activeElement && document.activeElement.closest && document.activeElement.closest(".gl-term[aria-expanded='true']");
+      if (b) { b.click(); }
+    });
+  })();
+
+  /* ------------------------------------------------------------------
+     Orion (night theme): tap a star for its name.
+     ------------------------------------------------------------------ */
+  (function orion() {
+    const tip = $("#ori-tip"), stars = $$(".ori-star");
+    if (!tip || !stars.length) return;
+    const close = () => { tip.hidden = true; stars.forEach((s) => s.setAttribute("aria-expanded", "false")); };
+    stars.forEach((s) => s.addEventListener("click", () => {
+      const was = s.getAttribute("aria-expanded") === "true";
+      close();
+      if (!was) { s.setAttribute("aria-expanded", "true"); tip.textContent = s.dataset.tip; tip.hidden = false; }
+    }));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !tip.hidden) close(); });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".orion")) close(); });
+  })();
+
+  /* ------------------------------------------------------------------
+     Assistant preview (camel mascot). Answers are written in advance;
+     nothing is sent anywhere. Not a live AI.
+     ------------------------------------------------------------------ */
+  (function assistant() {
+    const launch = $("#mc-launch"), panel = $("#mc-panel"), chat = $("#mc-chat");
+    if (!launch || !panel || !S.mc) return;
+    const set = (open) => {
+      launch.setAttribute("aria-expanded", String(open)); panel.hidden = !open;
+      if (open) $("#mc-close").focus(); else launch.focus();
+    };
+    launch.addEventListener("click", () => set(panel.hidden));
+    $("#mc-close").addEventListener("click", () => set(false));
+    panel.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+    $$("[data-q]", panel).forEach((b) => b.addEventListener("click", () => {
+      const f = S.mc[+b.dataset.q];
+      const me = document.createElement("p"); me.className = "mc-msg me"; me.textContent = f.q;
+      const bot = document.createElement("p"); bot.className = "mc-msg"; bot.textContent = f.a;
+      chat.append(me, bot);
+      chat.scrollTop = chat.scrollHeight;
+    }));
+  })();
 })();

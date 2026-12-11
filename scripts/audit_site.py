@@ -1,27 +1,27 @@
 """Website audit: layout, motion, links, contrast and tap targets, in every language.
 
-Runs the built site (site/) in Chrome through Playwright for 4 languages x 6 viewports
-and fails (exit code 1) when any of these is true:
+Runs the built site (site/) in Chrome through Playwright: every page (home and the doors), in 4 languages,
+in the light and the night theme, at several screen sizes. Fails (exit code 1) when any of these is true:
 
-  * the problem animation card (#anim, title through controls), the root-zone explorer (#rz), the map card (#lm)
-    or the WhatsApp demo (#wa-demo) is taller than the screen area below the sticky header;
+  * the problem animation card (#anim, title through controls), the map card (#lm) or the WhatsApp demo
+    (#wa-demo) is taller than the screen area below the sticky header (on the pages that have them);
   * the page scrolls sideways;
   * the browser logs a console error or a page error, or a same-site file fails to load;
-  * an in-page link (#...) points at an id that does not exist;
+  * a link to a part of a page (#..., on this page or another one) points at an id that does not exist;
   * a heading or paragraph is still faded (opacity below 1) 400 ms after it is on screen;
   * text contrast is below WCAG AA (4.5:1, or 3:1 for large text);
   * a button, control or menu link is smaller than 44 x 44 px;
   * an external link does not answer 200.
 
-It also saves viewport screenshots of the hero, #anim, #wa-demo and #try to
-docs/screenshots/ (phone 390x844 and laptop 1366x768; --shots-all for every viewport).
+It also saves a screenshot of the top of each page to docs/screenshots/ (phone 390x844 and laptop 1366x768,
+light theme; --shots-all for every viewport and both themes).
 
 Usage:
     pip install -e ".[dev]"        # installs playwright; Google Chrome must be installed
     python scripts/build_site.py
     python scripts/audit_site.py                 # serves site/ itself on a free port
     python scripts/audit_site.py --base https://vegamorningstar.github.io/liwa-palm-advisor/
-    python scripts/audit_site.py --no-external --no-shots --langs en ar --viewports 390x844
+    python scripts/audit_site.py --no-external --no-shots --langs en ar --viewports 390x844 --pages home proof --themes night
 """
 from __future__ import annotations
 
@@ -42,7 +42,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 SHOTS = ROOT / "docs" / "screenshots"
 LANGS = {"en": "", "hi": "hi/", "ar": "ar/", "ur": "ur/"}
-VIEWPORTS = ["360x640", "390x844", "414x896", "768x1024", "1366x768", "1920x1080"]
+PAGES = {"home": "", "worker": "worker/", "owner": "owner/", "how": "how/", "proof": "proof/",
+         "partners": "partners/", "status": "status/", "glossary": "glossary/"}
+THEMES = ["day", "night"]
+VIEWPORTS = ["360x640", "390x844", "768x1024", "1366x768", "1920x1080"]
 SHOT_VIEWPORTS = {"390x844", "1366x768"}
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
@@ -51,20 +54,15 @@ JS_FIT = """() => {
   const out = [];
   const hdr = document.querySelector('.topbar').getBoundingClientRect().height;
   const room = innerHeight - hdr;
+  let animH = 0, waH = 0;
   const anim = document.querySelector('#anim');
-  const head = anim.querySelector('.anim-head').getBoundingClientRect();
-  const ctrl = anim.querySelector('.anim-ctrl').getBoundingClientRect();
-  const a = anim.getBoundingClientRect();
-  const pad = parseFloat(getComputedStyle(anim).paddingTop);
-  const animH = Math.max(ctrl.bottom, ...[...anim.children].filter(c => !c.matches('figcaption'))
-                 .map(c => c.getBoundingClientRect().bottom)) - head.top + 2 * pad;
-  if (animH > room + 1) out.push(`#anim title-to-controls is ${Math.round(animH)}px, room below header ${Math.round(room)}px`);
-  const rz = document.querySelector('#rz');
-  if (rz) {
-    const rp = parseFloat(getComputedStyle(rz).paddingTop) + parseFloat(getComputedStyle(rz).paddingBottom);
-    const rzH = Math.max(rz.querySelector('.rz-side').getBoundingClientRect().bottom, rz.querySelector('.rz-canvas').getBoundingClientRect().bottom)
-                - rz.querySelector('.rz-head').getBoundingClientRect().top + rp;
-    if (rzH > room + 1) out.push(`#rz title-to-details is ${Math.round(rzH)}px, room below header ${Math.round(room)}px`);
+  if (anim) {
+    const head = anim.querySelector('.anim-head').getBoundingClientRect();
+    const ctrl = anim.querySelector('.anim-ctrl').getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(anim).paddingTop);
+    animH = Math.max(ctrl.bottom, ...[...anim.children].filter(c => !c.matches('figcaption'))
+                   .map(c => c.getBoundingClientRect().bottom)) - head.top + 2 * pad;
+    if (animH > room + 1) out.push(`#anim title-to-controls is ${Math.round(animH)}px, room below header ${Math.round(room)}px`);
   }
   const lm = document.querySelector('#lm');
   if (lm) {
@@ -73,9 +71,9 @@ JS_FIT = """() => {
                 - lm.querySelector('.lm-head').getBoundingClientRect().top + lp;
     if (lmH > room + 1) out.push(`#lm title-to-details is ${Math.round(lmH)}px, room below header ${Math.round(room)}px`);
   }
-  const wa = document.querySelector('#wa-demo').getBoundingClientRect();
-  if (wa.height > room + 1) out.push(`#wa-demo is ${Math.round(wa.height)}px, room below header ${Math.round(room)}px`);
-  return { out, animH: Math.round(animH), waH: Math.round(wa.height), room: Math.round(room) };
+  const wa = document.querySelector('#wa-demo');
+  if (wa) { waH = wa.getBoundingClientRect().height; if (waH > room + 1) out.push(`#wa-demo is ${Math.round(waH)}px, room below header ${Math.round(room)}px`); }
+  return { out, animH: Math.round(animH), waH: Math.round(waH), room: Math.round(room) };
 }"""
 
 JS_STATIC = """() => {
@@ -87,11 +85,16 @@ JS_STATIC = """() => {
     }).slice(0, 3).map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + '.' + [...e.classList].join('.'));
     out.push(`horizontal overflow: page is ${de.scrollWidth}px wide in a ${de.clientWidth}px window (${wide.join(', ')})`);
   }
-  for (const a of document.querySelectorAll('a[href^="#"]')) {
-    const id = decodeURIComponent(a.getAttribute('href').slice(1));
-    if (id && id !== 'with' && !document.getElementById(id)) out.push(`broken anchor: #${id}`);
+  const deep = [];
+  for (const a of document.querySelectorAll('a[href*="#"]')) {
+    const u = new URL(a.href);
+    const id = decodeURIComponent(u.hash.slice(1));
+    if (!id || id === 'with') continue;
+    if (u.origin !== location.origin) continue;
+    if (u.pathname === location.pathname) { if (!document.getElementById(id)) out.push(`broken anchor: #${id}`); }
+    else deep.push(u.pathname + '#' + id);
   }
-  return out;
+  return { out, deep };
 }"""
 
 # Effective opacity of every visible heading and paragraph on screen.
@@ -101,6 +104,7 @@ JS_FADED = """() => {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height || r.bottom <= 0 || r.top >= innerHeight) continue;
     if (!el.textContent.trim()) continue;
+    if (el.closest('#anim .anim-stage, #anim figcaption, .anim-cap')) continue;  // the animation's captions cross-fade on purpose
     let o = 1;
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity);
     if (o < 0.99) out.push(`${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 40)}" opacity ${o.toFixed(2)}`);
@@ -112,7 +116,9 @@ JS_FADED = """() => {
 # Text over an image or gradient is checked against the nearest solid colour behind it
 # only when that colour is opaque; otherwise it is skipped (counted, not failed).
 JS_CONTRAST = """() => {
-  const parse = (c) => { const m = c.match(/[\\d.]+/g); if (!m) return null; const [r, g, b, a = 1] = m.map(Number); return { r, g, b, a }; };
+  // rgb()/rgba(), or color(srgb r g b / a) with 0..1 channels (what color-mix() computes to)
+  const parse = (c) => { const m = c.match(/[\\d.]+/g); if (!m) return null; let [r, g, b, a = 1] = m.map(Number);
+    if (c.startsWith('color(')) { r *= 255; g *= 255; b *= 255; } return { r, g, b, a }; };
   const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const blend = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
   const out = []; let skipped = 0; const seen = new Set();
@@ -169,6 +175,7 @@ JS_TARGETS = """() => {
     if (cs.visibility === 'hidden' || !el.getClientRects().length) continue;
     if (el.closest('[aria-hidden="true"], .wa-quick, .skip')) continue;
     if (el.tagName === 'A' && cs.display === 'inline') continue;
+    if (el.matches('.gl-term')) continue;  // a glossary word inside a sentence: inline, exempt as in WCAG 2.5.8
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) continue;
     const w = el.tagName === 'INPUT' && el.type === 'range' ? 44 : r.width;
@@ -224,8 +231,10 @@ JS_EXTERNAL = """() => [...document.querySelectorAll('a[href^="http"]')].map(a =
 
 
 def serve() -> tuple[str, socketserver.TCPServer]:
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(SITE))
-    handler.log_message = lambda *a: None  # type: ignore[assignment]
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):  # no line per request
+            pass
+    handler = functools.partial(Quiet, directory=str(SITE))
     httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{httpd.server_address[1]}/", httpd
@@ -241,10 +250,12 @@ def scroll_to(page, selector: str) -> None:
     )
 
 
-def check_page(browser, base: str, lang: str, vp: str, shots: bool, externals: set[str]) -> list[str]:
+def check_page(browser, base: str, lang: str, page_id: str, theme: str, vp: str, shots: bool,
+               externals: set[str], deep: set[str]) -> list[str]:
     w, h = map(int, vp.split("x"))
     ctx = browser.new_context(viewport={"width": w, "height": h}, reduced_motion="no-preference",
                               device_scale_factor=1, is_mobile=w < 700, has_touch=w < 700)
+    ctx.add_init_script(f"localStorage.setItem('theme', '{theme}')")
     page = ctx.new_page()
     problems: list[str] = []
     page.on("console", lambda m: m.type == "error" and problems.append(f"console error: {m.text[:160]}"))
@@ -256,16 +267,19 @@ def check_page(browser, base: str, lang: str, vp: str, shots: bool, externals: s
             problems.append(f"HTTP {r.status}: {r.url}")
     page.on("response", on_response)
 
-    page.goto(base + LANGS[lang], wait_until="networkidle")
+    page.goto(base + LANGS[lang] + PAGES[page_id], wait_until="networkidle")
     page.add_style_tag(content="html { scroll-behavior: auto !important; }")
     page.evaluate("document.fonts.ready")
     page.wait_for_timeout(400)
 
-    problems += page.evaluate(JS_STATIC)
+    st = page.evaluate(JS_STATIC)
+    problems += st["out"]
+    deep.update(st["deep"])
 
     # Fit-to-screen: measure with each card at the top of the visible area.
-    scroll_to(page, "#anim")
-    page.wait_for_timeout(300)
+    if page.query_selector("#anim"):
+        scroll_to(page, "#anim")
+        page.wait_for_timeout(300)
     fit = page.evaluate(JS_FIT)
     problems += fit["out"]
 
@@ -299,15 +313,30 @@ def check_page(browser, base: str, lang: str, vp: str, shots: bool, externals: s
 
     if shots:
         SHOTS.mkdir(parents=True, exist_ok=True)
-        for name, sel in [("hero", "body"), ("anim", "#anim"), ("wa-demo", "#wa-demo"), ("try", "#try"), ("rootzone", "#rz"), ("map", "#lm")]:
-            scroll_to(page, sel)
-            page.wait_for_timeout({"anim": 2500, "rootzone": 4000, "map": 6000}.get(name, 700))
-            page.screenshot(path=str(SHOTS / f"{lang}-{vp}-{name}.jpg"), type="jpeg", quality=72)
+        page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+        page.wait_for_timeout(700)
+        page.screenshot(path=str(SHOTS / f"{lang}-{page_id}-{theme}-{vp}.jpg"), type="jpeg", quality=72)
 
-    print(f"  {lang:2} {vp:9}  anim {fit['animH']:4}px  wa-demo {fit['waH']:4}px  room {fit['room']:4}px  "
+    print(f"  {lang:2} {page_id:8} {theme:5} {vp:9}  anim {fit['animH']:4}px  wa-demo {fit['waH']:4}px  room {fit['room']:4}px  "
           f"contrast-skipped {con['skipped']:3}  {'OK' if not problems else f'{len(problems)} problem(s)'}")
     ctx.close()
     return problems
+
+
+def check_deep(links: set[str], base: str) -> list[str]:
+    """Links to a part of another page: the id must exist in that built page."""
+    import re
+    prefix = "/" + base.split("/", 3)[3] if base.count("/") > 3 else "/"
+    bad = []
+    for link in sorted(links):
+        path, _, frag = link.partition("#")
+        rel = path[len(prefix):] if path.startswith(prefix) else path.lstrip("/")
+        f = SITE / rel / "index.html" if (not rel or rel.endswith("/")) else SITE / rel
+        if not f.exists():
+            bad.append(f"deep link to a missing page: {link}"); continue
+        if not re.search(r'\bid="' + re.escape(frag) + '"', f.read_text("utf-8")):
+            bad.append(f"deep link to a missing part: {link}")
+    return bad
 
 
 def check_external(urls: set[str]) -> list[str]:
@@ -332,6 +361,8 @@ def main() -> int:
     ap.add_argument("--base", help="site URL (default: serve site/ locally)")
     ap.add_argument("--langs", nargs="+", default=list(LANGS))
     ap.add_argument("--viewports", nargs="+", default=VIEWPORTS)
+    ap.add_argument("--pages", nargs="+", default=list(PAGES))
+    ap.add_argument("--themes", nargs="+", default=THEMES)
     ap.add_argument("--no-external", action="store_true", help="skip checking external links")
     ap.add_argument("--no-shots", action="store_true", help="skip screenshots")
     ap.add_argument("--shots-all", action="store_true", help="screenshots at every viewport")
@@ -346,15 +377,19 @@ def main() -> int:
 
     report: dict[str, list[str]] = {}
     externals: set[str] = set()
+    deep: set[str] = set()
     with sync_playwright() as p:
         # SwiftShader gives headless Chrome WebGL, so the 3D path is tested too.
         browser = p.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"])
         print(f"Checking {base}")
         for lang in args.langs:
-            for vp in args.viewports:
-                shots = not args.no_shots and (args.shots_all or vp in SHOT_VIEWPORTS)
-                report[f"{lang} {vp}"] = check_page(browser, base, lang, vp, shots, externals)
+            for pid in args.pages:
+                for theme in args.themes:
+                    for vp in args.viewports:
+                        shots = not args.no_shots and (args.shots_all or (vp in SHOT_VIEWPORTS and theme == "day"))
+                        report[f"{lang} {pid} {theme} {vp}"] = check_page(browser, base, lang, pid, theme, vp, shots, externals, deep)
         browser.close()
+    report["deep links"] = check_deep(deep, base)
 
     if not args.no_external:
         print(f"External links ({len(externals)}):")

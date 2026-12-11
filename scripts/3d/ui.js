@@ -1,6 +1,6 @@
-/* Root-zone explorer controls. The numbers and the table work on every device;
-   the 3D scene (scene.js, with three.js) loads only when the section is near the screen
-   and the device can afford it. See scene.js for the power tiers. */
+/* Root-zone controls (chapter 4 of the journey on the proof page).
+   The numbers and the table work on every device, with or without 3D. When the 3D journey
+   is running it listens for "rz-change" and redraws the soil, roots, water and salt. */
 import { model, TABLE3 } from "./model.js";
 
 const root = document.getElementById("rz");
@@ -12,9 +12,9 @@ if (root) {
   const $ = (s) => root.querySelector(s);
 
   const ecRange = $("#rz-ec"), ecOut = $("#rz-ec-out"), wOut = $("#rz-w-out");
-  let ecw = 6.2, row = 1, scene = null, loading = false;
+  let ecw = 6.2, row = 1;
 
-  function render() {
+  function render(announce = true) {
     const m = model(ecw, row);
     ecRange.value = ecw;
     ecOut.textContent = nf(ecw);
@@ -28,10 +28,11 @@ if (root) {
       $(`#rz-b${i}`).style.inlineSize = Math.min(100, (v / 32) * 100).toFixed(1) + "%";
     });
     $("#rz-drain").textContent = nf(m.drain);
-    $("#rz-live").textContent = fill(S.summary, { ecw: nf(ecw), pct: nf(m.applied - 100, 0), ece: nf(m.ece), y: nf(Math.round(m.yieldPct), 0) });
+    if (announce) $("#rz-live").textContent = fill(S.summary, { ecw: nf(ecw), pct: nf(m.applied - 100, 0), ece: nf(m.ece), y: nf(Math.round(m.yieldPct), 0) });
     $("[data-w='-1']").disabled = row === 0;
     $("[data-w='1']").disabled = row === TABLE3.length - 1;
-    if (scene) scene.set(ecw, row);
+    root.dataset.ecw = ecw; root.dataset.row = row;
+    window.dispatchEvent(new CustomEvent("rz-change", { detail: { ecw, row } }));
   }
 
   ecRange.addEventListener("input", () => { ecw = +ecRange.value; render(); });
@@ -41,80 +42,5 @@ if (root) {
   root.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => {
     row = Math.min(TABLE3.length - 1, Math.max(0, row + +b.dataset.w)); render();
   }));
-  render();
-
-  // Fit the card (title through the details) on one screen: the picture takes what is left.
-  const canvasBox = $(".rz-canvas"), topbar = document.querySelector(".topbar");
-  function fit() {
-    canvasBox.style.maxBlockSize = "";
-    if (window.matchMedia("(min-width: 900px)").matches) return; // CSS handles two columns
-    const avail = window.innerHeight - (topbar ? topbar.getBoundingClientRect().height : 0) - 16;
-    const cs = getComputedStyle(root);
-    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    const top = $(".rz-head").getBoundingClientRect().top, bottom = $(".rz-side").getBoundingClientRect().bottom;
-    const rest = bottom - top - canvasBox.getBoundingClientRect().height;
-    canvasBox.style.maxBlockSize = Math.max(170, Math.floor(avail - pad - rest)) + "px";
-  }
-  fit();
-  window.addEventListener("resize", fit);
-  if (document.fonts) document.fonts.ready.then(fit);
-  root.querySelector(".xp").addEventListener("toggle", fit);
-
-  // ----- 3D, only if worth it -----
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const conn = navigator.connection || {};
-  const gl = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (_) { return false; } })();
-  const saved = localStorage.getItem("rz-mode");           // "image" | "3d" (the reader's choice)
-  const want3d = gl && (saved ? saved === "3d" : !conn.saveData);
-  root.classList.add(want3d ? "rz-3d" : "rz-img");
-  const modeBtn = $("#rz-mode");
-  modeBtn.hidden = !gl;
-  modeBtn.textContent = want3d ? S.to_image : S.to_3d;
-  modeBtn.addEventListener("click", () => {
-    localStorage.setItem("rz-mode", root.classList.contains("rz-3d") ? "image" : "3d");
-    location.reload();
-  });
-
-  if (want3d) {
-    const io = new IntersectionObserver(async (es) => {
-      if (!es.some((e) => e.isIntersecting) || loading) return;
-      loading = true; io.disconnect();
-      try {
-        const { mount } = await import("./scene.js");
-        scene = mount(root, S, { ecw, row });
-        if (!scene) { root.classList.replace("rz-3d", "rz-img"); return; }
-        scene.start();
-        root.classList.add("rz-ready");
-        if (reduce) scene.pause(true);
-        wireCamera();
-      } catch (e) {
-        root.classList.replace("rz-3d", "rz-img");
-      }
-    }, { rootMargin: "400px 0px" });
-    io.observe(root);
-  }
-
-  function wireCamera() {
-    const cam = $(".rz-cam");
-    cam.hidden = false;
-    const pause = $("#rz-pause");
-    const setPause = (p) => { scene.pause(p); pause.setAttribute("aria-pressed", String(p)); const l = p ? S.play : S.pause; pause.setAttribute("aria-label", l); pause.title = l; };
-    setPause(scene.paused);
-    pause.addEventListener("click", () => setPause(!scene.paused));
-    cam.querySelectorAll("[data-cam]").forEach((b) => b.addEventListener("click", () => {
-      const [k, v] = b.dataset.cam.split(":");
-      if (k === "rot") scene.rotate(+v);
-      else if (k === "zoom") scene.zoom(+v);
-      else if (k === "view") scene.view(v);
-      else scene.reset();
-    }));
-    // Keyboard on the picture: arrows rotate, + and - zoom, 0 resets.
-    const box = $(".rz-canvas");
-    box.addEventListener("keydown", (e) => {
-      const rtl = document.dir === "rtl";
-      const map = { ArrowLeft: () => scene.rotate(rtl ? 1 : -1), ArrowRight: () => scene.rotate(rtl ? -1 : 1),
-        "+": () => scene.zoom(0.85), "=": () => scene.zoom(0.85), "-": () => scene.zoom(1.18), "0": () => scene.reset() };
-      if (map[e.key]) { e.preventDefault(); map[e.key](); }
-    });
-  }
+  render(false);
 }

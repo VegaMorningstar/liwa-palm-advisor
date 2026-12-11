@@ -1,0 +1,39 @@
+<!-- ============ BUILD STATUS: kept honest and easy to find ============ -->
+<header class="page-head d-status" id="top" data-s>
+  <div class="wrap">
+    <p class="kicker">{{pg.status.kicker}}</p>
+    <h1>{{pg.status.title}}</h1>
+    <p class="answer">{{pg.status.answer}}</p>
+    <p class="sub">{{status.updated}}</p>
+  </div>
+  {{scene_band}}
+</header>
+
+<section class="section" id="status" data-s>
+  <div class="wrap">
+    <div class="use-grid">
+      <div class="card st st-done" id="works" data-s>
+        <h2>{{status.works_t}}</h2>
+        <ul class="ticks">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{status.works.0}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{status.works.1}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{status.works.2}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{status.works.3}}</li>
+        </ul>
+      </div>
+      <div class="card st st-next" id="next" data-s>
+        <h2>{{status.next_t}}</h2>
+        <ol class="next-list">
+          <li>{{status.next.0}}</li>
+          <li>{{status.next.1}}</li>
+          <li>{{status.next.2}}</li>
+          <li>{{status.next.3}}</li>
+          <li>{{status.next.4}}</li>
+          <li>{{status.next.5}}</li>
+        </ol>
+      </div>
+    </div>
+    <p class="hero-badge st-badge"><svg aria-hidden="true"><use href="#i-sprout"/></svg>{{hero.badge}}</p>
+    <p class="st-repo"><a class="btn btn-primary" href="https://github.com/VegaMorningstar/liwa-palm-advisor">{{status.repo}}</a></p>
+  </div>
+</section>
