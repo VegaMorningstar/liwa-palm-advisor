@@ -3,7 +3,7 @@
 Runs the built site (site/) in Chrome through Playwright for 4 languages x 6 viewports
 and fails (exit code 1) when any of these is true:
 
-  * the problem animation card (#anim, title through controls), the root-zone explorer (#rz)
+  * the problem animation card (#anim, title through controls), the root-zone explorer (#rz), the map card (#lm)
     or the WhatsApp demo (#wa-demo) is taller than the screen area below the sticky header;
   * the page scrolls sideways;
   * the browser logs a console error or a page error, or a same-site file fails to load;
@@ -65,6 +65,13 @@ JS_FIT = """() => {
     const rzH = Math.max(rz.querySelector('.rz-side').getBoundingClientRect().bottom, rz.querySelector('.rz-canvas').getBoundingClientRect().bottom)
                 - rz.querySelector('.rz-head').getBoundingClientRect().top + rp;
     if (rzH > room + 1) out.push(`#rz title-to-details is ${Math.round(rzH)}px, room below header ${Math.round(room)}px`);
+  }
+  const lm = document.querySelector('#lm');
+  if (lm) {
+    const lp = parseFloat(getComputedStyle(lm).paddingTop) + parseFloat(getComputedStyle(lm).paddingBottom);
+    const lmH = Math.max(lm.querySelector('.lm-side').getBoundingClientRect().bottom, lm.querySelector('.lm-canvas').getBoundingClientRect().bottom)
+                - lm.querySelector('.lm-head').getBoundingClientRect().top + lp;
+    if (lmH > room + 1) out.push(`#lm title-to-details is ${Math.round(lmH)}px, room below header ${Math.round(room)}px`);
   }
   const wa = document.querySelector('#wa-demo').getBoundingClientRect();
   if (wa.height > room + 1) out.push(`#wa-demo is ${Math.round(wa.height)}px, room below header ${Math.round(room)}px`);
@@ -292,9 +299,9 @@ def check_page(browser, base: str, lang: str, vp: str, shots: bool, externals: s
 
     if shots:
         SHOTS.mkdir(parents=True, exist_ok=True)
-        for name, sel in [("hero", "body"), ("anim", "#anim"), ("wa-demo", "#wa-demo"), ("try", "#try"), ("rootzone", "#rz")]:
+        for name, sel in [("hero", "body"), ("anim", "#anim"), ("wa-demo", "#wa-demo"), ("try", "#try"), ("rootzone", "#rz"), ("map", "#lm")]:
             scroll_to(page, sel)
-            page.wait_for_timeout({"anim": 2500, "rootzone": 4000}.get(name, 700))
+            page.wait_for_timeout({"anim": 2500, "rootzone": 4000, "map": 6000}.get(name, 700))
             page.screenshot(path=str(SHOTS / f"{lang}-{vp}-{name}.jpg"), type="jpeg", quality=72)
 
     print(f"  {lang:2} {vp:9}  anim {fit['animH']:4}px  wa-demo {fit['waH']:4}px  room {fit['room']:4}px  "

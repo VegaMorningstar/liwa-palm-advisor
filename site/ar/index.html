@@ -38,7 +38,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="مياه النخيل">
-  <link rel="stylesheet" href="../assets/style.css?v=7e23c1d088">
+  <link rel="stylesheet" href="../assets/style.css?v=1f3db5b4f8">
   <noscript><style>.js-only { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -91,6 +91,8 @@
     <details class="nav-more">
       <summary>المشروع</summary>
       <div class="nav-more-list">
+        <a href="#rootzone">تحت الأرض</a>
+        <a href="#map">من الفضاء</a>
         <a href="#awareness">التوعية</a>
         <a href="#community">المدى البعيد</a>
         <a href="#status">حالة البناء</a>
@@ -528,10 +530,74 @@
   </div>
 </section>
 
-<!-- ============ 6 USE ============ -->
+<!-- ============ 6 LIWA FROM SPACE (MAP) ============ -->
+<section class="section" id="map">
+  <div class="wrap">
+    <p class="kicker">6 · ليوا من الفضاء</p>
+    <h2>ليوا من الفضاء</h2>
+    <p class="sub">صور حقيقية من أقمار Sentinel-2 الأوروبية. انظر أين النباتات خضراء اليوم، وكيف تغيّر ذلك منذ 2019.</p>
+    <figure class="lm card" id="lm" data-tiles="../maps/liwa/" data-layer="sat">
+      <div class="lm-head">
+        <h3>مزارع ليوا كما يراها القمر الصناعي</h3>
+        <p class="help lm-map-only">اسحب للتحريك. استخدم إصبعين، أو Ctrl مع التمرير، للتكبير. زر 3D يرفع الكثبان.</p>
+      </div>
+      <div class="lm-canvas">
+        <button type="button" class="rz-mode" id="lm-mode" hidden></button>
+        <img class="lm-still" src="../maps/liwa/still-sat.jpg" width="1200" height="900" alt="" loading="lazy" decoding="async">
+        <div id="lm-map"></div>
+        <div class="rz-cam lm-cam js-only" role="group" aria-label="أزرار الخريطة" hidden>
+          <button type="button" data-cam="rot:-1" aria-label="دوران لليسار" title="دوران لليسار"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+          <button type="button" data-cam="rot:1" aria-label="دوران لليمين" title="دوران لليمين"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
+          <button type="button" data-cam="zoom:1" aria-label="أقرب" title="أقرب">+</button>
+          <button type="button" data-cam="zoom:-1" aria-label="أبعد" title="أبعد">−</button>
+          <button type="button" id="lm-tilt" data-cam="tilt" aria-pressed="false" aria-label="عرض الكثبان بثلاثة أبعاد" title="عرض الكثبان بثلاثة أبعاد">3D</button>
+          <button type="button" data-cam="reset" aria-label="عرض المنطقة كلها" title="عرض المنطقة كلها"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+        </div>
+      </div>
+      <div class="lm-side">
+        <fieldset class="lm-layers js-only">
+          <legend>اعرض</legend>
+          <label><input type="radio" name="lm-layer" value="sat" checked> صورة القمر الصناعي</label>
+          <label><input type="radio" name="lm-layer" value="veg"> النباتات الخضراء الآن</label>
+          <label><input type="radio" name="lm-layer" value="chg"> التغيّر منذ 2019</label>
+        </fieldset>
+        <div class="lm-legend" aria-hidden="false">
+          <p class="lg-sat">ألوان حقيقية. مزيج بلا غيوم من عدة أيام صافية.</p>
+          <p class="lg-veg"><span class="lm-ramp" aria-hidden="true"></span> <span>أخضر فاتح: نباتات قليلة. أخضر داكن: نباتات كثيفة.</span></p>
+          <p class="lg-chg"><span><i class="sw sw-loss" aria-hidden="true"></i> أقل خضرة من 2019</span> <span><i class="sw sw-gain" aria-hidden="true"></i> أكثر خضرة من 2019</span></p>
+        </div>
+        <div class="lm-views js-only" role="group" aria-label="انتقل إلى" hidden>
+          <button type="button" class="btn-small" data-view="all">المنطقة كلها</button>
+          <button type="button" class="btn-small" data-view="close">نظرة أقرب</button>
+          <button type="button" class="btn-small" data-view="3d">ثلاثي الأبعاد من الجنوب</button>
+        </div>
+        <div class="rz-out lm-out">
+          <div><span>المساحة الخضراء الآن</span><b id="lm-veg-now" dir="ltr">–</b><small>كم²</small></div>
+          <div><span>أقل خضرة / أكثر خضرة منذ 2019</span><b dir="ltr"><span class="c-loss" id="lm-loss">–</span> / <span class="c-gain" id="lm-gain">–</span></b><small>كم²</small></div>
+        </div>
+        <p class="lm-summary" id="lm-summary">تحتاج الخريطة الحية إلى JavaScript. طريقة إعدادها ومصادرها في «التفاصيل».</p>
+        <p class="sr-only" id="lm-live" aria-live="polite"></p>
+        <details class="xp">
+          <summary>التفاصيل</summary>
+          <p id="lm-dates"></p>
+          <p id="lm-range"></p>
+          <p>صور Sentinel-2 من المستوى 2A لشهري نوفمبر وديسمبر من كل سنة، بضعة أيام صافية لكل سنة. لكل نقطة نأخذ القيمة الوسطى عبر الأيام، فتزول الغيوم والأيام الشاذة. تُقاس الخضرة بمؤشر SAVI، وهو مؤشر نبات مصمم للتربة الصحراوية الفاتحة.</p>
+          <p>هذه الخريطة تُظهر النباتات، لا الملح. لا يستطيع القمر الصناعي رؤية الملح تحت الأرض. قد تقل خضرة المزرعة لأسباب كثيرة: الملح، أو قلة الماء، أو إزالة نخيل قديم، أو مزرعة متروكة، أو محصول جديد. وحدها القراءة في المزرعة تحدد السبب.</p>
+          <p>البكسل الواحد نحو 18 م، فهو يُظهر صفًا من النخيل لا نخلة واحدة. تبدأ الخضرة عند SAVI 0.15 والتغيّر عند 0.08: إعدادات أولية تُراجع بزيارات المزارع. في العرض ثلاثي الأبعاد يُضاعف الارتفاع 3 مرات لتظهر الكثبان بوضوح.</p>
+          <p id="lm-relief"></p>
+          <p class="lm-credits">Contains modified Copernicus Sentinel data 2019 and 2026. التضاريس: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. الخريطة مرسومة بمكتبة MapLibre GL JS (رخصة BSD).</p>
+        </details>
+        <p class="rz-nogl lm-nogl">تشاهد صورًا ثابتة. تستهلك بيانات وبطارية أقل.</p>
+      </div>
+      <figcaption class="illus">بيانات أقمار صناعية حقيقية، لا رسم. الأرقام للمنطقة كلها؛ لا تُبرز أي مزرعة بعينها.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 7 USE ============ -->
 <section class="section alt" id="use">
   <div class="wrap">
-    <p class="kicker">6 · طريقة الاستخدام</p>
+    <p class="kicker">7 · طريقة الاستخدام</p>
     <h2>نحو خمس دقائق في الأسبوع.</h2>
 
     <div class="use-grid">
@@ -592,10 +658,10 @@
   </div>
 </section>
 
-<!-- ============ 6 ADVICE ============ -->
+<!-- ============ 8 ADVICE ============ -->
 <section class="section" id="advice">
   <div class="wrap">
-    <p class="kicker">7 · النصائح</p>
+    <p class="kicker">8 · النصائح</p>
     <h2>الرسائل التي قد تصلك</h2>
     <p class="sub">تصلك رسالة واحدة فقط في الأسبوع: أول رسالة في هذه القائمة تنطبق على مزرعتك.</p>
     <ol class="ladder">
@@ -613,10 +679,10 @@
   </div>
 </section>
 
-<!-- ============ 7 BEHIND ============ -->
+<!-- ============ 9 BEHIND ============ -->
 <section class="section alt" id="behind">
   <div class="wrap">
-    <p class="kicker">8 · ما وراء النصيحة</p>
+    <p class="kicker">9 · ما وراء النصيحة</p>
     <div class="use-grid">
       <div>
         <h3>مستويات ملوحة الماء</h3>
@@ -649,10 +715,10 @@
   </div>
 </section>
 
-<!-- ============ 8 GET INVOLVED ============ -->
+<!-- ============ 10 GET INVOLVED ============ -->
 <section class="section" id="involved">
   <div class="wrap">
-    <p class="kicker">9 · شارك</p>
+    <p class="kicker">10 · شارك</p>
     <h2>شارك في المشروع</h2>
     <p class="sub">تحتاج التجربة إلى مزارع، ويحتاج العمل إلى شركاء.</p>
     <div class="use-grid inv-grid">
@@ -674,10 +740,10 @@
   </div>
 </section>
 
-<!-- ============ 9 DATA ============ -->
+<!-- ============ 11 DATA ============ -->
 <section class="section alt" id="data">
   <div class="wrap">
-    <p class="kicker">10 · البيانات والخصوصية</p>
+    <p class="kicker">11 · البيانات والخصوصية</p>
     <h2>طرق مفتوحة، بلا بيانات شخصية.</h2>
     <div class="use-grid">
       <div class="card">
@@ -706,10 +772,10 @@
 
 <div class="sadu" role="presentation"></div>
 
-<!-- ============ 10 AWARENESS ============ -->
+<!-- ============ 12 AWARENESS ============ -->
 <section class="section" id="awareness">
   <div class="wrap">
-    <p class="kicker">11 · حملة توعية</p>
+    <p class="kicker">12 · حملة توعية</p>
     <h2>الملح الذي لا تراه مشكلة حقيقية أيضاً.</h2>
     <p class="sub">إلى جانب المستشار، أُعدّ حملة بسيطة بالعربية والهندية والأردية والإنجليزية، ليرى الملّاك والعمال والمجتمع كله ملوحة مياه الري مشكلةً حقيقية، ويعرف كل شخص ما يمكنه فعله.</p>
     <div class="aw-grid">
@@ -744,10 +810,10 @@
   </div>
 </section>
 
-<!-- ============ 11 COMMUNITY SCIENCE ============ -->
+<!-- ============ 13 COMMUNITY SCIENCE ============ -->
 <section class="section alt" id="community">
   <div class="wrap">
-    <p class="kicker">12 · على المدى البعيد</p>
+    <p class="kicker">13 · على المدى البعيد</p>
     <h2>علم المواطن: سجل مشترك لملوحة الماء.</h2>
     <div class="cs-grid">
       <div class="prose">
@@ -768,10 +834,10 @@
   </div>
 </section>
 
-<!-- ============ 12 BUILD STATUS ============ -->
+<!-- ============ 14 BUILD STATUS ============ -->
 <section class="section" id="status">
   <div class="wrap">
-    <p class="kicker">13 · حالة البناء</p>
+    <p class="kicker">14 · حالة البناء</p>
     <h2>أين وصل المشروع</h2>
     <p class="sub">آخر تحديث: 11 ديسمبر 2026.</p>
     <div class="use-grid">
@@ -812,8 +878,9 @@
   </div>
 </footer>
 
-<script id="strings" type="application/json">{"lang": "ar", "js": {"bands": [{"name": "المستوى 0: ملوحة منخفضة", "loss": "لا خسارة متوقعة في إنتاج النخيل."}, {"name": "المستوى 1: مالح قليلاً", "loss": "خسارة حتى نحو 10% من الإنتاج إذا لم يتغير شيء."}, {"name": "المستوى 2: مالح", "loss": "خسارة نحو 10–25% من الإنتاج إذا لم يتغير شيء."}, {"name": "المستوى 3: مالح جداً", "loss": "خسارة نحو 25–50% من الإنتاج إذا لم يتغير شيء."}, {"name": "المستوى 4: أعلى من الحد الآمن", "loss": "خطر كبير على النخيل."}], "act": {"STEADY": "ما يجب فعله: استمر في الري كالمعتاد.", "LEACH": "ما يجب فعله: أطِل كل رية بنسبة {pct}% هذا الأسبوع لغسل الملح إلى ما تحت الجذور.", "capped": "(محدود بـ +30%، وهو إعداد أولي يُضبط خلال التجربة. المعادلة تطلب أكثر.)", "DRAIN": "ما يجب فعله: الماء لا يتصرّف، لذلك لن يغسل الماء الإضافي الملح. افحص الصرف أولاً.", "REFER": "ما يجب فعله: تواصل مع مرشد زراعي حكومي (المرشد الزراعي في منطقتك)."}, "loop": ["مرة في الأسبوع، اغمس الجهاز في ماء البئر أو الخزان، وانتظر حتى يثبت الرقم.", "أرسل الرقم عبر واتساب. كل الأرقام مقبولة: 6.2 أو 6,2 أو ٦٫٢ أو ६.२.", "يكرر المستشار الرقم: «أرسلت 6.2. هل هذا صحيح؟» ضغطة واحدة للتأكيد. تُحتسب القراءات المؤكدة فقط.", "يصلك إجراء واحد للأسبوع بلغتك، مثلاً: «أطِل كل رية بنسبة 10% هذا الأسبوع.» وبعد يومين يسألك إن كنت جرّبته."], "sat": {"block": "الجزء", "flag": "محدَّد", "watch": "مراقبة", "cleared": "تعافى", "obs": "القراءة {n} من 8"}, "anim": {"w": ["يُضخ الماء من البئر.", "مع كل رية يأتي قليل من الملح.", "تشرب النخلة الماء وتترك الملح.", "موسماً بعد موسم، يتراكم الملح حول الجذور.", "تضعف النخلة وينخفض المحصول."], "a": ["كل أسبوع، يُفحص الماء ويُرسَل الرقم.", "أسبوع حار: يردّ المستشار «هذا الأسبوع: 10% أكثر».", "أسبوع أبرد: «يمكنك تقليل الري». لا يُهدر الماء.", "الماء بقدر الحاجة يُبقي الملح تحت الجذور.", "تبقى النخلة بصحة جيدة موسماً بعد موسم."], "season": "الموسم {n}", "play": "تشغيل", "pause": "إيقاف مؤقت", "replay": "إعادة"}, "rz": {"water": "+{pct}%", "harvest": "{pct}% من المحصول الكامل", "pause": "إيقاف", "play": "تشغيل", "to_image": "عرض صورة ثابتة", "to_3d": "عرض ثلاثي الأبعاد", "summary": "ملوحة الماء {ecw}، ماء إضافي {pct}%: متوسط ملوحة التربة حول الجذور {ece}، والمحصول المتوقع {y}% من الكامل."}}, "chat": {"en": {"method": "How is your farm irrigated?", "methods": {"drip": "Drip", "bubbler": "Bubbler", "basin": "Basin", "flood": "Flood"}, "ask": "Test your water and send me the number on the meter.", "range": "{n} is outside the meter range (0.1 to 20). Please check and send again.", "nonum": "I could not find a number. Please send just the reading, like 6.2", "confirm": "You sent {ec}. Correct?", "yes": "Yes", "no": "No", "again": "OK, please send the number again.", "STEADY": "Water salt is low ({ec}). Keep watering as usual this week.", "LEACH": "Water salt is {ec}: run each irrigation {pct}% longer this week to wash salt below the roots.", "REFER": "Water salt is {ec}, above safe limits for palms. Please contact a government farm adviser (your agricultural extension officer).", "next": "Next test: in one week. 🌴", "restart": "Start again", "ph": "Type a reading…"}, "hi": {"method": "आपके खेत में सिंचाई कैसे होती है?", "methods": {"drip": "ड्रिप", "bubbler": "बबलर", "basin": "थाला (बेसिन)", "flood": "खुला पानी (फ्लड)"}, "ask": "पानी जाँचें और मीटर पर दिखा नंबर मुझे भेजें।", "range": "{n} मीटर की सीमा (0.1 से 20) से बाहर है। कृपया जाँचकर फिर भेजें।", "nonum": "मुझे कोई नंबर नहीं मिला। कृपया सिर्फ़ रीडिंग भेजें, जैसे 6.2", "confirm": "आपने {ec} भेजा। क्या यह सही है?", "yes": "हाँ", "no": "नहीं", "again": "ठीक है, कृपया नंबर फिर से भेजें।", "STEADY": "पानी में नमक कम है ({ec})। इस हफ़्ते सिंचाई पहले जैसी रखें।", "LEACH": "पानी में नमक {ec} है: इस हफ़्ते हर सिंचाई {pct}% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "REFER": "पानी में नमक {ec} है, जो खजूर के लिए सुरक्षित सीमा से ऊपर है। कृपया सरकारी कृषि सलाहकार (अपने कृषि विस्तार अधिकारी) से संपर्क करें।", "next": "अगली जाँच: एक हफ़्ते बाद। 🌴", "restart": "फिर से शुरू करें", "ph": "रीडिंग लिखें…"}, "ar": {"method": "كيف تُروى مزرعتك؟", "methods": {"drip": "تنقيط", "bubbler": "نافورات (ببلر)", "basin": "أحواض", "flood": "غمر"}, "ask": "افحص الماء وأرسل لي الرقم الظاهر على الجهاز.", "range": "الرقم {n} خارج نطاق الجهاز (0.1 إلى 20). تحقّق وأرسله مرة أخرى.", "nonum": "لم أجد رقماً. أرسل القراءة فقط، مثل 6.2", "confirm": "أرسلت {ec}. هل هذا صحيح؟", "yes": "نعم", "no": "لا", "again": "حسناً، أرسل الرقم مرة أخرى.", "STEADY": "ملوحة الماء منخفضة ({ec}). استمر في الري كالمعتاد هذا الأسبوع.", "LEACH": "ملوحة الماء {ec}: أطِل كل رية بنسبة {pct}% هذا الأسبوع لغسل الملح بعيداً عن الجذور.", "REFER": "ملوحة الماء {ec}، وهي أعلى من الحد الآمن للنخيل. تواصل مع مرشد زراعي حكومي (المرشد الزراعي في منطقتك).", "next": "الفحص القادم: بعد أسبوع. 🌴", "restart": "ابدأ من جديد", "ph": "اكتب القراءة…"}, "ur": {"method": "آپ کے فارم کی آبپاشی کیسے ہوتی ہے؟", "methods": {"drip": "ڈرپ", "bubbler": "ببلر", "basin": "کیاری (بیسن)", "flood": "بہاؤ (فلڈ)"}, "ask": "اپنا پانی جانچیں اور مجھے میٹر کا نمبر بھیجیں۔", "range": "{n} میٹر کی حد (0.1 سے 20) سے باہر ہے۔ براہِ کرم چیک کر کے دوبارہ بھیجیں۔", "nonum": "مجھے کوئی نمبر نہیں ملا۔ براہِ کرم صرف ریڈنگ بھیجیں، جیسے 6.2", "confirm": "آپ نے {ec} بھیجا۔ درست ہے؟", "yes": "جی ہاں", "no": "نہیں", "again": "ٹھیک ہے، براہِ کرم نمبر دوبارہ بھیجیں۔", "STEADY": "پانی کا نمک کم ہے ({ec})۔ اس ہفتے معمول کے مطابق پانی دیتے رہیں۔", "LEACH": "پانی کا نمک {ec} ہے: اس ہفتے ہر آبپاشی {pct}% زیادہ دیر چلائیں تاکہ نمک جڑوں سے نیچے دھل جائے۔", "REFER": "پانی کا نمک {ec} ہے، کھجور کی محفوظ حد سے اوپر۔ براہِ کرم سرکاری زرعی مشیر (اپنے زرعی توسیعی افسر) سے رابطہ کریں۔", "next": "اگلی جانچ: ایک ہفتے بعد۔ 🌴", "restart": "دوبارہ شروع کریں", "ph": "ریڈنگ لکھیں…"}}, "wa": {"en": {"chapters": [{"t": "Join once", "p": "Say hi, choose a language, agree, and send the join code."}, {"t": "Send the reading", "p": "Type the number on the meter. Any digits work."}, {"t": "Confirm, get one action", "p": "The bot repeats the number. After “Yes”, it sends one clear action."}, {"t": "Follow-up", "p": "Two days later it asks if the advice was tried."}, {"t": "Owner summary", "p": "Every 2–3 weeks the owner gets one picture of the farm."}, {"t": "Stop any time", "p": "Send STOP and the number is deleted."}], "hi": "Hi", "consent": "To give you weekly advice, I keep your water readings, your farm's area and your language. I never share your name or number. Send STOP at any time to end.\nDo you agree?", "agree": "Yes, I agree", "disagree": "No", "code_ask": "Please send the join code I gave you.", "code": "J-4827", "linked": "You're linked to farm_01 ✅\nEvery Monday, test your water and send me the number.", "reading": "6.2", "confirm": "You sent 6.2. Correct?", "yes": "Yes", "no": "No", "advice": "Water salt is 6.2: run each irrigation 10% longer this week, to wash salt below the roots.", "tip": "Hot days ahead: water early morning or evening, not at midday.", "follow": "Did you try running each irrigation 10% longer?", "fyes": "Yes", "fno": "No", "fprob": "Problem", "thanks": "Thank you! Next test: Monday. 🌴", "owner_cap": "farm_01 · last 3 weeks\nWater salt: rising (latest 6.2)\nArea C is weakening: check its drippers.\nAdvice followed: 2 of 3.", "stop": "STOP", "stopped": "Done. Your number has been deleted and messages have stopped. Send Hi to join again.", "day0": "Today", "day1": "Monday", "day2": "Wednesday", "owner_chip": "2 weeks later · owner's phone", "day3": "Any time"}, "hi": {"chapters": [{"t": "एक बार जुड़ें", "p": "नमस्ते भेजें, भाषा चुनें, सहमति दें, और जॉइन कोड भेजें।"}, {"t": "रीडिंग भेजें", "p": "मीटर पर दिखा नंबर लिखें। कोई भी अंक चलेंगे।"}, {"t": "पक्का करें, एक सलाह पाएँ", "p": "बॉट नंबर दोहराता है। “हाँ” के बाद वह एक साफ़ सलाह भेजता है।"}, {"t": "फ़ॉलो-अप", "p": "दो दिन बाद वह पूछता है कि क्या सलाह आज़माई गई।"}, {"t": "मालिक का सारांश", "p": "हर 2–3 हफ़्ते में मालिक को खेत की एक तस्वीर मिलती है।"}, {"t": "कभी भी बंद करें", "p": "“रोकें” या STOP भेजें, और नंबर मिटा दिया जाता है।"}], "hi": "नमस्ते", "consent": "हर हफ़्ते सलाह देने के लिए आपकी पानी की रीडिंग, आपके खेत का क्षेत्र और आपकी भाषा मेरे पास रहती है। आपका नाम या नंबर मेरे द्वारा कभी साझा नहीं किया जाता। बंद करने के लिए कभी भी STOP भेजें।\nक्या आप सहमत हैं?", "agree": "हाँ, मैं सहमत हूँ", "disagree": "नहीं", "code_ask": "कृपया मेरा दिया हुआ जॉइन कोड भेजें।", "code": "J-4827", "linked": "आप farm_01 से जुड़ गए हैं ✅\nहर सोमवार पानी जाँचें और मुझे नंबर भेजें।", "reading": "६.२", "confirm": "आपने 6.2 भेजा। क्या यह सही है?", "yes": "हाँ", "no": "नहीं", "advice": "पानी में नमक 6.2 है: इस हफ़्ते हर सिंचाई 10% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "tip": "आगे गर्म दिन हैं: सुबह जल्दी या शाम को पानी दें, दोपहर में नहीं।", "follow": "क्या आपने हर सिंचाई 10% ज़्यादा देर चलाई?", "fyes": "हाँ", "fno": "नहीं", "fprob": "समस्या है", "thanks": "धन्यवाद! अगली जाँच: सोमवार। 🌴", "owner_cap": "farm_01 · पिछले 3 हफ़्ते\nपानी का नमक: बढ़ रहा है (अभी 6.2)\nहिस्सा C कमज़ोर हो रहा है: वहाँ के ड्रिपर जाँचें।\nमानी गई सलाह: 3 में से 2।", "stop": "रोकें", "stopped": "हो गया। आपका नंबर मिटा दिया गया है और संदेश बंद हो गए हैं। फिर से जुड़ने के लिए नमस्ते भेजें।", "day0": "आज", "day1": "सोमवार", "day2": "बुधवार", "owner_chip": "2 हफ़्ते बाद · मालिक का फ़ोन", "day3": "कभी भी"}, "ar": {"chapters": [{"t": "انضم مرة واحدة", "p": "أرسل تحية، اختر لغتك، وافق، ثم أرسل رمز الانضمام."}, {"t": "أرسل القراءة", "p": "اكتب الرقم الظاهر على الجهاز. كل الأرقام مقبولة."}, {"t": "أكّد واحصل على إجراء واحد", "p": "يكرر البوت الرقم، وبعد «نعم» يرسل إجراءً واضحاً واحداً."}, {"t": "المتابعة", "p": "بعد يومين يسأل إن كانت النصيحة قد جُرّبت."}, {"t": "ملخص المالك", "p": "كل 2–3 أسابيع يتلقى المالك صورة واحدة للمزرعة."}, {"t": "أوقفه متى شئت", "p": "أرسل «توقف» أو STOP فيُحذف الرقم."}], "hi": "مرحبا", "consent": "لأرسل لك نصيحة أسبوعية، أحتفظ بقراءات الماء ومساحة مزرعتك ولغتك. لا أشارك اسمك أو رقمك أبداً. أرسل STOP في أي وقت للإيقاف.\nهل توافق؟", "agree": "نعم، أوافق", "disagree": "لا", "code_ask": "أرسل رمز الانضمام الذي أعطيتك إياه.", "code": "J-4827", "linked": "تم ربطك بالمزرعة farm_01 ✅\nكل يوم اثنين، افحص الماء وأرسل لي الرقم.", "reading": "٦٫٢", "confirm": "أرسلت 6.2. هل هذا صحيح؟", "yes": "نعم", "no": "لا", "advice": "ملوحة الماء 6.2: أطِل كل رية بنسبة 10% هذا الأسبوع لغسل الملح إلى ما تحت الجذور.", "tip": "أيام حارة قادمة: اسقِ في الصباح الباكر أو المساء، لا وقت الظهيرة.", "follow": "هل جرّبت إطالة كل رية بنسبة 10%؟", "fyes": "نعم", "fno": "لا", "fprob": "توجد مشكلة", "thanks": "شكراً! الفحص القادم: يوم الاثنين. 🌴", "owner_cap": "farm_01 · آخر 3 أسابيع\nملوحة الماء: في ارتفاع (آخر قراءة 6.2)\nالجزء C يضعف: افحص النقّاطات فيه.\nالنصائح المنفّذة: 2 من 3.", "stop": "توقف", "stopped": "تم. حُذف رقمك وتوقفت الرسائل. أرسل «مرحبا» للانضمام مجدداً.", "day0": "اليوم", "day1": "الاثنين", "day2": "الأربعاء", "owner_chip": "بعد أسبوعين · هاتف المالك", "day3": "في أي وقت"}, "ur": {"chapters": [{"t": "ایک بار جڑیں", "p": "سلام بھیجیں، زبان چنیں، رضامندی دیں، اور جوائن کوڈ بھیجیں۔"}, {"t": "ریڈنگ بھیجیں", "p": "میٹر پر نظر آنے والا نمبر لکھیں۔ کوئی بھی ہندسے چلیں گے۔"}, {"t": "تصدیق کریں، ایک ہدایت پائیں", "p": "بوٹ نمبر دہراتا ہے۔ ”جی ہاں“ کے بعد وہ ایک واضح ہدایت بھیجتا ہے۔"}, {"t": "فالو اپ", "p": "دو دن بعد وہ پوچھتا ہے کہ کیا ہدایت آزمائی گئی۔"}, {"t": "مالک کا خلاصہ", "p": "ہر 2–3 ہفتے بعد مالک کو فارم کی ایک تصویر ملتی ہے۔"}, {"t": "کسی بھی وقت بند کریں", "p": "”بند کریں“ یا STOP بھیجیں، اور نمبر حذف ہو جاتا ہے۔"}], "hi": "السلام علیکم", "consent": "ہفتہ وار ہدایت دینے کے لیے آپ کی پانی کی ریڈنگز، آپ کے فارم کا رقبہ اور آپ کی زبان میرے پاس محفوظ رہتی ہے۔ آپ کا نام یا نمبر میری طرف سے کبھی شیئر نہیں کیا جاتا۔ بند کرنے کے لیے کسی بھی وقت STOP بھیجیں۔\nکیا آپ متفق ہیں؟", "agree": "جی ہاں، میں متفق ہوں", "disagree": "نہیں", "code_ask": "براہِ کرم میرا دیا ہوا جوائن کوڈ بھیجیں۔", "code": "J-4827", "linked": "آپ farm_01 سے جڑ گئے ہیں ✅\nہر پیر کو اپنا پانی جانچیں اور مجھے نمبر بھیجیں۔", "reading": "۶٫۲", "confirm": "آپ نے 6.2 بھیجا۔ درست ہے؟", "yes": "جی ہاں", "no": "نہیں", "advice": "پانی کا نمک 6.2 ہے: اس ہفتے ہر آبپاشی 10% زیادہ دیر چلائیں، تاکہ نمک جڑوں سے نیچے دھل جائے۔", "tip": "آگے گرم دن ہیں: صبح سویرے یا شام کو پانی دیں، دوپہر کو نہیں۔", "follow": "کیا آپ نے ہر آبپاشی 10% زیادہ دیر چلائی؟", "fyes": "جی ہاں", "fno": "نہیں", "fprob": "مسئلہ ہے", "thanks": "شکریہ! اگلی جانچ: پیر۔ 🌴", "owner_cap": "farm_01 · پچھلے 3 ہفتے\nپانی کا نمک: بڑھ رہا ہے (تازہ ترین 6.2)\nحصہ C کمزور ہو رہا ہے: اس کے ڈرپر چیک کریں۔\nعمل شدہ ہدایات: 3 میں سے 2۔", "stop": "بند کریں", "stopped": "ہو گیا۔ آپ کا نمبر حذف کر دیا گیا ہے اور پیغامات بند ہو گئے ہیں۔ دوبارہ جڑنے کے لیے السلام علیکم بھیجیں۔", "day0": "آج", "day1": "پیر", "day2": "بدھ", "owner_chip": "2 ہفتے بعد · مالک کا فون", "day3": "کسی بھی وقت"}}}</script>
-<script src="../assets/app.js?v=7e23c1d088"></script>
-<script type="module" src="../assets/rz/ui.js?v=7e23c1d088"></script>
+<script id="strings" type="application/json">{"lang": "ar", "js": {"bands": [{"name": "المستوى 0: ملوحة منخفضة", "loss": "لا خسارة متوقعة في إنتاج النخيل."}, {"name": "المستوى 1: مالح قليلاً", "loss": "خسارة حتى نحو 10% من الإنتاج إذا لم يتغير شيء."}, {"name": "المستوى 2: مالح", "loss": "خسارة نحو 10–25% من الإنتاج إذا لم يتغير شيء."}, {"name": "المستوى 3: مالح جداً", "loss": "خسارة نحو 25–50% من الإنتاج إذا لم يتغير شيء."}, {"name": "المستوى 4: أعلى من الحد الآمن", "loss": "خطر كبير على النخيل."}], "act": {"STEADY": "ما يجب فعله: استمر في الري كالمعتاد.", "LEACH": "ما يجب فعله: أطِل كل رية بنسبة {pct}% هذا الأسبوع لغسل الملح إلى ما تحت الجذور.", "capped": "(محدود بـ +30%، وهو إعداد أولي يُضبط خلال التجربة. المعادلة تطلب أكثر.)", "DRAIN": "ما يجب فعله: الماء لا يتصرّف، لذلك لن يغسل الماء الإضافي الملح. افحص الصرف أولاً.", "REFER": "ما يجب فعله: تواصل مع مرشد زراعي حكومي (المرشد الزراعي في منطقتك)."}, "loop": ["مرة في الأسبوع، اغمس الجهاز في ماء البئر أو الخزان، وانتظر حتى يثبت الرقم.", "أرسل الرقم عبر واتساب. كل الأرقام مقبولة: 6.2 أو 6,2 أو ٦٫٢ أو ६.२.", "يكرر المستشار الرقم: «أرسلت 6.2. هل هذا صحيح؟» ضغطة واحدة للتأكيد. تُحتسب القراءات المؤكدة فقط.", "يصلك إجراء واحد للأسبوع بلغتك، مثلاً: «أطِل كل رية بنسبة 10% هذا الأسبوع.» وبعد يومين يسألك إن كنت جرّبته."], "sat": {"block": "الجزء", "flag": "محدَّد", "watch": "مراقبة", "cleared": "تعافى", "obs": "القراءة {n} من 8"}, "anim": {"w": ["يُضخ الماء من البئر.", "مع كل رية يأتي قليل من الملح.", "تشرب النخلة الماء وتترك الملح.", "موسماً بعد موسم، يتراكم الملح حول الجذور.", "تضعف النخلة وينخفض المحصول."], "a": ["كل أسبوع، يُفحص الماء ويُرسَل الرقم.", "أسبوع حار: يردّ المستشار «هذا الأسبوع: 10% أكثر».", "أسبوع أبرد: «يمكنك تقليل الري». لا يُهدر الماء.", "الماء بقدر الحاجة يُبقي الملح تحت الجذور.", "تبقى النخلة بصحة جيدة موسماً بعد موسم."], "season": "الموسم {n}", "play": "تشغيل", "pause": "إيقاف مؤقت", "replay": "إعادة"}, "rz": {"water": "+{pct}%", "harvest": "{pct}% من المحصول الكامل", "pause": "إيقاف", "play": "تشغيل", "to_image": "عرض صورة ثابتة", "to_3d": "عرض ثلاثي الأبعاد", "summary": "ملوحة الماء {ecw}، ماء إضافي {pct}%: متوسط ملوحة التربة حول الجذور {ece}، والمحصول المتوقع {y}% من الكامل."}, "lm": {"dates": "صور من {now} ({n_now} أيام صافية) ومن {then} ({n_then} أيام صافية).", "summary": "الغطاء النباتي الأخضر في هذه المنطقة نحو {now} كم² الآن ({year}). وكان نحو {then} كم² في {year0}. نحو {loss} كم² أقل خضرة مما كان في {year0}، ونحو {gain} كم² أكثر خضرة.", "relief": "ارتفاع الأرض في المنطقة: من {lo} إلى {hi} م فوق سطح البحر.", "alt_sat": "صورة قمر صناعي لمنطقة ليوا: رقع مزارع بين كثبان رملية.", "alt_veg": "خريطة النباتات الخضراء في منطقة ليوا: أخضر أدكن حيث النباتات أكثف.", "alt_chg": "خريطة التغيّر منذ 2019 في منطقة ليوا: برتقالي حيث النباتات أقل خضرة، وأزرق حيث هي أكثر خضرة.", "live_sat": "تُعرض صورة القمر الصناعي.", "live_veg": "تُعرض النباتات الخضراء الآن.", "live_chg": "يُعرض التغيّر منذ 2019.", "live_3d": "الكثبان بثلاثة أبعاد، والارتفاع مضاعف 3 مرات.", "live_flat": "خريطة مسطحة.", "live_v_all": "المنطقة كلها.", "live_v_close": "نظرة أقرب إلى أكثر المناطق خضرة.", "live_v_3d": "منظر ثلاثي الأبعاد من الجنوب.", "to_image": "صور ثابتة", "to_map": "الخريطة الحية", "coop_win": "استخدم Ctrl مع التمرير لتكبير الخريطة", "coop_mac": "استخدم ⌘ مع التمرير لتكبير الخريطة", "coop_mobile": "استخدم إصبعين لتحريك الخريطة", "credits": "المصادر", "region": "خريطة منطقة ليوا", "km": "كم", "m": "م", "credit_s2": "Contains modified Copernicus Sentinel data 2019 and 2026.", "credit_dem": "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.", "range": "الأيام الصافية منفردة تعطي {a}–{b} كم² في {year} و{c}–{d} كم² في {year0}، لذا اعتبر المجاميع تقريبية. ألوان الخريطة أوثق من المجاميع. استُبعدت أيام الغبار أو الضباب ({dropped}).", "none": "لا شيء"}}, "chat": {"en": {"method": "How is your farm irrigated?", "methods": {"drip": "Drip", "bubbler": "Bubbler", "basin": "Basin", "flood": "Flood"}, "ask": "Test your water and send me the number on the meter.", "range": "{n} is outside the meter range (0.1 to 20). Please check and send again.", "nonum": "I could not find a number. Please send just the reading, like 6.2", "confirm": "You sent {ec}. Correct?", "yes": "Yes", "no": "No", "again": "OK, please send the number again.", "STEADY": "Water salt is low ({ec}). Keep watering as usual this week.", "LEACH": "Water salt is {ec}: run each irrigation {pct}% longer this week to wash salt below the roots.", "REFER": "Water salt is {ec}, above safe limits for palms. Please contact a government farm adviser (your agricultural extension officer).", "next": "Next test: in one week. 🌴", "restart": "Start again", "ph": "Type a reading…"}, "hi": {"method": "आपके खेत में सिंचाई कैसे होती है?", "methods": {"drip": "ड्रिप", "bubbler": "बबलर", "basin": "थाला (बेसिन)", "flood": "खुला पानी (फ्लड)"}, "ask": "पानी जाँचें और मीटर पर दिखा नंबर मुझे भेजें।", "range": "{n} मीटर की सीमा (0.1 से 20) से बाहर है। कृपया जाँचकर फिर भेजें।", "nonum": "मुझे कोई नंबर नहीं मिला। कृपया सिर्फ़ रीडिंग भेजें, जैसे 6.2", "confirm": "आपने {ec} भेजा। क्या यह सही है?", "yes": "हाँ", "no": "नहीं", "again": "ठीक है, कृपया नंबर फिर से भेजें।", "STEADY": "पानी में नमक कम है ({ec})। इस हफ़्ते सिंचाई पहले जैसी रखें।", "LEACH": "पानी में नमक {ec} है: इस हफ़्ते हर सिंचाई {pct}% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "REFER": "पानी में नमक {ec} है, जो खजूर के लिए सुरक्षित सीमा से ऊपर है। कृपया सरकारी कृषि सलाहकार (अपने कृषि विस्तार अधिकारी) से संपर्क करें।", "next": "अगली जाँच: एक हफ़्ते बाद। 🌴", "restart": "फिर से शुरू करें", "ph": "रीडिंग लिखें…"}, "ar": {"method": "كيف تُروى مزرعتك؟", "methods": {"drip": "تنقيط", "bubbler": "نافورات (ببلر)", "basin": "أحواض", "flood": "غمر"}, "ask": "افحص الماء وأرسل لي الرقم الظاهر على الجهاز.", "range": "الرقم {n} خارج نطاق الجهاز (0.1 إلى 20). تحقّق وأرسله مرة أخرى.", "nonum": "لم أجد رقماً. أرسل القراءة فقط، مثل 6.2", "confirm": "أرسلت {ec}. هل هذا صحيح؟", "yes": "نعم", "no": "لا", "again": "حسناً، أرسل الرقم مرة أخرى.", "STEADY": "ملوحة الماء منخفضة ({ec}). استمر في الري كالمعتاد هذا الأسبوع.", "LEACH": "ملوحة الماء {ec}: أطِل كل رية بنسبة {pct}% هذا الأسبوع لغسل الملح بعيداً عن الجذور.", "REFER": "ملوحة الماء {ec}، وهي أعلى من الحد الآمن للنخيل. تواصل مع مرشد زراعي حكومي (المرشد الزراعي في منطقتك).", "next": "الفحص القادم: بعد أسبوع. 🌴", "restart": "ابدأ من جديد", "ph": "اكتب القراءة…"}, "ur": {"method": "آپ کے فارم کی آبپاشی کیسے ہوتی ہے؟", "methods": {"drip": "ڈرپ", "bubbler": "ببلر", "basin": "کیاری (بیسن)", "flood": "بہاؤ (فلڈ)"}, "ask": "اپنا پانی جانچیں اور مجھے میٹر کا نمبر بھیجیں۔", "range": "{n} میٹر کی حد (0.1 سے 20) سے باہر ہے۔ براہِ کرم چیک کر کے دوبارہ بھیجیں۔", "nonum": "مجھے کوئی نمبر نہیں ملا۔ براہِ کرم صرف ریڈنگ بھیجیں، جیسے 6.2", "confirm": "آپ نے {ec} بھیجا۔ درست ہے؟", "yes": "جی ہاں", "no": "نہیں", "again": "ٹھیک ہے، براہِ کرم نمبر دوبارہ بھیجیں۔", "STEADY": "پانی کا نمک کم ہے ({ec})۔ اس ہفتے معمول کے مطابق پانی دیتے رہیں۔", "LEACH": "پانی کا نمک {ec} ہے: اس ہفتے ہر آبپاشی {pct}% زیادہ دیر چلائیں تاکہ نمک جڑوں سے نیچے دھل جائے۔", "REFER": "پانی کا نمک {ec} ہے، کھجور کی محفوظ حد سے اوپر۔ براہِ کرم سرکاری زرعی مشیر (اپنے زرعی توسیعی افسر) سے رابطہ کریں۔", "next": "اگلی جانچ: ایک ہفتے بعد۔ 🌴", "restart": "دوبارہ شروع کریں", "ph": "ریڈنگ لکھیں…"}}, "wa": {"en": {"chapters": [{"t": "Join once", "p": "Say hi, choose a language, agree, and send the join code."}, {"t": "Send the reading", "p": "Type the number on the meter. Any digits work."}, {"t": "Confirm, get one action", "p": "The bot repeats the number. After “Yes”, it sends one clear action."}, {"t": "Follow-up", "p": "Two days later it asks if the advice was tried."}, {"t": "Owner summary", "p": "Every 2–3 weeks the owner gets one picture of the farm."}, {"t": "Stop any time", "p": "Send STOP and the number is deleted."}], "hi": "Hi", "consent": "To give you weekly advice, I keep your water readings, your farm's area and your language. I never share your name or number. Send STOP at any time to end.\nDo you agree?", "agree": "Yes, I agree", "disagree": "No", "code_ask": "Please send the join code I gave you.", "code": "J-4827", "linked": "You're linked to farm_01 ✅\nEvery Monday, test your water and send me the number.", "reading": "6.2", "confirm": "You sent 6.2. Correct?", "yes": "Yes", "no": "No", "advice": "Water salt is 6.2: run each irrigation 10% longer this week, to wash salt below the roots.", "tip": "Hot days ahead: water early morning or evening, not at midday.", "follow": "Did you try running each irrigation 10% longer?", "fyes": "Yes", "fno": "No", "fprob": "Problem", "thanks": "Thank you! Next test: Monday. 🌴", "owner_cap": "farm_01 · last 3 weeks\nWater salt: rising (latest 6.2)\nArea C is weakening: check its drippers.\nAdvice followed: 2 of 3.", "stop": "STOP", "stopped": "Done. Your number has been deleted and messages have stopped. Send Hi to join again.", "day0": "Today", "day1": "Monday", "day2": "Wednesday", "owner_chip": "2 weeks later · owner's phone", "day3": "Any time"}, "hi": {"chapters": [{"t": "एक बार जुड़ें", "p": "नमस्ते भेजें, भाषा चुनें, सहमति दें, और जॉइन कोड भेजें।"}, {"t": "रीडिंग भेजें", "p": "मीटर पर दिखा नंबर लिखें। कोई भी अंक चलेंगे।"}, {"t": "पक्का करें, एक सलाह पाएँ", "p": "बॉट नंबर दोहराता है। “हाँ” के बाद वह एक साफ़ सलाह भेजता है।"}, {"t": "फ़ॉलो-अप", "p": "दो दिन बाद वह पूछता है कि क्या सलाह आज़माई गई।"}, {"t": "मालिक का सारांश", "p": "हर 2–3 हफ़्ते में मालिक को खेत की एक तस्वीर मिलती है।"}, {"t": "कभी भी बंद करें", "p": "“रोकें” या STOP भेजें, और नंबर मिटा दिया जाता है।"}], "hi": "नमस्ते", "consent": "हर हफ़्ते सलाह देने के लिए आपकी पानी की रीडिंग, आपके खेत का क्षेत्र और आपकी भाषा मेरे पास रहती है। आपका नाम या नंबर मेरे द्वारा कभी साझा नहीं किया जाता। बंद करने के लिए कभी भी STOP भेजें।\nक्या आप सहमत हैं?", "agree": "हाँ, मैं सहमत हूँ", "disagree": "नहीं", "code_ask": "कृपया मेरा दिया हुआ जॉइन कोड भेजें।", "code": "J-4827", "linked": "आप farm_01 से जुड़ गए हैं ✅\nहर सोमवार पानी जाँचें और मुझे नंबर भेजें।", "reading": "६.२", "confirm": "आपने 6.2 भेजा। क्या यह सही है?", "yes": "हाँ", "no": "नहीं", "advice": "पानी में नमक 6.2 है: इस हफ़्ते हर सिंचाई 10% ज़्यादा देर चलाएँ, ताकि नमक जड़ों से नीचे धुल जाए।", "tip": "आगे गर्म दिन हैं: सुबह जल्दी या शाम को पानी दें, दोपहर में नहीं।", "follow": "क्या आपने हर सिंचाई 10% ज़्यादा देर चलाई?", "fyes": "हाँ", "fno": "नहीं", "fprob": "समस्या है", "thanks": "धन्यवाद! अगली जाँच: सोमवार। 🌴", "owner_cap": "farm_01 · पिछले 3 हफ़्ते\nपानी का नमक: बढ़ रहा है (अभी 6.2)\nहिस्सा C कमज़ोर हो रहा है: वहाँ के ड्रिपर जाँचें।\nमानी गई सलाह: 3 में से 2।", "stop": "रोकें", "stopped": "हो गया। आपका नंबर मिटा दिया गया है और संदेश बंद हो गए हैं। फिर से जुड़ने के लिए नमस्ते भेजें।", "day0": "आज", "day1": "सोमवार", "day2": "बुधवार", "owner_chip": "2 हफ़्ते बाद · मालिक का फ़ोन", "day3": "कभी भी"}, "ar": {"chapters": [{"t": "انضم مرة واحدة", "p": "أرسل تحية، اختر لغتك، وافق، ثم أرسل رمز الانضمام."}, {"t": "أرسل القراءة", "p": "اكتب الرقم الظاهر على الجهاز. كل الأرقام مقبولة."}, {"t": "أكّد واحصل على إجراء واحد", "p": "يكرر البوت الرقم، وبعد «نعم» يرسل إجراءً واضحاً واحداً."}, {"t": "المتابعة", "p": "بعد يومين يسأل إن كانت النصيحة قد جُرّبت."}, {"t": "ملخص المالك", "p": "كل 2–3 أسابيع يتلقى المالك صورة واحدة للمزرعة."}, {"t": "أوقفه متى شئت", "p": "أرسل «توقف» أو STOP فيُحذف الرقم."}], "hi": "مرحبا", "consent": "لأرسل لك نصيحة أسبوعية، أحتفظ بقراءات الماء ومساحة مزرعتك ولغتك. لا أشارك اسمك أو رقمك أبداً. أرسل STOP في أي وقت للإيقاف.\nهل توافق؟", "agree": "نعم، أوافق", "disagree": "لا", "code_ask": "أرسل رمز الانضمام الذي أعطيتك إياه.", "code": "J-4827", "linked": "تم ربطك بالمزرعة farm_01 ✅\nكل يوم اثنين، افحص الماء وأرسل لي الرقم.", "reading": "٦٫٢", "confirm": "أرسلت 6.2. هل هذا صحيح؟", "yes": "نعم", "no": "لا", "advice": "ملوحة الماء 6.2: أطِل كل رية بنسبة 10% هذا الأسبوع لغسل الملح إلى ما تحت الجذور.", "tip": "أيام حارة قادمة: اسقِ في الصباح الباكر أو المساء، لا وقت الظهيرة.", "follow": "هل جرّبت إطالة كل رية بنسبة 10%؟", "fyes": "نعم", "fno": "لا", "fprob": "توجد مشكلة", "thanks": "شكراً! الفحص القادم: يوم الاثنين. 🌴", "owner_cap": "farm_01 · آخر 3 أسابيع\nملوحة الماء: في ارتفاع (آخر قراءة 6.2)\nالجزء C يضعف: افحص النقّاطات فيه.\nالنصائح المنفّذة: 2 من 3.", "stop": "توقف", "stopped": "تم. حُذف رقمك وتوقفت الرسائل. أرسل «مرحبا» للانضمام مجدداً.", "day0": "اليوم", "day1": "الاثنين", "day2": "الأربعاء", "owner_chip": "بعد أسبوعين · هاتف المالك", "day3": "في أي وقت"}, "ur": {"chapters": [{"t": "ایک بار جڑیں", "p": "سلام بھیجیں، زبان چنیں، رضامندی دیں، اور جوائن کوڈ بھیجیں۔"}, {"t": "ریڈنگ بھیجیں", "p": "میٹر پر نظر آنے والا نمبر لکھیں۔ کوئی بھی ہندسے چلیں گے۔"}, {"t": "تصدیق کریں، ایک ہدایت پائیں", "p": "بوٹ نمبر دہراتا ہے۔ ”جی ہاں“ کے بعد وہ ایک واضح ہدایت بھیجتا ہے۔"}, {"t": "فالو اپ", "p": "دو دن بعد وہ پوچھتا ہے کہ کیا ہدایت آزمائی گئی۔"}, {"t": "مالک کا خلاصہ", "p": "ہر 2–3 ہفتے بعد مالک کو فارم کی ایک تصویر ملتی ہے۔"}, {"t": "کسی بھی وقت بند کریں", "p": "”بند کریں“ یا STOP بھیجیں، اور نمبر حذف ہو جاتا ہے۔"}], "hi": "السلام علیکم", "consent": "ہفتہ وار ہدایت دینے کے لیے آپ کی پانی کی ریڈنگز، آپ کے فارم کا رقبہ اور آپ کی زبان میرے پاس محفوظ رہتی ہے۔ آپ کا نام یا نمبر میری طرف سے کبھی شیئر نہیں کیا جاتا۔ بند کرنے کے لیے کسی بھی وقت STOP بھیجیں۔\nکیا آپ متفق ہیں؟", "agree": "جی ہاں، میں متفق ہوں", "disagree": "نہیں", "code_ask": "براہِ کرم میرا دیا ہوا جوائن کوڈ بھیجیں۔", "code": "J-4827", "linked": "آپ farm_01 سے جڑ گئے ہیں ✅\nہر پیر کو اپنا پانی جانچیں اور مجھے نمبر بھیجیں۔", "reading": "۶٫۲", "confirm": "آپ نے 6.2 بھیجا۔ درست ہے؟", "yes": "جی ہاں", "no": "نہیں", "advice": "پانی کا نمک 6.2 ہے: اس ہفتے ہر آبپاشی 10% زیادہ دیر چلائیں، تاکہ نمک جڑوں سے نیچے دھل جائے۔", "tip": "آگے گرم دن ہیں: صبح سویرے یا شام کو پانی دیں، دوپہر کو نہیں۔", "follow": "کیا آپ نے ہر آبپاشی 10% زیادہ دیر چلائی؟", "fyes": "جی ہاں", "fno": "نہیں", "fprob": "مسئلہ ہے", "thanks": "شکریہ! اگلی جانچ: پیر۔ 🌴", "owner_cap": "farm_01 · پچھلے 3 ہفتے\nپانی کا نمک: بڑھ رہا ہے (تازہ ترین 6.2)\nحصہ C کمزور ہو رہا ہے: اس کے ڈرپر چیک کریں۔\nعمل شدہ ہدایات: 3 میں سے 2۔", "stop": "بند کریں", "stopped": "ہو گیا۔ آپ کا نمبر حذف کر دیا گیا ہے اور پیغامات بند ہو گئے ہیں۔ دوبارہ جڑنے کے لیے السلام علیکم بھیجیں۔", "day0": "آج", "day1": "پیر", "day2": "بدھ", "owner_chip": "2 ہفتے بعد · مالک کا فون", "day3": "کسی بھی وقت"}}}</script>
+<script src="../assets/app.js?v=1f3db5b4f8"></script>
+<script type="module" src="../assets/rz/ui.js?v=1f3db5b4f8"></script>
+<script type="module" src="../assets/map/map.js?v=1f3db5b4f8"></script>
 </body>
 </html>

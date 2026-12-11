@@ -34,3 +34,7 @@ docs/PLAN_V3.md
 docs/COVERAGE.md
 STATUS.md
 DECISIONS.md
+
+# map build cache and generated tiles (rebuild with scripts/maps/build_liwa_map.py)
+.cache/
+site/maps/

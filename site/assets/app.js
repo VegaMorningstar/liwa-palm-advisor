@@ -664,7 +664,7 @@
     // Headings are never animated. The fade-up lasts 0.25 s plus at most 40 ms of stagger,
     // and starts while the element is still up to 15% of a screen below the fold.
     // The 3D explorer card (.rz) is never faded: it is heavy, and a busy main thread would stretch the fade.
-    const rev = $$(".section .card:not(.rz), .fact, .loop, .loop-panel, .sat, .phone, .ladder li, .not-box, .bands, .funnel");
+    const rev = $$(".section .card:not(.rz):not(.lm), .fact, .loop, .loop-panel, .sat, .phone, .ladder li, .not-box, .bands, .funnel");
     const ro = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
       ro.unobserve(e.target);

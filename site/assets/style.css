@@ -768,3 +768,65 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
   .rz-mode { font-size: .78rem; padding: 0 10px; inset-block-start: 4px; inset-inline-end: 4px; }
 }
 @media print { .rz-cam, #rz-mode { display: none !important; } }
+
+/* ---------- Liwa from space (map). Same card layout as the root-zone explorer.
+   Map (MapLibre) when the device can afford it, otherwise one still picture per layer. */
+.lm { margin: 24px 0 0; padding: 20px; display: grid; gap: 14px; }
+.lm-head h3 { margin: 0; }
+.lm-canvas { position: relative; border-radius: 14px; overflow: hidden; background: #E8CFA4; aspect-ratio: 4 / 3; min-block-size: 160px; inline-size: 100%; }
+.lm-still { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+#lm-map { position: absolute; inset: 0; }
+.lm:not(.lm-map) #lm-map, .lm.lm-ready .lm-still { display: none; }
+.lm:not(.lm-ready) .lm-map-only { display: none; }
+.lm.lm-img .lm-nogl { display: block; }
+.lm-cam { z-index: 2; inset-block-end: 34px; }
+.lm-cam #lm-tilt { font-weight: 800; }
+.lm-canvas .maplibregl-canvas:focus-visible { outline: 3px solid var(--oasis); outline-offset: -3px; }
+.lm-canvas .maplibregl-ctrl-attrib { font-size: .72rem; }
+.lm-canvas .maplibregl-ctrl-attrib-button { inline-size: 44px; block-size: 44px; background-repeat: no-repeat; background-position: center; }
+.lm-canvas .maplibregl-ctrl-attrib.maplibregl-compact { min-inline-size: 44px; min-block-size: 44px; }
+.lm-canvas .maplibregl-cooperative-gesture-screen { font: 600 1rem var(--sans); }
+.lm-side { display: grid; gap: 12px; align-content: start; }
+.lm-layers { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.lm-layers legend { font-weight: 700; font-size: .92rem; margin-block-end: 4px; padding: 0; }
+.lm-layers label { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; padding: 0 14px; border: 2px solid var(--sand-200);
+  border-radius: 999px; background: #fff; cursor: pointer; font-weight: 600; font-size: .9rem; }
+.lm-layers input { inline-size: 18px; block-size: 18px; accent-color: var(--oasis); margin: 0; }
+.lm-layers label:has(input:checked) { border-color: var(--oasis); background: #E4F1EF; }
+.lm-layers label:has(input:focus-visible) { outline: 3px solid var(--oasis); outline-offset: 2px; }
+.lm-legend p { margin: 0; font-size: .88rem; color: var(--ink-soft); display: none; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lm[data-layer="sat"] .lg-sat, .lm[data-layer="veg"] .lg-veg, .lm[data-layer="chg"] .lg-chg { display: flex; }
+.lm-ramp { display: inline-block; inline-size: 96px; block-size: 12px; border-radius: 6px; background: linear-gradient(to right, #74C476, #00441B); }
+[dir="rtl"] .lm-ramp { background: linear-gradient(to left, #74C476, #00441B); }
+.lm-legend .sw { display: inline-block; inline-size: 14px; block-size: 14px; border-radius: 3px; vertical-align: -2px; margin-inline-end: 4px; }
+.sw-loss { background: #E08214; } .sw-gain { background: #2166AC; }
+.lm-views { display: flex; flex-wrap: wrap; gap: 6px; }
+.lm-views[hidden] { display: none; }
+.lm-views button { border: 2px solid var(--dune-deep); background: #fff; color: var(--ink); border-radius: 999px; cursor: pointer; font-weight: 700; }
+.lm-out .c-loss { color: #8F4504; } .lm-out .c-gain { color: #0B3E73; }
+.lm-summary { margin: 0; font-size: .92rem; }
+.lm-credits { font-size: .8rem; color: var(--ink-soft); }
+.lm .illus { margin: 0; }
+@media (min-width: 900px) {
+  .lm { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); grid-template-rows: auto 1fr auto; column-gap: 28px; }
+  .lm-head { grid-column: 2; grid-row: 1; }
+  .lm-canvas { grid-column: 1; grid-row: 1 / -1; align-self: center; max-block-size: calc(100svh - var(--hdr, 64px) - 70px); }
+  .lm-side { grid-column: 2; grid-row: 2; }
+  .lm > .illus { grid-column: 2; grid-row: 3; }
+}
+@media (max-width: 640px) {
+  .lm { padding: 12px; gap: 8px; margin-inline: -6px; }
+  .lm-side { gap: 8px; }
+  .lm-head .help, .lm-summary, .lm-out small { display: none; }
+  .lm-layers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .lm-layers legend { font-size: .86rem; margin-block-end: 2px; }
+  .lm-layers label { padding: 4px 6px; gap: 5px; font-size: .78rem; line-height: 1.2; border-radius: 12px; justify-content: center; text-align: center; }
+  .lm-layers input { inline-size: 14px; block-size: 14px; flex: none; }
+  .lm[data-layer="sat"] .lg-sat { display: none; }
+  .lm-legend p { font-size: .8rem; gap: 6px; }
+  .lm-out > div { padding: 6px 10px; }
+  .lm-out b { font-size: 1.3rem; }
+  .lm-cam { gap: 4px; inset-inline: 4px; flex-wrap: nowrap; }
+  .lm-cam button { padding: 0; }
+}
+@media print { .lm-cam, #lm-mode, #lm-map { display: none !important; } .lm .lm-still { display: block !important; } }

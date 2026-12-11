@@ -85,6 +85,8 @@
     <details class="nav-more">
       <summary>{{nav.project}}</summary>
       <div class="nav-more-list">
+        <a href="#rootzone">{{nav.rootzone}}</a>
+        <a href="#map">{{nav.map}}</a>
         <a href="#awareness">{{nav.awareness}}</a>
         <a href="#community">{{nav.community}}</a>
         <a href="#status">{{nav.status}}</a>
@@ -520,7 +522,71 @@
   </div>
 </section>
 
-<!-- ============ 6 USE ============ -->
+<!-- ============ 6 LIWA FROM SPACE (MAP) ============ -->
+<section class="section" id="map">
+  <div class="wrap">
+    <p class="kicker">{{lm.kicker}}</p>
+    <h2>{{lm.title}}</h2>
+    <p class="sub">{{lm.sub}}</p>
+    <figure class="lm card" id="lm" data-tiles="{{base}}maps/liwa/" data-layer="sat">
+      <div class="lm-head">
+        <h3>{{lm.h3}}</h3>
+        <p class="help lm-map-only">{{lm.help}}</p>
+      </div>
+      <div class="lm-canvas">
+        <button type="button" class="rz-mode" id="lm-mode" hidden></button>
+        <img class="lm-still" src="{{base}}maps/liwa/still-sat.jpg" width="1200" height="900" alt="" loading="lazy" decoding="async">
+        <div id="lm-map"></div>
+        <div class="rz-cam lm-cam js-only" role="group" aria-label="{{lm.cam}}" hidden>
+          <button type="button" data-cam="rot:-1" aria-label="{{rz.left}}" title="{{rz.left}}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+          <button type="button" data-cam="rot:1" aria-label="{{rz.right}}" title="{{rz.right}}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
+          <button type="button" data-cam="zoom:1" aria-label="{{rz.zin}}" title="{{rz.zin}}">+</button>
+          <button type="button" data-cam="zoom:-1" aria-label="{{rz.zout}}" title="{{rz.zout}}">−</button>
+          <button type="button" id="lm-tilt" data-cam="tilt" aria-pressed="false" aria-label="{{lm.tilt}}" title="{{lm.tilt}}">3D</button>
+          <button type="button" data-cam="reset" aria-label="{{lm.reset}}" title="{{lm.reset}}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+        </div>
+      </div>
+      <div class="lm-side">
+        <fieldset class="lm-layers js-only">
+          <legend>{{lm.show}}</legend>
+          <label><input type="radio" name="lm-layer" value="sat" checked> {{lm.l_sat}}</label>
+          <label><input type="radio" name="lm-layer" value="veg"> {{lm.l_veg}}</label>
+          <label><input type="radio" name="lm-layer" value="chg"> {{lm.l_chg}}</label>
+        </fieldset>
+        <div class="lm-legend" aria-hidden="false">
+          <p class="lg-sat">{{lm.lg_sat}}</p>
+          <p class="lg-veg"><span class="lm-ramp" aria-hidden="true"></span> <span>{{lm.lg_veg}}</span></p>
+          <p class="lg-chg"><span><i class="sw sw-loss" aria-hidden="true"></i> {{lm.lg_loss}}</span> <span><i class="sw sw-gain" aria-hidden="true"></i> {{lm.lg_gain}}</span></p>
+        </div>
+        <div class="lm-views js-only" role="group" aria-label="{{lm.views}}" hidden>
+          <button type="button" class="btn-small" data-view="all">{{lm.v_all}}</button>
+          <button type="button" class="btn-small" data-view="close">{{lm.v_close}}</button>
+          <button type="button" class="btn-small" data-view="3d">{{lm.v_3d}}</button>
+        </div>
+        <div class="rz-out lm-out">
+          <div><span>{{lm.o_veg}}</span><b id="lm-veg-now" dir="ltr">–</b><small>{{lm.km2}}</small></div>
+          <div><span>{{lm.o_change}}</span><b dir="ltr"><span class="c-loss" id="lm-loss">–</span> / <span class="c-gain" id="lm-gain">–</span></b><small>{{lm.o_change_unit}}</small></div>
+        </div>
+        <p class="lm-summary" id="lm-summary">{{lm.summary_static}}</p>
+        <p class="sr-only" id="lm-live" aria-live="polite"></p>
+        <details class="xp">
+          <summary>{{ui.details}}</summary>
+          <p id="lm-dates"></p>
+          <p id="lm-range"></p>
+          <p>{{lm.method}}</p>
+          <p>{{lm.not_salt}}</p>
+          <p>{{lm.limits}}</p>
+          <p id="lm-relief"></p>
+          <p class="lm-credits">{{lm.credit_s2}} {{lm.credit_dem}} {{lm.credit_ml}}</p>
+        </details>
+        <p class="rz-nogl lm-nogl">{{lm.nogl}}</p>
+      </div>
+      <figcaption class="illus">{{lm.cap}}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 7 USE ============ -->
 <section class="section alt" id="use">
   <div class="wrap">
     <p class="kicker">{{use.kicker}}</p>
@@ -584,7 +650,7 @@
   </div>
 </section>
 
-<!-- ============ 6 ADVICE ============ -->
+<!-- ============ 8 ADVICE ============ -->
 <section class="section" id="advice">
   <div class="wrap">
     <p class="kicker">{{advice.kicker}}</p>
@@ -605,7 +671,7 @@
   </div>
 </section>
 
-<!-- ============ 7 BEHIND ============ -->
+<!-- ============ 9 BEHIND ============ -->
 <section class="section alt" id="behind">
   <div class="wrap">
     <p class="kicker">{{behind.kicker}}</p>
@@ -641,7 +707,7 @@
   </div>
 </section>
 
-<!-- ============ 8 GET INVOLVED ============ -->
+<!-- ============ 10 GET INVOLVED ============ -->
 <section class="section" id="involved">
   <div class="wrap">
     <p class="kicker">{{involved.kicker}}</p>
@@ -666,7 +732,7 @@
   </div>
 </section>
 
-<!-- ============ 9 DATA ============ -->
+<!-- ============ 11 DATA ============ -->
 <section class="section alt" id="data">
   <div class="wrap">
     <p class="kicker">{{data.kicker}}</p>
@@ -698,7 +764,7 @@
 
 <div class="sadu" role="presentation"></div>
 
-<!-- ============ 10 AWARENESS ============ -->
+<!-- ============ 12 AWARENESS ============ -->
 <section class="section" id="awareness">
   <div class="wrap">
     <p class="kicker">{{awareness.kicker}}</p>
@@ -736,7 +802,7 @@
   </div>
 </section>
 
-<!-- ============ 11 COMMUNITY SCIENCE ============ -->
+<!-- ============ 13 COMMUNITY SCIENCE ============ -->
 <section class="section alt" id="community">
   <div class="wrap">
     <p class="kicker">{{community.kicker}}</p>
@@ -760,7 +826,7 @@
   </div>
 </section>
 
-<!-- ============ 12 BUILD STATUS ============ -->
+<!-- ============ 14 BUILD STATUS ============ -->
 <section class="section" id="status">
   <div class="wrap">
     <p class="kicker">{{status.kicker}}</p>
@@ -807,5 +873,6 @@
 <script id="strings" type="application/json">{{strings_json}}</script>
 <script src="{{base}}assets/app.js?v={{v}}"></script>
 <script type="module" src="{{base}}assets/rz/ui.js?v={{v}}"></script>
+<script type="module" src="{{base}}assets/map/map.js?v={{v}}"></script>
 </body>
 </html>

@@ -210,6 +210,8 @@ self.addEventListener("activate", (e) => {{
 self.addEventListener("fetch", (e) => {{
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  // Map tiles and the map library are large: leave them to the browser's normal cache, not the offline copy.
+  if (/\\/maps\\/|\\/assets\\/map\\/vendor\\//.test(new URL(req.url).pathname)) return;
   if (req.mode === "navigate") {{
     // Pages: try the network first so updates show, fall back to the saved copy offline.
     e.respondWith(
