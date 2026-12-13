@@ -970,19 +970,18 @@
   })();
 
   /* ------------------------------------------------------------------
-     Orion (night theme): tap a star for its name.
+     Page tab bar: a fade on the edge that still has tabs beyond it, so a cut-off label reads as "scroll".
      ------------------------------------------------------------------ */
-  (function orion() {
-    const tip = $("#ori-tip"), stars = $$(".ori-star");
-    if (!tip || !stars.length) return;
-    const close = () => { tip.hidden = true; stars.forEach((s) => s.setAttribute("aria-expanded", "false")); };
-    stars.forEach((s) => s.addEventListener("click", () => {
-      const was = s.getAttribute("aria-expanded") === "true";
-      close();
-      if (!was) { s.setAttribute("aria-expanded", "true"); tip.textContent = s.dataset.tip; tip.hidden = false; }
-    }));
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !tip.hidden) close(); });
-    document.addEventListener("click", (e) => { if (!e.target.closest(".orion")) close(); });
+  (function tabFade() {
+    const bar = $(".on-page-bar"), row = bar && bar.querySelector(".wrap");
+    if (!row) return;
+    const upd = () => {
+      const max = row.scrollWidth - row.clientWidth, pos = Math.abs(row.scrollLeft);
+      bar.classList.toggle("fade-end", max > 2 && pos < max - 2);
+      bar.classList.toggle("fade-start", max > 2 && pos > 2);
+    };
+    row.addEventListener("scroll", upd, { passive: true }); window.addEventListener("resize", upd); upd();
+    const cur = row.querySelector('[aria-current="location"]'); if (cur) cur.scrollIntoView({ inline: "nearest", block: "nearest" });
   })();
 
   /* ------------------------------------------------------------------
@@ -996,6 +995,11 @@
       launch.setAttribute("aria-expanded", String(open)); panel.hidden = !open;
       if (open) $("#mc-close").focus(); else launch.focus();
     };
+    // Once the reader scrolls, the label folds away so only the round mascot covers the page.
+    const host = launch.closest(".mc");
+    let mini = false;
+    const onScroll = () => { const m = window.scrollY > 120 && panel.hidden; if (m !== mini) { mini = m; host.classList.toggle("mc-mini", m); } };
+    window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
     launch.addEventListener("click", () => set(panel.hidden));
     $("#mc-close").addEventListener("click", () => set(false));
     panel.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });

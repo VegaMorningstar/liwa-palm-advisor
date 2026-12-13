@@ -725,26 +725,6 @@
     "c3_t": "Under the ground",
     "drawing": "From here on, a drawing to explain the idea, not one real farm."
   },
-  "orion": {
-    "name": "Orion",
-    "aria": "The constellation Orion, drawn in the night sky. Tap a star for its name.",
-    "betelgeuse_n": "Betelgeuse",
-    "betelgeuse": "Betelgeuse: from the Arabic yad al-jawzāʾ, “hand of al-Jawzāʾ”.",
-    "bellatrix_n": "Bellatrix",
-    "bellatrix": "Bellatrix: Latin for “female warrior”.",
-    "meissa_n": "Meissa",
-    "meissa": "Meissa: from the Arabic al-maysān, “the shining one”.",
-    "alnitak_n": "Alnitak",
-    "alnitak": "Alnitak: from the Arabic an-niṭāq, “the girdle”.",
-    "alnilam_n": "Alnilam",
-    "alnilam": "Alnilam: from the Arabic an-niẓām, “the string of pearls”.",
-    "mintaka_n": "Mintaka",
-    "mintaka": "Mintaka: from the Arabic al-minṭaqa, “the belt”.",
-    "saiph_n": "Saiph",
-    "saiph": "Saiph: from the Arabic sayf al-jabbār, “sword of the giant”.",
-    "rigel_n": "Rigel",
-    "rigel": "Rigel: from the Arabic rijl al-jawzāʾ, “foot of al-Jawzāʾ”."
-  },
   "mc": {
     "launch": "Ask Jamal",
     "launch_aria": "Ask Jamal, project helper chat",

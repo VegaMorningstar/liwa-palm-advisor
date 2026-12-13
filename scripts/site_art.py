@@ -289,26 +289,15 @@ LINES = [("betelgeuse", "meissa"), ("meissa", "bellatrix"), ("betelgeuse", "alni
 
 
 def orion() -> str:
+    """Night-sky accent: a quiet constellation drawing. Decorative only: no labels, no tapping."""
     pos = {k: (x, y) for k, x, y, *_ in ORION}
     lines = "".join(f'<line x1="{pos[a][0]}" y1="{pos[a][1]}" x2="{pos[b][0]}" y2="{pos[b][1]}"/>' for a, b in LINES)
     glows = "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>' for _, x, y, r, c in ORION)
-    # The three belt stars are too close together to tap one by one, so the belt is one button (at Alnilam).
-    belt = ("alnitak", "alnilam", "mintaka")
-    stars = [(k, x, y) for k, x, y, *_ in ORION if k not in belt] + [("alnilam", pos["alnilam"][0], pos["alnilam"][1])]
-    def tip(k): return " ".join(f"{{{{orion.{b}}}}}" for b in belt) if k == "alnilam" else f"{{{{orion.{k}}}}}"
-    def name(k): return ", ".join(f"{{{{orion.{b}_n}}}}" for b in belt) if k == "alnilam" else f"{{{{orion.{k}_n}}}}"
-    btns = "".join(
-        f'<button type="button" class="ori-star{" ori-belt" if k == "alnilam" else ""}" style="left:{x}%;top:{y}%" aria-expanded="false" '
-        f'aria-controls="ori-tip" data-tip="{tip(k)}"><span class="sr-only">{name(k)}</span></button>'
-        for k, x, y in stars)
-    return f"""<div class="orion night-only" role="group" aria-label="{{{{orion.aria}}}}">
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <g stroke="#C9D6FF" stroke-width=".35" opacity=".45" vector-effect="non-scaling-stroke">{lines}</g>
+    return f"""<div class="orion night-only" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+      <g stroke="#C9D6FF" stroke-width=".35" opacity=".4" vector-effect="non-scaling-stroke">{lines}</g>
       <g class="ori-glow">{glows}</g>
     </svg>
-    {btns}
-    <span class="ori-name" aria-hidden="true">{{{{orion.name}}}}</span>
-    <p class="ori-tip" id="ori-tip" role="status" hidden></p>
   </div>"""
 
 

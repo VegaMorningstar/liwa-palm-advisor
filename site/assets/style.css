@@ -1000,16 +1000,11 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
 
 /* Orion (night theme only): a drawing, tap a star for its name */
 /* physical sides: the hero picture is mirrored in Arabic and Urdu, so Orion follows the moon, away from the text */
-.orion { position: absolute; inset-block-start: 7%; right: 21%; inline-size: clamp(130px, 17vw, 230px); aspect-ratio: 100 / 130; direction: ltr; z-index: 1; }
-[dir="rtl"] .orion { right: auto; left: 21%; }
+.orion { position: absolute; inset-block-start: 6%; right: 23%; inline-size: clamp(70px, 8vw, 120px); aspect-ratio: 100 / 130; direction: ltr; z-index: 1; opacity: .8; pointer-events: none; }
+[dir="rtl"] .orion { right: auto; left: 23%; }
 .orion svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
 .orion line { stroke: #C9D6FF; }
 .ori-glow circle { filter: drop-shadow(0 0 3px rgba(220,230,255,.9)); }
-.ori-star { position: absolute; inline-size: 44px; block-size: 44px; margin: -22px 0 0 -22px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-.ori-star:hover, .ori-star[aria-expanded="true"] { background: radial-gradient(circle, rgba(232,182,90,.35) 0 30%, transparent 62%); }
-.ori-star:focus-visible { outline: 3px solid #E8B65A; outline-offset: -6px; }
-.ori-tip { position: absolute; inset-block-start: 100%; inset-inline-start: 50%; transform: translateX(-50%); inline-size: max-content; max-inline-size: min(300px, 80vw); margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: rgba(20,22,58,.94); color: #F6EFD9; font-size: .88rem; line-height: 1.45; border: 1px solid rgba(232,182,90,.5); text-align: center; }
-.ori-tip[hidden] { display: none; }
 /* phones: the headline fills the sky, so Orion and the carpet would sit on the text; the stars and moon stay */
 @media (max-width: 640px) { [data-theme="night"] .orion.night-only, [data-theme="night"] .hero-art .carpet-path { display: none; } }
 
@@ -1439,7 +1434,7 @@ input[type="range"]:focus-visible { outline: 3px solid var(--oasis); outline-off
    Motifs: sabkha salt crust only in Act I (where salt wins); a dune-ridge horizon between acts.
    All static: nothing here animates, so reduced motion and Lite mode need no fallback. */
 .acts { --act-ink: var(--ink); }
-.act { padding-block: clamp(40px, 8vw, 84px); }
+section.act { padding-block: clamp(40px, 8vw, 84px); }
 .act-k { margin: 0 0 6px; font: 800 .82rem/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--dune-deep); }
 .act-k span { display: inline-block; margin-inline-end: .6em; padding: 3px 10px; border-radius: 999px; background: var(--sand-200); color: var(--ink); }
 :lang(ar) .act-k, :lang(ur) .act-k, :lang(hi) .act-k { letter-spacing: 0; text-transform: none; font-size: .95rem; }
@@ -1488,3 +1483,40 @@ input[type="range"]:focus-visible { outline: 3px solid var(--oasis); outline-off
 [data-theme="night"] .act-2 + .ridge .r-far { fill: #181B28; }
 [data-theme="night"] .act-2 + .ridge .r-near { fill: #121521; }
 @media print { .act-1 { background: none; } .ridge { display: none; } }
+
+/* ---------- Round 4: nothing cut off ---------- */
+/* Page tab bar: soft fade on the side that still has tabs, so a clipped label reads as "scroll". */
+.on-page-bar { --fade: 28px; }
+.on-page-bar.fade-end .wrap { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); }
+.on-page-bar.fade-start .wrap { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade)); mask-image: linear-gradient(to right, transparent, #000 var(--fade)); }
+.on-page-bar.fade-start.fade-end .wrap { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+[dir="rtl"] .on-page-bar.fade-end .wrap { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent); }
+[dir="rtl"] .on-page-bar.fade-start .wrap { -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--fade)); mask-image: linear-gradient(to left, transparent, #000 var(--fade)); }
+[dir="rtl"] .on-page-bar.fade-start.fade-end .wrap { -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to left, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+.on-page-bar .wrap { padding-inline-end: var(--fade); }
+
+/* Try a reading: the card and the chat should sit on one laptop screen. */
+#try.section { padding-block-start: 24px; padding-block-end: 40px; }
+#try h2 { margin-block-end: 2px; }
+#try .sub { margin-block-end: 0; }
+#try .try-grid { margin-top: 14px; gap: 22px; }
+#try .card.calc { padding: 18px 22px; }
+#try .calc h3 { margin-block: 0 2px; }
+#try .calc .lbl { margin-block: 8px 4px; }
+#try .scale { margin-top: 12px; }
+#try .method { margin-top: 2px; }
+#try .check { margin-top: 0; }
+#try .result { margin-top: 8px; padding: 10px 16px; }
+#try .result .act { margin-top: 4px; }
+#try .share-row { margin-top: 8px; }
+#try .enough-line { margin-block: 8px 4px; }
+@media (min-width: 960px) { #try .phone { max-block-size: calc(100svh - var(--top) - 150px); min-block-size: 440px; } #try .phone .chat { min-block-size: 0; flex: 1 1 auto; overflow-y: auto; } }
+
+/* Ask Jamal: inset from the edge; after scrolling only the round mascot stays, smaller. */
+.mc { inset-inline-end: max(20px, env(safe-area-inset-right)); inset-block-end: max(20px, env(safe-area-inset-bottom)); }
+.mc-launch-t { transition: opacity .15s; }
+.mc-mini .mc-launch { padding: 4px; min-block-size: 0; }
+.mc-mini .mc-launch .mascot { inline-size: 48px; block-size: 48px; }
+.mc-mini .mc-launch-t { display: none; }
+@media (max-width: 640px) { .mc { inset-inline-end: max(12px, env(safe-area-inset-right)); inset-block-end: max(12px, env(safe-area-inset-bottom)); } .mc-mini .mc-launch .mascot { inline-size: 44px; block-size: 44px; } }
+@media (max-width: 640px) { .mc-launch { padding: 4px; min-block-size: 0; } .mc-launch .mascot { inline-size: 48px; block-size: 48px; } .mc-launch-t { display: none; } }

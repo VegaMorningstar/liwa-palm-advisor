@@ -1,0 +1,46 @@
+{
+ "built": "2026-12-13",
+ "bbox": [
+  53.25,
+  22.8,
+  54.4,
+  23.45
+ ],
+ "blocks": 4,
+ "status_counts": {
+  "normal": 3,
+  "flag": 1,
+  "unknown": 0
+ },
+ "boundary": {
+  "source": "MOCCAE palm plantation polygons (UAE), via NYU Spatial Data Repository",
+  "downloaded": "2018-12",
+  "note": "boundary download date, not a survey date"
+ },
+ "soil": {
+  "source": "Environment Agency Abu Dhabi, Abu Dhabi Soil Survey, SoilSalinity0_50cm (OpenData)",
+  "date": null,
+  "note": "survey date is not given in the dataset; historical field survey, not a current reading"
+ },
+ "satellite": {
+  "source": "Copernicus Sentinel-2 L2A via Earth Search (AWS)",
+  "dates": "2026-12-11",
+  "indices": [
+   "ndvi",
+   "ndmi",
+   "si",
+   "ndre"
+  ]
+ },
+ "rules": {
+  "min_clear": 0.7,
+  "baseline_years": [
+   2023,
+   2024,
+   2025
+  ],
+  "window_days": 15,
+  "flag": "2 consecutive z <= -1.5 (BUILD_SPEC 4.6)"
+ },
+ "weather": "Open-Meteo archive (weekly ET0 and rain)"
+}
