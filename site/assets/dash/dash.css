@@ -94,3 +94,107 @@ html.lite .dash-haze { display: none; }
 
 /* picture mode: the blocks spread wide, so the frame is shorter than the map's */
 .dash[data-mode="svg"] .dash-stage { block-size: clamp(300px, 58vw, 480px); }
+
+/* =====================================================================================================
+   The instrument: the map, its layer switcher, legend and block panel are a dark, neutral "monitoring tool", in light
+   and night mode alike, so the satellite picture and the status colours read clearly. The rest of the page keeps the
+   site's warm editorial look. (Rahul's comparison with a professional farm-monitoring dashboard.)
+   ===================================================================================================== */
+.dash { --i-bg: #0f1518; --i-panel: #172025; --i-panel2: #1d292f; --i-line: #2c3a41; --i-ink: #eaf0f2; --i-soft: #aebcc2; --i-accent: #f2c14e;
+  background: var(--i-bg); color: var(--i-ink); border-radius: 18px; padding: 14px; border: 1px solid #000; box-shadow: var(--shadow); }
+.dash a { color: var(--i-accent); }
+.dash .sr-only { color: inherit; }
+.dash-stage { background: #1a2328; border-color: var(--i-line); }
+.dash-svg { background: #1b2529; }
+.dash-loading { color: var(--i-soft); }
+
+/* layer switcher: a labelled group, one swatch per layer, a plain-English line for the chosen layer */
+.dash-bar { align-items: start; }
+.dash-layers { display: grid; gap: 8px; flex: 1 1 520px; min-inline-size: 0; }
+.dash-layers legend { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; white-space: normal; padding: 0; margin: 0 0 6px; font: 700 .78rem var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--i-soft); float: none; }
+.dash-lgrid { display: flex; flex-wrap: wrap; gap: 6px; }
+.dash-layers label.dash-lay { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; padding: 0 14px 0 10px; border: 1.5px solid var(--i-line); border-radius: 10px; background: var(--i-panel); color: var(--i-ink); font-size: .88rem; cursor: pointer; }
+.dash-layers label.dash-lay:hover { border-color: #4a606a; }
+.dash-layers label.dash-lay:has(input:checked) { border-color: var(--i-accent); background: var(--i-panel2); box-shadow: inset 0 0 0 1px var(--i-accent); }
+.dash-layers label.dash-lay:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
+.dash-layers input { accent-color: var(--i-accent); }
+.dash-exp { color: var(--i-soft); border-color: var(--i-line); }
+.dash-sw { inline-size: 22px; block-size: 14px; border-radius: 4px; flex: none; border: 1px solid #ffffff55; }
+.sw-status { background: linear-gradient(90deg, #3E8E41 0 33%, #E8A317 33% 66%, #B4472C 66%); }
+.sw-ndvi { background: linear-gradient(90deg, #E8D9B0, #B9C46A, #5E9A3E, #1E5F2E); }
+.sw-ndmi { background: linear-gradient(90deg, #E8D9B0, #B7C9C0, #5FA3B8, #1D5C8A); }
+.sw-si { background: linear-gradient(90deg, #3B2F26, #8A6A45, #D6B26B, #F7EBC9); }
+.sw-ndre { background: linear-gradient(90deg, #E8D9B0, #B9C9A0, #4FA58F, #0F6E78); }
+.sw-soil { background: repeating-linear-gradient(45deg, #D9A557 0 3px, #fff 3px 5px); }
+.dash-ld { margin: 0; font-size: .86rem; color: var(--i-soft); max-inline-size: 70ch; min-block-size: 2.6em; }
+.dash-views .btn-small { background: var(--i-panel); color: var(--i-ink); border: 1.5px solid var(--i-line); }
+.dash-views .btn-small:hover { border-color: #4a606a; }
+.dash-views .btn-small[aria-pressed="true"] { background: var(--i-accent); color: #1a1205; border-color: var(--i-accent); }
+.dash-views .btn-ghost { background: transparent; }
+
+/* map controls and attribution in the same dark chrome */
+.dash .maplibregl-ctrl-group { background: #1b252a; border: 1px solid var(--i-line); box-shadow: none; }
+.dash .maplibregl-ctrl-group button + button { border-block-start: 1px solid var(--i-line); }
+.dash .maplibregl-ctrl-icon { filter: invert(1); }
+.dash .maplibregl-ctrl-attrib { background: #0f1518cc; color: var(--i-soft); }
+.dash .maplibregl-ctrl-attrib a { color: var(--i-ink); }
+.dash .maplibregl-ctrl-scale { background: #0f1518cc; color: var(--i-ink); border-color: var(--i-soft); }
+.dash-haze { background: radial-gradient(ellipse at 50% 30%, rgba(15,21,24,0), rgba(15,21,24,.55)); }
+
+/* legend */
+.dash-legend { color: var(--i-ink); }
+.dash-src { color: var(--i-soft); }
+.dash-ramp i { border-color: #ffffff33; }
+.dash-warn { background: var(--i-panel2); border-inline-start-color: var(--i-accent); color: var(--i-ink); }
+.dash-hatch { border-color: #ffffff44; }
+
+/* block panel */
+.dash-panel { background: var(--i-panel); color: var(--i-ink); box-shadow: none; border: 1px solid var(--i-line); border-inline-start: 6px solid var(--i-accent); }
+.dash-panel h3 small { color: var(--i-soft); }
+.dash-big b { color: var(--i-accent); }
+.dash-big span, .dash-unattr { color: var(--i-soft); }
+.dash-unattr { border-inline-start-color: var(--i-line); }
+.dash-chip { background: var(--i-panel2); color: var(--i-ink); }
+.dash-act { background: var(--i-panel2); border-inline-start-color: var(--i-accent); }
+.dash-tab th, .dash-tab td { border-block-end-color: var(--i-line); }
+.dash-tab thead th { color: var(--i-soft); }
+.dash-chart svg { background: #11191d; }
+.c-line { stroke: #6fd37a; } .c-cur { fill: #6fd37a; } .c-old { fill: #8fa0a8; }
+.c-old-i { background: #8fa0a8; } .c-cur-i { background: #6fd37a; }
+.dash-leg { color: var(--i-soft); }
+.dash .xp summary { color: var(--i-ink); }
+.dash .btn-small.btn-ghost { color: var(--i-ink); border-color: var(--i-line); background: transparent; }
+.dash .btn-small:not(.btn-ghost):not([aria-pressed]) { background: var(--i-accent); color: #1a1205; border-color: var(--i-accent); }
+.dash-sim-banner, [data-theme="night"] .dash-sim-banner { background: #3a2f12; color: #ffe9b0; border-color: #e8b65a; }
+
+/* the vigour chart: values, usual and the alert level, with the first run below it marked */
+.dash-vig h4 { margin: 4px 0 2px; }
+.dash-vigc svg { block-size: auto; aspect-ratio: 320 / 150; background: #11191d; }
+.dash-vigc text { fill: #aebcc2; font: 8.5px system-ui, sans-serif; }
+.dash-vigc .g { stroke: #2c3a41; stroke-width: .6; } .dash-vigc .g.y { stroke: #3a4a52; stroke-dasharray: 2 3; }
+.dash-vigc .vl { fill: none; stroke: #6fd37a; stroke-width: 1.8; stroke-linejoin: round; }
+.dash-vigc .vu { fill: none; stroke: #8fa0a8; stroke-width: 1.2; }
+.dash-vigc .va { fill: none; stroke: #f2c14e; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.dash-vigc .vp { fill: #6fd37a; } .dash-vigc .vp-low { fill: #f2994a; stroke: #fff; stroke-width: .8; }
+.dash-vigc .vm { stroke: #fff; stroke-width: 1.2; stroke-dasharray: 3 2; } .dash-vigc .vmf { fill: #fff; }
+.vk { display: inline-block; inline-size: 16px; block-size: 0; border-block-start: 2.5px solid; vertical-align: middle; }
+.vk-v { border-color: #6fd37a; } .vk-u { border-color: #8fa0a8; } .vk-a { border-color: #f2c14e; border-block-start-style: dashed; }
+.dash-vignote { margin: 4px 0 0; font-size: .9rem; }
+
+/* the message the farm owner would get (only where one exists: the simulated example farm, labelled) */
+.dash-msg h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 4px; }
+.dash-simtag { font: 700 .7rem var(--sans); letter-spacing: .08em; padding: 2px 8px; border-radius: 999px; background: #e8b65a; color: #1a1205; }
+.dash-bubble { background: #0b3d36; color: #eafff8; padding: 10px 14px; border-radius: 4px 14px 14px 14px; white-space: pre-line; font-size: .92rem; }
+
+/* picture mode on the dark chrome */
+.dash-blk { stroke-linejoin: round; }
+@media (max-width: 640px) { .dash { padding: 8px; border-radius: 14px; } .dash-layers label.dash-lay { padding: 0 10px 0 8px; } }
+.dash .maplibregl-ctrl.maplibregl-ctrl-attrib, .dash .maplibregl-ctrl-attrib.maplibregl-compact, .dash .maplibregl-ctrl-attrib.maplibregl-compact-show { background: #0f1518e6; color: var(--i-soft); }
+.dash .maplibregl-ctrl-attrib-button { filter: invert(1); background-color: transparent; }
+.dash .maplibregl-ctrl-attrib.maplibregl-compact-show { color: var(--i-ink); }
+@media (max-width: 640px) {
+  .dash-lgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-layers label.dash-lay { font-size: .82rem; gap: 6px; padding: 0 8px; }
+  .dash-layers label.dash-lay .dash-sw { inline-size: 16px; }
+  .dash-ld { min-block-size: 0; }
+}

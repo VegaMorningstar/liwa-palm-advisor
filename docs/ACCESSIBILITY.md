@@ -182,3 +182,23 @@ Files: `site/assets/mission/{mission.js, mission.css, advise.js}`. Self-containe
   and links to the Citations page. Other fruit trees are not drawn because the source gives area, not species.
 - New "Farm blocks" layer on chapter 1 (3D only): outlines of the real MOCCAE palm blocks over the satellite picture,
   amber where the dashboard's weekly check says weaker than usual. Radio with its own legend and live announcement.
+
+
+## Dashboard: the instrument (map, layer switcher, legend, block panel)
+
+- **Dark, neutral chrome, scoped.** Only the dashboard's map and the controls around it (layer switcher, legend, block
+  panel) use a dark "monitoring instrument" theme, in light and night mode alike, so the satellite picture and the status
+  colours read clearly. The rest of the site keeps the warm editorial look. Axe: no violations (4 languages; block panel,
+  example farm and a non-default layer open).
+- **Layer switcher.** A labelled group ("Show on the map") of real radio buttons, one colour swatch per layer, and a
+  plain-English line for the chosen layer that is also attached to each radio with `aria-describedby`. The soil survey is a
+  checkbox with its own line. Swatches are decoration; every layer still has the words.
+- **Plant vigour over time (block panel).** A line chart of NDVI for every clear picture since 2023, with the usual line
+  for each season (the median of the same weeks, +/- 15 days, in the other baseline years) and the alert level (1.5 spreads
+  below usual, the same rule the flag uses). The first run of two pictures in a row under it is marked, with a sentence
+  ("First weaker than usual: ..."). No collapse date and no cause are ever drawn: the data does not give them. The chart is a
+  `role="img"` with a text description; the numbers are in "See the numbers".
+- **Message to the farm owner.** Shown only where one exists: the simulated example farm (labelled SIMULATED), using the
+  same words the advisor sends. Real blocks have no readings, so they show the existing "no cause is given" line.
+- **Parcels sooner.** Block outlines are heavier at the whole-area view, and the dots give way to shaped parcels from about
+  zoom 11 instead of 12.5 to 14.

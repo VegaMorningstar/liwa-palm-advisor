@@ -89,6 +89,7 @@ if (app) {
     app.classList.add("dash-ready");
     buildList();
     wireControls();
+    layerNote();
     glance();
     legend();
     if (wantMap) mountMap(); else mountSvg();
@@ -112,6 +113,8 @@ if (app) {
     });
   }
 
+  // the one-line plain-English description of the chosen layer (the same words are read out with each choice)
+  function layerNote() { $("#dash-ld").textContent = S["d_" + layer] + (showSoil ? " " + S.d_soil : ""); }
   function wireControls() {
     $$("input[name='dash-layer']").forEach((r) => r.addEventListener("change", () => r.checked && setLayer(r.value)));
     $("#dash-soil").addEventListener("change", (e) => setSoil(e.target.checked));
@@ -163,6 +166,7 @@ if (app) {
     panel.innerHTML = `<h3 id="dash-pt">${fill(S.blk, { id })} <small>${fill(S.blk_ha, { ha: nf1(p.ha) })}</small></h3>
       <p class="dash-chip s-${p.status}"><i class="dash-dot s-${p.status}" aria-hidden="true"></i>${S["st_" + p.status]}</p>
       <p class="dash-g">${S["s_" + p.status]}</p>
+      <div id="dash-vig" class="dash-vig" aria-busy="true"></div>
       <p class="dash-unattr">${S.unattr}</p>
       ${p.pass ? `<p class="dash-src">${fill(S.pass, { date: df(p.pass) })}</p>` : ""}
       <details class="xp dash-detail"><summary>${S.detail}</summary><div id="dash-detail" aria-busy="true">…</div></details>
@@ -174,7 +178,7 @@ if (app) {
       const rec = await getJSON(`${base}block/${id}.json`);
       if (selected !== id) return;
       renderDetail(rec);
-    } catch (_) { $("#dash-detail").textContent = S.nodata; }
+    } catch (_) { $("#dash-detail").textContent = S.nodata; const v = $("#dash-vig"); if (v) v.hidden = true; }
   }
 
   // Keyboard: Escape closes the open block panel (same as the Close button).
@@ -191,6 +195,7 @@ if (app) {
   }
 
   function renderDetail(rec) {
+    vigour(rec);
     const c = rec.current || {}, box = $("#dash-detail");
     const rows = INDEX.map(([k, lk]) => {
       const v = c[k], b = c[k + "_baseline"];
@@ -203,6 +208,54 @@ if (app) {
     const sc = rec.soil && rec.soil.category;
     h += `<h4>${S.soil_t}</h4><p>${S["soil_" + (sc || "unknown")]}</p><p class="dash-src">${S.soil_note} ${S.src_soil}</p>`;
     box.innerHTML = h; box.removeAttribute("aria-busy");
+  }
+
+  // The block's plant vigour (NDVI) over every clear picture since 2023, with the usual line for each season and the
+  // alert level (1.5 spreads below usual). "Usual" is the median of the same weeks (+/- 15 days) in the baseline years other
+  // than the picture's own year, the same rule the flag uses (meta.rules). The first time two pictures in a row fall under the
+  // alert level is marked, and only that: no collapse date, no cause. Nothing is drawn that the data does not support.
+  function vigour(rec) {
+    const box = $("#dash-vig"); if (!box) return;
+    box.removeAttribute("aria-busy");
+    const key = "ndvi", years = (meta.rules && meta.rules.baseline_years) || [2023, 2024, 2025];
+    const obs = rec.series.filter((o) => o[key] != null).map((o) => ({ d: o.date, t: Date.parse(o.date + "T00:00:00Z"), y: +o.date.slice(0, 4), v: o[key] }));
+    if (obs.length < 4) { box.innerHTML = `<h4>${S.vig_t}</h4><p class="dash-src">${S.vig_few}</p>`; return; }
+    const doy = (t) => (t - Date.UTC(new Date(t).getUTCFullYear(), 0, 1)) / 864e5;
+    const med = (a) => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+    const c = rec.current || {}, zz = c.z && c.z[key];
+    const sdNow = zz && isFinite(zz) && zz !== 0 && c[key] != null && c[key + "_baseline"] != null ? Math.abs((c[key] - c[key + "_baseline"]) / zz) : null;
+    const all = [];
+    obs.forEach((o) => {
+      const peers = obs.filter((q) => q.y !== o.y && years.includes(q.y) && Math.abs(doy(q.t) - doy(o.t)) <= 15).map((q) => q.v);
+      if (peers.length >= 2) {
+        const u = med(peers), mean = peers.reduce((x, y) => x + y, 0) / peers.length;
+        const sd = sdNow != null ? sdNow : Math.sqrt(peers.reduce((x, y) => x + (y - mean) ** 2, 0) / peers.length);
+        o.u = u; o.a = u - 1.5 * sd; o.low = o.v <= o.a;
+      }
+      all.push(o);
+    });
+    const W = 320, H = 150, L = 36, R = 8, T = 10, B = 24;
+    const t0 = Date.UTC(2023, 9, 1), t1 = Math.max(...obs.map((o) => o.t)) + 20 * 864e5;
+    const ys = obs.flatMap((o) => [o.v, o.u, o.a].filter((v) => v != null));
+    const lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo || 0.1) * 0.12;
+    const X = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R), Y = (v) => T + (1 - (v - (lo - pad)) / (hi - lo + 2 * pad)) * (H - T - B);
+    const pl = (arr, k) => arr.filter((o) => o[k] != null).map((o) => `${X(o.t).toFixed(1)},${Y(o[k]).toFixed(1)}`).join(" ");
+    // the first run of two low pictures in a row, in the latest stretch of data
+    let first = null;
+    for (let i = 1; i < all.length; i++) if (all[i].low && all[i - 1].low && all[i - 1].d >= "2025-12-01") { first = all[i - 1]; break; }
+    const lastObs = all[all.length - 1], stillLow = !!(first && lastObs.low);
+    let g = "";
+    const step = (hi - lo) > 0.3 ? 0.1 : 0.05;
+    for (let v = Math.ceil((lo - pad) / step) * step; v <= hi + pad; v += step) g += `<line class="g" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${L - 5}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${v.toFixed(2)}</text>`;
+    [2024, 2025, 2026].forEach((y) => { const x = X(Date.UTC(y, 0, 1)); if (x > L && x < W - R) g += `<line class="g y" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${H - B}"/><text x="${(x + 3).toFixed(1)}" y="${H - 8}">${y}</text>`; });
+    const dots = all.map((o) => `<circle cx="${X(o.t).toFixed(1)}" cy="${Y(o.v).toFixed(1)}" r="${o.low ? 3.4 : 2.4}" class="${o.low ? "vp-low" : "vp"}"/>`).join("");
+    const mark = first ? `<line class="vm" x1="${X(first.t).toFixed(1)}" x2="${X(first.t).toFixed(1)}" y1="${T}" y2="${H - B}"/><path class="vmf" d="M${X(first.t).toFixed(1)} ${T} l9 4 l-9 4Z"/>` : "";
+    const lastU = [...all].reverse().find((o) => o.u != null) || {};
+    const alt = fill(S.vig_alt, { id: rec.id, n: nf0(obs.length), a: df(obs[0].d), b: df(lastObs.d), v: nf(lastObs.v), u: lastU.u != null ? nf(lastU.u) : "–", t: lastU.a != null ? nf(lastU.a) : "–" });
+    const note = first ? fill(S.vig_first, { date: df(first.d) }) + (stillLow ? " " + fill(S.vig_still, { date: df(lastObs.d) }) : "") : S.vig_none;
+    box.innerHTML = `<h4>${S.vig_t}</h4><figure class="dash-chart dash-vigc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${alt}" dir="ltr">${g}<polyline class="vu" points="${pl(all, "u")}"/><polyline class="va" points="${pl(all, "a")}"/><polyline class="vl" points="${pl(all, "v")}"/>${mark}${dots}</svg>
+      <p class="dash-leg"><i class="vk vk-v"></i>${S.vig_val} <i class="vk vk-u"></i>${S.vig_usual} <i class="vk vk-a"></i>${S.vig_alert}</p></figure>
+      <p class="dash-vignote"><strong>${note}</strong></p><p class="dash-src">${S.vig_note}</p>`;
   }
 
   // A small line chart: this year's line, and grey dots for the same weeks of the last three years.
@@ -243,6 +296,7 @@ if (app) {
       <h3 id="dash-pt">${S.sim_t}</h3>
       <p class="dash-chip s-cause"><i class="dash-dot s-cause" aria-hidden="true"></i>${S.sim_cause}</p>
       <p class="dash-act"><b>${S.sim_action_t}</b> ${act}</p>
+      <div class="dash-msg"><h4>${S.msg_t} <span class="dash-simtag">${S.msg_sim}</span></h4><div class="dash-bubble" dir="auto">${J.bands[1].name}. ${act}</div></div>
       <details class="xp"><summary>${S.detail}</summary>
         <p>${J.bands[1].name}. ${S.sim_basis}</p>
         <figure class="dash-chart"><figcaption>${S.sim_read}</figcaption>
@@ -259,7 +313,7 @@ if (app) {
     layer = l;
     if (map) paintLayer();
     if (svgMode) drawSvg();
-    legend();
+    legend(); layerNote();
   }
   // The soil survey is the heaviest file, so it is fetched only when the reader turns it on.
   let soilPromise = null;
@@ -269,7 +323,7 @@ if (app) {
     if (on && !soil) { try { await loadSoil(); } catch (_) { showSoil = false; $("#dash-soil").checked = false; live.textContent = S.nodata; return; } }
     if (map && map.getLayer("soil-fill")) { map.setLayoutProperty("soil-fill", "visibility", on ? "visible" : "none"); map.setLayoutProperty("soil-line", "visibility", on ? "visible" : "none"); }
     if (svgMode) drawSvg();
-    legend();
+    legend(); layerNote();
   }
   function pinData() {
     return { type: "FeatureCollection", features: blocks.features.map((f) => {
@@ -328,7 +382,7 @@ if (app) {
         dem: { type: "raster-dem", tiles: [`${abs}terrain/{z}/{x}/{y}.png`], encoding: "terrarium", tileSize: 256, minzoom: 8, maxzoom: 11, bounds: [w, s, e, n] },
         blocks: { type: "geojson", data: blocks }, pins: { type: "geojson", data: pinData() }, soil: { type: "geojson", data: soil || { type: "FeatureCollection", features: [] } },
       }, layers: [
-        { id: "bg", type: "background", paint: { "background-color": "#E8CFA4" } },
+        { id: "bg", type: "background", paint: { "background-color": "#1a2328" } },
         { id: "sat", type: "raster", source: "sat", paint: { "raster-fade-duration": reduce ? 0 : 200 } },
       ] },
       bounds: [[w, s], [e, n]], maxBounds: [[w - 0.4, s - 0.3], [e + 0.4, n + 0.3]], minZoom: 8, maxZoom: 17, maxPitch: 70,
@@ -348,7 +402,7 @@ if (app) {
       map.addLayer({ id: "ill", type: "fill", source: "blocks", filter: ["==", ["get", "id"], ""],
         paint: { "fill-pattern": "palms", "fill-opacity": 0, "fill-opacity-transition": { duration: reduce ? 0 : 900 } } });
       map.addLayer({ id: "blocks-line", type: "line", source: "blocks", paint: {
-        "line-color": ["get", "c_status"], "line-width": ["match", ["get", "status"], "flag", 3, 1.6],
+        "line-color": ["get", "c_status"], "line-width": ["interpolate", ["linear"], ["zoom"], 8, ["match", ["get", "status"], "flag", 2, 1.2], 13, ["match", ["get", "status"], "flag", 3.4, 1.8]],
         "line-dasharray": ["literal", [1, 0]] } });
       map.addLayer({ id: "unknown-line", type: "line", source: "blocks", filter: ["==", ["get", "status"], "unknown"],
         paint: { "line-color": COL.unknown, "line-width": 1.6, "line-dasharray": [2, 2] } });
@@ -356,7 +410,7 @@ if (app) {
       map.addLayer({ id: "pins", type: "circle", source: "pins", paint: {
         "circle-color": ["get", "c_status"], "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5,
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, ["match", ["get", "status"], "flag", 6, 4.5], 12, ["match", ["get", "status"], "flag", 9, 7]],
-        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 12.5, 0.95, 14, 0], "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 12.5, 1, 14, 0] } });
+        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 10.2, 0.95, 11.6, 0], "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 10.2, 1, 11.6, 0] } });
       map.addLayer({ id: "sel", type: "line", source: "blocks", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#FFFFFF", "line-width": 4 } });
       ["blocks-fill", "pins"].forEach((l) => map.on("click", l, (ev) => { const f = ev.features && ev.features[0]; if (f) select(f.properties.id, { fly: true }); }));
       ["blocks-fill", "pins"].forEach((l) => { map.on("mouseenter", l, () => (map.getCanvas().style.cursor = "pointer")); map.on("mouseleave", l, () => (map.getCanvas().style.cursor = "")); });
@@ -425,7 +479,7 @@ if (app) {
     const P = (g) => (g.type === "Polygon" ? [g.coordinates] : g.coordinates).map((poly) =>
       "M" + poly.map((ring) => ring.map((c, i) => { const m = merc(c); return `${i ? "L" : ""}${(m[0] - A[0]).toFixed(4)} ${(m[1] - A[1]).toFixed(4)}`; }).join("")).join("ZM") + "Z").join("");
     let h = `<defs>${Object.entries(SOIL).map(([k, c]) => `<pattern id="hp-${k}" width="0.012" height="0.012" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="0.012" height="0.012" fill="${c}" opacity=".6"/><rect width="0.004" height="0.012" fill="#fff" opacity=".8"/></pattern>`).join("")}</defs>`;
-    h += `<rect x="${(x0 - pad - 5).toFixed(3)}" y="${(y0 - pad - 5).toFixed(3)}" width="${(x1 - x0 + 2 * pad + 10).toFixed(3)}" height="${(y1 - y0 + 2 * pad + 10).toFixed(3)}" fill="#EFDFC0"/>`;
+    h += `<rect x="${(x0 - pad - 5).toFixed(3)}" y="${(y0 - pad - 5).toFixed(3)}" width="${(x1 - x0 + 2 * pad + 10).toFixed(3)}" height="${(y1 - y0 + 2 * pad + 10).toFixed(3)}" fill="#1b2529"/>`;
     if (showSoil) h += soil.features.map((f) => `<path d="${P(f.geometry)}" fill="url(#hp-${f.properties.c})" stroke="#5B3A24" stroke-width=".004" stroke-dasharray=".02 .02" />`).join("");
     h += blocks.features.map((f) => {
       const p = f.properties;

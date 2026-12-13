@@ -31,6 +31,7 @@ import {
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { model, UPTAKE, advisorWater } from "./model.js";
+import { buildFarmer, buildPump, buildTruck, buildCat } from "./mission-parts.js";
 import { soilCanvas, label, buildPalm, buildRoots, W, RZ, BELOW, Q, BOTTOM, sandNormalTexture, barkTexture, frondTexture, blobTexture, textSprite } from "./parts.js";
 
 const SPLIT = 0.75; // u where the real map hands over to the drawing (inside the haze)
@@ -468,44 +469,20 @@ export async function mount(stage, opts) {
     const dropG = new BufferGeometry(); dropG.setAttribute("position", new BufferAttribute(dropPos, 3));
     const drops = new Points(dropG, new PointsMaterial({ color: 0x6fc0f0, size: 0.6, transparent: true, opacity: 0.95, depthWrite: false }));
     drops.visible = false; drops.frustumCulled = false; farm.add(drops);
-    // the pump, a plain pipe to the farm, a pickup (generic, unbranded) and one person in working clothes
-    const grey = new MeshStandardMaterial({ color: 0x4a5560, roughness: 0.6, metalness: 0.3 }), pipeM = new MeshStandardMaterial({ color: 0x222222, roughness: 0.6 });
-    const pumpG = new Group(); pumpG.position.set(FARM_X + 3.4, 0, -2.4);
-    const pb = new Mesh(new BoxGeometry(1.5, 0.9, 0.9), grey); pb.position.y = 0.45;
-    const motor = new Mesh(new CylinderGeometry(0.34, 0.34, 0.9, 12), new MeshStandardMaterial({ color: 0x2f6f9f, roughness: 0.5 })); motor.rotation.z = Math.PI / 2; motor.position.set(-1.0, 0.55, 0);
-    const led = new Mesh(new SphereGeometry(0.09, 8, 6), new MeshBasicMaterial({ color: 0x6b6b6b })); led.position.set(0.5, 0.95, 0.46);
-    const btn = new Mesh(new CylinderGeometry(0.1, 0.1, 0.06, 10), new MeshStandardMaterial({ color: 0x8e2a1e })); btn.position.set(0.1, 0.93, 0.46);
-    pumpG.add(pb, motor, led, btn);
+    // the pump station, the old pickup, the farmer and a cat (all in mission-parts.js)
+    const pipeM = new MeshStandardMaterial({ color: 0x222222, roughness: 0.6 });
+    const pumpP = buildPump(lite), pumpG = pumpP.g, led = pumpP.led; pumpG.position.set(FARM_X + 3.4, 0, -2.4); pumpG.rotation.y = 0;
     const main = new Mesh(new CylinderGeometry(0.07, 0.07, 2 * FARM_X + 6, 8), pipeM); main.rotation.z = Math.PI / 2; main.position.set(3, 0.1, -2.4);
     farm.add(pumpG, main);
-    const truck = new Group();
-    const body = new Mesh(new BoxGeometry(4.4, 1.0, 2.0), new MeshStandardMaterial({ color: 0xd9d2c3, roughness: 0.7 })); body.position.y = 0.95;
-    const cab = new Mesh(new BoxGeometry(1.9, 0.9, 1.9), body.material); cab.position.set(1.1, 1.85, 0);
-    const glass = new Mesh(new BoxGeometry(0.1, 0.55, 1.5), new MeshStandardMaterial({ color: 0x516a7a, roughness: 0.2, metalness: 0.4 })); glass.position.set(2.06, 1.9, 0);
-    const wheelG = new CylinderGeometry(0.42, 0.42, 0.3, 14), wheelM = new MeshStandardMaterial({ color: 0x222222, roughness: 1 });
-    [[1.4, 1.0], [-1.4, 1.0], [1.4, -1.0], [-1.4, -1.0]].forEach(([wx, wz]) => { const w = new Mesh(wheelG, wheelM); w.rotation.x = Math.PI / 2; w.position.set(wx, 0.42, wz); truck.add(w); });
-    truck.add(body, cab, glass); truck.position.set(FARM_X + 14, 0, -13); truck.rotation.y = -0.5; farm.add(truck);
-    truck.traverse((m) => { if (m.isMesh) m.castShadow = !lite; });
-    const person = new Group(); person.position.set(FARM_X + 2.2, 0, -0.9); person.rotation.y = 0.5;
-    const shirtM = new MeshStandardMaterial({ color: 0x2f6b8f, roughness: 0.8 }), skinM = new MeshStandardMaterial({ color: 0xa66f48, roughness: 0.8 }), trM = new MeshStandardMaterial({ color: 0x4a4034, roughness: 0.9 });
-    const torso = new Mesh(new BoxGeometry(0.62, 0.8, 0.36), shirtM); torso.position.y = 1.35;
-    const lg = [-0.17, 0.17].map((lx) => { const l = new Mesh(new BoxGeometry(0.24, 0.95, 0.26), trM); l.position.set(lx, 0.48, 0); return l; });
-    const am = [-0.4, 0.4].map((ax) => { const a = new Mesh(new BoxGeometry(0.17, 0.78, 0.2), shirtM); a.position.set(ax, 1.33, 0); return a; });
-    const head = new Mesh(new SphereGeometry(0.22, 12, 10), skinM); head.position.y = 2.0;
-    const cap = new Group(); const dome = new Mesh(new SphereGeometry(0.235, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), shirtM); const brim = new Mesh(new BoxGeometry(0.3, 0.03, 0.2), shirtM); brim.position.set(0, 0.0, 0.25); cap.add(dome, brim); cap.position.y = 2.04;
-    person.add(torso, head, cap, ...lg, ...am); person.traverse((m) => { if (m.isMesh) m.castShadow = !lite; });
+    const truck = buildTruck(lite); truck.position.set(FARM_X + 14, 0, -13); truck.rotation.y = -0.5; farm.add(truck);
+    const farmer = buildFarmer(lite), person = farmer.g, head = farmer.head, lg = farmer.legs, am = farmer.arms;
+    const HOME = [FARM_X + 3.4, -0.6], HOME_ROT = -2.98; // in front of the pump, facing it
+    person.position.set(HOME[0], 0, HOME[1]); person.rotation.y = HOME_ROT;
+    const skinM = farmer.mats.skin, trM = farmer.mats.trouser;
     farm.add(person);
+    const cat = buildCat(lite); cat.g.position.set(FARM_X + 6.2, 0, -3.3); cat.g.rotation.y = 0.3; farm.add(cat.g); obstacles.push([FARM_X + 6.2, -3.3, 0.35]);
     // ---- the cold open: two other farmers who water another way (basin, flood), so the reader sees the choice ----
-    const folk = (shirt, px, pz, ry) => {
-      const g = new Group(), sh = new MeshStandardMaterial({ color: shirt, roughness: 0.85 });
-      const t2 = new Mesh(new BoxGeometry(0.62, 0.8, 0.36), sh); t2.position.y = 1.35;
-      const l2 = [-0.17, 0.17].map((lx) => { const l = new Mesh(new BoxGeometry(0.24, 0.95, 0.26), trM); l.position.set(lx, 0.48, 0); return l; });
-      const a2 = [-0.4, 0.4].map((ax) => { const a = new Mesh(new BoxGeometry(0.17, 0.78, 0.2), sh); a.position.set(ax, 1.33, 0); a.geometry.translate(0, -0.3, 0); a.position.y = 1.65; return a; });
-      const h2 = new Mesh(new SphereGeometry(0.22, 12, 10), skinM); h2.position.y = 2.0;
-      const c2 = new Mesh(new SphereGeometry(0.235, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.9 })); c2.position.y = 2.04;
-      g.add(t2, h2, c2, ...l2, ...a2); g.position.set(px, 0, pz); g.rotation.y = ry; g.traverse((m) => { if (m.isMesh) m.castShadow = !lite; });
-      farm.add(g); return { g, a2 };
-    };
+    const folk = (shirt, px, pz, ry) => { const f = buildFarmer(lite); f.mats.shirt.color.set(shirt); f.g.position.set(px, 0, pz); f.g.rotation.y = ry; farm.add(f.g); return { g: f.g, a2: f.arms }; };
     const blueM = new MeshBasicMaterial({ color: 0x4aa3d8, transparent: true, opacity: 0.8, depthWrite: false });
     const basinFolk = folk(0xb5651d, 22.5, -17, 2.4), floodFolk = folk(0x6b7280, 4.5, -57.2, -1.2);
     // basin: a ring of standing water round each palm near the first farmer
@@ -520,12 +497,11 @@ export async function mount(stage, opts) {
     const vig = (v) => MathUtils.clamp((v - 0.4) / 0.24, 0, 1);
     let wet = 0, running = false;
     // ---- free roam: the person walks the farm (camera-relative controls, a chase camera, nothing to walk through) ----
-    const HOME = [FARM_X + 2.2, -0.9];
     const walk = { on: false, x: HOME[0], z: HOME[1], mx: 0, my: 0, ph: 0, near: "", cb: null };
-    const obs = obstacles.concat(palms.map(([x, z, s2]) => [x, z, 0.45 * s2 + 0.1]), [[pumpG.position.x, pumpG.position.z, 1.3], [truck.position.x, truck.position.z, 3.1]]);
+    const obs = obstacles.concat(palms.map(([x, z, s2]) => [x, z, 0.45 * s2 + 0.1]), [[pumpG.position.x + 0.3, pumpG.position.z, 1.35], [truck.position.x, truck.position.z, 3.0]]);
     const fwd = new Vector3(), arms = am, legs = lg;
     const marker = new Mesh(new RingGeometry(2.5, 3.0, 40), new MeshBasicMaterial({ color: 0xf2c14e, transparent: true, opacity: 0.85, side: DoubleSide, depthWrite: false }));
-    marker.rotation.x = -Math.PI / 2; marker.position.set(pumpG.position.x, 0.13, pumpG.position.z + 1.4); marker.visible = false; farm.add(marker);
+    marker.rotation.x = -Math.PI / 2; marker.position.set(pumpG.position.x + 0.3, 0.13, pumpG.position.z + 0.2); marker.visible = false; farm.add(marker);
     const nearWhat = () => {
       const dp = Math.hypot(walk.x - pumpG.position.x, walk.z - pumpG.position.z);
       if (dp < 4.2) return "pump";
@@ -570,12 +546,12 @@ export async function mount(stage, opts) {
         paint(yoursIdx, yv); paint(theirsIdx, tv); crowns.instanceColor.needsUpdate = true; requestFrame();
       },
       setRunning(on) { running = on; drops.visible = on; led.material.color.set(on ? 0x62e26b : 0x6b6b6b); requestFrame(); },
-      setRole(r) { cap.visible = r === "worker"; requestFrame(); },
+      setRole(r) { farmer.setRole(r); requestFrame(); },
       labels, setLabels(on) { labels.forEach((l) => (l.visible = on)); requestFrame(); },
       setWalk(on) {
         walk.on = on; mc.fast = on; marker.visible = on;
         if (on) { paused = false; walk.x = person.position.x; walk.z = person.position.z; walk.near = ""; }
-        else { walk.mx = walk.my = 0; walk.x = HOME[0]; walk.z = HOME[1]; person.position.set(HOME[0], 0, HOME[1]); person.rotation.y = 0.5; legs.forEach((l) => (l.rotation.x = 0)); arms.forEach((a) => (a.rotation.x = 0)); paused = !!opts.paused; }
+        else { walk.mx = walk.my = 0; walk.x = HOME[0]; walk.z = HOME[1]; person.position.set(HOME[0], 0, HOME[1]); person.rotation.y = HOME_ROT; legs.forEach((l) => (l.rotation.x = 0)); arms.forEach((a) => (a.rotation.x = 0)); paused = !!opts.paused; }
         requestFrame();
       },
       setMove(x, y) { walk.mx = x; walk.my = y; requestFrame(); },
@@ -583,6 +559,7 @@ export async function mount(stage, opts) {
       goHome() { walk.x = HOME[0]; walk.z = HOME[1]; person.position.set(HOME[0], 0, HOME[1]); requestFrame(); },
       step(dt) {
         if (walk.on) walkStep(dt);
+        cat.update(time);
         basinFolk.a2[0].rotation.x = Math.sin(time * 1.3) * 0.5; floodFolk.a2[1].rotation.x = Math.sin(time * 1.1 + 1) * 0.5;
         strip.material.opacity = 0.7 + 0.08 * Math.sin(time * 1.7);
         wet += ((running ? 0.5 : 0) - wet) * Math.min(1, dt * 1.2); wetMat.opacity = wet;
@@ -808,9 +785,10 @@ export async function mount(stage, opts) {
   MCAM.all = [v3(24, 50, 36), v3(6, 0, -32)];
   MCAM.neighbour = [v3(38, 8.5, 12), v3(30, 1.2, -16)];
   MCAM.yours = [v3(3, 6.8, 16), v3(0, 2.2, -14)];
+  MCAM.truck = [v3(FARM_X + 22, 3.2, -4), v3(FARM_X + 14, 1.3, -13)]; // (not used by the mission's steps: a look at the old pickup)
   MCAM.basin = [v3(30, 8.5, -5), v3(22.5, 1.2, -17)];
   MCAM.flood = [v3(16, 8, -44), v3(-4, 0.8, -58)];
-  MCAM.pump = [v3(FARM_X - 2, 3.2, 8), v3(FARM_X + 5.5, 1.2, -3)];
+  MCAM.pump = [v3(FARM_X + 8.2, 2.0, 3.4), v3(FARM_X + 3.3, 1.05, -2.2)];
   const mc = { p: MCAM.all[0].clone(), t: MCAM.all[1].clone(), pT: MCAM.all[0].clone(), tT: MCAM.all[1].clone() };
   function placeCamera() {
     applyShift();

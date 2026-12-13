@@ -16,12 +16,16 @@
       <div class="dash-bar js-only">
         <fieldset class="dash-layers">
           <legend>{{dash.show}}</legend>
-          <label><input type="radio" name="dash-layer" value="status" checked> {{dash.l_status}}</label>
-          <label><input type="radio" name="dash-layer" value="ndvi"> {{dash.l_ndvi}}</label>
-          <label><input type="radio" name="dash-layer" value="ndmi"> {{dash.l_ndmi}}</label>
-          <label><input type="radio" name="dash-layer" value="si"> {{dash.l_si}}</label>
-          <label><input type="radio" name="dash-layer" value="ndre"> {{dash.l_ndre}} <em class="dash-exp">{{dash.exp}}</em></label>
-          <label class="dash-soil"><input type="checkbox" id="dash-soil"> {{dash.l_soil}}</label>
+          <div class="dash-lgrid">
+            <label class="dash-lay"><input type="radio" name="dash-layer" value="status" checked aria-describedby="dd-status"><i class="dash-sw sw-status" aria-hidden="true"></i><span>{{dash.l_status}}</span></label>
+            <label class="dash-lay"><input type="radio" name="dash-layer" value="ndvi" aria-describedby="dd-ndvi"><i class="dash-sw sw-ndvi" aria-hidden="true"></i><span>{{dash.l_ndvi}}</span></label>
+            <label class="dash-lay"><input type="radio" name="dash-layer" value="ndmi" aria-describedby="dd-ndmi"><i class="dash-sw sw-ndmi" aria-hidden="true"></i><span>{{dash.l_ndmi}}</span></label>
+            <label class="dash-lay"><input type="radio" name="dash-layer" value="si" aria-describedby="dd-si"><i class="dash-sw sw-si" aria-hidden="true"></i><span>{{dash.l_si}}</span></label>
+            <label class="dash-lay"><input type="radio" name="dash-layer" value="ndre" aria-describedby="dd-ndre"><i class="dash-sw sw-ndre" aria-hidden="true"></i><span>{{dash.l_ndre}} <em class="dash-exp">{{dash.exp}}</em></span></label>
+            <label class="dash-lay dash-soil"><input type="checkbox" id="dash-soil" aria-describedby="dd-soil"><i class="dash-sw sw-soil" aria-hidden="true"></i><span>{{dash.l_soil}}</span></label>
+          </div>
+          <p class="dash-ld" id="dash-ld"></p>
+          <span class="sr-only" id="dd-status">{{dash.d_status}}</span><span class="sr-only" id="dd-ndvi">{{dash.d_ndvi}}</span><span class="sr-only" id="dd-ndmi">{{dash.d_ndmi}}</span><span class="sr-only" id="dd-si">{{dash.d_si}}</span><span class="sr-only" id="dd-ndre">{{dash.d_ndre}}</span><span class="sr-only" id="dd-soil">{{dash.d_soil}}</span>
         </fieldset>
         <div class="dash-views" role="group" aria-label="{{dash.views}}">
           <button type="button" class="btn-small" data-view="all">{{dash.v_all}}</button>
