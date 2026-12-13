@@ -110,3 +110,7 @@ pa11y was not run separately: it uses the same axe-core rules as the check above
 - No test yet with a real screen reader user (VoiceOver, TalkBack, NVDA); planned with the pilot.
 - The 3D journey is visual: its information is in the text cards, but the scene itself has no text alternative
   beyond those cards and the stills' alt text.
+
+## Home page: three acts
+
+The home page is a hero followed by three sections: the problem, the research, the solution. The "50 km²" figure comes from the same satellite file as the map on the proof page, rounded to 5 km², and always sits next to the line that a satellite sees plants, not salt. The cracked-salt background and the dune-ridge dividers are static drawings: they do not move, so there is no reduced-motion or Lite-mode variant to maintain. Hindi, Arabic and Urdu copy for the acts is a draft until a native speaker has read it.

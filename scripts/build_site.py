@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audio_desc  # noqa: E402  (audio descriptions: transcript + player)
-from site_art import art_defs, hero_art, scene_band, orion, mascot  # noqa: E402  (drawings, language-free)
+from site_art import art_defs, hero_art, scene_band, orion, mascot, ridge  # noqa: E402  (drawings, language-free)
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -191,7 +191,12 @@ def main() -> int:
     chat_all = {code: data[code]["chat"] for code, *_ in LANGS}
     wa_all = {code: data[code]["wa"] for code, *_ in LANGS}
     ad_man = audio_desc.manifest()
-    art = {"art_defs": art_defs(), "hero_art": hero_art(), "scene_band": scene_band(), "orion_svg": orion(), "mascot_svg": mascot()}
+    art = {"art_defs": art_defs(), "hero_art": hero_art(), "scene_band": scene_band(), "orion_svg": orion(), "mascot_svg": mascot(), "ridge": ridge()}
+    # Act I number: read from the satellite map data so the home page and the map always agree.
+    _m = json.loads((SITE / "maps/liwa/meta.json").read_text(encoding="utf-8"))
+    art["act1_n"] = str(int(round(_m["totals"]["loss_km2"] / 5.0)) * 5)
+    art["act1_year"] = _m["now"]["dates"][0][:4]
+    art["act1_year0"] = _m["then"]["dates"][0][:4]
     index = []
     written = []
 

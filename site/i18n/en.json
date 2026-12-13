@@ -868,5 +868,37 @@
     "voice": "computer voice",
     "fork": "The ground opens under two palms, side by side. One side shows your usual watering: salt collects deep in the root zone. The other side shows what the advisor would send: a little more water drains below the roots and carries salt down with it, so the soil around the roots stays less salty. Change the salt or the extra water, and both sides change.",
     "bot_intro": "This demo plays a WhatsApp chat with the bot, in six steps."
+  },
+  "acts": {
+    "aria": "The project in three acts",
+    "a1": {
+      "k": "Act I",
+      "t": "The problem",
+      "h": "Salt you cannot see.",
+      "pre": "About",
+      "unit": "km²",
+      "p": "of the Liwa area is less green than it was in {{act1_year0}}.",
+      "note": "A satellite sees plants, not salt. Only a reading on the farm shows the cause.",
+      "more": "See the map and the dates",
+      "det": "See the method",
+      "det_p": "Compares Sentinel-2 satellite pictures from November and early December, {{act1_year0}} and {{act1_year}}, in 80 m squares. Rounded to the nearest 5 km²."
+    },
+    "a2": {
+      "k": "Act II",
+      "t": "The research",
+      "h": "Every rule has a source.",
+      "p": "Water salt limits follow FAO guidance for date palms. Weather and satellite pictures come from open sources. Each step is written down, with where it came from.",
+      "det": "The sources",
+      "s1": "FAO Irrigation and Drainage Paper 29: salt limits for the irrigation water",
+      "s2": "FAO Paper 56 and Open-Meteo: weather and how much water the palms use",
+      "s3": "Sentinel-2 satellite pictures: how green the plants are"
+    },
+    "a3": {
+      "k": "Act III",
+      "t": "The solution",
+      "h": "One clear action each week.",
+      "p": "Test the water, send the number on WhatsApp, and do what comes back.",
+      "more_t": "More about the project"
+    }
   }
 }

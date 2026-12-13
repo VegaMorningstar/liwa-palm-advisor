@@ -1,4 +1,4 @@
-<!-- ============ HOME: one headline, one sentence, one action, then the doors ============ -->
+<!-- ============ HOME: one headline, then three acts: the problem, the research, the solution ============ -->
 <section class="hero" id="top" data-s>
   {{hero_art}}
   {{orion_svg}}
@@ -12,21 +12,63 @@
   </div>
 </section>
 
-<section class="facts wrap" aria-label="{{facts.aria}}">
-  <div class="fact"><svg class="fi" aria-hidden="true"><use href="#i-meter"/></svg><b>{{facts.n1}}</b><span>{{facts.t1}}</span></div>
-  <div class="fact"><svg class="fi" aria-hidden="true"><use href="#i-chat"/></svg><b>{{facts.n2}}</b><span>{{facts.t2}}</span></div>
-  <div class="fact"><svg class="fi" aria-hidden="true"><use href="#i-sprout"/></svg><b>{{facts.n3}}</b><span>{{facts.t3}}</span></div>
+<div class="acts" role="group" aria-label="{{acts.aria}}">
+
+<section class="act act-1" id="act-1" aria-labelledby="act-1-t" data-s>
+  <div class="wrap">
+    <p class="act-k"><span>{{acts.a1.k}}</span> {{acts.a1.t}}</p>
+    <h2 id="act-1-t">{{acts.a1.h}}</h2>
+    <p class="act-stat"><span class="act-pre">{{acts.a1.pre}}</span> <b>{{act1_n}}</b> <span class="act-unit">{{acts.a1.unit}}</span></p>
+    <p class="act-p">{{acts.a1.p}}</p>
+    <p class="act-note">{{acts.a1.note}}</p>
+    <details class="act-dive">
+      <summary>{{acts.a1.det}}</summary>
+      <p>{{acts.a1.det_p}}</p>
+    </details>
+    <p class="act-go"><a href="{{root}}proof/#map">{{acts.a1.more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
 </section>
 
-<section class="doors wrap" id="doors" aria-labelledby="doors-t" data-s>
-  <h2 id="doors-t">{{home.doors_t}}</h2>
-  <ul class="door-grid">
-    <li><a class="door d-worker" href="{{root}}worker/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-meter"/></svg></span><span class="door-t">{{pg.worker.title}}</span><span class="door-p">{{doors.worker}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-    <li><a class="door d-owner" href="{{root}}owner/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-leaf"/></svg></span><span class="door-t">{{pg.owner.title}}</span><span class="door-p">{{doors.owner}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-    <li><a class="door d-how" href="{{root}}how/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-chat"/></svg></span><span class="door-t">{{pg.how.title}}</span><span class="door-p">{{doors.how}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-    <li><a class="door d-proof" href="{{root}}proof/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-sat"/></svg></span><span class="door-t">{{pg.proof.title}}</span><span class="door-p">{{doors.proof}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-    <li><a class="door d-partners" href="{{root}}partners/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-people"/></svg></span><span class="door-t">{{pg.partners.title}}</span><span class="door-p">{{doors.partners}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-    <li><a class="door d-status" href="{{root}}status/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-flag"/></svg></span><span class="door-t">{{pg.status.title}}</span><span class="door-p">{{doors.status}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-  </ul>
-  <p class="door-more"><svg aria-hidden="true"><use href="#i-book"/></svg><a href="{{root}}glossary/">{{doors.glossary}}</a></p>
+{{ridge}}
+
+<section class="act act-2" id="act-2" aria-labelledby="act-2-t" data-s>
+  <div class="wrap">
+    <p class="act-k"><span>{{acts.a2.k}}</span> {{acts.a2.t}}</p>
+    <h2 id="act-2-t">{{acts.a2.h}}</h2>
+    <p class="act-p">{{acts.a2.p}}</p>
+    <details class="act-dive" open>
+      <summary>{{acts.a2.det}}</summary>
+      <ul class="act-src"><li>{{acts.a2.s1}}</li><li>{{acts.a2.s2}}</li><li>{{acts.a2.s3}}</li></ul>
+    </details>
+    <ul class="door-grid">
+      <li><a class="door d-how" href="{{root}}how/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-chat"/></svg></span><span class="door-t">{{pg.how.title}}</span><span class="door-p">{{doors.how}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a class="door d-proof" href="{{root}}proof/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-sat"/></svg></span><span class="door-t">{{pg.proof.title}}</span><span class="door-p">{{doors.proof}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    </ul>
+  </div>
 </section>
+
+{{ridge}}
+
+<section class="act act-3" id="act-3" aria-labelledby="act-3-t" data-s>
+  <div class="wrap">
+    <p class="act-k"><span>{{acts.a3.k}}</span> {{acts.a3.t}}</p>
+    <h2 id="act-3-t">{{acts.a3.h}}</h2>
+    <p class="act-p">{{acts.a3.p}}</p>
+    <div class="facts" role="list" aria-label="{{facts.aria}}">
+      <div class="fact" role="listitem"><svg class="fi" aria-hidden="true"><use href="#i-meter"/></svg><b>{{facts.n1}}</b><span>{{facts.t1}}</span></div>
+      <div class="fact" role="listitem"><svg class="fi" aria-hidden="true"><use href="#i-chat"/></svg><b>{{facts.n2}}</b><span>{{facts.t2}}</span></div>
+      <div class="fact" role="listitem"><svg class="fi" aria-hidden="true"><use href="#i-sprout"/></svg><b>{{facts.n3}}</b><span>{{facts.t3}}</span></div>
+    </div>
+    <ul class="door-grid">
+      <li><a class="door d-worker" href="{{root}}worker/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-meter"/></svg></span><span class="door-t">{{pg.worker.title}}</span><span class="door-p">{{doors.worker}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a class="door d-owner" href="{{root}}owner/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-leaf"/></svg></span><span class="door-t">{{pg.owner.title}}</span><span class="door-p">{{doors.owner}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    </ul>
+    <nav class="act-more" aria-label="{{acts.a3.more_t}}">
+      <a href="{{root}}partners/">{{pg.partners.title}}</a>
+      <a href="{{root}}status/">{{pg.status.title}}</a>
+      <a href="{{root}}glossary/">{{pg.glossary.title}}</a>
+    </nav>
+  </div>
+</section>
+
+</div>

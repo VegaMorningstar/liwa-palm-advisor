@@ -34,9 +34,9 @@ TASKS = [
     (5, "Find out what data is kept", [".door.d-owner", '.on-page a[href="#privacy"]'], ("visible", "#privacy")),
     (6, "Watch the bot demo", [".door.d-how", '.on-page a[href="#bot"]'], ("visible", "#bot")),
     (7, "See the salt under a palm", [".door.d-proof", '.on-page a[href="#journey"]'], ("visible", "#journey")),
-    (8, "Find the data sources", [".door.d-partners", '.on-page a[href="#sources"]'], ("visible", "#sources")),
-    (9, "Look up the word SAVI", [".door-more a", '.gl-jump a[href="#g-savi"]'], ("visible", "#g-savi")),
-    (10, "Check what works today", [".door.d-status"], ("visible", "main h1")),
+    (8, "Find the data sources", ['.act-more a[href$="partners/"]', '.on-page a[href="#sources"]'], ("visible", "#sources")),
+    (9, "Look up the word SAVI", ['.act-more a[href$="glossary/"]', '.gl-jump a[href="#g-savi"]'], ("visible", "#g-savi")),
+    (10, "Check what works today", ['.act-more a[href$="status/"]'], ("visible", "main h1")),
     (11, "Switch to Arabic", ['.lang-menu summary', '.lang-menu-list a[hreflang="ar"]'], ("lang", "ar")),
     (12, "Turn on the night theme", [".foot-tools [data-theme-toggle]"], ("theme", "night")),
 ]

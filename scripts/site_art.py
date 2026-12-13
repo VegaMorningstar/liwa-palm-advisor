@@ -414,3 +414,11 @@ def mascot(size_class: str = "", full: bool = False) -> str:
 def art_defs() -> str:
     """Gradients and the two-tone palm, defined once per page (in the hidden defs block)."""
     return f"<defs>{DEFS}</defs>{PALM2}"
+
+
+def ridge() -> str:
+    """Dune-ridge silhouette used as the horizon between acts. Language-free, fill from CSS (currentColor)."""
+    return ('<svg class="ridge" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+            '<path class="r-far" d="M0 62 C120 30 220 28 330 52 C450 78 520 40 660 30 C800 20 880 58 1010 60 C1140 62 1260 26 1440 48 L1440 90 L0 90Z"/>'
+            '<path class="r-near" d="M0 74 C140 52 250 56 380 70 C520 86 600 58 740 52 C880 46 990 78 1130 74 C1260 70 1350 54 1440 64 L1440 90 L0 90Z"/>'
+            '</svg>')

@@ -1434,3 +1434,57 @@ input[type="range"]:focus-visible { outline: 3px solid var(--oasis); outline-off
 .ad-tx summary { cursor: pointer; min-block-size: 44px; display: inline-flex; align-items: center; font-weight: 600; color: var(--oasis); text-decoration: underline; text-underline-offset: 3px; }
 .ad-tx p { margin: 6px 0; }
 [data-theme="night"] .ad audio { color-scheme: dark; }
+
+/* ---------- three acts (home): problem, research, solution ----------
+   Motifs: sabkha salt crust only in Act I (where salt wins); a dune-ridge horizon between acts.
+   All static: nothing here animates, so reduced motion and Lite mode need no fallback. */
+.acts { --act-ink: var(--ink); }
+.act { padding-block: clamp(40px, 8vw, 84px); }
+.act-k { margin: 0 0 6px; font: 800 .82rem/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--dune-deep); }
+.act-k span { display: inline-block; margin-inline-end: .6em; padding: 3px 10px; border-radius: 999px; background: var(--sand-200); color: var(--ink); }
+:lang(ar) .act-k, :lang(ur) .act-k, :lang(hi) .act-k { letter-spacing: 0; text-transform: none; font-size: .95rem; }
+.act h2 { font-size: clamp(1.7rem, 4.6vw, 2.6rem); margin-block-end: .35em; }
+.act-p { max-width: 36em; color: var(--ink-soft); margin-block: 0 14px; }
+.act-1 { background: #EBE0CC url("sabkha.svg") repeat; background-size: 280px 280px; }
+.act-1 .wrap { background: rgba(252,247,238,.86); border-radius: var(--radius); padding: clamp(20px, 4vw, 40px); max-width: 760px; margin-inline: auto; box-shadow: var(--shadow); }
+.act-stat { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em .45em; color: var(--rose, #8E2A1E); }
+.act-stat b { font: 700 clamp(3.4rem, 14vw, 6rem)/1 var(--serif); direction: ltr; unicode-bidi: isolate; }
+.act-pre, .act-unit { font: 600 1.15rem/1.2 var(--sans); color: var(--ink-soft); }
+.act-1 .act-p { color: var(--ink); font-size: 1.15rem; margin-block-start: 2px; }
+.act-note { margin: 0 0 12px; padding-inline-start: 12px; border-inline-start: 4px solid var(--dune); font-size: .95rem; color: var(--ink-soft); max-width: 36em; }
+.act-dive { margin: 10px 0 14px; }
+.act-dive summary { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--teal-deep, #0F6E78); }
+.act-dive p, .act-src { margin: 4px 0 0; max-width: 40em; font-size: .95rem; color: var(--ink-soft); }
+.act-src { padding-inline-start: 1.2em; }
+.act-go { margin: 6px 0 0; }
+.act-go a { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.act-go svg { inline-size: 18px; block-size: 18px; }
+[dir="rtl"] .act-go svg { transform: scaleX(-1); }
+.act-2 .door-grid, .act-3 .door-grid { margin-block-start: 18px; }
+.act-3 .facts { margin: 18px 0 0; }
+.act-more { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 18px; }
+.act-more a { min-height: 44px; min-width: 44px; justify-content: center; display: inline-flex; align-items: center; font-weight: 600; }
+.ridge { display: block; inline-size: 100%; block-size: clamp(44px, 7vw, 90px); margin-block: -1px; }
+/* Ridge: sits on the colour of the act above; its near layer is the colour of the act below. */
+.act-1 + .ridge { background: #EBE0CC; }
+.act-1 + .ridge .r-far { fill: var(--sand-200); }
+.act-1 + .ridge .r-near { fill: var(--sand-100); }
+.act-2 + .ridge { background: var(--sand-100); }
+.act-2 + .ridge .r-far { fill: var(--sand-200); }
+.act-2 + .ridge .r-near { fill: var(--sand-50); }
+.act-2 { background: var(--sand-100); }
+.act-3 { background: var(--sand-50); }
+[data-theme="night"] .act-1 { background-color: #232532; background-image: none; }
+[data-theme="night"] .act-1 .wrap { background: rgba(27,31,45,.92); }
+[data-theme="night"] .act-2 { background: #1B1F2D; }
+[data-theme="night"] .act-3 { background: #121521; }
+[data-theme="night"] .act-stat { color: #FFA894; }
+[data-theme="night"] .act-dive summary, [data-theme="night"] .act-go a, [data-theme="night"] .act-more a { color: #7FD6DF; }
+[data-theme="night"] .act-k span { background: #363441; }
+[data-theme="night"] .act-1 + .ridge { background: #232532; }
+[data-theme="night"] .act-1 + .ridge .r-far { fill: #1F2230; }
+[data-theme="night"] .act-1 + .ridge .r-near { fill: #1B1F2D; }
+[data-theme="night"] .act-2 + .ridge { background: #1B1F2D; }
+[data-theme="night"] .act-2 + .ridge .r-far { fill: #181B28; }
+[data-theme="night"] .act-2 + .ridge .r-near { fill: #121521; }
+@media print { .act-1 { background: none; } .ridge { display: none; } }
