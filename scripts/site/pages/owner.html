@@ -1,16 +1,14 @@
 <!-- ============ FARM OWNER: what do I get, how do I join ============ -->
 <header class="page-head d-owner" id="top" data-s>
   <div class="wrap">
-    <p class="kicker">{{pg.owner.kicker}}</p>
     <h1>{{pg.owner.title}}</h1>
     <p class="answer">{{pg.owner.answer}}</p>
     <p class="hero-badge"><svg aria-hidden="true"><use href="#i-sprout"/></svg>{{hero.badge}}</p>
-    <nav class="on-page" aria-label="{{ui.on_page}}">
-      <a href="#get">{{pg.owner.j1}}</a><a href="#join">{{pg.owner.j2}}</a><a href="#privacy">{{pg.owner.j3}}</a>
-    </nav>
   </div>
   {{scene_band}}
 </header>
+<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#get">{{pg.owner.j1}}</a><a href="#join">{{pg.owner.j2}}</a><a href="#privacy">{{pg.owner.j3}}</a></div></nav>
+
 
 <section class="section" id="get" data-s>
   <div class="wrap">

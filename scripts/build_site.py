@@ -230,10 +230,7 @@ def main() -> int:
 
             title = d["meta"]["title"] if pid == "home" else f'{d["pg"][pid]["title"]} · {d["meta"]["title"]}'
             desc = d["meta"]["desc"] if pid == "home" else re.sub(r"<[^>]+>", "", d["pg"][pid]["answer"])
-            crumbs = "" if pid == "home" else (
-                f'<nav class="crumbs wrap" aria-label="{d["ui"]["crumbs"]}"><ol>'
-                f'<li><a href="{root}">{d["ui"]["home"]}</a></li>'
-                f'<li><span aria-current="page">{d["pg"][pid]["title"]}</span></li></ol></nav>')
+            crumbs = ""  # no breadcrumbs: the header nav bar already shows where you are
             alternates = "\n".join(
                 [f'  <link rel="alternate" hreflang="{c2}" href="{PUBLIC_URL}{f2}{pfolder}">' for c2, _, f2, _ in LANGS]
                 + [f'  <link rel="alternate" hreflang="x-default" href="{PUBLIC_URL}{pfolder}">'])

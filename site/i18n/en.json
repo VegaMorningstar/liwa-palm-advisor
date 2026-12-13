@@ -476,6 +476,10 @@
     "day3": "Any time"
   },
   "awareness": {
+    "sub_short": "Salt damage is slow and easy to miss. Alongside the advisor, I am preparing a short campaign in four languages so each person knows what they can do.",
+    "l_owner": "See what owners do",
+    "l_worker": "See what workers do",
+    "l_comm": "Read about the wider community",
     "title": "Salt you cannot see is still a problem.",
     "sub": "Alongside the advisor, I am preparing a simple campaign in Arabic, Hindi, Urdu and English, so that owners, workers and the wider community see irrigation salinity as a real problem, and each person knows what they can do.",
     "do": "What you can do",

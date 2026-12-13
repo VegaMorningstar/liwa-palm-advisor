@@ -12,8 +12,10 @@ Target: WCAG 2.2 level AA, in English, Hindi, Arabic and Urdu, in the light and 
 - Search covers all four languages and accepts Arabic, Persian and Hindi digits.
 
 **Finding your way**
-- Home has one headline, one button ("Try the demo") and six doors; every door page has breadcrumbs, an
-  "On this page" row, "Learn more" sections that open on request, and one next step at the end.
+- Home has one headline, one button ("Try the demo") and six doors (the only place the six pages are listed on
+  that page). Every door page has its title and a one-line answer; longer pages add an "On this page" bar that
+  stays under the header while scrolling and marks the section being read; "Learn more" sections open on
+  request, and each page ends with one next step.
 - On laptops and tablets (720 px and wider) the six doors are a visible bar in the header, with the current page
   highlighted; below 720 px they are behind the menu button. On phones the language choice is a small menu
   showing the current language, so the header is not crowded.

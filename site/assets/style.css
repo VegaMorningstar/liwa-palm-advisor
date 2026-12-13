@@ -50,7 +50,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 /* Anchored sections land just below the sticky header (--hdr is set by the script). */
-[id] { scroll-margin-top: calc(var(--hdr, 64px) + 12px); }
+[id] { scroll-margin-top: calc(var(--top) + 12px); }
 body {
   margin: 0; background: var(--sand-50); color: var(--ink); overflow-x: clip;
   font: 18px/1.65 var(--sans); -webkit-font-smoothing: antialiased;
@@ -70,6 +70,7 @@ code { background: var(--sand-100); padding: .05em .35em; border-radius: 6px; fo
 
 .skip { position: absolute; inset-inline-start: 8px; top: -80px; background: #2A1D14; color: #fff; padding: 8px 14px; border-radius: 8px; z-index: 100; }
 .skip:focus { top: 8px; }
+:root { --top: calc(var(--hdr, 64px) + var(--sub, 0px)); }
 :focus-visible { outline: 3px solid var(--oasis); outline-offset: 3px; border-radius: 6px; }
 
 /* ---------- top bar ---------- */
@@ -477,7 +478,7 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 .wa-ctrl { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
 .wa-ctrl .btn { padding: 9px 20px; font-size: .92rem; min-height: 44px; }
 /* The phone height is set by the script so the whole demo fits on one screen; the chat scrolls inside it. */
-.wa-phone { height: min(640px, calc(100svh - var(--hdr, 64px) - 40px)); }
+.wa-phone { height: min(640px, calc(100svh - var(--top) - 40px)); }
 .wa-chat { flex: 1 1 auto; height: auto; min-height: 0; scroll-behavior: smooth; }
 .wa-chat > * { flex-shrink: 0; }
 .wa-day { align-self: center; background: #E1F2FB; color: #3b5563; font-size: .74rem; font-weight: 600; padding: 4px 10px; border-radius: 8px; box-shadow: 0 1px 1px rgba(0,0,0,.06); margin: 4px 0; unicode-bidi: plaintext; }
@@ -803,7 +804,7 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 @media (min-width: 900px) {
   .lm { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); grid-template-rows: auto 1fr auto; column-gap: 28px; }
   .lm-head { grid-column: 2; grid-row: 1; }
-  .lm-canvas { grid-column: 1; grid-row: 1 / -1; align-self: center; max-block-size: calc(100svh - var(--hdr, 64px) - 70px); }
+  .lm-canvas { grid-column: 1; grid-row: 1 / -1; align-self: center; max-block-size: calc(100svh - var(--top) - 70px); }
   .lm-side { grid-column: 2; grid-row: 2; }
   .lm > .illus { grid-column: 2; grid-row: 3; }
 }
@@ -1124,19 +1125,19 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
 }
 
 /* 3D mode: the stage sticks under the header; the chapter cards scroll over it */
-.jr.jr-3d .jr-stage { display: block; position: sticky; inset-block-start: var(--hdr, 64px); block-size: calc(100svh - var(--hdr, 64px)); margin-block-start: 16px; overflow: hidden; background: #0E1430; }
+.jr.jr-3d .jr-stage { display: block; position: sticky; inset-block-start: var(--top); block-size: calc(100svh - var(--top)); margin-block-start: 16px; overflow: hidden; background: #0E1430; }
 .jr.jr-3d .jr-stage canvas { display: block; inline-size: 100% !important; block-size: 100% !important; touch-action: pan-y; cursor: grab; }
 .jr.jr-3d .jr-stage canvas:active { cursor: grabbing; }
 .jr-haze { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #FFF4E0 0%, #F3D9B0 70%); opacity: 0; pointer-events: none; z-index: 1; }
 [data-theme="night"] .jr-haze { background: radial-gradient(ellipse at center, #3A3A7A 0%, #14163A 70%); }
 .jr-label { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; z-index: 2; margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(16,18,47,.78); color: #FFF; font: 700 .8rem var(--sans); }
 .jr-label:empty { display: none; }
-.jr.jr-3d .jr-steps { margin-block-start: calc(-1 * (100svh - var(--hdr, 64px))); position: relative; z-index: 2; pointer-events: none; display: block; padding-block-end: 30svh; }
+.jr.jr-3d .jr-steps { margin-block-start: calc(-1 * (100svh - var(--top))); position: relative; z-index: 2; pointer-events: none; display: block; padding-block-end: 30svh; }
 .jr.jr-3d .jr-step { min-block-size: 100svh; display: flex; align-items: center; padding-block: 12svh; }
 .jr.jr-3d .jr-step:first-child { padding-block-start: 30svh; }
 .jr.jr-3d .jr-card { pointer-events: auto; inline-size: min(420px, 100%); background: color-mix(in srgb, var(--white) 94%, transparent); backdrop-filter: blur(6px); }
 .jr.jr-3d .jr-still { display: none; }
-.jr.jr-3d #j-roots .jr-card { inline-size: min(460px, 100%); max-block-size: calc(100svh - var(--hdr, 64px) - 110px); overflow-y: auto; gap: 10px; }
+.jr.jr-3d #j-roots .jr-card { inline-size: min(460px, 100%); max-block-size: calc(100svh - var(--top) - 110px); overflow-y: auto; gap: 10px; }
 .jr.jr-3d .jr-ui { display: flex; position: sticky; inset-block-start: calc(100svh - 70px); z-index: 3; justify-content: center; gap: 6px; margin-block: -60px 0; padding-block-end: 10px; pointer-events: none; }
 .jr-ui button { pointer-events: auto; min-inline-size: 44px; min-block-size: 44px; border: 0; border-radius: 999px; background: rgba(16,18,47,.84); color: #fff; font: 800 .95rem var(--sans); cursor: pointer; display: inline-grid; place-items: center; }
 .jr-ui button[aria-current="true"] { background: #E8B65A; color: #1A1532; }
@@ -1258,3 +1259,79 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
 /* WCAG 2.4.11: when the 3D journey's floating chapter bar is showing, anything that gets
    keyboard focus is scrolled in above the bar, never behind it. */
 html:has(.jr.jr-3d) { scroll-padding-block-end: 84px; }
+
+/* =====================================================================
+   Design pass (cleanup): one spacing scale, capped line length, fewer colours
+   ===================================================================== */
+:root { --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 48px; --s6: 64px; }
+
+/* Spacing scale: headings, paragraphs and sections all step on 8/16/24/32/48/64. */
+h2 { margin-block: 0 var(--s2); }
+h3 { margin-block: 0 var(--s1); }
+.section { padding-block: clamp(var(--s5), 7vw, 88px); }
+.section .sub { margin-block: 0 var(--s3); }
+.prose p, .section .wrap > p { margin-block: 0 var(--s2); }
+.page-head h1 { margin-block-end: var(--s1); }
+.page-head .answer { margin-block-end: var(--s3); }
+.page-head + .section, .on-page-bar + .section { padding-block-start: var(--s5); }
+
+/* Line length: body text stops at about 72 characters, however wide the screen. */
+.prose p, .section p, .sub, .answer, .lede, .help, .xp p, .card p { max-inline-size: 72ch; }
+
+/* Home: the door cards are the one place the six pages are listed, so no door bar in its header. */
+[data-page="home"] .topbar .sections, [data-page="home"] .topbar .menu-btn { display: none !important; }
+
+/* "On this page": its own bar under the page title; sticks under the header once scrolled to. */
+.on-page.on-page-bar { display: block; margin: 0; position: sticky; inset-block-start: var(--hdr, 64px); z-index: 40;
+  background: rgba(252,247,238,.94); backdrop-filter: blur(8px); border-block: 1px solid rgba(156,91,46,.12); padding-block: 6px; }
+.on-page-bar .wrap { display: flex; gap: var(--s1); overflow-x: auto; scrollbar-width: none; }
+.on-page-bar .wrap::-webkit-scrollbar { display: none; }
+.on-page-bar a { flex: none; transition: background-color .18s, color .18s, border-color .18s; }
+.on-page-bar a[aria-current="location"] { background: var(--sadu-black); border-color: var(--sadu-black); color: #fff; }
+[data-theme="night"] .on-page.on-page-bar { background: rgba(16,18,47,.92); border-color: rgba(232,182,90,.16); }
+[data-theme="night"] .on-page-bar a[aria-current="location"] { background: #E8B65A; border-color: #E8B65A; color: #1A1532; }
+@media (max-width: 640px) { .on-page-bar a { font-size: .86rem; padding: 0 12px; } .on-page.on-page-bar { padding-block: 4px; } }
+
+/* Door cards: two colours with a meaning. Gold = the two doors where you act (workers, owners);
+   one neutral = the four doors that explain or prove. The icon tells the doors apart. */
+.d-worker, .d-owner { --door: #8A5A0E; --door-bg: #F7E8C9; }
+.d-how, .d-proof, .d-partners, .d-status { --door: #42505A; --door-bg: #ECE6DA; }
+[data-theme="night"] .d-worker, [data-theme="night"] .d-owner { --door: #F0C674; --door-bg: #3D3220; }
+[data-theme="night"] .d-how, [data-theme="night"] .d-proof, [data-theme="night"] .d-partners, [data-theme="night"] .d-status { --door: #CFC6B4; --door-bg: #2A2840; }
+/* Hover: a small, quick lift (no motion when reduced motion is asked for). */
+.door { transition: transform .14s ease-out, box-shadow .14s ease-out, border-color .14s ease-out; }
+.door:hover { transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .door, .door:hover { transition: none; transform: none; } }
+
+/* Advice messages: colour says what kind of step it is, the same four meanings everywhere.
+   neutral = send a reading; red = get expert help; amber = change something this week; green = no change. */
+.lv-info details { border-inline-start-color: #8C8374; background: var(--white); }
+.lv-info .pri { background: #ECE6DA; color: #3B352C; }
+.lv-alert details { border-inline-start-color: var(--b4); background: #FBEDEA; }
+.lv-alert .pri { background: #F3D3CC; color: #7A2016; }
+.lv-alert .lt em { color: #7A2016; }
+.lv-warn details, .lv-water details, .lv-drain details, .lv-sun details, .lv-less details { border-inline-start-color: #B7791F; background: #FBF3E2; }
+.lv-warn .pri, .lv-water .pri, .lv-drain .pri, .lv-sun .pri, .lv-less .pri { background: #F3E0B8; color: #6A4510; }
+.lv-warn .lt em, .lv-water .lt em, .lv-drain .lt em, .lv-sun .lt em, .lv-less .lt em { color: #6A4510; }
+.lv-ok details { border-inline-start-color: #3E7B45; background: #EEF5EA; }
+.lv-ok .pri { background: #D6E9D2; color: #24502A; }
+.lv-ok .lt em { color: #24502A; }
+.reply-peek .lv-water, .reply-peek .lv-less { border-inline-start-color: #B7791F; }
+[data-theme="night"] .lv-info details, [data-theme="night"] .lv-alert details, [data-theme="night"] .lv-warn details, [data-theme="night"] .lv-water details,
+[data-theme="night"] .lv-drain details, [data-theme="night"] .lv-sun details, [data-theme="night"] .lv-less details, [data-theme="night"] .lv-ok details { background: var(--white); }
+[data-theme="night"] .lv-alert .lt em { color: #FFB5A3; }
+[data-theme="night"] .lv-warn .lt em, [data-theme="night"] .lv-water .lt em, [data-theme="night"] .lv-drain .lt em, [data-theme="night"] .lv-sun .lt em, [data-theme="night"] .lv-less .lt em { color: #F0C674; }
+[data-theme="night"] .lv-ok .lt em { color: #A8DDA0; }
+[data-theme="night"] .lv-info .pri { background: #3A3850; color: #EDE7F6; }
+[data-theme="night"] .lv-alert .pri { background: #5A2A2A; color: #FFE1DA; }
+[data-theme="night"] .lv-warn .pri, [data-theme="night"] .lv-water .pri, [data-theme="night"] .lv-drain .pri, [data-theme="night"] .lv-sun .pri, [data-theme="night"] .lv-less .pri { background: #4A3A1A; color: #FBE7BE; }
+[data-theme="night"] .lv-ok .pri { background: #24402A; color: #DDF3D7; }
+
+/* /how/ awareness: one sentence, two links, the community text on request. */
+.aw-links { list-style: none; margin: 0 0 var(--s2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); }
+#community h3 { margin-block-start: var(--s3); font-size: 1.1rem; }
+
+/* Header nav: the current page's highlight eases in, rather than snapping. */
+.sections a { transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
+/* Wide screens: chapter buttons sit on the side away from the chapter card, so they never overlap. */
+@media (min-width: 900px) { .jr.jr-3d .jr-ui { justify-content: flex-end; padding-inline-end: clamp(18px, 4vw, 48px); } }

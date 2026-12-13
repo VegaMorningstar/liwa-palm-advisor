@@ -18,9 +18,16 @@
   const LANG_NAMES = { en: "English", hi: "हिन्दी", ar: "العربية", ur: "اردو" };
   const HELLO_ALL = "Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.\nالسلام علیکم! اپنی زبان منتخب کریں۔";
   // Sticky header height, kept in --hdr for scroll-margin-top and the fit-to-screen code.
-  const topbar = $(".topbar");
-  const hdr = () => (topbar ? topbar.getBoundingClientRect().height : 0);
-  const setHdr = () => document.documentElement.style.setProperty("--hdr", Math.round(hdr()) + "px");
+  // Long pages also have a sticky "On this page" bar under the header: --sub is its height, and
+  // hdr() (used to fit things on screen) counts both.
+  const topbar = $(".topbar"), subbar = $(".on-page-bar");
+  const barH = () => (topbar ? topbar.getBoundingClientRect().height : 0);
+  const subH = () => (subbar ? subbar.getBoundingClientRect().height : 0);
+  const hdr = () => barH() + subH();
+  const setHdr = () => {
+    document.documentElement.style.setProperty("--hdr", Math.round(barH()) + "px");
+    document.documentElement.style.setProperty("--sub", Math.round(subH()) + "px");
+  };
   setHdr();
   window.addEventListener("resize", setHdr);
   // Scroll so the whole element sits just below the header, unless it is already fully visible.
@@ -688,6 +695,30 @@
     nav.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
     document.addEventListener("click", (e) => { if (!e.target.closest(".topbar")) set(false); });
+  })();
+
+  // "On this page" bar: mark the section being read, and keep its pill in view in the bar.
+  (function onPageSpy() {
+    if (!subbar) return;
+    const links = [...subbar.querySelectorAll('a[href^="#"]')];
+    const secs = links.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+    if (!secs.length) return;
+    let cur = null;
+    const mark = () => {
+      const line = hdr() + window.innerHeight * 0.25;
+      let i = -1;
+      secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+      if (i === cur) return;
+      cur = i;
+      links.forEach((a, k) => (k === i ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
+      const a = links[i];
+      if (a && subbar.firstElementChild.scrollWidth > subbar.firstElementChild.clientWidth) {
+        a.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      }
+    };
+    let raf = 0;
+    window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; mark(); }); }, { passive: true });
+    mark();
   })();
 
   // Phone language menu: close on Escape (focus back on it) or a tap elsewhere.
