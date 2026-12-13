@@ -4,6 +4,9 @@
      well house and camera system) in its "mission" mode, loaded when the mission comes near the screen. The drawn
      scene (SVG) shows first, stays for Lite mode / reduced motion / no WebGL / a failed load, and is one tap away
      ("Use the drawing" / "Play in 3D"). The choice is the journey's own (`jr-mode`, kept 30 days): one switch for both.
+   - Free roam (3D only, optional): "Walk around" lets the reader walk the farm: arrow keys / W A S D (Q and E turn the view),
+     an on-screen pad, or tilting a phone. Every step still works with the buttons alone; walking is never required.
+     "Full screen" makes the stage fill the screen with the step card floating on it.
    - Both stages answer to the same four calls: setCam, setCrowns, setRunning, setRole. Instant under reduced motion / Lite mode.
    - The advice is advise.js, which tests/test_mission_parity.py proves equal to the Python engine. This file never
      writes advice of its own: it shows what advise() returns, in the same words as the real bot.
@@ -145,7 +148,7 @@ function init() {
     camName = name; cancelAnimationFrame(raf);
     const to = PRESETS[name];
     camBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cam === name)));
-    if (gl) gl.mission.setCam(name, !!instant || reduced());
+    if (gl && !walking) gl.mission.setCam(name, !!instant || reduced());
     if (instant || reduced()) { cam = [...to]; apply(); return; }
     const from = [...cam], t0 = performance.now(), D = 1200;
     const tick = (t) => {
@@ -186,7 +189,10 @@ function init() {
     const on = !!gl && want3d;
     fig.classList.toggle("is-3d", on);
     glBox.hidden = !on;
-    camHint.hidden = !on;
+    camHint.hidden = !on || walking;
+    walkBtn.hidden = !on; homeBtn.hidden = !on; fsBtn.hidden = !on;
+    tiltBtn.hidden = !on || !("DeviceOrientationEvent" in window) || !coarse.matches;
+    if (!on && walking) stopWalk(true);
     modeBtn.hidden = !canGL;
     modeBtn.textContent = want3d ? S.to_2d : S.to_3d;
     // On a device that can carry 3D, the way back into it is a clear invitation, not a small setting.
@@ -200,7 +206,7 @@ function init() {
     import(new URL("../journey/scene.js" + v, import.meta.url).href)
       .then((m) => m.mount(glBox, {
         mission: true, dataBase: ST.base + "maps/liwa/journey/", night: html.dataset.theme === "night",
-        paused: reduced(), text: { usual: "", advisor: "", refer: "" },
+        paused: reduced(), text: { usual: "", advisor: "", refer: "", m_basin: S.m_basin, m_flood: S.m_flood, m_drip: S.m_drip },
       }))
       .then((scene) => {
         fig.classList.remove("is-loading"); glLoading = false;
@@ -209,6 +215,7 @@ function init() {
         gl.mission.setRole(st.role); gl.mission.setVigour(...lastV); gl.mission.setCam(camName, true);
         gl.mission.setRunning(root.classList.contains("is-running"));
         gl.start(); applyMode();
+        if (seen && st.step === 0 && !reduced()) coldOpen();
       })
       .catch((e) => { console.warn("3D mission scene did not start; the drawing stays.", e); glLoading = false; fig.classList.remove("is-loading"); want3d = false; modeBtn.hidden = true; applyMode(); });
   }
@@ -221,6 +228,112 @@ function init() {
   };
   window.addEventListener("themechange", (e) => gl && gl.setTheme(e.detail.night));
   new IntersectionObserver((es) => { near = es[0].isIntersecting; maybeLoad(); if (gl) gl.setVisible(want3d && near); }, { rootMargin: "100% 0px" }).observe(root);
+  /* ---------- the cold open (3D only, once): three farmers, three ways to water, then your farmer's farm ---------- */
+  let introDone = false, introStarted = false, seen = false, introTimers = [];
+  const introTxt = el("p", { class: "ms-intro", hidden: true, role: "status", "aria-live": "polite" });
+  const skipBtn = el("button", { type: "button", class: "btn-small ms-skip", hidden: true, text: S.intro_skip, onclick: () => endIntro() });
+  function endIntro() {
+    introTimers.forEach(clearTimeout); introTimers = []; introDone = true;
+    introTxt.hidden = true; skipBtn.hidden = true;
+    if (gl) { gl.mission.setLabels(false); }
+    setCam(STEP_CAM[st.step] || "neighbour", false);
+  }
+  function coldOpen() {
+    if (!gl || introDone || introStarted) return;
+    introStarted = true;
+    const beats = [["all", S.intro_all, 3200], ["basin", S.intro_basin, 3000], ["flood", S.intro_flood, 3000], ["pump", S.intro_you, 3200]];
+    introDone = false; gl.mission.setLabels(true); skipBtn.hidden = false; introTxt.hidden = false;
+    let t = 0;
+    beats.forEach(([cam, txt, ms], i) => {
+      introTimers.push(setTimeout(() => { if (!gl) return; gl.mission.setCam(cam, i === 0); introTxt.textContent = txt; }, t));
+      t += ms;
+    });
+    introTimers.push(setTimeout(endIntro, t));
+  }
+
+  // it plays when the reader is actually looking at the picture, not while it loads below the fold
+
+  /* ---------- free roam (3D only) ---------- */
+  let walking = false, loop = 0, tiltOn = false;
+  const keys = new Set(), padK = new Set(), tilt = { x: 0, y: 0 };
+  const KEYMAP = { ArrowUp: "up", w: "up", W: "up", ArrowDown: "down", s: "down", S: "down", ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right", q: "q", Q: "q", e: "e", E: "e" };
+  const coarse = matchMedia("(pointer: coarse)");
+  const NEAR = { pump: "near_pump", yours: "near_yours", neighbour: "near_neighbour", crops: "near_crops", house: "near_house" };
+  let nearNow = "";
+  function updateHint() {
+    if (!walking) { walkHint.hidden = true; return; }
+    const parts = [nearNow ? S[NEAR[nearNow]] : ""];
+    if (st.step === 4) parts.push(nearNow === "pump" ? S.at_pump_set : S.walk_to_pump);
+    walkHint.textContent = parts.filter(Boolean).join(" ");
+    walkHint.hidden = !walkHint.textContent;
+  }
+  function inputLoop() {
+    if (!walking || !gl) return;
+    const k = (n) => (keys.has(n) || padK.has(n) ? 1 : 0);
+    let x = k("right") - k("left") + (tiltOn ? tilt.x : 0), y = k("up") - k("down") + (tiltOn ? tilt.y : 0);
+    const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    gl.mission.setMove(x, y);
+    const turn = (keys.has("e") ? 1 : 0) - (keys.has("q") ? 1 : 0);
+    if (turn) gl.orbitBy(turn * 0.035);
+    loop = requestAnimationFrame(inputLoop);
+  }
+  function onKey(e) {
+    if (e.key === "Escape") { if (walking) { e.preventDefault(); stopWalk(); } else if (root.classList.contains("ms-full") && !document.fullscreenElement) setFull(false); return; }
+    if (!walking || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    const k = KEYMAP[e.key]; if (!k) return;
+    e.preventDefault();
+    if (e.type === "keydown") keys.add(k); else keys.delete(k);
+  }
+  function startWalk() {
+    if (!gl || walking) return;
+    if (!introDone) endIntro();
+    walking = true; walkBtn.setAttribute("aria-pressed", "true"); walkBtn.textContent = S.walk_off;
+    pad.hidden = false; gl.mission.setWalk(true); gl.mission.onNear((n) => { nearNow = n; updateHint(); });
+    gl.resetOrbit();
+    document.addEventListener("keydown", onKey); document.addEventListener("keyup", onKey);
+    cancelAnimationFrame(loop); loop = requestAnimationFrame(inputLoop);
+    updateHint(); say(coarse.matches ? S.walk_help_touch : S.walk_help);
+    walkHint.hidden = false; if (!walkHint.textContent) walkHint.textContent = coarse.matches ? S.walk_help_touch : S.walk_help;
+    camBtns.forEach((b) => b.setAttribute("aria-pressed", "false"));
+  }
+  function stopWalk(quiet) {
+    if (!walking) return;
+    walking = false; keys.clear(); padK.clear(); cancelAnimationFrame(loop);
+    walkBtn.setAttribute("aria-pressed", "false"); walkBtn.textContent = S.walk_on; pad.hidden = true;
+    document.removeEventListener("keydown", onKey); document.removeEventListener("keyup", onKey);
+    if (gl) { gl.mission.setMove(0, 0); gl.mission.setWalk(false); gl.resetOrbit(); setCam(camName, true); }
+    nearNow = ""; updateHint(); if (!quiet) say(S.walk_stopped);
+  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !walking && root.classList.contains("ms-full") && !document.fullscreenElement) setFull(false); });
+  // tilt to steer (phones). iOS asks for permission on a tap.
+  function onTilt(e) {
+    if (e.gamma == null || e.beta == null) return;
+    const dz = (v) => (Math.abs(v) < 0.18 ? 0 : v);
+    tilt.x = dz(Math.max(-1, Math.min(1, e.gamma / 28)));
+    tilt.y = dz(Math.max(-1, Math.min(1, (52 - e.beta) / 28)));
+  }
+  async function toggleTilt() {
+    if (tiltOn) { tiltOn = false; window.removeEventListener("deviceorientation", onTilt); tilt.x = tilt.y = 0; }
+    else {
+      try {
+        if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function" && (await DeviceOrientationEvent.requestPermission()) !== "granted") return;
+      } catch (_) { return; }
+      tiltOn = true; window.addEventListener("deviceorientation", onTilt);
+      if (!walking) startWalk();
+    }
+    tiltBtn.setAttribute("aria-pressed", String(tiltOn)); tiltBtn.textContent = tiltOn ? S.tilt_on : S.tilt_off;
+  }
+  // full screen: the whole mission (stage plus step card) fills the screen; the card floats over the picture
+  function setFull(on) {
+    root.classList.toggle("ms-full", on); html.classList.toggle("ms-lock", on);
+    fsBtn.setAttribute("aria-pressed", String(on)); fsBtn.textContent = on ? S.full_off : S.full_on;
+    if (on && root.requestFullscreen) root.requestFullscreen().catch(() => {}); // the class is the fallback (iPhone has no element full screen)
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (gl) setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
+  }
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && root.classList.contains("ms-full")) setFull(false); });
+
   /* ---------- layout ---------- */
   const goalT = el("span"), stepsOl = el("ol", { class: "ms-steps", "aria-label": S.steps.join(", ") });
   S.steps.forEach((n, i) => stepsOl.append(el("li", { text: String(i + 1), title: n })));
@@ -228,17 +341,34 @@ function init() {
   const setSoundLabel = () => { soundBtn.textContent = st.sound ? S.sound_on : S.sound_off; soundBtn.setAttribute("aria-pressed", String(st.sound)); };
   soundBtn.addEventListener("click", () => { st.sound = !st.sound; localStorage.setItem("ms-sound", st.sound ? "1" : "0"); setSoundLabel(); sfx.tick(); });
   setSoundLabel();
-  const camBtns = CAMS.map((c) => el("button", { type: "button", class: "btn-small btn-ghost", "data-cam": c, "aria-pressed": "false", text: S["cam_" + c], onclick: () => setCam(c) }));
+  const camBtns = CAMS.map((c) => el("button", { type: "button", class: "btn-small btn-ghost", "data-cam": c, "aria-pressed": "false", text: S["cam_" + c], onclick: () => { if (!introDone) endIntro(); if (walking) stopWalk(true); setCam(c); } }));
   const glBox = el("div", { class: "ms-gl", hidden: true });
   const modeBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-mode", hidden: true, onclick: () => setMode(!want3d) });
   const camHint = el("small", { class: "ms-hint", hidden: true, text: S.drag_hint });
+  const walkBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-walk", hidden: true, "aria-pressed": "false", text: S.walk_on, onclick: () => (walking ? stopWalk() : startWalk()) });
+  const homeBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-home", hidden: true, text: S.go_pump, onclick: () => { gl && gl.mission.goHome(); setCam("pump", true); } });
+  const tiltBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-tilt", hidden: true, "aria-pressed": "false", text: S.tilt_off, onclick: () => toggleTilt() });
+  const fsBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-fs", hidden: true, "aria-pressed": "false", text: S.full_on, onclick: () => setFull(!root.classList.contains("ms-full")) });
+  const walkHint = el("p", { class: "ms-walkhint", hidden: true, role: "status", "aria-live": "polite" });
+  const padBtn = (cls, label, glyph, k) => el("button", { type: "button", class: "ms-pad-" + cls, "aria-label": label, text: glyph, "data-k": k });
+  const pad = el("div", { class: "ms-pad", role: "group", "aria-label": S.pad_label, hidden: true },
+    padBtn("u", S.pad_up, "▲", "up"), padBtn("l", S.pad_left, "◀", "left"), padBtn("r", S.pad_right, "▶", "right"), padBtn("d", S.pad_down, "▼", "down"));
+  glBox.append(pad, introTxt, skipBtn);
+  // the on-screen pad (also works with a mouse)
+  function wirePad() {
+    pad.addEventListener("pointerdown", (e) => { const b = e.target.closest("button"); if (!b) return; e.preventDefault(); b.setPointerCapture(e.pointerId); padK.add(b.dataset.k); b.classList.add("on"); });
+    const padUp = (e) => { const b = e.target.closest && e.target.closest("button"); if (b) { padK.delete(b.dataset.k); b.classList.remove("on"); } };
+    pad.addEventListener("pointerup", padUp); pad.addEventListener("pointercancel", padUp); pad.addEventListener("lostpointercapture", padUp);
+    pad.addEventListener("pointerdown", (e) => e.stopPropagation());
+  }
+  wirePad();
   const fig = el("figure", { class: "ms-stage", role: "img", "aria-label": S.scene_alt }, svg, glBox);
   const card = el("div", { class: "ms-card", tabindex: "-1" });
   const live = el("p", { class: "sr-only", role: "status", "aria-live": "polite" });
   app.append(
     el("div", { class: "ms-hud" }, el("p", { class: "ms-goal" }, el("b", { text: S.goal }), goalT), stepsOl, soundBtn),
     el("div", { class: "ms-grid" },
-      el("div", { class: "ms-stage-wrap" }, fig, el("div", { class: "ms-cams", role: "group", "aria-label": S.cam_label }, el("span", { class: "lbl", "aria-hidden": "true", text: S.cam_label }), ...camBtns, modeBtn, camHint)),
+      el("div", { class: "ms-stage-wrap" }, fig, el("div", { class: "ms-cams", role: "group", "aria-label": S.cam_label }, el("span", { class: "lbl", "aria-hidden": "true", text: S.cam_label }), ...camBtns, walkBtn, homeBtn, tiltBtn, fsBtn, modeBtn, camHint, walkHint)),
       card),
     live);
 
@@ -268,6 +398,8 @@ function init() {
     goalT.textContent = S.goals[n];
     card.replaceChildren();
     [stakes, pump, reading, advice, setPump, outcome][n]();
+    updateHint();
+    if (!introDone && n > 0 && gl) endIntro();
     setCam(STEP_CAM[n], opts.instant);
     if (!opts.silent) {
       const h = card.querySelector("h3"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
@@ -447,6 +579,7 @@ function init() {
 
   function restart() { phone = null; st.advice = null; st.minutes = USUAL; go(2); }
 
+  new IntersectionObserver((es) => { seen = es[0].isIntersecting; if (seen && gl && st.step === 0 && !reduced()) coldOpen(); }, { threshold: 0.6 }).observe(fig);
   go(0, { instant: true, silent: true });
   applyMode(); // shows the mode button; maybeLoad() fires when the mission comes near the screen
 }

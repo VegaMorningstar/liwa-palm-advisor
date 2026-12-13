@@ -151,6 +151,16 @@ Files: `site/assets/mission/{mission.js, mission.css, advise.js}`. Self-containe
   failed load all keep the drawing. The canvas is `aria-hidden` inside the same `role="img"` figure; the four view
   buttons are the keyboard way to look around, and dragging the picture is an extra. Under reduced motion the scene
   only redraws when something changes.
+- **Free roam, cold open, full screen (3D only, all optional).** "Walk around" lets the reader walk the farmer round the
+  farm: arrow keys or W A S D (Q and E turn the view; Esc stops), an on-screen pad of four real buttons (mouse or
+  touch), or "Tilt to steer" on a phone (iOS asks permission). Keys are captured only while walking is on and never
+  while typing in a field. Walking is never required: every step works with the buttons alone, and "Go to the pump"
+  puts the farmer back. The cold open (three farmers, three ways of watering, then yours) plays once, only when the
+  picture is on screen, has a "Skip intro" button, ends on any interaction, and does not play under reduced motion.
+  "Full screen" makes the mission fill the screen with the step card floating over the picture (element full screen
+  where the browser has it, a CSS fallback on iPhone).
+- **Terrain.** In the mission the farm sits in open desert (no soil cutaway; a low sand berm marks its edge). The
+  journey keeps its soil cutaway on purpose: the root-zone chapters need it.
 - **Keyboard / screen reader.** Focus moves to each step's heading; each step is announced in a polite live region
   ("Step 3 of 6: Take the reading"); the phone chat is a `role="log"`; the outcome has a text summary and a numbers
   table under "Show the numbers". Verified with a keyboard-only walk-through (Tab, arrows, Enter) and axe (no violations,

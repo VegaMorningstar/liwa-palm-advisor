@@ -26,7 +26,7 @@ import {
   Mesh, Group, BoxGeometry, PlaneGeometry, CylinderGeometry, SphereGeometry, OctahedronGeometry, ConeGeometry,
   RingGeometry, CircleGeometry, Vector3, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, TextureLoader,
   SRGBColorSpace, InstancedMesh, Object3D, BufferGeometry, BufferAttribute, Points, PointsMaterial,
-  MathUtils, DoubleSide, CatmullRomCurve3, ACESFilmicToneMapping, PCFSoftShadowMap, RepeatWrapping, Timer,
+  MathUtils, DoubleSide, CatmullRomCurve3, ACESFilmicToneMapping, PCFShadowMap, RepeatWrapping, Timer,
   AdditiveBlending, FogExp2, Vector2,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -59,7 +59,7 @@ export async function mount(stage, opts) {
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = !lite;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap; // (three removed the soft variant: asking for it only logged a warning)
   renderer.domElement.setAttribute("aria-hidden", "true");
   stage.prepend(renderer.domElement);
 
@@ -157,7 +157,7 @@ export async function mount(stage, opts) {
 
   // Dune height around the farm (flat inside the farm and next to the cut).
   function duneY(x, z) {
-    const fx = Math.max(0, Math.abs(x) - 54) / 30, fz = Math.max(0, -z - 90) / 30;
+    const fx = Math.max(0, Math.abs(x) - 54) / 30, fz = Math.max(0, -z - 90, opts.mission ? z - 38 : 0) / 30;
     const k = Math.min(1, Math.max(fx, fz));
     if (k <= 0) return 0;
     const ridge = 7 * Math.pow(Math.abs(Math.sin(x * 0.045 + z * 0.02)), 0.7) + 3 * Math.sin(z * 0.09 + x * 0.03) + 2 * Math.cos(x * 0.12);
@@ -165,16 +165,18 @@ export async function mount(stage, opts) {
   }
   // ground: only behind the cut (z <= 0), so the front shows the soil like a slice of cake
   const GSX = lite ? 70 : 140, GSZ = lite ? 50 : 100;
-  const gg = new PlaneGeometry(420, 300, GSX, GSZ);
+  // In the mission there is no cut: the sand carries on in front of the farm (dunes rise again further out).
+  const FRONT = opts.mission ? 130 : 0;
+  const gg = new PlaneGeometry(420, 300 + FRONT, GSX, GSZ + (FRONT ? Math.round(GSZ * FRONT / 300) : 0));
   gg.rotateX(-Math.PI / 2);
-  gg.translate(0, 0, -150);
+  gg.translate(0, 0, -150 + FRONT / 2);
   const gp = gg.attributes.position, gcol = new Float32Array(gp.count * 3);
   const SAND = new Color(0xe2b47c), SAND2 = new Color(0xd39c62), SOIL = new Color(0xa97a4e), c = new Color();
   for (let i = 0; i < gp.count; i++) {
     const x = gp.getX(i), z = gp.getZ(i);
     const y = duneY(x, z);
     gp.setY(i, y);
-    const inFarm = Math.abs(x) < FARM_X + 3 && z < FARM_Z0 + 1 && z > FARM_Z1 - 3;
+    const inFarm = Math.abs(x) < FARM_X + 3 && z < (opts.mission ? 3 : FARM_Z0 + 1) && z > FARM_Z1 - 3;
     c.copy(SAND).lerp(SAND2, MathUtils.clamp(y / 14 + R() * 0.25, 0, 1));
     if (inFarm) c.copy(SOIL).lerp(SAND, 0.25 + R() * 0.2);
     gcol[i * 3] = c.r; gcol[i * 3 + 1] = c.g; gcol[i * 3 + 2] = c.b;
@@ -186,31 +188,34 @@ export async function mount(stage, opts) {
   ground.receiveShadow = true;
   farm.add(ground);
 
+  // The cut belongs to the journey's root-zone chapters. The mission hides all of it (wall, fork windows, label numbers,
+  // the two hero palms and roots) so the farm reads as a field in the desert, not a slice of cake.
+  const cutG = new Group(); cutG.visible = !opts.mission; farm.add(cutG);
   // the cut: a soil wall along the whole front, with the root-zone window under the hero palm
   const soil = soilCanvas();
   const wallTex = new CanvasTexture(soil.base); wallTex.colorSpace = SRGBColorSpace;
   wallTex.wrapS = RepeatWrapping; wallTex.repeat.set(420 / W, 1);
   const wall = new Mesh(new PlaneGeometry(420, RZ + BELOW), new MeshStandardMaterial({ map: wallTex, bumpMap: wallTex, bumpScale: 1.2, roughness: 1 }));
   wall.position.set(0, BOTTOM / 2, 0);
-  farm.add(wall);
+  cutG.add(wall);
   const under = new Mesh(new PlaneGeometry(420, 60), new MeshBasicMaterial({ color: 0x3a2416 }));
-  under.position.set(0, BOTTOM - 30, -0.01); farm.add(under);
+  under.position.set(0, BOTTOM - 30, -0.01); cutG.add(under);
   // The fork: two windows in the cut, one under each of two palms. Left = usual watering, right = advisor.
   const GAP = 0.9, XC = [-(W / 2 + GAP / 2), W / 2 + GAP / 2];
   const divider = new Mesh(new BoxGeometry(GAP * 0.55, RZ + BELOW + 0.2, 0.12), new MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.9 }));
-  divider.position.set(0, BOTTOM / 2 + 0.1, 0.06); farm.add(divider);
+  divider.position.set(0, BOTTOM / 2 + 0.1, 0.06); cutG.add(divider);
   const sides = XC.map((xc, k) => {
     const sc = soilCanvas();
     const tx = new CanvasTexture(sc.face); tx.colorSpace = SRGBColorSpace;
     const face = new Mesh(new PlaneGeometry(W, RZ + BELOW), new MeshStandardMaterial({ map: tx, roughness: 0.95 }));
-    face.position.set(xc, BOTTOM / 2, 0.004); farm.add(face);
+    face.position.set(xc, BOTTOM / 2, 0.004); cutG.add(face);
     // quarter numbers on the outer edge of each window
-    for (let i = 0; i < 4; i++) { const sp = label(String(i + 1)); sp.position.set(xc + (k ? 1 : -1) * (W / 2 + 0.32), -Q * (i + 0.5), 0.05); farm.add(sp); }
+    for (let i = 0; i < 4; i++) { const sp = label(String(i + 1)); sp.position.set(xc + (k ? 1 : -1) * (W / 2 + 0.32), -Q * (i + 0.5), 0.05); cutG.add(sp); }
     const palm = buildPalm(lite);
     palm.position.set(xc, 0, -0.9);
     palm.traverse((o2) => { if (o2.isMesh) o2.castShadow = !lite; });
-    farm.add(palm);
-    const rts = buildRoots(lite); rts.position.x = xc - 0.4; farm.add(rts);
+    cutG.add(palm);
+    const rts = buildRoots(lite); rts.position.x = xc - 0.4; cutG.add(rts);
     return { xc, soil: sc, tex: tx, palm };
   });
   const hero = sides[1].palm; // the palm the camera walks up to in chapter 3
@@ -329,13 +334,14 @@ export async function mount(stage, opts) {
   house.add(walls, roof, door, tank, stand);
   house.position.set(FARM_X + 7, 0, -6);
   farm.add(house);
+  const obstacles = [[FARM_X + 7, -6, 3.2], [FARM_X + 9.9, -6.4, 1.4]]; // circles (x, z, radius) the mission's walker cannot enter
   lamp.position.set(FARM_X + 6.4, 2.4, -4.2);
   const shrubMat = new MeshStandardMaterial({ color: 0x6b8f45, roughness: 0.9, flatShading: true });
   for (let k = 0; k < 9; k++) {
     const tr = new Group();
     const top = new Mesh(new SphereGeometry(1.3 + R() * 0.8, 7, 5), shrubMat); top.scale.y = 0.62; top.position.y = 2.1;
     const st = new Mesh(new CylinderGeometry(0.12, 0.18, 2.1, 5), trunks.material); st.position.y = 1;
-    tr.add(top, st); tr.position.set(FARM_X + 4 + R() * 9, 0, -12 - k * 7 - R() * 3);
+    tr.add(top, st); tr.position.set(FARM_X + 4 + R() * 9, 0, -12 - k * 7 - R() * 3); obstacles.push([tr.position.x, tr.position.z, 0.7]);
     top.castShadow = !lite; farm.add(tr);
   }
 
@@ -441,6 +447,14 @@ export async function mount(stage, opts) {
       o.position.set(16 + RR() * 28, 0.07, -3 - RR() * 38); o.rotation.set(0, RR() * 6.28, 0); const k = 0.5 + RR() * 1.4; o.scale.set(k * 1.5, 1, k); o.updateMatrix(); saltI.setMatrixAt(i, o.matrix);
     }
     farm.add(saltI);
+    // The edge of the farm: a low sand berm that sits on the ground and blends into the dunes (no slab, no fence).
+    // Open on the east side by the pump and well house, where the track comes in.
+    const bp = [], X0 = -FARM_X - 3.5, X1 = FARM_X + 3.5, ZF = 2.8, ZB = FARM_Z1 - 3;
+    for (let x = X0; x <= X1; x += 3.1) { bp.push([x, ZF]); bp.push([x, ZB]); }
+    for (let z = ZF - 3.1; z > ZB; z -= 3.1) { bp.push([X0, z]); if (z < -12) bp.push([X1, z]); }
+    const bermI = new InstancedMesh(new SphereGeometry(1, 7, 4), new MeshStandardMaterial({ color: 0xdcae74, roughness: 1, flatShading: true }), bp.length);
+    bp.forEach(([x, z], i) => { o.position.set(x + (RR() - 0.5) * 1.2, 0.05, z + (RR() - 0.5) * 1.2); o.rotation.set(0, RR() * 3.1, 0); o.scale.set(2.3 + RR() * 0.8, 0.42 + RR() * 0.3, 1.2 + RR() * 0.5); o.updateMatrix(); bermI.setMatrixAt(i, o.matrix); });
+    bermI.receiveShadow = true; bermI.castShadow = !lite; farm.add(bermI);
     // wet ground under your palms while the pump runs
     const wetMat = new MeshBasicMaterial({ color: 0x3f2c1c, transparent: true, opacity: 0, depthWrite: false });
     const wetGeo = new CircleGeometry(1, 14); wetGeo.rotateX(-Math.PI / 2);
@@ -481,8 +495,75 @@ export async function mount(stage, opts) {
     const cap = new Group(); const dome = new Mesh(new SphereGeometry(0.235, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), shirtM); const brim = new Mesh(new BoxGeometry(0.3, 0.03, 0.2), shirtM); brim.position.set(0, 0.0, 0.25); cap.add(dome, brim); cap.position.y = 2.04;
     person.add(torso, head, cap, ...lg, ...am); person.traverse((m) => { if (m.isMesh) m.castShadow = !lite; });
     farm.add(person);
+    // ---- the cold open: two other farmers who water another way (basin, flood), so the reader sees the choice ----
+    const folk = (shirt, px, pz, ry) => {
+      const g = new Group(), sh = new MeshStandardMaterial({ color: shirt, roughness: 0.85 });
+      const t2 = new Mesh(new BoxGeometry(0.62, 0.8, 0.36), sh); t2.position.y = 1.35;
+      const l2 = [-0.17, 0.17].map((lx) => { const l = new Mesh(new BoxGeometry(0.24, 0.95, 0.26), trM); l.position.set(lx, 0.48, 0); return l; });
+      const a2 = [-0.4, 0.4].map((ax) => { const a = new Mesh(new BoxGeometry(0.17, 0.78, 0.2), sh); a.position.set(ax, 1.33, 0); a.geometry.translate(0, -0.3, 0); a.position.y = 1.65; return a; });
+      const h2 = new Mesh(new SphereGeometry(0.22, 12, 10), skinM); h2.position.y = 2.0;
+      const c2 = new Mesh(new SphereGeometry(0.235, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.9 })); c2.position.y = 2.04;
+      g.add(t2, h2, c2, ...l2, ...a2); g.position.set(px, 0, pz); g.rotation.y = ry; g.traverse((m) => { if (m.isMesh) m.castShadow = !lite; });
+      farm.add(g); return { g, a2 };
+    };
+    const blueM = new MeshBasicMaterial({ color: 0x4aa3d8, transparent: true, opacity: 0.8, depthWrite: false });
+    const basinFolk = folk(0xb5651d, 22.5, -17, 2.4), floodFolk = folk(0x6b7280, 4.5, -57.2, -1.2);
+    // basin: a ring of standing water round each palm near the first farmer
+    const basinGeo = new CircleGeometry(1.7, 20); basinGeo.rotateX(-Math.PI / 2);
+    palms.forEach(([x, z]) => { if (Math.hypot(x - 22.5, z + 17) < 9.5 && x > 15) { const b = new Mesh(basinGeo, blueM); b.position.set(x, 0.1, z); b.renderOrder = 1; farm.add(b); } });
+    // flood: a whole strip between two rows, under water
+    const strip = new Mesh(new PlaneGeometry(26, 3.4), blueM.clone()); strip.rotation.x = -Math.PI / 2; strip.position.set(-9, 0.1, -58.6); strip.renderOrder = 1; farm.add(strip);
+    // labels over the three farmers, shown only during the cold open
+    const labels = [];
+    const tag = (txt, x, z) => { const sp = textSprite(txt || " ", { dir: document.dir }); sp.position.set(x, 4.6, z); sp.visible = false; farm.add(sp); labels.push(sp); return sp; };
+    const lblBasin = tag((opts.text && opts.text.m_basin) || "Basin", 22.5, -17), lblFlood = tag((opts.text && opts.text.m_flood) || "Flood", 4.5, -57.2), lblDrip = tag((opts.text && opts.text.m_drip) || "Drip", FARM_X + 2.2, -0.9);
     const vig = (v) => MathUtils.clamp((v - 0.4) / 0.24, 0, 1);
     let wet = 0, running = false;
+    // ---- free roam: the person walks the farm (camera-relative controls, a chase camera, nothing to walk through) ----
+    const HOME = [FARM_X + 2.2, -0.9];
+    const walk = { on: false, x: HOME[0], z: HOME[1], mx: 0, my: 0, ph: 0, near: "", cb: null };
+    const obs = obstacles.concat(palms.map(([x, z, s2]) => [x, z, 0.45 * s2 + 0.1]), [[pumpG.position.x, pumpG.position.z, 1.3], [truck.position.x, truck.position.z, 3.1]]);
+    const fwd = new Vector3(), arms = am, legs = lg;
+    const marker = new Mesh(new RingGeometry(2.5, 3.0, 40), new MeshBasicMaterial({ color: 0xf2c14e, transparent: true, opacity: 0.85, side: DoubleSide, depthWrite: false }));
+    marker.rotation.x = -Math.PI / 2; marker.position.set(pumpG.position.x, 0.13, pumpG.position.z + 1.4); marker.visible = false; farm.add(marker);
+    const nearWhat = () => {
+      const dp = Math.hypot(walk.x - pumpG.position.x, walk.z - pumpG.position.z);
+      if (dp < 4.2) return "pump";
+      if (Math.hypot(walk.x - (FARM_X + 7), walk.z + 6) < 6.5) return "house";
+      if (walk.x > -43 - 3 && walk.x < 43 && walk.z < -9 && walk.z > -48 && inCrops(walk.x, walk.z)) return "crops";
+      if (walk.x > 15 && walk.x < FARM_X + 3 && walk.z > -48) return "neighbour";
+      if (Math.abs(walk.x) <= 14 && walk.z > -36) return "yours";
+      return "";
+    };
+    function walkStep(dt) {
+      const sp = Math.hypot(walk.mx, walk.my);
+      if (sp > 0.06) {
+        camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+        let dx = fwd.x * walk.my - fwd.z * walk.mx, dz = fwd.z * walk.my + fwd.x * walk.mx;
+        const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+        const v = 5.4 * Math.min(1, sp) * dt;
+        let nx = MathUtils.clamp(walk.x + dx * v, -FARM_X - 9, FARM_X + 26), nz = MathUtils.clamp(walk.z + dz * v, FARM_Z1 - 4, 16);
+        for (let k = 0; k < obs.length; k++) { // push out of anything solid (one pass is enough at this speed)
+          const ex = nx - obs[k][0], ez = nz - obs[k][1], d = Math.hypot(ex, ez), m = obs[k][2] + 0.35;
+          if (d < m && d > 1e-4) {
+            // push out, and slide round it: walking straight at a trunk's centre must not pin the walker there
+            const side = Math.sign(dx * ez - dz * ex) || 1;
+            nx = obs[k][0] + (ex / d) * m - (ez / d) * side * v * 0.6; nz = obs[k][1] + (ez / d) * m + (ex / d) * side * v * 0.6;
+          }
+        }
+        walk.x = nx; walk.z = nz;
+        let da = Math.atan2(dx, dz) - person.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da));
+        person.rotation.y += da * Math.min(1, dt * 10);
+        walk.ph += dt * 9 * Math.min(1, sp);
+      }
+      const amp = sp > 0.06 ? 0.7 : 0, sw = Math.sin(walk.ph) * amp;
+      legs[0].rotation.x = sw; legs[1].rotation.x = -sw; arms[0].rotation.x = -sw * 0.7; arms[1].rotation.x = sw * 0.7;
+      person.position.set(walk.x, sp > 0.06 ? Math.abs(Math.sin(walk.ph)) * 0.06 : 0, walk.z);
+      mc.tT.set(walk.x, 1.5, walk.z); mc.pT.set(walk.x, 5.4, walk.z + 11);
+      marker.scale.setScalar(1 + 0.08 * Math.sin(time * 4));
+      const n = nearWhat();
+      if (n !== walk.near) { walk.near = n; if (walk.cb) walk.cb(n); }
+    }
     mission = {
       setVigour(yv, tv) {
         const paint = (idx, v) => idx.forEach((i) => { tmp.copy(DRYC).lerp(palmBase[i], vig(v)); crowns.setColorAt(i, tmp); });
@@ -490,13 +571,26 @@ export async function mount(stage, opts) {
       },
       setRunning(on) { running = on; drops.visible = on; led.material.color.set(on ? 0x62e26b : 0x6b6b6b); requestFrame(); },
       setRole(r) { cap.visible = r === "worker"; requestFrame(); },
+      labels, setLabels(on) { labels.forEach((l) => (l.visible = on)); requestFrame(); },
+      setWalk(on) {
+        walk.on = on; mc.fast = on; marker.visible = on;
+        if (on) { paused = false; walk.x = person.position.x; walk.z = person.position.z; walk.near = ""; }
+        else { walk.mx = walk.my = 0; walk.x = HOME[0]; walk.z = HOME[1]; person.position.set(HOME[0], 0, HOME[1]); person.rotation.y = 0.5; legs.forEach((l) => (l.rotation.x = 0)); arms.forEach((a) => (a.rotation.x = 0)); paused = !!opts.paused; }
+        requestFrame();
+      },
+      setMove(x, y) { walk.mx = x; walk.my = y; requestFrame(); },
+      onNear(fn) { walk.cb = fn; },
+      goHome() { walk.x = HOME[0]; walk.z = HOME[1]; person.position.set(HOME[0], 0, HOME[1]); requestFrame(); },
       step(dt) {
+        if (walk.on) walkStep(dt);
+        basinFolk.a2[0].rotation.x = Math.sin(time * 1.3) * 0.5; floodFolk.a2[1].rotation.x = Math.sin(time * 1.1 + 1) * 0.5;
+        strip.material.opacity = 0.7 + 0.08 * Math.sin(time * 1.7);
         wet += ((running ? 0.5 : 0) - wet) * Math.min(1, dt * 1.2); wetMat.opacity = wet;
         if (running) {
           for (let i = 0; i < ND; i++) { dropT[i] = (dropT[i] + dt * 0.18) % 1; dropPos[i * 3 + 2] = -1 - dropT[i] * 33; }
           dropG.attributes.position.needsUpdate = true;
         }
-        person.position.y = Math.sin(time * 1.6) * 0.012; head.rotation.y = Math.sin(time * 0.7) * 0.25;
+        if (!walk.on) { person.position.y = Math.sin(time * 1.6) * 0.012; head.rotation.y = Math.sin(time * 0.7) * 0.25; }
       },
     };
   }
@@ -531,7 +625,7 @@ export async function mount(stage, opts) {
   const saltGeo = new OctahedronGeometry(0.045, 0);
   const saltMat = new MeshStandardMaterial({ color: 0xfffdf6, roughness: 0.3, emissive: 0x3a3226, emissiveIntensity: 0.15 });
   sides.forEach((sd) => {
-    sd.salt = new InstancedMesh(saltGeo, saltMat, MAXC); sd.salt.count = 0; farm.add(sd.salt);
+    sd.salt = new InstancedMesh(saltGeo, saltMat, MAXC); sd.salt.count = 0; cutG.add(sd.salt);
     sd.slots = [];
     for (let q = 0; q < 4; q++) {
       const list = [];
@@ -541,7 +635,7 @@ export async function mount(stage, opts) {
     sd.drops = new Float32Array(N * 3); sd.dcol = new Float32Array(N * 3); sd.fate = new Float32Array(N); sd.speed = new Float32Array(N);
     sd.dg = new BufferGeometry();
     sd.dg.setAttribute("position", new BufferAttribute(sd.drops, 3)); sd.dg.setAttribute("color", new BufferAttribute(sd.dcol, 3));
-    farm.add(new Points(sd.dg, new PointsMaterial({ size: lite ? 0.09 : 0.07, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false })));
+    cutG.add(new Points(sd.dg, new PointsMaterial({ size: lite ? 0.09 : 0.07, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false })));
     sd.shown = [0, 0, 0, 0];
   });
   function newFate(sd) {
@@ -682,7 +776,7 @@ export async function mount(stage, opts) {
     if (opts.stills) { u = uT; yaw = yawT; pitch = pitchT; zoom = zoomT; return false; }
     let gliding = false;
     if (opts.mission) {
-      const km = 1 - Math.exp(-3.4 * dt);
+      const km = 1 - Math.exp(-(mc.fast ? 8 : 3.4) * dt);
       mc.p.lerp(mc.pT, km); mc.t.lerp(mc.tT, km);
       gliding = mc.p.distanceTo(mc.pT) > 0.02 || mc.t.distanceTo(mc.tT) > 0.02;
     }
@@ -714,6 +808,8 @@ export async function mount(stage, opts) {
   MCAM.all = [v3(24, 50, 36), v3(6, 0, -32)];
   MCAM.neighbour = [v3(38, 8.5, 12), v3(30, 1.2, -16)];
   MCAM.yours = [v3(3, 6.8, 16), v3(0, 2.2, -14)];
+  MCAM.basin = [v3(30, 8.5, -5), v3(22.5, 1.2, -17)];
+  MCAM.flood = [v3(16, 8, -44), v3(-4, 0.8, -58)];
   MCAM.pump = [v3(FARM_X - 2, 3.2, 8), v3(FARM_X + 5.5, 1.2, -3)];
   const mc = { p: MCAM.all[0].clone(), t: MCAM.all[1].clone(), pT: MCAM.all[0].clone(), tT: MCAM.all[1].clone() };
   function placeCamera() {
@@ -816,6 +912,7 @@ export async function mount(stage, opts) {
     // fork labels: about 5 % of the picture's height whatever the screen (sprites ignore distance)
     const lh = (camera.aspect < 1 ? 0.075 : 0.1) * Math.tan(MathUtils.degToRad(camera.fov / 2));
     [lblUsual, lblAdv, lblRefer].forEach((l) => l.scale.set(lh * l.userData.aspect, lh, 1));
+    if (mission) mission.labels.forEach((l) => l.scale.set(lh * l.userData.aspect * 1.25, lh * 1.25, 1));
     // Move the centre of the view away from the text cards: to the right on wide screens (left in Arabic and
     // Urdu, where the cards sit on the right), and up on phones, where the cards sit at the bottom.
     const rtl = document.dir === "rtl";
@@ -856,6 +953,7 @@ export async function mount(stage, opts) {
     setRZ,
     mission: mission && {
       setVigour: mission.setVigour, setRunning: mission.setRunning, setRole: mission.setRole,
+      setLabels: mission.setLabels, setWalk: mission.setWalk, setMove: mission.setMove, onNear: mission.onNear, goHome: mission.goHome,
       setCam(name, instant) { const v = MCAM[name]; if (!v) return; mc.pT.copy(v[0]); mc.tT.copy(v[1]); if (instant) { mc.p.copy(v[0]); mc.t.copy(v[1]); } requestFrame(); },
     },
     setTheme(n) { night = n; applyTheme(); },
