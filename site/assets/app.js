@@ -61,8 +61,10 @@
     //   high-frequency (drip/bubbler): LR = ECw / (2*maxECe)
     const highFreq = method === "drip" || method === "bubbler";
     const lr = highFreq ? ec / (2 * MAX_ECE) : ec / (5 * ECE_TARGET - ec);
-    const raw = (1 / (1 - lr) - 1) * 100; // applied water factor 1/(1-LR)
-    const rounded = Math.max(ROUND_PCT, Math.round(raw / ROUND_PCT) * ROUND_PCT);
+    // At ECw >= 5*ECe the surface formula breaks down (LR >= 1: no amount of water reaches the target), so the
+    // advice is the cap, as in the Python engine (salinity.leaching). tests/test_mission_parity.py keeps both equal.
+    const raw = lr < 1 ? (1 / (1 - lr) - 1) * 100 : Infinity; // applied water factor 1/(1-LR)
+    const rounded = raw === Infinity ? CAP_PCT + ROUND_PCT : Math.max(ROUND_PCT, Math.round(raw / ROUND_PCT) * ROUND_PCT);
     return { pct: Math.min(rounded, CAP_PCT), capped: rounded > CAP_PCT };
   }
 

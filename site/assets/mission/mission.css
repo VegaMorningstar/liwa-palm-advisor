@@ -1,0 +1,114 @@
+/* The farmer mission (proof page). Self-contained: this file, mission.js and advise.js are the whole feature.
+   Colours of the drawing are variables so night mode is a real night scene, not a recolour. */
+.ms { --ms-sky1: #CFE8F3; --ms-sky2: #F8E9C9; --ms-sun: #FFE08A;
+  --ms-dune-far: #CF5F38; --ms-dune-lit: #E3834F; --ms-dune-shade: #9E4329; --ms-dune-near: #E9A468;
+  --ms-ground: #E7CB9E; --ms-ground-yours: #BD9462; --ms-ground-theirs: #D8C3A0;
+  --ms-trunk: #7A5A3A; --ms-green: #4F8A3A; --ms-dry: #B9A04F; --ms-dates: #D9892B;
+  --ms-wall: #EFE6D6; --ms-roof: #B9773F; --ms-door: #1F6F6A; --ms-tank: #5F87A8; --ms-pipe: #2B2B2B;
+  --ms-salt: #FFFDF6; --ms-wet: #5E9CC0; --ms-truck: #D9D2C3; --ms-shirt: #2F6B8F; --ms-skin: #A66F48; --ms-trousers: #4A4034; }
+[data-theme="night"] .ms { --ms-sky1: #0D1230; --ms-sky2: #2A2744; --ms-sun: #FFF1CC;
+  --ms-dune-far: #5B3340; --ms-dune-lit: #7A4550; --ms-dune-shade: #3A2230; --ms-dune-near: #8A5558;
+  --ms-ground: #5D4B46; --ms-ground-yours: #45362F; --ms-ground-theirs: #55484A;
+  --ms-trunk: #4B3A2C; --ms-green: #3F7A4C; --ms-dry: #8A7A45; --ms-dates: #C27A2A;
+  --ms-wall: #B5ADA2; --ms-roof: #7C5330; --ms-door: #2A8C86; --ms-tank: #46657F;
+  --ms-salt: #E6E2D8; --ms-wet: #4B7FA0; --ms-truck: #8E897E; --ms-shirt: #5FA0C5; --ms-skin: #C08A62; --ms-trousers: #6A5C4C; }
+
+.ms-app { margin-top: 28px; }
+.ms-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 16px; padding-block: 10px; }
+.ms-goal { margin: 0; flex: 1 1 260px; font-weight: 600; }
+.ms-goal b { color: var(--sadu-red); margin-inline-end: 8px; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; }
+.ms-steps { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.ms-steps li { inline-size: 34px; block-size: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 .85rem var(--sans);
+  background: var(--sand-100); color: var(--ink-soft); border: 2px solid var(--sand-200); }
+.ms-steps li[aria-current="step"] { background: var(--sadu-red); color: #fff; border-color: var(--sadu-red); }
+.ms-steps li.done { background: var(--palm); color: #fff; border-color: var(--palm); }
+[data-theme="night"] .ms-steps li.done { color: #0F1A10; }
+.ms-sound { min-block-size: 44px; }
+
+.ms-grid { display: grid; gap: 22px; align-items: start; }
+@media (min-width: 960px) { .ms-grid { grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr); } .ms-stage-wrap { position: sticky; top: calc(var(--top) + 12px); } }
+.ms-stage { margin: 0; border-radius: 18px; overflow: hidden; border: 2px solid var(--dune-deep); box-shadow: var(--shadow); background: var(--ms-sky1); }
+.ms-stage svg { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 2 / 1; }
+.ms-cams { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.ms-cams .lbl { margin: 0 6px 0 0; }
+.ms-cams button[aria-pressed="true"] { background: var(--sadu-red); color: #fff; border-color: var(--sadu-red); }
+.ms-cap { margin: 8px 0 0; font-size: .8rem; color: var(--ink-soft); }
+
+.ms-card { background: var(--white); border: 1.5px solid var(--sand-200); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); min-block-size: 300px; }
+.ms-card:focus { outline: none; }
+.ms-card h3 { margin-top: 0; }
+.ms-card h3:focus { outline: 3px solid var(--dune-deep); outline-offset: 4px; border-radius: 6px; }
+.ms-card .btn { margin-top: 14px; }
+.ms-role { border: 0; padding: 0; margin: 14px 0 0; }
+.ms-role label { display: flex; gap: 10px; align-items: center; min-block-size: 44px; }
+.ms-src { font-size: .8rem; color: var(--ink-soft); }
+.ms-note { font-size: .85rem; color: var(--ink-soft); border-inline-start: 3px solid var(--dune); padding-inline-start: 12px; margin: 14px 0 0; }
+.ms-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; }
+
+/* the phone: same shell as the Try-a-reading phone, shorter chat */
+.ms-phone { max-width: 380px; margin: 14px auto 0; }
+.ms-phone .chat { block-size: 250px; }
+.ms[data-step="3"] .ms-phone .chat { block-size: 330px; }
+.ms-compose { background: #F4EFE8; padding: 10px 12px 12px; color: #1B1B1B; }
+.ms-compose[hidden] { display: none; }
+.ms-lcd { display: block; inline-size: max-content; margin: 0 auto 8px; padding: 6px 16px; border-radius: 8px; background: #1A2A1A; color: #9BE58F;
+  font: 700 1.9rem/1.1 ui-monospace, "SF Mono", Menlo, monospace; border: 3px solid #4a4a4a; letter-spacing: .06em; }
+.ms-lcd small { font-size: .7rem; margin-inline-start: 6px; opacity: .8; }
+.ms-num { display: flex; gap: 8px; align-items: center; justify-content: center; }
+.ms-num input[type="number"] { inline-size: 7ch; min-block-size: 44px; text-align: center; font: 700 1.1rem var(--sans); border: 2px solid var(--dune-deep); border-radius: 10px; background: #fff; color: #1B1B1B; }
+.ms-num button { inline-size: 44px; block-size: 44px; border-radius: 50%; border: 2px solid var(--dune-deep); background: #fff; color: #1B1B1B; font: 700 1.3rem var(--sans); cursor: pointer; }
+.ms-compose input[type="range"] { inline-size: 100%; margin: 8px 0 2px; }
+.ms-compose .lbl { color: #1B1B1B; margin-top: 8px; text-align: center; }
+.ms-meth { border: 0; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; color: #1B1B1B; }
+.ms-meth legend { font-weight: 650; text-align: center; margin: 4px auto; padding: 0; float: none; inline-size: 100%; }
+.ms-meth label { display: inline-flex; gap: 6px; align-items: center; min-block-size: 44px; }
+.ms-compose .btn-sm { display: block; margin: 8px auto 0; }
+.ms-msg-dose { font-weight: 650; }
+
+/* pump control */
+.ms-pump { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 18px 0 4px; }
+.ms-pump button { inline-size: 52px; block-size: 52px; border-radius: 50%; border: 2px solid var(--dune-deep); background: var(--white); color: var(--ink); font: 700 1.5rem var(--sans); cursor: pointer; }
+.ms-pump output { min-inline-size: 5.2ch; text-align: center; padding: 8px 14px; border-radius: 10px; background: #1A2A1A; color: #9BE58F; font: 700 2.2rem/1 ui-monospace, "SF Mono", Menlo, monospace; border: 3px solid #4a4a4a; }
+
+/* outcome */
+.ms-chart { inline-size: 100%; block-size: auto; margin-top: 8px; }
+.ms-chart text { font: 600 11px var(--sans); fill: var(--ink-soft); }
+.ms-chart .g { stroke: var(--sand-200); stroke-width: 1; }
+.ms-chart .yo { fill: none; stroke: var(--palm); stroke-width: 3.5; }
+.ms-chart .th { fill: none; stroke: var(--sadu-red); stroke-width: 3; stroke-dasharray: 7 5; }
+.ms-chart .yo-t { fill: var(--palm); font-weight: 800; }
+.ms-chart .th-t { fill: var(--sadu-red); font-weight: 800; }
+.ms-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; margin: 6px 0 0; padding: 0; list-style: none; }
+.ms-legend i { display: inline-block; inline-size: 26px; block-size: 0; border-top: 3.5px solid var(--palm); vertical-align: middle; margin-inline-end: 6px; }
+.ms-legend .t i { border-top: 3px dashed var(--sadu-red); }
+.ms-table { border-collapse: collapse; inline-size: 100%; font-size: .85rem; margin-top: 8px; }
+.ms-table th, .ms-table td { padding: 4px 8px; border-bottom: 1px solid var(--sand-200); text-align: start; }
+.ms-sim { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--sadu-red); color: #fff; font: 800 .7rem var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+[data-theme="night"] .ms-sim { color: #1a0a06; }
+
+/* scene bits */
+.ms-palm-crown { fill: var(--crown, var(--ms-green)); transition: fill 1.2s; }
+.ms-svg .drip { stroke: var(--ms-pipe); stroke-width: 2.5; }
+.ms-svg .flow { stroke: var(--ms-wet); stroke-width: 3; stroke-dasharray: 3 14; stroke-linecap: round; opacity: 0; }
+.ms.is-running .ms-svg .flow { opacity: 1; animation: ms-flow 1s linear infinite; }
+.ms.is-running .ms-svg .drops { opacity: 1; }
+.ms-svg .drops { opacity: 0; transition: opacity .4s; }
+.ms-svg .wet { fill: var(--ms-wet); opacity: .18; transition: opacity 1.2s; }
+.ms.is-running .ms-svg .wet { opacity: .4; }
+.ms-svg .led { fill: #6b6b6b; } .ms.is-running .ms-svg .led { fill: #62E26B; }
+.ms-svg .cap { display: none; } .ms[data-role="worker"] .ms-svg .cap { display: inline; }
+@keyframes ms-flow { to { stroke-dashoffset: -17; } }
+@media (prefers-reduced-motion: reduce) { .ms.is-running .ms-svg .flow { animation: none; } .ms-palm-crown, .ms-svg .wet { transition: none; } }
+html.lite .ms.is-running .ms-svg .flow { animation: none; }
+html.lite .ms-palm-crown, html.lite .ms-svg .wet { transition: none; }
+/* night: the accent red turns light, so text on it turns dark */
+[data-theme="night"] .ms-cams button[aria-pressed="true"], [data-theme="night"] .ms-steps li[aria-current="step"] { color: #1a0a06; }
+
+/* crop legend on the journey's farm card (proof page) */
+.jr-crops-t { margin: 14px 0 4px; }
+.jr-crops { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px 18px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); font-size: .9rem; }
+.jr-crops li { display: flex; align-items: center; gap: 8px; }
+.jr-crops b { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.jr-crops .sw { inline-size: 14px; block-size: 14px; border-radius: 4px; flex: none; border: 1px solid rgba(0,0,0,.25); }
+.sw-date { background: #5f9442; } .sw-rhodes { background: #86b24c; } .sw-alfalfa { background: #3f7f35; } .sw-corn { background: #8cb04a; }
+.sw-cabbage { background: #a5c79e; } .sw-cucumber { background: #4f9a3f; } .sw-tomato { background: #d5382b; }

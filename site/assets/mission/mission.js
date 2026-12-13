@@ -1,0 +1,374 @@
+/* The farmer mission (proof page): six short steps, one decision.
+   0 the stakes · 1 at the pump · 2 take the reading · 3 the advice · 4 set the pump · 5 six weeks later.
+   - A drawn scene (SVG) with a camera that moves between named views. Instant under reduced motion / Lite mode.
+   - The advice is advise.js, which tests/test_mission_parity.py proves equal to the Python engine. This file never
+     writes advice of its own: it shows what advise() returns, in the same words as the real bot.
+   - The six weeks are SIMULATED and labelled so. They use the same record shape as the dashboard time series
+     ({d, ndvi}), so the real data can replace them later without changing the chart.
+   - Everything is real HTML controls (the drawing is decoration with one text description), so the mission can be
+     played with a keyboard or a screen reader. Strings: ST.ms. Feature is self-contained in site/assets/mission/. */
+import { advise, doseMinutes } from "./advise.js";
+
+const ST = JSON.parse(document.getElementById("strings").textContent);
+const S = ST.ms, J = ST.js;
+const app = document.getElementById("ms-app");
+if (app && S) init();
+
+function init() {
+  const html = document.documentElement;
+  const root = app.closest(".ms");
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches || html.classList.contains("lite");
+  const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? "" : o[k]));
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "text") n.textContent = v; else if (k === "html") n.innerHTML = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v);
+    }
+    kids.flat().forEach((c) => c != null && n.append(c));
+    return n;
+  };
+  const NS = "http://www.w3.org/2000/svg";
+  const TOTAL = 6, USUAL = 60;       // minutes per valve the farm usually runs
+  const st = { step: 0, role: "worker", ec: 6.2, method: "drip", advice: null, advMin: USUAL, minutes: USUAL, sound: localStorage.getItem("ms-sound") === "1", timer: 0 };
+  root.dataset.role = st.role;
+
+  /* ---------- sound and vibration (off unless the reader turns it on) ---------- */
+  let ac = null;
+  function tone(f, ms, type = "sine", vol = 0.05) {
+    if (!st.sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.value = f; g.gain.value = vol;
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + ms / 1000);
+      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + ms / 1000);
+    } catch (_) { /* no audio: fine */ }
+  }
+  const buzz = (n) => { if (st.sound && navigator.vibrate) navigator.vibrate(n); };
+  const sfx = {
+    tick: () => { tone(660, 60, "triangle"); buzz(8); },
+    send: () => { tone(520, 90); setTimeout(() => tone(780, 120), 90); buzz(15); },
+    reply: () => { tone(880, 100); setTimeout(() => tone(1175, 140), 100); },
+    pump: () => { tone(110, 700, "sawtooth", 0.035); buzz([30, 40, 30]); },
+    good: () => { [523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, 200), i * 130)); buzz(25); },
+  };
+
+  /* ---------- the drawing ---------- */
+  const mixHex = (a, b, t) => {
+    const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const A = p(a), B = p(b);
+    return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  };
+  const GREEN = "#4F8A3A", DRY = "#C4AE55";
+  const crown = (t) => mixHex(DRY, GREEN, Math.max(0, Math.min(1, t)));
+  const vigourT = (v) => (v - 0.4) / 0.24;             // vigour 0.40 → dry, 0.64 → green
+
+  function palms(rows, x0, dx, n, jitter) {
+    let out = "";
+    rows.forEach(([yb, w], r) => {
+      for (let i = 0; i < n; i++) {
+        const x = x0 + i * dx + (r % 2 ? dx / 2 : 0) + ((i * 37 + r * 11) % 9 - 4) * jitter;
+        out += `<use href="#ms-palm" x="${x.toFixed(1)}" y="${(yb - w * 1.5).toFixed(1)}" width="${w}" height="${w * 1.5}"/>`;
+      }
+    });
+    return out;
+  }
+  const salt = [[60, 520, 38, 9], [140, 548, 30, 7], [215, 505, 44, 10], [290, 552, 34, 8], [350, 515, 40, 9], [420, 545, 36, 8], [110, 478, 28, 6], [260, 470, 34, 7], [395, 480, 26, 6]]
+    .map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="var(--ms-salt)" opacity=".85"/>`).join("");
+  const wets = [570, 650, 730, 810].map((x) => `<ellipse class="wet" cx="${x + 28}" cy="436" rx="34" ry="7"/><ellipse class="wet" cx="${x + 70}" cy="528" rx="38" ry="8"/>`).join("");
+  const svgHtml = `
+  <defs>
+    <linearGradient id="ms-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ms-sky1)"/><stop offset="1" stop-color="var(--ms-sky2)"/></linearGradient>
+    <symbol id="ms-palm" viewBox="0 0 100 150" overflow="visible">
+      <path d="M45 150 C47 112 48 82 46 50 L54 50 C52 82 53 112 55 150Z" fill="var(--ms-trunk)"/>
+      <g class="ms-palm-crown">
+        <path d="M50 50 C34 28 10 34 0 58 C16 44 34 44 50 50Z"/><path d="M50 50 C66 28 90 34 100 58 C84 44 66 44 50 50Z"/>
+        <path d="M50 50 C36 42 14 54 10 82 C24 64 38 56 50 50Z"/><path d="M50 50 C64 42 86 54 90 82 C76 64 62 56 50 50Z"/>
+        <path d="M50 50 C40 26 36 10 46 0 C54 12 55 30 50 50Z"/><path d="M50 50 C58 26 70 14 66 2 C56 12 48 30 50 50Z"/>
+      </g>
+      <g fill="var(--ms-dates)"><circle cx="47" cy="58" r="3.4"/><circle cx="54" cy="60" r="3.4"/><circle cx="50" cy="65" r="3.4"/></g>
+    </symbol>
+    <symbol id="ms-person" viewBox="0 0 40 100" overflow="visible">
+      <rect x="11" y="58" width="8" height="42" rx="3" fill="var(--ms-trousers)"/><rect x="21" y="58" width="8" height="42" rx="3" fill="var(--ms-trousers)"/>
+      <rect x="7" y="26" width="26" height="40" rx="9" fill="var(--ms-shirt)"/>
+      <rect x="2" y="30" width="7" height="30" rx="3.5" fill="var(--ms-shirt)"/><rect x="31" y="30" width="7" height="30" rx="3.5" fill="var(--ms-shirt)"/>
+      <circle cx="20" cy="14" r="11" fill="var(--ms-skin)"/>
+      <path class="cap" d="M8 12 C8 2 32 2 32 12 L38 13 L8 14Z" fill="var(--ms-shirt)"/>
+    </symbol>
+  </defs>
+  <rect width="1200" height="400" fill="url(#ms-sky)"/>
+  <circle cx="1010" cy="92" r="34" fill="var(--ms-sun)"/>
+  <path d="M0 345 L0 205 C90 172 150 92 232 60 C300 40 332 112 420 162 C520 216 600 132 700 92 C780 62 832 122 902 172 C990 226 1100 150 1200 112 L1200 345Z" fill="var(--ms-dune-far)"/>
+  <path d="M232 60 C300 40 332 112 420 162 L420 345 L300 345 C304 222 262 122 232 60Z" fill="var(--ms-dune-shade)" opacity=".55"/>
+  <path d="M700 92 C780 62 832 122 902 172 L902 345 L800 345 C800 230 750 130 700 92Z" fill="var(--ms-dune-shade)" opacity=".55"/>
+  <path d="M0 372 L0 292 C120 252 220 304 330 288 C450 270 520 232 640 252 C760 272 860 302 980 272 C1080 247 1150 262 1200 282 L1200 372Z" fill="var(--ms-dune-lit)"/>
+  <path d="M0 392 L0 330 C150 318 300 346 480 332 C700 316 900 344 1200 322 L1200 392Z" fill="var(--ms-dune-near)"/>
+  <rect y="380" width="1200" height="220" fill="var(--ms-ground)"/>
+  <!-- the neighbour's block: weak palms, white salt on the ground, a dead drip line -->
+  <g class="ms-theirs">
+    <rect x="30" y="392" width="480" height="180" rx="14" fill="var(--ms-ground-theirs)"/>${salt}
+    <line class="drip" x1="40" y1="436" x2="500" y2="436" opacity=".35"/><line class="drip" x1="40" y1="530" x2="500" y2="530" opacity=".35"/>
+    <g class="ms-g-theirs" style="--crown:#C4AE55">${palms([[436, 74], [532, 92]], 52, 78, 5, 1)}</g>
+  </g>
+  <!-- your block: green palms, wet ground under a working drip line -->
+  <g class="ms-yours">
+    <rect x="540" y="392" width="360" height="180" rx="14" fill="var(--ms-ground-yours)"/>${wets}
+    <line class="drip" x1="550" y1="436" x2="890" y2="436"/><line class="drip" x1="550" y1="530" x2="890" y2="530"/>
+    <line class="flow" x1="550" y1="436" x2="890" y2="436"/><line class="flow" x1="550" y1="530" x2="890" y2="530"/>
+    <g class="ms-g-yours" style="--crown:#4F8A3A">${palms([[436, 74], [532, 92]], 556, 82, 4, 1)}</g>
+  </g>
+  <!-- well house, tank, pump, pipe, pickup, person (plain, working clothes) -->
+  <path d="M900 470 L926 470" stroke="var(--ms-pipe)" stroke-width="6"/><path d="M900 436 L900 470" stroke="var(--ms-pipe)" stroke-width="4"/>
+  <rect x="1136" y="396" width="28" height="70" fill="#6E5A48"/><rect x="1108" y="352" width="84" height="46" fill="var(--ms-tank)"/><ellipse cx="1150" cy="398" rx="42" ry="12" fill="var(--ms-tank)"/><ellipse cx="1150" cy="352" rx="42" ry="12" fill="var(--ms-tank)"/>
+  <rect x="1030" y="400" width="86" height="66" fill="var(--ms-wall)"/><rect x="1024" y="392" width="98" height="12" fill="var(--ms-roof)"/><rect x="1046" y="422" width="22" height="44" fill="var(--ms-door)"/>
+  <path d="M972 482 L1030 482" stroke="var(--ms-pipe)" stroke-width="5"/>
+  <g class="ms-pump"><rect x="926" y="470" width="46" height="34" rx="4" fill="#4A5560"/><circle cx="942" cy="486" r="8" fill="#E8E2D4"/><circle class="led" cx="962" cy="480" r="4"/><rect x="950" y="496" width="16" height="5" rx="2" fill="#8E2A1E"/></g>
+  <g><rect x="1090" y="500" width="104" height="34" rx="6" fill="var(--ms-truck)"/><rect x="1128" y="480" width="46" height="26" rx="6" fill="var(--ms-truck)"/><rect x="1134" y="485" width="30" height="16" fill="var(--ms-sky1)" opacity=".8"/><circle cx="1114" cy="536" r="11" fill="#2A2A2A"/><circle cx="1172" cy="536" r="11" fill="#2A2A2A"/></g>
+  <use href="#ms-person" x="984" y="420" width="34" height="85"/>`;
+  const svg = document.createElementNS(NS, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 1200 600", preserveAspectRatio: "xMidYMid meet", class: "ms-svg", "aria-hidden": "true", focusable: "false" })) svg.setAttribute(k, v);
+  svg.innerHTML = svgHtml;
+  // The person stands at the pump, in front of the well house.
+  const PRESETS = { all: [0, 0, 1200, 600], neighbour: [20, 270, 560, 280], yours: [500, 270, 500, 250], pump: [880, 340, 320, 160] };
+  const CAMS = ["neighbour", "yours", "pump", "all"];
+  const STEP_CAM = ["neighbour", "pump", "pump", "pump", "pump", "all"];
+  let cam = [...PRESETS.all], raf = 0, camName = "all";
+  const apply = () => svg.setAttribute("viewBox", cam.map((v) => v.toFixed(1)).join(" "));
+  function setCam(name, instant) {
+    camName = name; cancelAnimationFrame(raf);
+    const to = PRESETS[name];
+    camBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cam === name)));
+    if (instant || reduced()) { cam = [...to]; apply(); return; }
+    const from = [...cam], t0 = performance.now(), D = 1200;
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3);
+      cam = from.map((v, i) => v + (to[i] - v) * e); apply();
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  }
+  const setCrowns = (yours, theirs) => {
+    svg.querySelector(".ms-g-yours").style.setProperty("--crown", crown(vigourT(yours)));
+    svg.querySelector(".ms-g-theirs").style.setProperty("--crown", crown(vigourT(theirs)));
+  };
+
+  /* ---------- layout ---------- */
+  const goalT = el("span"), stepsOl = el("ol", { class: "ms-steps", "aria-label": S.steps.join(", ") });
+  S.steps.forEach((n, i) => stepsOl.append(el("li", { text: String(i + 1), title: n })));
+  const soundBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-sound", "aria-pressed": String(st.sound) });
+  const setSoundLabel = () => { soundBtn.textContent = st.sound ? S.sound_on : S.sound_off; soundBtn.setAttribute("aria-pressed", String(st.sound)); };
+  soundBtn.addEventListener("click", () => { st.sound = !st.sound; localStorage.setItem("ms-sound", st.sound ? "1" : "0"); setSoundLabel(); sfx.tick(); });
+  setSoundLabel();
+  const camBtns = CAMS.map((c) => el("button", { type: "button", class: "btn-small btn-ghost", "data-cam": c, "aria-pressed": "false", text: S["cam_" + c], onclick: () => setCam(c) }));
+  const fig = el("figure", { class: "ms-stage", role: "img", "aria-label": S.scene_alt }, svg);
+  const card = el("div", { class: "ms-card", tabindex: "-1" });
+  const live = el("p", { class: "sr-only", role: "status", "aria-live": "polite" });
+  app.append(
+    el("div", { class: "ms-hud" }, el("p", { class: "ms-goal" }, el("b", { text: S.goal }), goalT), stepsOl, soundBtn),
+    el("div", { class: "ms-grid" },
+      el("div", { class: "ms-stage-wrap" }, fig, el("div", { class: "ms-cams", role: "group", "aria-label": S.cam_label }, el("span", { class: "lbl", "aria-hidden": "true", text: S.cam_label }), ...camBtns)),
+      card),
+    live);
+
+  const say = (t) => { live.textContent = ""; setTimeout(() => { live.textContent = t; }, 30); };
+  const nf = (v, d = 2) => v.toFixed(d);
+  const bandOf = (a) => J.bands[a.band];
+  function actText(a) {
+    let t = J.act[a.code];
+    if (a.code === "LEACH") t = fill(t, { pct: a.pct }) + (a.capped ? " " + J.act.capped : "");
+    return t;
+  }
+
+  /* ---------- steps ---------- */
+  let phone = null;            // the phone persists across steps 2 and 3
+  function go(n, opts = {}) {
+    clearInterval(st.timer);
+    st.step = n; root.dataset.step = n;
+    root.classList.remove("is-running");
+    [...stepsOl.children].forEach((li, i) => { li.classList.toggle("done", i < n); if (i === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+    goalT.textContent = S.goals[n];
+    card.replaceChildren();
+    [stakes, pump, reading, advice, setPump, outcome][n]();
+    setCam(STEP_CAM[n], opts.instant);
+    if (!opts.silent) {
+      const h = card.querySelector("h3"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+      say(fill(S.step_n, { n: n + 1, t: TOTAL, name: S.steps[n] }));
+    }
+  }
+  const nextBtn = (txt, fn, cls = "btn btn-primary") => el("button", { type: "button", class: cls, text: txt, onclick: fn });
+
+  function stakes() {
+    setCrowns(0.62, 0.45);
+    card.append(
+      el("h3", { text: S.hook_t }), el("p", { text: S.hook_p }), el("p", { class: "ms-src", text: S.hook_src }),
+      el("fieldset", { class: "ms-role" }, el("legend", { class: "lbl", text: S.role_label }),
+        ...["worker", "owner"].map((r) => el("label", {}, el("input", { type: "radio", name: "ms-role", value: r, checked: st.role === r, onchange: () => { st.role = r; root.dataset.role = r; } }), S["role_" + r]))),
+      nextBtn(S.hook_go, () => { sfx.tick(); go(1); }));
+  }
+  function pump() {
+    setCrowns(0.62, 0.45);
+    card.append(el("h3", { text: S.pump_t }), el("p", { text: S["pump_" + st.role] }), nextBtn(S.pump_go, () => { sfx.tick(); go(2); }));
+  }
+
+  function buildPhone() {
+    const chat = el("div", { class: "chat", role: "log", "aria-live": "polite" }, el("div", { class: "msg bot", text: S.ph_ask }));
+    const lcd = el("output", { class: "ms-lcd", dir: "ltr", "aria-hidden": "true" });
+    const num = el("input", { id: "ms-ec", type: "number", inputmode: "decimal", min: "0.1", max: "20", step: "0.1", value: String(st.ec), "aria-label": S.meter });
+    const range = el("input", { type: "range", min: "0.1", max: "20", step: "0.1", value: String(st.ec), "aria-label": S.meter, tabindex: "-1" });
+    const setEc = (v, fromRange) => {
+      v = Math.min(20, Math.max(0.1, Math.round(v * 10) / 10)); st.ec = v;
+      if (!fromRange) range.value = v;
+      if (document.activeElement !== num) num.value = v;
+      lcd.innerHTML = `${v.toFixed(1)}<small>mS/cm</small>`;
+    };
+    num.addEventListener("input", () => { const v = parseFloat(num.value); if (isFinite(v)) setEc(v); });
+    num.addEventListener("change", () => { const v = parseFloat(num.value); setEc(isFinite(v) ? v : st.ec); num.value = st.ec; });
+    range.addEventListener("input", () => { setEc(parseFloat(range.value), true); num.value = st.ec; sfx.tick(); });
+    const step = (d) => { setEc(st.ec + d); num.value = st.ec; sfx.tick(); };
+    const form = el("form", { class: "ms-compose", autocomplete: "off" },
+      lcd,
+      el("label", { class: "lbl", for: "ms-ec", text: S.meter }),
+      el("div", { class: "ms-num" }, el("button", { type: "button", "aria-label": S.meter_less, text: "−", onclick: () => step(-0.1) }), num, el("button", { type: "button", "aria-label": S.meter_more, text: "+", onclick: () => step(0.1) })),
+      range,
+      el("fieldset", { class: "ms-meth" }, el("legend", { text: S.method }),
+        ...["drip", "bubbler", "basin", "flood"].map((m) => el("label", {}, el("input", { type: "radio", name: "ms-method", value: m, checked: st.method === m, onchange: () => { st.method = m; } }), S["m_" + m]))),
+      el("button", { type: "submit", class: "btn-sm", text: S.send }));
+    setEc(st.ec);
+    form.addEventListener("submit", (e) => { e.preventDefault(); send(); });
+    const box = el("div", { class: "phone ms-phone", role: "region", "aria-label": S.ph_aria },
+      el("div", { class: "phone-top" }, el("div", { class: "avatar", "aria-hidden": "true" }, (() => { const s = document.createElementNS(NS, "svg"); s.innerHTML = '<use href="#palm"/>'; return s; })()),
+        el("div", {}, el("b", { text: S.ph_name }), el("small", { text: S.ph_status }))),
+      chat, form);
+    return { box, chat, form, num };
+  }
+
+  function reading() {
+    setCrowns(0.62, 0.45);
+    phone = buildPhone();
+    card.append(el("h3", { text: S.read_t }), phone.box);
+  }
+
+  function send() {
+    const { chat, form } = phone;
+    const a = advise(st.ec, st.method, false);
+    st.advice = a; st.advMin = doseMinutes(USUAL, a.pct);
+    sfx.send();
+    chat.append(el("div", { class: "msg me", dir: "ltr", text: fill(S.you_sent, { ec: st.ec.toFixed(1) }) }));
+    form.hidden = true;
+    const typing = el("div", { class: "msg bot", text: S.typing }); chat.append(typing); chat.scrollTop = chat.scrollHeight;
+    setTimeout(() => {
+      typing.remove();
+      const b = bandOf(a);
+      const lines = [fill(S.band_line, { n: a.band, name: b.name, loss: b.loss }), actText(a)];
+      if (a.code === "LEACH" || a.code === "STEADY") lines.push(fill(S.dose_line, { min: st.advMin, usual: USUAL }));
+      chat.append(el("div", { class: "msg bot", text: lines.join("\n") }));
+      chat.scrollTop = chat.scrollHeight;
+      sfx.reply();
+      go(3, { keep: true });
+      say(fill(S.live_sent, { ec: st.ec.toFixed(1) }) + " " + lines.join(" "));
+    }, reduced() ? 0 : 900);
+  }
+
+  function advice() {
+    setCrowns(0.62, 0.45);
+    const a = st.advice;
+    const kids = [el("h3", { text: S.advice_t }), phone.box];
+    phone.form.hidden = true;
+    if (a.code === "REFER") {
+      kids.push(el("h4", { text: S.refer_t }), el("p", { text: S.refer_p }), nextBtn(S.again, restart, "btn btn-ghost"));
+    } else {
+      kids.push(el("p", { class: "ms-note", text: S.engine_note }), nextBtn(S.set_go, () => { sfx.tick(); st.minutes = USUAL; go(4); }));
+    }
+    card.append(...kids);
+    phone.chat.scrollTop = phone.chat.scrollHeight;
+  }
+
+  function setPump() {
+    setCrowns(0.62, 0.45);
+    const out = el("output", { dir: "ltr", id: "ms-min", "aria-live": "off", text: String(st.minutes) });
+    const adj = (d) => { st.minutes = Math.min(120, Math.max(20, st.minutes + d)); out.textContent = st.minutes; sfx.tick(); };
+    card.append(
+      el("h3", { text: S.set_t }),
+      el("p", { text: fill(S.set_p, { adv: st.advMin, usual: USUAL }) }),
+      el("div", { class: "lbl", id: "ms-min-l", text: S.mins }),
+      el("div", { class: "ms-pump", role: "group", "aria-labelledby": "ms-min-l" },
+        el("button", { type: "button", "aria-label": S.mins_less, text: "−", onclick: () => adj(-5) }), out,
+        el("button", { type: "button", "aria-label": S.mins_more, text: "+", onclick: () => adj(5) })),
+      nextBtn(S.start, () => { sfx.pump(); go(5); }));
+  }
+
+  /* ---------- the six simulated weeks ---------- */
+  function simulate() {
+    const adv = st.advMin, m = st.minutes, a = st.advice;
+    let slope, kind;
+    if (Math.abs(m - adv) <= 5) { kind = a.code === "STEADY" ? "steady" : "good"; slope = a.code === "STEADY" ? 0.002 : 0.008; }
+    else if (m < adv) { kind = "low"; slope = -(0.006 + 0.05 * ((adv - m) / adv)); }
+    else { kind = "high"; slope = 0.008; }
+    const start = 0.58, nStart = 0.56, nSlope = -0.027;
+    const today = new Date();
+    const rows = Array.from({ length: 7 }, (_, w) => {
+      const d = new Date(today.getTime() + w * 7 * 864e5).toISOString().slice(0, 10);
+      return { d, w, yours: +(start + slope * w).toFixed(3), theirs: +(nStart + nSlope * w).toFixed(3) };
+    });
+    return { rows, kind, extra: Math.round(((m - adv) / adv) * 100 / 5) * 5 };
+  }
+  const trend = (a, b) => (b - a > 0.012 ? S.dir_up : b - a < -0.012 ? S.dir_down : S.dir_hold);
+
+  function chartSvg(rows, upTo) {
+    const W = 420, H = 210, L = 38, R = 96, T = 14, B = 34, lo = 0.35, hi = 0.7;
+    const x = (w) => L + ((W - L - R) * w) / 6, y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    const line = (k, cls) => `<polyline class="${cls}" points="${rows.slice(0, upTo + 1).map((r) => x(r.w).toFixed(1) + "," + y(r[k]).toFixed(1)).join(" ")}"/>`;
+    let g = "";
+    [0.4, 0.5, 0.6, 0.7].forEach((v) => { g += `<line class="g" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" dir="ltr">${v.toFixed(1)}</text>`; });
+    [0, 2, 4, 6].forEach((w) => { g += `<text x="${x(w)}" y="${H - 12}" text-anchor="middle">${fill(S.week, { n: w })}</text>`; });
+    const last = rows[upTo], first = rows[0];
+    const ends = `<circle cx="${x(last.w)}" cy="${y(last.yours)}" r="5" fill="var(--palm)"/><rect x="${x(last.w) - 5}" y="${y(last.theirs) - 5}" width="10" height="10" fill="var(--sadu-red)"/>
+      <text class="yo-t" x="${x(last.w) + 10}" y="${y(last.yours) + 4}">${last.yours.toFixed(2)}</text><text class="th-t" x="${x(last.w) + 10}" y="${y(last.theirs) + 4}">${last.theirs.toFixed(2)}</text>`;
+    return { first, last, inner: g + line("yours", "yo") + line("theirs", "th") + ends, W, H };
+  }
+
+  function outcome() {
+    const sim = simulate();
+    const { rows } = sim;
+    const chartBox = el("div"), msg = el("p", { class: "ms-msg-out" });
+    const table = el("table", { class: "ms-table" },
+      el("thead", {}, el("tr", {}, el("th", { scope: "col", text: S.th_week }), el("th", { scope: "col", text: S.yours }), el("th", { scope: "col", text: S.theirs }))),
+      el("tbody", {}, ...rows.map((r) => el("tr", {}, el("th", { scope: "row", text: String(r.w) }), el("td", { dir: "ltr", text: r.yours.toFixed(2) }), el("td", { dir: "ltr", text: r.theirs.toFixed(2) })))));
+    const doneBox = el("div", { hidden: true });
+    const text = { good: S.out_good, steady: S.out_steady, low: S.out_low, high: fill(S.out_high, { x: Math.max(5, sim.extra) }) }[sim.kind];
+    doneBox.append(
+      el("p", { text }),
+      el("details", { class: "xp" }, el("summary", { text: S.table_sum }), table),
+      el("p", { class: "ms-note" }, el("span", { class: "ms-sim", text: S.sim_tag }), " ", S.sim_note),
+      el("p", { class: "ms-note", text: S.replay_note }),
+      el("div", { class: "ms-links" },
+        nextBtn(S.again, restart, "btn btn-ghost"),
+        nextBtn(S.replay, () => go(5), "btn btn-ghost"),
+        el("a", { class: "more-link", href: ST.root + "worker/#try", text: S.link_tool }),
+        el("a", { class: "more-link", href: ST.root + "dashboard/", text: S.link_dash })));
+    card.append(el("h3", { text: S.run_t }), el("p", { text: S.run_p }), el("h4", { text: S.chart_t }), chartBox,
+      el("ul", { class: "ms-legend" }, el("li", {}, el("i"), S.yours), el("li", { class: "t" }, el("i"), S.theirs)), msg, doneBox);
+    function draw(upTo) {
+      const c = chartSvg(rows, upTo);
+      chartBox.innerHTML = `<svg class="ms-chart" viewBox="0 0 ${c.W} ${c.H}" role="img" aria-label="${fill(S.chart_alt, { a: rows[0].yours.toFixed(2), b: rows[6].yours.toFixed(2), c: rows[0].theirs.toFixed(2), d: rows[6].theirs.toFixed(2) })}">${c.inner}</svg>`;
+      setCrowns(rows[upTo].yours + 0.04, rows[upTo].theirs + 0.04);
+    }
+    const finish = () => {
+      draw(6); doneBox.hidden = false; root.classList.remove("is-running");
+      msg.textContent = fill(S.live_out, { a: `${rows[6].yours.toFixed(2)} (${trend(rows[0].yours, rows[6].yours)})`, b: `${rows[6].theirs.toFixed(2)} (${trend(rows[0].theirs, rows[6].theirs)})` });
+      msg.className = "sr-only"; say(msg.textContent);
+      if (sim.kind === "good" || sim.kind === "steady") sfx.good();
+    };
+    draw(0);
+    if (reduced()) { finish(); return; }
+    root.classList.add("is-running");
+    let w = 0;
+    st.timer = setInterval(() => { w++; draw(w); if (w >= 6) { clearInterval(st.timer); setTimeout(finish, 700); } }, 750);
+  }
+
+  function restart() { phone = null; st.advice = null; st.minutes = USUAL; go(2); }
+
+  go(0, { instant: true, silent: true });
+}

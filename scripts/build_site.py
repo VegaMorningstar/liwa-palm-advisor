@@ -56,10 +56,10 @@ PAGES = [
 # Extra scripts per page (ES modules). app.js runs on every page.
 PAGE_SCRIPTS = {
     "dashboard": ["assets/dash/dash.js"],
-    "proof": ["assets/rz/ui.js", "assets/map/map.js", "assets/journey/journey.js"],
+    "proof": ["assets/rz/ui.js", "assets/map/map.js", "assets/journey/journey.js", "assets/mission/mission.js"],
 }
 # Extra stylesheets per page (kept out of style.css so other pages do not download them).
-PAGE_STYLES = {"dashboard": ["assets/dash/dash.css"]}
+PAGE_STYLES = {"dashboard": ["assets/dash/dash.css"], "proof": ["assets/mission/mission.css"]}
 OG_LOCALE = {"en": "en_US", "hi": "hi_IN", "ar": "ar_AE", "ur": "ur_PK"}
 
 
@@ -251,6 +251,8 @@ def main() -> int:
                             "gl": glossary, "mc": d["mc"]["faq"], "root": root, "base": base}
             if pid == "dashboard":
                 page_strings["dash"] = d["dash"]       # only this page downloads the dashboard strings
+            if pid == "proof":
+                page_strings["ms"] = d["ms"]           # the farmer mission's strings
             strings = json.dumps(page_strings, ensure_ascii=False).replace("</", "<\\/")
             scripts = "\n".join(f'<script type="module" src="{base}{s}?v={v}"></script>' for s in PAGE_SCRIPTS.get(pid, []))
             special = {"lang": code, "dir": direction, "base": base, "root": root, "page": pid,

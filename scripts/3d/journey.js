@@ -63,6 +63,7 @@ function init() {
     loading = import(new URL("./scene.js" + v, import.meta.url).href)
       .then((m) => m.mount(stage, {
         dataBase: S.base + "maps/liwa/journey/",
+        blocksUrl: S.base + "dash/blocks.json",
         night: html.dataset.theme === "night",
         ecw: +($("#rz") || {}).dataset?.ecw || 6.2, row: +(($("#rz") || {}).dataset?.row ?? 1),
         paused: false, stills: /[?&]stills\b/.test(location.search),

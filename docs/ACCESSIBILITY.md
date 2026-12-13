@@ -133,3 +133,34 @@ One page (`/dashboard/`), one map, two reading speeds. The glance is the coloure
 ## Round 4 fixes (live audit, 13 Dec)
 
 The page tab bar fades at the edge that still has tabs; Try a reading fits a 1440x900 screen down to the result; Ask Jamal is smaller, inset from the edge and folds to the mascot after scrolling (always the mascot on phones); Orion is quiet background art with no labels or tapping, away from the headline at every width from 641 px up (checked in all four languages).
+
+## Farmer mission (proof page, `#mission`)
+
+A six-step story: the stakes, at the pump, take the reading, the advice, set the pump, six weeks later.
+Files: `site/assets/mission/{mission.js, mission.css, advise.js}`. Self-contained; strings under `ms` in the i18n files.
+
+- **Works without WebGL or heavy motion.** The scene is an inline SVG drawing; every control is a real HTML control
+  (radios, buttons, number input with a slider and +/- buttons, form submit on Enter). The drawing is `aria-hidden`
+  inside one `role="img"` figure with a text description. The reader can also look around with named camera buttons
+  (the neighbour's block, your block, the pump, the whole farm).
+- **Keyboard / screen reader.** Focus moves to each step's heading; each step is announced in a polite live region
+  ("Step 3 of 6: Take the reading"); the phone chat is a `role="log"`; the outcome has a text summary and a numbers
+  table under "Show the numbers". Verified with a keyboard-only walk-through (Tab, arrows, Enter) and axe (no violations,
+  4 languages, day and night).
+- **Reduced motion / Lite mode.** Camera moves, the water flow, the typing pause and the week-by-week reveal are all
+  instant; the final chart is shown at once.
+- **Sound and vibration** are off by default and only play after the reader turns them on (button in the mission bar).
+- **Advice is the engine's, not the story's.** `advise.js` is tested equal to `src/advisor/engine` on every reading
+  from 0.1 to 20 mS/cm for all four irrigation methods (`tests/test_mission_parity.py`). The same test also covers the
+  Try-a-reading copy in `app.js`, which it found drifting (basin/flood at 10 to 12 mS/cm said +5% instead of the +30% cap).
+- **Simulated outcome.** The six weeks are generated for the story and labelled "Simulated" in the card and in the
+  chart note; they use the dashboard's record shape (`{d, ndvi}`) so real series can replace them.
+- Known gaps: strings in Hindi, Arabic and Urdu are drafts awaiting native review; no screen-reader test on a real device.
+
+## Journey additions (proof page)
+
+- Chapter 2 now draws the crops SCAD's Agricultural Statistics (2019 data) names for Al Dhafra: Rhodes grass,
+  alfalfa, corn, cabbage, cucumber, tomato (plus the date palms). The card lists each with its tonnes and the source,
+  and links to the Citations page. Other fruit trees are not drawn because the source gives area, not species.
+- New "Farm blocks" layer on chapter 1 (3D only): outlines of the real MOCCAE palm blocks over the satellite picture,
+  amber where the dashboard's weekly check says weaker than usual. Radio with its own legend and live announcement.

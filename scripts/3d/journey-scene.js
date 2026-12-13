@@ -98,7 +98,31 @@ export async function mount(stage, opts) {
   tg.computeVertexNormals();
   const loader = new TextureLoader();
   const tex = {};
-  const loadTex = (name) => tex[name] || (tex[name] = new Promise((res) => {
+  // "blocks": the satellite picture with the real palm blocks outlined (MOCCAE palm map, status from the dashboard's
+  // weekly check: green = as usual, amber = weaker than usual). The picture and the box are drawn on one canvas.
+  async function blocksTexture() {
+    const sat = await loadTex("sat");
+    if (!sat || !opts.blocksUrl) return null;
+    const fc = await (await fetch(opts.blocksUrl)).json();
+    const cw = info.tex[0], ch = info.tex[1], [w0, s0, e0, n0] = info.bbox;
+    const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+    const g = cv.getContext("2d"); g.drawImage(sat.image, 0, 0, cw, ch);
+    const px = ([lon, lat]) => [((lon - w0) / (e0 - w0)) * cw, ((n0 - lat) / (n0 - s0)) * ch];
+    g.lineJoin = "round";
+    for (const f of fc.features) {
+      const flag = f.properties && f.properties.status === "flag";
+      const rings = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+      let cx = 0, cy = 0, k = 0;
+      g.beginPath();
+      for (const poly of rings) for (const ring of poly) { ring.forEach((pt, i) => { const [x, y] = px(pt); i ? g.lineTo(x, y) : g.moveTo(x, y); cx += x; cy += y; k++; }); g.closePath(); }
+      g.fillStyle = flag ? "rgba(232,163,23,.55)" : "rgba(62,142,65,.35)"; g.fill();
+      g.strokeStyle = flag ? "#E8A317" : "#CFEFC8"; g.lineWidth = 2; g.stroke();
+      if (k) { g.beginPath(); g.arc(cx / k, cy / k, flag ? 7 : 5, 0, 7); g.fillStyle = flag ? "#E8A317" : "#3E8E41"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.stroke(); }
+    }
+    const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.anisotropy = lite ? 1 : 8;
+    return t;
+  }
+  const loadTex = (name) => tex[name] || (tex[name] = name === "blocks" ? blocksTexture().catch(() => null) : new Promise((res) => {
     loader.load(base + name + ".jpg", (tx) => { tx.colorSpace = SRGBColorSpace; tx.anisotropy = lite ? 1 : 8; res(tx); }, undefined, () => res(null));
   }));
   const terrMat = new MeshStandardMaterial({ color: info ? 0xffffff : 0xd9a36a, roughness: 1, metalness: 0 });
@@ -210,10 +234,16 @@ export async function mount(stage, opts) {
     }
     const m = mergeGeometries(parts); m.computeVertexNormals(); return m;
   }
+  // Crop mosaic (rear-left of the farm): the fodder and vegetables that SCAD's Agricultural Statistics 2019 list for
+  // Al Dhafra (Rhodes grass, alfalfa, corn; cabbage, cucumber, tomato). Date palms stay the main crop. Nothing here is
+  // a species the source does not name. A drawing, like the rest of the farm.
+  const CROP_X0 = -43, CROP_W = 14, CROP_GAP = 1.2, CROP_Z0 = -12, CROP_D = 10, CROP_ZGAP = 1.6;
+  const inCrops = (x, z) => x > CROP_X0 - 3 && x < CROP_X0 + 2 * CROP_W + CROP_GAP + 3 && z < CROP_Z0 + 3 && z > CROP_Z0 - 3 * CROP_D - 2 * CROP_ZGAP - 3;
   const palms = [];
   for (let ix = -FARM_X; ix <= FARM_X + 0.01; ix += SP) {
     for (let iz = -0.9; iz > FARM_Z1; iz -= SP) {
       if (Math.abs(ix) < 8 && iz > -2) continue; // the two fork palms stand here
+      if (inCrops(ix, iz)) continue; // the fodder and vegetable plots stand here
       if (lite && R() < 0.35) continue;
       palms.push([ix + (R() - 0.5) * 0.5, iz + (R() - 0.5) * 0.5, 0.85 + R() * 0.35, R() * 6.28, R()]);
     }
@@ -249,6 +279,41 @@ export async function mount(stage, opts) {
   const drip = new InstancedMesh(new BoxGeometry(0.07, 0.07, -FARM_Z1), new MeshStandardMaterial({ color: 0x222222, roughness: 0.6 }), nLines);
   for (let k = 0; k < nLines; k++) { o.position.set(-FARM_X + k * SP + 0.35, 0.04, FARM_Z1 / 2); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); drip.setMatrixAt(k, o.matrix); }
   farm.add(drip);
+
+  // ---- crop plots: [column, row, kind, ground colour] ----
+  {
+    const plots = [[0, 0, "rhodes", 0x86b24c], [1, 0, "alfalfa", 0x4f8f3d], [0, 1, "cabbage", 0xa97a4e], [1, 1, "corn", 0xa97a4e], [0, 2, "cucumber", 0xa97a4e], [1, 2, "tomato", 0xa97a4e]];
+    const dummy = new Object3D(), tint = new Color();
+    const mk = (geo, col, n) => { const m = new InstancedMesh(geo, new MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }), n); m.userData = { col, n: 0 }; m.castShadow = !lite; m.count = 0; farm.add(m); return m; };
+    const add = (m, x, y, z, sx, sy, sz, color, rot = 0) => {
+      dummy.position.set(x, y, z); dummy.rotation.set(0, rot, 0); dummy.scale.set(sx, sy, sz); dummy.updateMatrix();
+      const i = m.userData.n++; m.setMatrixAt(i, dummy.matrix); m.setColorAt(i, tint.set(color)); m.count = m.userData.n;
+    };
+    const tuft = new ConeGeometry(0.1, 1, 4); tuft.translate(0, 0.5, 0);
+    const ball = new SphereGeometry(1, 6, 4), bush = new SphereGeometry(1, 6, 5), stalk = new ConeGeometry(0.1, 1, 5); stalk.translate(0, 0.5, 0);
+    const wall = new BoxGeometry(1, 1, 1);
+    const rhodes = mk(tuft, 0, lite ? 260 : 700), alfalfa = mk(ball, 0, lite ? 180 : 420), cabbage = mk(ball, 0, 120), corn = mk(stalk, 0, lite ? 160 : 420);
+    const cuke = mk(wall, 0, 40), post = mk(wall, 0, 60), tomato = mk(bush, 0, 120), tomRed = mk(ball, 0, 160);
+    for (const [col, row, kind, gc] of plots) {
+      const x0 = CROP_X0 + col * (CROP_W + CROP_GAP), z0 = CROP_Z0 - row * (CROP_D + CROP_ZGAP);
+      const bed = new Mesh(new PlaneGeometry(CROP_W, CROP_D), new MeshStandardMaterial({ color: gc, roughness: 1 }));
+      bed.rotation.x = -Math.PI / 2; bed.position.set(x0 + CROP_W / 2, 0.05, z0 - CROP_D / 2); bed.receiveShadow = true; farm.add(bed);
+      const cx = x0 + CROP_W / 2, cz = z0 - CROP_D / 2;
+      if (kind === "rhodes") for (let i = 0; i < (lite ? 200 : 520); i++) add(rhodes, x0 + R() * CROP_W, 0.05, z0 - R() * CROP_D, 1 + R() * 0.6, 0.45 + R() * 0.45, 1 + R() * 0.6, R() < 0.5 ? 0x7da845 : 0x9bc25a);
+      else if (kind === "alfalfa") for (let i = 0; i < (lite ? 140 : 340); i++) add(alfalfa, x0 + R() * CROP_W, 0.14, z0 - R() * CROP_D, 0.42, 0.24, 0.42, R() < 0.5 ? 0x3f7f35 : 0x5a9a42);
+      else if (kind === "cabbage") for (let rx = 1; rx < CROP_W; rx += 1.6) for (let rz = 1; rz < CROP_D; rz += 1.4) add(cabbage, x0 + rx, 0.3, z0 - rz, 0.42, 0.34, 0.42, R() < 0.5 ? 0x8fb58f : 0xa5c79e);
+      else if (kind === "corn") for (let rx = 1; rx < CROP_W; rx += 1.4) for (let rz = 0.8; rz < CROP_D; rz += 0.85) add(corn, x0 + rx + (R() - 0.5) * 0.2, 0.05, z0 - rz, 1, 1.5 + R() * 0.4, 1, R() < 0.5 ? 0x6f9a3a : 0x8cb04a);
+      else if (kind === "cucumber") for (let rx = 2; rx < CROP_W; rx += 3.6) { // green vine walls on posts, one per row
+        add(cuke, x0 + rx, 0.8, cz, 0.35, 1.5, CROP_D - 1.4, 0x4f9a3f);
+        for (const dz of [-CROP_D / 2 + 0.7, 0, CROP_D / 2 - 0.7]) add(post, x0 + rx, 0.85, cz + dz, 0.12, 1.7, 0.12, 0x6e5a48);
+      }
+      else if (kind === "tomato") for (let rx = 1.5; rx < CROP_W; rx += 3) for (let rz = 0.9; rz < CROP_D; rz += 1.2) {
+        add(tomato, x0 + rx, 0.38, z0 - rz, 0.42, 0.4, 0.42, 0x3f7f35);
+        if (R() < 0.8) add(tomRed, x0 + rx + (R() - 0.5) * 0.5, 0.45 + R() * 0.2, z0 - rz + (R() - 0.5) * 0.4, 0.09, 0.09, 0.09, 0xd5382b);
+      }
+    }
+    [rhodes, alfalfa, cabbage, corn, cuke, post, tomato, tomRed].forEach((m) => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+  }
 
   // well house, tank and a few green shrubs (ghaf-like trees) for shade
   const house = new Group();
