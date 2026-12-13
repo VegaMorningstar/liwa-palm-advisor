@@ -97,16 +97,35 @@
             <button type="button" class="js-only" data-w="1" aria-label="{{rz.more}}">+</button>
           </div>
         </div>
-        <div class="rz-out">
-          <div class="rz-soilbox"><span>{{rz.soil}}</span><b id="rz-soil" dir="ltr">13.0</b><small>{{rz.soil_unit}}</small></div>
-          <div><span>{{rz.harvest_label}}</span><b id="rz-yield">71%</b><i class="rz-bar"><i id="rz-yield-bar"></i></i></div>
+        <div class="rz-fork" role="group" aria-label="{{rz.fork_aria}}">
+          <div class="rz-side rz-usual">
+            <p class="rz-side-t">{{rz.usual_t}}</p>
+            <dl>
+              <div><dt>{{rz.f_water}}</dt><dd id="rz-u-w" dir="ltr"></dd></div>
+              <div class="rz-soilbox"><dt>{{rz.f_soil}}</dt><dd id="rz-soil" dir="ltr"></dd></div>
+              <div><dt>{{rz.f_harvest}}</dt><dd id="rz-yield"></dd></div>
+              <div><dt>{{rz.f_below}}</dt><dd id="rz-u-below" dir="ltr"></dd></div>
+            </dl>
+            <i class="rz-bar" aria-hidden="true"><i id="rz-yield-bar"></i></i>
+          </div>
+          <div class="rz-side rz-adv">
+            <p class="rz-side-t">{{rz.adv_t}}</p>
+            <dl>
+              <div><dt>{{rz.f_water}}</dt><dd id="rz-a-w" dir="ltr"></dd></div>
+              <div class="rz-soilbox"><dt>{{rz.f_soil}}</dt><dd id="rz-a-soil" dir="ltr"></dd></div>
+              <div><dt>{{rz.f_harvest}}</dt><dd id="rz-a-yield"></dd></div>
+              <div><dt>{{rz.f_below}}</dt><dd id="rz-a-below" dir="ltr"></dd></div>
+            </dl>
+            <i class="rz-bar" aria-hidden="true"><i id="rz-a-bar"></i></i>
+          </div>
         </div>
+        <p class="rz-adv-note" id="rz-adv-note" hidden></p>
         <p class="rz-not-meter" id="rz-not-meter">{{rz.not_meter}}</p>
         <p class="sr-only" id="rz-live" aria-live="polite"></p>
         <details class="xp">
           <summary>{{ui.details}}</summary>
           <table class="rz-table">
-            <caption>{{rz.table_cap}}</caption>
+            <caption>{{rz.table_cap}} ({{rz.usual_t}})</caption>
             <thead><tr><th scope="col">{{rz.th_layer}}</th><th scope="col">{{rz.th_salt}}</th></tr></thead>
             <tbody>
               <tr><th scope="row">{{rz.layer1}}</th><td><span id="rz-l0" dir="ltr"></span><i class="rz-bar"><i id="rz-b0"></i></i></td></tr>

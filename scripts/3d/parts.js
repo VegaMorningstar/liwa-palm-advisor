@@ -4,7 +4,7 @@
 import {
   Mesh, Group, PlaneGeometry, CylinderGeometry, SphereGeometry, TubeGeometry, CatmullRomCurve3, Vector3,
   MeshStandardMaterial, CanvasTexture, SRGBColorSpace, InstancedMesh, Object3D, Color, MathUtils, DoubleSide,
-  Sprite, SpriteMaterial,
+  Sprite, SpriteMaterial, RepeatWrapping,
 } from "three";
 
 export const W = 7, RZ = 3.2, BELOW = 1.1, Q = RZ / 4; // root zone 0..-3.2, drainage to -4.3
@@ -66,12 +66,13 @@ export function buildPalm(lite) {
     tp.setX(i, tp.getX(i) * k); tp.setZ(i, tp.getZ(i) * k);
   }
   tg.computeVertexNormals();
-  const trunk = new Mesh(tg, new MeshStandardMaterial({ color: 0x8a6a48, roughness: 1 }));
+  const bark = barkTexture(); bark.repeat.set(2, 6);
+  const trunk = new Mesh(tg, new MeshStandardMaterial({ map: bark, bumpMap: bark, bumpScale: 1.5, roughness: 1 }));
   trunk.position.y = H / 2; trunk.castShadow = true;
   g.add(trunk);
 
   const crown = new Group(); crown.position.y = H; g.add(crown);
-  const frondMat = new MeshStandardMaterial({ color: 0x4f7a3a, roughness: 0.8, side: DoubleSide });
+  const frondMat = new MeshStandardMaterial({ color: 0x5f9442, roughness: 0.75, side: DoubleSide, emissive: 0x16240c, emissiveIntensity: 0.6 });
   const FR = lite ? 12 : 18, LEAF = lite ? 16 : 30;
   const leafGeo = new PlaneGeometry(0.07, 0.62); leafGeo.translate(0, 0.31, 0);
   const leaves = new InstancedMesh(leafGeo, frondMat, FR * LEAF * 2);
@@ -120,7 +121,7 @@ export function buildPalm(lite) {
     crown.add(bg); bunches.push(bg);
   }
 
-  const GREEN = new Color(0x4f7a3a), BROWN = new Color(0xa8834a);
+  const GREEN = new Color(0x5f9442), BROWN = new Color(0xb08a4c);
   g.userData.setHealth = (h) => {
     frondMat.color.copy(GREEN).lerp(BROWN, MathUtils.clamp((1 - h) * 1.6, 0, 1));
     bunches.forEach((b, i) => (b.visible = i < Math.round(h * bunches.length)));
@@ -151,4 +152,102 @@ export function buildRoots(lite) {
     g.add(tube);
   }
   return g;
+}
+
+// ---------------- procedural textures (drawn in the browser: nothing extra to download) ----------------
+function tileCanvas(size, draw) {
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  draw(c.getContext("2d"), size);
+  return c;
+}
+const rand = (seed) => { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); };
+
+/** Wind ripples in sand, as a tiling normal map (height field -> normals). */
+export function sandNormalTexture(size = 256) {
+  const r = rand(11), H = new Float32Array(size * size);
+  const waves = Array.from({ length: 5 }, () => ({ a: 0.35 + r() * 0.3, f: 6 + Math.floor(r() * 5), p: r() * 6.28, w: 0.5 + r() * 0.5 }));
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    let h = 0;
+    for (const v of waves) {
+      // integer frequencies along x and y keep the tile seamless
+      const t = ((x * Math.round(v.f * Math.cos(v.a))) + (y * Math.round(v.f * Math.sin(v.a)))) / size * Math.PI * 2 + v.p;
+      h += v.w * Math.pow(0.5 + 0.5 * Math.sin(t), 2.2); // sharp crests, soft troughs, like real ripples
+    }
+    H[y * size + x] = h + (r() - 0.5) * 0.25; // grain
+  }
+  const c = tileCanvas(size, (g) => {
+    const img = g.createImageData(size, size), d = img.data;
+    const at = (x, y) => H[((y + size) % size) * size + ((x + size) % size)];
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const dx = (at(x + 1, y) - at(x - 1, y)) * 1.6, dy = (at(x, y + 1) - at(x, y - 1)) * 1.6;
+      const l = Math.hypot(dx, dy, 1), i = (y * size + x) * 4;
+      d[i] = (-dx / l * 0.5 + 0.5) * 255; d[i + 1] = (-dy / l * 0.5 + 0.5) * 255; d[i + 2] = (1 / l * 0.5 + 0.5) * 255; d[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  });
+  const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; return t;
+}
+
+/** Date palm bark: the diamond pattern left by old leaf bases. Colour map, also used as a bump map. */
+export function barkTexture() {
+  const c = tileCanvas(128, (g, s) => {
+    g.fillStyle = "#8a6a48"; g.fillRect(0, 0, s, s);
+    const r = rand(23);
+    for (let row = -1; row < 9; row++) for (let k = -1; k < 5; k++) {
+      const x = k * 32 + (row % 2 ? 16 : 0), y = row * 16;
+      const gr = g.createLinearGradient(x, y, x, y + 16);
+      gr.addColorStop(0, "#a5825c"); gr.addColorStop(0.7, "#7a5a3a"); gr.addColorStop(1, "#4e3824");
+      g.fillStyle = gr;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 15, y + 8); g.lineTo(x, y + 16); g.lineTo(x - 15, y + 8); g.closePath(); g.fill();
+      g.fillStyle = `rgba(255,235,200,${0.05 + r() * 0.08})`; g.fillRect(x - 6, y + 3, 12, 2);
+    }
+  });
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; return t;
+}
+
+/** A frond seen flat: leaflet stripes along a spine. Opaque (no cut-out), so crowns stay solid at a distance;
+    the frond's outline comes from its geometry. White-ish so each palm's own colour tints it. */
+export function frondTexture() {
+  const c = document.createElement("canvas"); c.width = 64; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#cfd9b8"; g.fillRect(0, 0, 64, 256);
+  g.lineCap = "round";
+  for (let y = 4; y < 256; y += 6) {
+    const s = y / 256;
+    for (const side of [-1, 1]) {
+      g.strokeStyle = side < 0 ? "#f2f6e6" : "#dfe8cb"; g.lineWidth = 3.4 * (1 - s * 0.3);
+      g.beginPath(); g.moveTo(32, y); g.lineTo(32 + side * 34, y - 12); g.stroke();
+      g.strokeStyle = "rgba(60,80,30,.35)"; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(32, y + 2.5); g.lineTo(32 + side * 34, y - 9.5); g.stroke();
+    }
+  }
+  g.fillStyle = "#b9a66a"; g.fillRect(30, 0, 4, 256);
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
+}
+
+/** A soft round shadow, for contact shadows under palms and buildings (cheap, works without shadow maps). */
+export function blobTexture() {
+  const c = tileCanvas(64, (g, s) => {
+    const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    gr.addColorStop(0, "rgba(60,32,12,.55)"); gr.addColorStop(0.55, "rgba(60,32,12,.25)"); gr.addColorStop(1, "rgba(60,32,12,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, s, s);
+  });
+  return new CanvasTexture(c);
+}
+
+/** A text label as a sprite that stays the same size on screen (for the two halves of the root-zone fork). */
+export function textSprite(text, { bg = "rgba(24,18,12,.82)", fg = "#fff", dir = "ltr" } = {}) {
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  const font = "700 44px system-ui, 'Noto Sans', 'Noto Nastaliq Urdu', sans-serif";
+  g.font = font;
+  const w = Math.ceil(g.measureText(text).width) + 56, h = 84;
+  c.width = w; c.height = h;
+  g.font = font; g.direction = dir;
+  g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, w, h, 42); g.fill();
+  g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, w / 2, h / 2 + 2);
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace;
+  const sp = new Sprite(new SpriteMaterial({ map: t, depthTest: false, sizeAttenuation: false }));
+  sp.userData.aspect = w / h;
+  sp.renderOrder = 10;
+  return sp;
 }

@@ -8,9 +8,16 @@
    Chapters 2 to 4 (u 0.75 to 3): A DRAWING, labelled as such on the page. One farm, cut open at the front like
      a slice of cake. Rows of palms, drip lines, a well house, dunes, camels walking on a ridge, houbara
      bustards flying past, a peregrine falcon circling, and at night a flying carpet.
-   Chapter 4 looks at the cut under one palm: the FAO-29 root-zone model (model.js, tested against
-     src/advisor/engine/rootzone.py): water drops sink, roots take up 40-30-20-10 % of the water by quarter,
-     salt crystals build up where water is taken up, and only the leaching fraction drains below the roots.
+   Chapter 4, "the fork in the root zone": the cut under two palms side by side. Left: usual watering (the
+     reader's extra-water setting). Right: the extra water the advisor would send for the same water salt
+     (advisorWater in model.js, the same rule as src/advisor/engine/salinity.py, checked by
+     tests/test_site_model.py). Both use the FAO-29 root-zone model: water drops sink, roots take up
+     40-30-20-10 % of the water by quarter, salt crystals build up where water is taken up, only the leaching
+     fraction drains below the roots, and each palm's crown follows its expected harvest.
+
+   Look: golden-hour sun with soft shadows, warm haze with distance, procedural sand ripples, bark and frond
+   textures, contact shadows. Every camera move (scroll, chapter buttons, drag, zoom) goes through the same
+   smoothing, so nothing jumps.
 
    Power tiers: full | lite (low memory, few cores, small screen: no shadows, fewer palms and drops, 30 fps).
    The loader (journey.js) decides whether 3D runs at all (WebGL, Lite mode, reduced motion, reader's choice). */
@@ -19,12 +26,12 @@ import {
   Mesh, Group, BoxGeometry, PlaneGeometry, CylinderGeometry, SphereGeometry, OctahedronGeometry, ConeGeometry,
   RingGeometry, CircleGeometry, Vector3, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, TextureLoader,
   SRGBColorSpace, InstancedMesh, Object3D, BufferGeometry, BufferAttribute, Points, PointsMaterial,
-  MathUtils, DoubleSide, CatmullRomCurve3, ACESFilmicToneMapping, PCFShadowMap, RepeatWrapping, Timer,
-  AdditiveBlending,
+  MathUtils, DoubleSide, CatmullRomCurve3, ACESFilmicToneMapping, PCFSoftShadowMap, RepeatWrapping, Timer,
+  AdditiveBlending, FogExp2, Vector2,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { model, UPTAKE } from "./model.js";
-import { soilCanvas, label, buildPalm, buildRoots, W, RZ, BELOW, Q, BOTTOM } from "./parts.js";
+import { model, UPTAKE, advisorWater } from "./model.js";
+import { soilCanvas, label, buildPalm, buildRoots, W, RZ, BELOW, Q, BOTTOM, sandNormalTexture, barkTexture, frondTexture, blobTexture, textSprite } from "./parts.js";
 
 const SPLIT = 0.75; // u where the real map hands over to the drawing (inside the haze)
 
@@ -52,7 +59,7 @@ export async function mount(stage, opts) {
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = !lite;
-  renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.type = PCFSoftShadowMap;
   renderer.domElement.setAttribute("aria-hidden", "true");
   stage.prepend(renderer.domElement);
 
@@ -66,7 +73,7 @@ export async function mount(stage, opts) {
   sun.castShadow = !lite;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160 });
-  sun.shadow.bias = -0.0005;
+  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3;
   scene.add(hemi, sun, sun.target);
   const lamp = new PointLight(0xffb45a, 0, 26, 1.6); // well house lamp, night only
   scene.add(lamp);
@@ -149,7 +156,8 @@ export async function mount(stage, opts) {
   }
   gg.setAttribute("color", new BufferAttribute(gcol, 3));
   gg.computeVertexNormals();
-  const ground = new Mesh(gg, new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }));
+  const sandN = sandNormalTexture(lite ? 128 : 256); sandN.repeat.set(70, 50);
+  const ground = new Mesh(gg, new MeshStandardMaterial({ vertexColors: true, roughness: 0.96, normalMap: sandN, normalScale: new Vector2(0.55, 0.55) }));
   ground.receiveShadow = true;
   farm.add(ground);
 
@@ -157,24 +165,30 @@ export async function mount(stage, opts) {
   const soil = soilCanvas();
   const wallTex = new CanvasTexture(soil.base); wallTex.colorSpace = SRGBColorSpace;
   wallTex.wrapS = RepeatWrapping; wallTex.repeat.set(420 / W, 1);
-  const wall = new Mesh(new PlaneGeometry(420, RZ + BELOW), new MeshStandardMaterial({ map: wallTex, roughness: 1 }));
+  const wall = new Mesh(new PlaneGeometry(420, RZ + BELOW), new MeshStandardMaterial({ map: wallTex, bumpMap: wallTex, bumpScale: 1.2, roughness: 1 }));
   wall.position.set(0, BOTTOM / 2, 0);
   farm.add(wall);
   const under = new Mesh(new PlaneGeometry(420, 60), new MeshBasicMaterial({ color: 0x3a2416 }));
   under.position.set(0, BOTTOM - 30, -0.01); farm.add(under);
-  const faceTex = new CanvasTexture(soil.face); faceTex.colorSpace = SRGBColorSpace;
-  const face = new Mesh(new PlaneGeometry(W, RZ + BELOW), new MeshStandardMaterial({ map: faceTex, roughness: 0.95 }));
-  face.position.set(0, BOTTOM / 2, 0.004);
-  farm.add(face);
-  for (let i = 0; i < 4; i++) { const sp = label(String(i + 1)); sp.position.set(-W / 2 - 0.32, -Q * (i + 0.5), 0.05); farm.add(sp); }
-
-  // hero palm (detailed) above the window, roots on the cut
-  const hero = buildPalm(lite);
-  hero.position.set(0.4, 0, -0.9);
-  hero.traverse((o) => { if (o.isMesh) o.castShadow = !lite; });
-  farm.add(hero);
-  const roots = buildRoots(lite);
-  farm.add(roots);
+  // The fork: two windows in the cut, one under each of two palms. Left = usual watering, right = advisor.
+  const GAP = 0.9, XC = [-(W / 2 + GAP / 2), W / 2 + GAP / 2];
+  const divider = new Mesh(new BoxGeometry(GAP * 0.55, RZ + BELOW + 0.2, 0.12), new MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.9 }));
+  divider.position.set(0, BOTTOM / 2 + 0.1, 0.06); farm.add(divider);
+  const sides = XC.map((xc, k) => {
+    const sc = soilCanvas();
+    const tx = new CanvasTexture(sc.face); tx.colorSpace = SRGBColorSpace;
+    const face = new Mesh(new PlaneGeometry(W, RZ + BELOW), new MeshStandardMaterial({ map: tx, roughness: 0.95 }));
+    face.position.set(xc, BOTTOM / 2, 0.004); farm.add(face);
+    // quarter numbers on the outer edge of each window
+    for (let i = 0; i < 4; i++) { const sp = label(String(i + 1)); sp.position.set(xc + (k ? 1 : -1) * (W / 2 + 0.32), -Q * (i + 0.5), 0.05); farm.add(sp); }
+    const palm = buildPalm(lite);
+    palm.position.set(xc, 0, -0.9);
+    palm.traverse((o2) => { if (o2.isMesh) o2.castShadow = !lite; });
+    farm.add(palm);
+    const rts = buildRoots(lite); rts.position.x = xc - 0.4; farm.add(rts);
+    return { xc, soil: sc, tex: tx, palm };
+  });
+  const hero = sides[1].palm; // the palm the camera walks up to in chapter 3
 
   await breathe();
   // farm palms: instanced trunks and crowns
@@ -199,16 +213,18 @@ export async function mount(stage, opts) {
   const palms = [];
   for (let ix = -FARM_X; ix <= FARM_X + 0.01; ix += SP) {
     for (let iz = -0.9; iz > FARM_Z1; iz -= SP) {
-      if (Math.abs(ix) < 0.5 && iz > -2) continue; // the hero palm stands here
+      if (Math.abs(ix) < 8 && iz > -2) continue; // the two fork palms stand here
       if (lite && R() < 0.35) continue;
       palms.push([ix + (R() - 0.5) * 0.5, iz + (R() - 0.5) * 0.5, 0.85 + R() * 0.35, R() * 6.28, R()]);
     }
   }
   const trunkGeo = new CylinderGeometry(0.15, 0.24, 3.4, 7, 4); trunkGeo.translate(0, 1.7, 0);
-  const trunks = new InstancedMesh(trunkGeo, new MeshStandardMaterial({ color: 0x8a6a48, roughness: 1, flatShading: true }), palms.length);
-  const crowns = new InstancedMesh(crownGeo(), new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, side: DoubleSide, flatShading: true }), palms.length);
+  const barkT = barkTexture(); barkT.repeat.set(1, 4);
+  const trunks = new InstancedMesh(trunkGeo, new MeshStandardMaterial({ map: barkT, bumpMap: barkT, bumpScale: 1, roughness: 1 }), palms.length);
+  const frondT = frondTexture();
+  const crowns = new InstancedMesh(crownGeo(), new MeshStandardMaterial({ color: 0xffffff, map: frondT, roughness: 0.75, side: DoubleSide, emissive: 0x1a2a0e, emissiveIntensity: 0.55 }), palms.length);
   trunks.castShadow = crowns.castShadow = !lite; trunks.receiveShadow = true;
-  const o = new Object3D(), GREEN = new Color(0x4f7a3a), GREEN2 = new Color(0x6e9a45), DRY = new Color(0x9c8a4a);
+  const o = new Object3D(), GREEN = new Color(0x5f9442), GREEN2 = new Color(0x84b055), DRY = new Color(0xa8965a);
   palms.forEach(([x, z, s, r, h], i) => {
     o.position.set(x, 0, z); o.rotation.set(0, r, 0); o.scale.set(s, s, s); o.updateMatrix();
     trunks.setMatrixAt(i, o.matrix);
@@ -218,6 +234,15 @@ export async function mount(stage, opts) {
     crowns.setColorAt(i, c);
   });
   farm.add(trunks, crowns);
+  // contact shadows: a soft dark patch under every palm and the well house (also in the light tier, where
+  // shadow maps are off), so things sit on the ground instead of floating
+  const blobMat = new MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false });
+  const blobGeo = new PlaneGeometry(1, 1); blobGeo.rotateX(-Math.PI / 2);
+  const blobs = new InstancedMesh(blobGeo, blobMat, palms.length + 3);
+  palms.forEach(([x, z, sc], i) => { o.position.set(x + 0.4, 0.03, z + 0.3); o.rotation.set(0, 0, 0); o.scale.set(3.6 * sc, 1, 3.0 * sc); o.updateMatrix(); blobs.setMatrixAt(i, o.matrix); });
+  XC.forEach((xc, k) => { o.position.set(xc + 0.4, 0.03, -0.6); o.scale.set(3.8, 1, 2.2); o.updateMatrix(); blobs.setMatrixAt(palms.length + k, o.matrix); });
+  o.position.set(FARM_X + 7.6, 0.03, -5.4); o.scale.set(8, 1, 6.5); o.updateMatrix(); blobs.setMatrixAt(palms.length + 2, o.matrix);
+  blobs.renderOrder = 1; farm.add(blobs);
 
   // drip lines along each column of palms
   const nLines = Math.round((2 * FARM_X) / SP) + 1;
@@ -313,59 +338,74 @@ export async function mount(stage, opts) {
   farm.add(carpet);
 
   await breathe();
-  // ---------------- root zone: water drops and salt crystals in the window ----------------
-  const MAXC = lite ? 500 : 1400;
-  const salt = new InstancedMesh(new OctahedronGeometry(0.045, 0),
-    new MeshStandardMaterial({ color: 0xfffdf6, roughness: 0.35, emissive: 0x3a3226, emissiveIntensity: 0.15 }), MAXC);
-  salt.count = 0; farm.add(salt);
-  const slots = [];
-  for (let q = 0; q < 4; q++) {
-    const list = [];
-    for (let k = 0; k < MAXC; k++) list.push([(R() * 2 - 1) * (W / 2 - 0.3), -Q * q - R() * Q, 0.02 + R() * 0.08, R() * 6.28, 0.6 + R() * 0.8]);
-    slots.push(list);
-  }
-  const N = lite ? 260 : 900;
-  const drops = new Float32Array(N * 3), dcol = new Float32Array(N * 3), fate = new Float32Array(N), speed = new Float32Array(N);
-  const dg = new BufferGeometry();
-  dg.setAttribute("position", new BufferAttribute(drops, 3)); dg.setAttribute("color", new BufferAttribute(dcol, 3));
-  const water = new Points(dg, new PointsMaterial({ size: lite ? 0.09 : 0.07, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false }));
-  farm.add(water);
-  let state = model(opts.ecw ?? 6.2, opts.row ?? 1);
+  // ---------------- root zone: water drops and salt crystals, one set per side of the fork ----------------
+  const MAXC = lite ? 400 : 1000, N = lite ? 160 : 480;
   const WATER = new Color(0x2f8fc4), DRAIN = new Color(0xe9eef2);
-  function newFate() {
-    const r = Math.random(); let acc = state.lf;
+  const saltGeo = new OctahedronGeometry(0.045, 0);
+  const saltMat = new MeshStandardMaterial({ color: 0xfffdf6, roughness: 0.3, emissive: 0x3a3226, emissiveIntensity: 0.15 });
+  sides.forEach((sd) => {
+    sd.salt = new InstancedMesh(saltGeo, saltMat, MAXC); sd.salt.count = 0; farm.add(sd.salt);
+    sd.slots = [];
+    for (let q = 0; q < 4; q++) {
+      const list = [];
+      for (let k = 0; k < MAXC; k++) list.push([sd.xc + (R() * 2 - 1) * (W / 2 - 0.3), -Q * q - R() * Q, 0.02 + R() * 0.08, R() * 6.28, 0.6 + R() * 0.8]);
+      sd.slots.push(list);
+    }
+    sd.drops = new Float32Array(N * 3); sd.dcol = new Float32Array(N * 3); sd.fate = new Float32Array(N); sd.speed = new Float32Array(N);
+    sd.dg = new BufferGeometry();
+    sd.dg.setAttribute("position", new BufferAttribute(sd.drops, 3)); sd.dg.setAttribute("color", new BufferAttribute(sd.dcol, 3));
+    farm.add(new Points(sd.dg, new PointsMaterial({ size: lite ? 0.09 : 0.07, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false })));
+    sd.shown = [0, 0, 0, 0];
+  });
+  function newFate(sd) {
+    const r = Math.random(); let acc = sd.state.lf;
     if (r < acc) return BOTTOM - 0.4;
-    for (let i = 0; i < 4; i++) { acc += (1 - state.lf) * UPTAKE[i]; if (r < acc) return -Q * i - Math.random() * Q; }
+    for (let i = 0; i < 4; i++) { acc += (1 - sd.state.lf) * UPTAKE[i]; if (r < acc) return -Q * i - Math.random() * Q; }
     return -Q * 4;
   }
-  function seedDrop(i, top) {
-    drops[i * 3] = (Math.random() * 2 - 1) * (W / 2 - 0.4);
-    drops[i * 3 + 1] = top ? Math.random() * 0.3 : -Math.random() * (RZ + BELOW);
-    drops[i * 3 + 2] = 0.06 + Math.random() * 0.06;
-    fate[i] = newFate(); speed[i] = 0.55 + Math.random() * 0.4; colour(i);
+  function colour(sd, i) { const cc = sd.drops[i * 3 + 1] < -RZ ? DRAIN : WATER; sd.dcol[i * 3] = cc.r; sd.dcol[i * 3 + 1] = cc.g; sd.dcol[i * 3 + 2] = cc.b; }
+  function seedDrop(sd, i, top) {
+    sd.drops[i * 3] = sd.xc + (Math.random() * 2 - 1) * (W / 2 - 0.4);
+    sd.drops[i * 3 + 1] = top ? Math.random() * 0.3 : -Math.random() * (RZ + BELOW);
+    sd.drops[i * 3 + 2] = 0.06 + Math.random() * 0.06;
+    sd.fate[i] = newFate(sd); sd.speed[i] = 0.55 + Math.random() * 0.4; colour(sd, i);
   }
-  function colour(i) { const cc = drops[i * 3 + 1] < -RZ ? DRAIN : WATER; dcol[i * 3] = cc.r; dcol[i * 3 + 1] = cc.g; dcol[i * 3 + 2] = cc.b; }
-  for (let i = 0; i < N; i++) seedDrop(i, false);
-  let shown = [0, 0, 0, 0];
-  const targets = () => state.layers.map((e) => Math.round(Math.min(1, e / 32) * (MAXC / 4)));
-  function drawCrystals() {
+  const targets = (sd) => sd.state.layers.map((e) => Math.round(Math.min(1, e / 32) * (MAXC / 4)));
+  function drawCrystals(sd) {
     let n = 0;
-    for (let q = 0; q < 4; q++) for (let k = 0; k < shown[q]; k++) {
-      const [x, y, z, r, s] = slots[q][k];
-      o.position.set(x, y, z); o.rotation.set(r, r * 0.7, 0); o.scale.setScalar(s); o.updateMatrix();
-      salt.setMatrixAt(n++, o.matrix);
+    for (let q = 0; q < 4; q++) for (let k = 0; k < sd.shown[q]; k++) {
+      const [x, y, z, r, sc] = sd.slots[q][k];
+      o.position.set(x, y, z); o.rotation.set(r, r * 0.7, 0); o.scale.setScalar(sc); o.updateMatrix();
+      sd.salt.setMatrixAt(n++, o.matrix);
     }
-    salt.count = n; salt.instanceMatrix.needsUpdate = true;
+    sd.salt.count = n; sd.salt.instanceMatrix.needsUpdate = true;
   }
+  // labels over the two halves (page strings; the card under the picture says the same in text)
+  const TXT = opts.text || {};
+  const lblUsual = textSprite(TXT.usual || "Usual watering", { dir: document.dir });
+  const lblAdv = textSprite(TXT.advisor || "With the advisor", { bg: "rgba(31,77,42,.9)", dir: document.dir });
+  const lblRefer = textSprite(TXT.refer || "Advisor: get expert help", { bg: "rgba(122,32,22,.9)", dir: document.dir });
+  lblUsual.position.set(XC[0], 0.55, 0.6); lblAdv.position.set(XC[1], 0.55, 0.6); lblRefer.position.copy(lblAdv.position);
+  farm.add(lblUsual, lblAdv, lblRefer);
+  let adv = advisorWater(opts.ecw ?? 6.2);
   function setRZ(ecw, row) {
-    state = model(ecw, row);
-    soil.paintSalt(state.layers); faceTex.needsUpdate = true;
-    hero.userData.setHealth(state.yieldPct / 100);
-    if (paused) { shown = targets(); drawCrystals(); }
+    adv = advisorWater(ecw);
+    [model(ecw, row), model(ecw, adv.row)].forEach((m, k) => {
+      const sd = sides[k]; sd.state = m;
+      sd.soil.paintSalt(m.layers); sd.tex.needsUpdate = true;
+      sd.palm.userData.setHealth(m.yieldPct / 100);
+      if (paused) { sd.shown = targets(sd); drawCrystals(sd); }
+    });
+    lblAdv.visible = !adv.refer; lblRefer.visible = adv.refer;
     requestFrame();
   }
-  soil.paintSalt(state.layers); hero.userData.setHealth(state.yieldPct / 100);
-  shown = targets(); drawCrystals();
+  [model(opts.ecw ?? 6.2, opts.row ?? 1), model(opts.ecw ?? 6.2, adv.row)].forEach((m, k) => {
+    const sd = sides[k]; sd.state = m;
+    sd.soil.paintSalt(m.layers); sd.palm.userData.setHealth(m.yieldPct / 100);
+    for (let i = 0; i < N; i++) seedDrop(sd, i, false);
+    sd.shown = targets(sd); drawCrystals(sd);
+  });
+  lblAdv.visible = !adv.refer; lblRefer.visible = adv.refer;
 
   // ---------------- sky and theme ----------------
   function skyTex(stops) {
@@ -377,21 +417,24 @@ export async function mount(stage, opts) {
   const SKY = {
     spaceDay: skyTex([[0, "#0b1d3d"], [0.45, "#3d6d9e"], [0.8, "#d9c3a2"], [1, "#f0d6ae"]]),
     spaceNight: skyTex([[0, "#05061a"], [0.6, "#17184a"], [1, "#3b2a55"]]),
-    farmDay: skyTex([[0, "#7fb2d6"], [0.55, "#f3d9b3"], [1, "#f6e2c4"]]),
-    farmNight: skyTex([[0, "#070826"], [0.55, "#1a1b4b"], [1, "#3b2a55"]]),
+    farmDay: skyTex([[0, "#8fb6cf"], [0.42, "#eccb9c"], [0.75, "#f3d5a8"], [1, "#f4dcb4"]]),
+    farmNight: skyTex([[0, "#0a0b26"], [0.5, "#1c1a42"], [0.85, "#3a2c48"], [1, "#4a3646"]]),
   };
   function applyTheme() {
     const inSpace = space.visible;
     scene.background = inSpace ? (night ? SKY.spaceNight : SKY.spaceDay) : (night ? SKY.farmNight : SKY.farmDay);
-    scene.fog = inSpace ? new Fog(night ? 0x1a1b4b : 0xe9d3b0, 90, 330) : new Fog(night ? 0x1d1c4a : 0xf2dcb8, 70, 300);
-    // space: neutral light, so the satellite colours stay true; farm: warm sun by day, blue moonlight at night
-    hemi.color.set(night ? 0x9aa3ff : inSpace ? 0xffffff : 0xfff1dc); hemi.groundColor.set(night ? 0x3a2c4a : inSpace ? 0x777777 : 0x8a5a2b);
-    hemi.intensity = night ? 1.1 : inSpace ? 1.3 : 1.15;
-    sun.color.set(night ? 0xb4c2ff : inSpace ? 0xffffff : 0xffe0b0); sun.intensity = night ? 1.5 : inSpace ? 1.6 : 2.6;
-    sun.position.set(night ? 40 : -45, night ? 60 : 55, night ? -30 : 40);
+    // space: linear haze only far away, so the satellite picture stays clear; farm: thicker warm air with
+    // distance (exponential), the same colour as the sky near the horizon
+    scene.fog = inSpace ? new Fog(night ? 0x241f3d : 0xe9d3b0, 90, 330) : new FogExp2(night ? 0x2b2440 : 0xf1d3a6, lite ? 0.0065 : 0.0058);
+    // space: neutral light, so the satellite colours stay true; farm: low golden sun by day, cool moonlight
+    // with warm ground bounce at night (moonlit sand stays warm, it does not turn blue)
+    hemi.color.set(night ? 0x9aa0d8 : inSpace ? 0xffffff : 0xffe4bd); hemi.groundColor.set(night ? 0x4a3a34 : inSpace ? 0x777777 : 0x9a6434);
+    hemi.intensity = night ? 1.05 : inSpace ? 1.3 : 1.0;
+    sun.color.set(night ? 0xc2cbf2 : inSpace ? 0xffffff : 0xffc483); sun.intensity = night ? 1.4 : inSpace ? 1.6 : 3.1;
+    sun.position.set(night ? 40 : -60, night ? 60 : 34, night ? -30 : 38);
     lamp.intensity = night && !inSpace ? 40 : 0;
     stars.visible = night; moon.visible = moonCut.visible = night && !inSpace; carpet.visible = night && !inSpace;
-    renderer.toneMappingExposure = night ? 1.35 : inSpace ? 0.95 : 1.05;
+    renderer.toneMappingExposure = night ? 1.3 : inSpace ? 0.95 : 1.0;
     requestFrame();
   }
 
@@ -405,12 +448,28 @@ export async function mount(stage, opts) {
     [1.0, v3(40, 50, 64), v3(0, 0, -32)],
     [1.55, v3(12, 9, 14), v3(1, 3, -24)],
     [2.0, v3(2.75, 1.75, -9), v3(2.75, 3.2, -60)],
-    [2.45, v3(3.6, 1.4, 3.2), v3(0.4, 0.8, -6)],
-    [2.75, v3(5.0, -0.3, 8.0), v3(0.2, -1.0, -0.5)],
-    [3.0, v3(5.4, -1.55, 9.4), v3(0, -1.75, 0)],
+    [2.45, v3(6.5, 2.6, 7), v3(2, 1.2, -3)],
+    [2.75, v3(3, 1.2, 14), v3(0, 0, -1)],
+    [3.0, v3(0, 0.7, 17), v3(0, 0.5, 0)], // the fork: both halves, both palms; distance set in fitFork()
   ];
-  const farmPos = new CatmullRomCurve3(farmKeys.map((k) => k[1]), false, "centripetal");
-  const farmTgt = new CatmullRomCurve3(farmKeys.map((k) => k[2]), false, "centripetal");
+  let farmPos, farmTgt;
+  const buildCurves = () => {
+    farmPos = new CatmullRomCurve3(farmKeys.map((k) => k[1]), false, "centripetal");
+    farmTgt = new CatmullRomCurve3(farmKeys.map((k) => k[2]), false, "centripetal");
+  };
+  buildCurves();
+  // Fit the fork in the free part of the screen: the cards cover the left third on wide screens and the
+  // bottom half on phones (see the view offset in resize()).
+  function fitFork(aspect, fov) {
+    const tv = Math.tan(MathUtils.degToRad(fov / 2)), th = tv * aspect;
+    const wide = aspect >= 1.1;
+    const halfW = W + GAP / 2 + 0.6, halfH = 5.2; // windows plus number labels; palm tops to the bottom of the cut
+    // shares of the half-screen left free by the card at the fork (see viewShift)
+    const d = Math.max(halfH / (tv * (wide ? 0.92 : 0.5)), halfW / (th * (wide ? 0.5 : 0.96)));
+    farmKeys[farmKeys.length - 1][1].set(0, 0.7, d);
+    farmKeys[farmKeys.length - 2][1].set(3, 1.2, Math.max(14, d * 0.8));
+    buildCurves();
+  }
   function farmT(u) { // u -> curve parameter, so each key lands on its own u
     for (let i = 1; i < farmKeys.length; i++) if (u <= farmKeys[i][0]) {
       const a = farmKeys[i - 1][0], b = farmKeys[i][0];
@@ -419,22 +478,61 @@ export async function mount(stage, opts) {
     return 1;
   }
   const ease = (x) => x * x * (3 - 2 * x);
-  let u = 0, yaw = 0, pitch = 0;
+  // Targets (set by scroll, buttons, drag, keys) and the smoothed values the camera actually uses. One
+  // smoothing for everything: each value closes the same share of the gap every frame (critically damped).
+  let uT = 0, yawT = 0, pitchT = 0, zoomT = 1;
+  let u = 0, yaw = 0, pitch = 0, zoom = 1;
+  const SMOOTH = 7; // per second
+  let fade = null; // map layer cross-fade in chapter 1
+  function stepFade(dt) {
+    if (!fade) return false;
+    fade.t = Math.min(1, fade.t + dt / 0.45);
+    fade.m.material.opacity = fade.t * fade.t * (3 - 2 * fade.t);
+    if (fade.t >= 1) { terrMat.map = fade.tx; terrMat.needsUpdate = true; space.remove(fade.m); fade.m.material.dispose(); fade = null; return true; }
+    return true;
+  }
+  function settle(dt) {
+    if (opts.stills) { u = uT; yaw = yawT; pitch = pitchT; zoom = zoomT; return false; }
+    const k = 1 - Math.exp(-SMOOTH * dt);
+    u += (uT - u) * k; yaw += (yawT - yaw) * k; pitch += (pitchT - pitch) * k; zoom += (zoomT - zoom) * k;
+    const moving = Math.abs(uT - u) > 1e-4 || Math.abs(yawT - yaw) > 1e-4 || Math.abs(pitchT - pitch) > 1e-4 || Math.abs(zoomT - zoom) > 1e-4;
+    if (!moving) { u = uT; yaw = yawT; pitch = pitchT; zoom = zoomT; }
+    return moving;
+  }
+  // Move the centre of the view away from the text cards: to the right on wide screens (left in Arabic and
+  // Urdu, where the cards sit on the right), and up on phones, where the cards sit at the bottom. At the fork
+  // (chapter 4, the biggest card) the view moves a little further, so both halves are fully in the clear.
+  const view = { w: 0, h: 0, rtl: false, shift: -1 };
+  function applyShift() {
+    if (!view.w) return;
+    if (opts.stills) { camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
+    const k = MathUtils.smoothstep(u, 2.55, 3);
+    const wide = view.w / view.h >= 1.1;
+    const sh = wide ? 0.15 + 0.08 * k : 0.2 + 0.04 * k;
+    if (Math.abs(sh - view.shift) < 1e-4) return;
+    view.shift = sh;
+    if (wide) camera.setViewOffset(view.w, view.h, (view.rtl ? 1 : -1) * view.w * sh, 0, view.w, view.h);
+    else camera.setViewOffset(view.w, view.h, 0, view.h * sh, view.w, view.h);
+    camera.updateProjectionMatrix();
+  }
   const P = new Vector3(), T = new Vector3();
   function placeCamera() {
+    applyShift();
     const inSpace = u < SPLIT;
     if (space.visible !== inSpace) { space.visible = inSpace; farm.visible = !inSpace; applyTheme(); }
     if (inSpace) { const s = ease(MathUtils.clamp(u / SPLIT, 0, 1)); spacePos.getPoint(s, P); spaceTgt.getPoint(s, T); }
     else { const s = farmT(MathUtils.clamp(u, SPLIT, 3)); farmPos.getPoint(s, P); farmTgt.getPoint(s, T); }
     // the reader's turn (drag, arrow keys, buttons): orbit around the target
-    const d = P.clone().sub(T);
+    const d = P.clone().sub(T).multiplyScalar(zoom);
     d.applyAxisAngle(new Vector3(0, 1, 0), yaw);
     const side = new Vector3(0, 1, 0).cross(d).normalize();
     if (side.lengthSq() > 0) d.applyAxisAngle(side, pitch);
     camera.position.copy(T).add(d);
     camera.lookAt(T);
+    const showFork = !inSpace && u > 2.55;
+    lblUsual.visible = showFork; lblAdv.visible = showFork && !adv.refer; lblRefer.visible = showFork && adv.refer;
     // keep the sun's shadow box on what the camera sees in the farm
-    if (!inSpace) { sun.target.position.set(T.x, 0, Math.min(T.z, -6)); sun.position.copy(sun.target.position).add(night ? v3(40, 60, -30) : v3(-45, 55, 40)); }
+    if (!inSpace) { sun.target.position.set(T.x, 0, Math.min(T.z, -6)); sun.position.copy(sun.target.position).add(night ? v3(40, 60, -30) : v3(-60, 34, 38)); }
   }
 
   // ---------------- animation ----------------
@@ -477,16 +575,18 @@ export async function mount(stage, opts) {
     // beacon at the close-up point
     ring.scale.setScalar(1 + 0.25 * Math.sin(time * 3)); beam.material.opacity = 0.25 + 0.12 * Math.sin(time * 3);
     // palm sway, water drops, salt crystals
-    hero.userData.sway(time);
-    for (let i = 0; i < N; i++) {
-      const y = drops[i * 3 + 1] - speed[i] * dt;
-      if (y <= fate[i]) { seedDrop(i, true); continue; }
-      drops[i * 3 + 1] = y; if (y < -RZ) colour(i);
-    }
-    dg.attributes.position.needsUpdate = true; dg.attributes.color.needsUpdate = true;
-    const tg2 = targets(); let ch = false;
-    for (let q = 0; q < 4; q++) if (shown[q] !== tg2[q]) { shown[q] += Math.sign(tg2[q] - shown[q]) * Math.max(1, Math.round(Math.abs(tg2[q] - shown[q]) * 0.08)); ch = true; }
-    if (ch) drawCrystals();
+    sides.forEach((sd, k) => {
+      sd.palm.userData.sway(time + k * 1.7);
+      for (let i = 0; i < N; i++) {
+        const y = sd.drops[i * 3 + 1] - sd.speed[i] * dt;
+        if (y <= sd.fate[i]) { seedDrop(sd, i, true); continue; }
+        sd.drops[i * 3 + 1] = y; if (y < -RZ) colour(sd, i);
+      }
+      sd.dg.attributes.position.needsUpdate = true; sd.dg.attributes.color.needsUpdate = true;
+      const tg2 = targets(sd); let ch = false;
+      for (let q = 0; q < 4; q++) if (sd.shown[q] !== tg2[q]) { sd.shown[q] += Math.sign(tg2[q] - sd.shown[q]) * Math.max(1, Math.round(Math.abs(tg2[q] - sd.shown[q]) * 0.08)); ch = true; }
+      if (ch) drawCrystals(sd);
+    });
   }
   function frame() {
     raf = 0;
@@ -496,9 +596,10 @@ export async function mount(stage, opts) {
     if (acc < 1 / FPS - 0.002) { schedule(); return; }
     const step = acc; acc = 0;
     if (!paused) animate(step);
+    const moving = settle(step) | stepFade(step);
     placeCamera();
     renderer.render(scene, camera);
-    dirty = false;
+    dirty = moving;
     schedule();
   }
   function schedule() { if (running && visible && !document.hidden && !raf && (!paused || dirty)) raf = requestAnimationFrame(frame); }
@@ -509,12 +610,15 @@ export async function mount(stage, opts) {
     renderer.setSize(r.width, r.height, false);
     camera.aspect = r.width / r.height;
     camera.fov = camera.aspect < 1 ? 62 : 48;
+    fitFork(camera.aspect, camera.fov);
+    // fork labels: about 5 % of the picture's height whatever the screen (sprites ignore distance)
+    const lh = (camera.aspect < 1 ? 0.075 : 0.1) * Math.tan(MathUtils.degToRad(camera.fov / 2));
+    [lblUsual, lblAdv, lblRefer].forEach((l) => l.scale.set(lh * l.userData.aspect, lh, 1));
     // Move the centre of the view away from the text cards: to the right on wide screens (left in Arabic and
     // Urdu, where the cards sit on the right), and up on phones, where the cards sit at the bottom.
     const rtl = document.dir === "rtl";
-    if (opts.stills) camera.clearViewOffset();
-    else if (camera.aspect >= 1.1) camera.setViewOffset(r.width, r.height, (rtl ? 1 : -1) * r.width * 0.15, 0, r.width, r.height);
-    else camera.setViewOffset(r.width, r.height, 0, r.height * 0.2, r.width, r.height);
+    view.w = r.width; view.h = r.height; view.rtl = rtl; view.shift = -1;
+    applyShift();
     camera.updateProjectionMatrix();
     requestFrame();
   }
@@ -523,17 +627,29 @@ export async function mount(stage, opts) {
 
   applyTheme();
   animate(0.001);
+  u = uT;
   placeCamera();
   // Compile every shader before the first frame, without blocking the page where the browser allows it.
   farm.visible = true;
   if (renderer.extensions.has("KHR_parallel_shader_compile")) { try { await renderer.compileAsync(scene, camera); } catch (_) { /* compiled on first frame instead */ } }
-  farm.visible = u >= SPLIT; space.visible = !farm.visible;
+  farm.visible = uT >= SPLIT; space.visible = !farm.visible;
 
   return {
-    setProgress(v) { u = MathUtils.clamp(v, 0, 3); requestFrame(); },
-    orbitBy(dy, dp = 0) { yaw = MathUtils.clamp(yaw + dy, -1.0, 1.0); pitch = MathUtils.clamp(pitch + dp, -0.25, 0.3); requestFrame(); },
-    resetOrbit() { yaw = 0; pitch = 0; requestFrame(); },
-    setLayer: async (name) => { if (!info) return; const tx = await loadTex(name); if (tx) { terrMat.map = tx; terrMat.needsUpdate = true; requestFrame(); } },
+    setProgress(v) { uT = MathUtils.clamp(v, 0, 3); requestFrame(); },
+    orbitBy(dy, dp = 0) { yawT = MathUtils.clamp(yawT + dy, -1.0, 1.0); pitchT = MathUtils.clamp(pitchT + dp, -0.25, 0.3); requestFrame(); },
+    zoomBy(f) { zoomT = MathUtils.clamp(zoomT * f, 0.6, 1.5); requestFrame(); },
+    resetOrbit() { yawT = 0; pitchT = 0; zoomT = 1; requestFrame(); },
+    setLayer: async (name) => {
+      if (!info) return;
+      const tx = await loadTex(name);
+      if (!tx || tx === terrMat.map) return;
+      // cross-fade: the new picture fades in over the old one, then replaces it
+      if (fade) { space.remove(fade.m); fade.m.material.dispose(); }
+      const m = new Mesh(tg, new MeshStandardMaterial({ map: tx, roughness: 1, metalness: 0, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }));
+      space.add(m); fade = { m, tx, t: 0 };
+      if (opts.stills) fade.t = 1;
+      requestFrame();
+    },
     setRZ,
     setTheme(n) { night = n; applyTheme(); },
     setVisible(v) { visible = v; schedule(); },

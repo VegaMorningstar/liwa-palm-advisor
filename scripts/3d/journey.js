@@ -58,6 +58,7 @@ function init() {
         night: html.dataset.theme === "night",
         ecw: +($("#rz") || {}).dataset?.ecw || 6.2, row: +(($("#rz") || {}).dataset?.row ?? 1),
         paused: false, stills: /[?&]stills\b/.test(location.search),
+        text: { usual: J.fork_usual, advisor: J.fork_adv, refer: J.fork_refer },
       }))
       .then((s) => {
         root.classList.remove("jr-loading");
@@ -131,6 +132,10 @@ function init() {
     const rtl = document.dir === "rtl";
     if (e.key === "ArrowDown") { go(chapter + 1, true); e.preventDefault(); }
     else if (e.key === "ArrowUp") { go(chapter - 1, true); e.preventDefault(); }
+    else if (e.key === "+" || e.key === "=" || e.key === "-") {
+      if (scene) scene.zoomBy(e.key === "-" ? 1.15 : 1 / 1.15);
+      e.preventDefault();
+    }
     else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       if (scene) scene.orbitBy(((e.key === "ArrowLeft") !== rtl ? -1 : 1) * 0.2);
       e.preventDefault();
@@ -148,6 +153,24 @@ function init() {
   const end = () => { drag = null; };
   stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
   stage.addEventListener("dblclick", () => scene && scene.resetOrbit());
+  // Zoom: pinch on a trackpad (the browser sends it as ctrl + wheel), two-finger pinch on touch, + and - keys.
+  stage.addEventListener("wheel", (e) => {
+    if (!e.ctrlKey || !scene) return;
+    e.preventDefault(); scene.zoomBy(Math.exp(e.deltaY * 0.01));
+  }, { passive: false });
+  const touches = new Map(); let pinch = 0;
+  stage.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") touches.set(e.pointerId, e); });
+  stage.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "touch" || !touches.has(e.pointerId)) return;
+    touches.set(e.pointerId, e);
+    if (touches.size === 2 && scene) {
+      const [a, b] = [...touches.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      if (pinch) scene.zoomBy(pinch / d);
+      pinch = d;
+    }
+  });
+  const unpinch = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = 0; };
+  stage.addEventListener("pointerup", unpinch); stage.addEventListener("pointercancel", unpinch);
 
   // layers (chapter 1)
   $$('input[name="jr-layer"]', root).forEach((r) => r.addEventListener("change", () => {

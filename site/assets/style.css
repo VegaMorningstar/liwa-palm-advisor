@@ -1335,3 +1335,59 @@ h3 { margin-block: 0 var(--s1); }
 .sections a { transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
 /* Wide screens: chapter buttons sit on the side away from the chapter card, so they never overlap. */
 @media (min-width: 900px) { .jr.jr-3d .jr-ui { justify-content: flex-end; padding-inline-end: clamp(18px, 4vw, 48px); } }
+
+/* ---------- chapter 4: the fork in the root zone (card) ---------- */
+.rz-fork { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); }
+.rz-side { border-radius: 12px; padding: 10px 12px 12px; background: var(--sand-100); display: grid; gap: 6px; align-content: start; border-block-start: 4px solid #8C8374; }
+.rz-adv { background: #E9F2E4; border-block-start-color: #3E7B45; }
+.rz-side-t { margin: 0; font-weight: 800; font-size: .95rem; color: var(--sadu-black); }
+.rz-side dl { margin: 0; display: grid; gap: 4px; }
+.rz-side dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rz-side dt { font-size: .8rem; color: var(--ink-soft); line-height: 1.3; }
+.rz-side dd { margin: 0; font: 700 1.05rem/1.1 var(--serif); color: var(--sadu-black); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rz-side .rz-soilbox { background: #EAD6BD; border-inline-start: 4px solid #8A5A32; border-radius: 6px; padding: 3px 6px; }
+.rz-side .rz-soilbox dt, .rz-side .rz-soilbox dd { color: #3B2414; }
+.rz-side .rz-bar { display: block; block-size: 8px; border-radius: 4px; background: rgba(0,0,0,.08); overflow: hidden; }
+.rz-side .rz-bar > i { display: block; block-size: 100%; background: linear-gradient(90deg, #B7791F, #3E7B45); transition: inline-size .3s ease-out; }
+.rz-adv-note { margin: 0; font-size: .84rem; line-height: 1.4; color: #24502A; background: #EEF5EA; border-radius: 8px; padding: 6px 10px; }
+.rz[data-refer="1"] .rz-adv-note { color: #7A2016; background: #FBEDEA; }
+@media (prefers-reduced-motion: reduce) { .rz-side .rz-bar > i { transition: none; } }
+@media (max-width: 640px) {
+  .rz-side { padding: 6px 8px 8px; gap: 4px; }
+  .rz-side dt { font-size: .74rem; }
+  .rz-side dd { font-size: .95rem; }
+  .rz-side-t { font-size: .86rem; }
+}
+[data-theme="night"] .rz-side { background: #24223E; border-block-start-color: #CFC6B4; }
+[data-theme="night"] .rz-adv { background: #1E3326; border-block-start-color: #8FCB86; }
+[data-theme="night"] .rz-side-t, [data-theme="night"] .rz-side dd { color: #FBF4E4; }
+[data-theme="night"] .rz-side dt { color: #D9D2E6; }
+[data-theme="night"] .rz-side .rz-soilbox { background: #3A2A1C; border-inline-start-color: #C89262; }
+[data-theme="night"] .rz-side .rz-soilbox dt { color: #E9D3B6; } [data-theme="night"] .rz-side .rz-soilbox dd { color: #FFF1DE; }
+[data-theme="night"] .rz-adv-note { background: #1E3326; color: #CDEFC6; }
+[data-theme="night"] .rz[data-refer="1"] .rz-adv-note { background: #43222A; color: #FFD6CC; }
+
+/* ---------- controls: hover, press and focus feedback ---------- */
+.rz-step button, .jr-ui button, .mode button, .btn-sm { transition: transform .12s ease-out, background-color .15s, box-shadow .15s; }
+.rz-step button:hover:not(:disabled), .jr-ui button:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(40,24,12,.18); }
+.rz-step button:active:not(:disabled), .jr-ui button:active, .mode button:active, .btn-sm:active { transform: scale(.94); }
+input[type="range"] { accent-color: var(--oasis); cursor: pointer; }
+input[type="range"]:hover { filter: brightness(1.08); }
+input[type="range"]:focus-visible { outline: 3px solid var(--oasis); outline-offset: 4px; }
+.rz-step output { transition: color .2s; }
+@media (prefers-reduced-motion: reduce) {
+  .rz-step button, .jr-ui button, .mode button, .btn-sm { transition: none; }
+  .rz-step button:hover, .jr-ui button:hover, .rz-step button:active, .jr-ui button:active, .mode button:active, .btn-sm:active { transform: none; }
+}
+/* Chapter 4 card with 3D on: compact, so the fork's numbers fit without scrolling on laptops. */
+.jr.jr-3d #j-roots .rz-intro { font-size: .92rem; line-height: 1.45; }
+.jr.jr-3d #j-roots .rz-ctl { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; row-gap: 2px; }
+.jr.jr-3d #j-roots .rz-ctl input[type="range"] { grid-column: 1 / -1; }
+.jr.jr-3d #j-roots .rz-ctl > label, .jr.jr-3d #j-roots .rz-ctl > .lbl { font-size: .88rem; line-height: 1.3; }
+@media (max-width: 640px) { .jr.jr-3d #j-roots .jr-card { max-block-size: 42svh; } }
+
+/* worker demo: share the reading */
+.share-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin-block: var(--s1) 0; }
+.share-row .btn-sm { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; }
+.share-row .btn-sm svg { inline-size: 20px; block-size: 20px; }
+.share-msg { font-size: .86rem; color: var(--ink-soft); overflow-wrap: anywhere; }

@@ -1,7 +1,7 @@
 /* Root-zone controls (chapter 4 of the journey on the proof page).
    The numbers and the table work on every device, with or without 3D. When the 3D journey
    is running it listens for "rz-change" and redraws the soil, roots, water and salt. */
-import { model, TABLE3 } from "./model.js";
+import { model, TABLE3, advisorWater } from "./model.js";
 
 const root = document.getElementById("rz");
 if (root) {
@@ -14,21 +14,52 @@ if (root) {
   const ecRange = $("#rz-ec"), ecOut = $("#rz-ec-out"), wOut = $("#rz-w-out");
   let ecw = 6.2, row = 1;
 
+  // Two sides: usual watering (the reader's extra-water setting) and what the advisor would send.
+  function side(m, p) {
+    $(`#rz-${p}-w`).textContent = fill(S.water, { pct: nf(m.applied - 100, 0) });
+    $(`#rz-${p}-below`).textContent = nf(m.lf * 100, 0) + "%";
+    const yl = $(p === "u" ? "#rz-yield" : "#rz-a-yield"), bar = $(p === "u" ? "#rz-yield-bar" : "#rz-a-bar");
+    tween(p === "u" ? $("#rz-soil") : $("#rz-a-soil"), m.ece, 1);
+    tween(yl, Math.round(m.yieldPct), 0, "%");
+    bar.style.inlineSize = m.yieldPct.toFixed(1) + "%";
+  }
+  // Numbers count to their new value instead of jumping (instant when reduced motion is asked for).
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  function tween(el, to, d, suffix = "") {
+    const from = el.dataset.v === undefined ? to : +el.dataset.v;
+    el.dataset.v = to;
+    if (reduce.matches || from === to) { el.textContent = nf(to, d) + suffix; return; }
+    const t0 = performance.now(), dur = 260;
+    cancelAnimationFrame(el._raf);
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = nf(from + (to - from) * e, d) + suffix;
+      if (k < 1) el._raf = requestAnimationFrame(step);
+    };
+    el._raf = requestAnimationFrame(step);
+  }
+
   function render(announce = true) {
-    const m = model(ecw, row);
+    const m = model(ecw, row), adv = advisorWater(ecw), a = model(ecw, adv.row);
     ecRange.value = ecw;
     ecOut.textContent = nf(ecw);
     wOut.textContent = fill(S.water, { pct: nf(m.applied - 100, 0) });
-    $("#rz-soil").textContent = nf(m.ece);
-    $("#rz-yield").textContent = fill(S.harvest, { pct: nf(Math.round(m.yieldPct), 0) });
-    $("#rz-yield-bar").style.inlineSize = m.yieldPct.toFixed(1) + "%";
+    side(m, "u"); side(a, "a");
     root.dataset.band = m.yieldPct >= 90 ? "good" : m.yieldPct >= 75 ? "mid" : "bad";
+    // what the advisor side means at this salt level
+    const note = $("#rz-adv-note");
+    const step = Math.round(a.applied - 100);
+    const stepNote = adv.band > 0 && Math.abs(step - adv.pct) > 1 ? fill(S.adv_step, { pct: nf(adv.pct, 0), step: nf(step, 0) }) : "";
+    const msg = adv.refer ? S.adv_refer : adv.band === 0 ? S.adv_none : [adv.capped ? S.adv_capped : "", stepNote].filter(Boolean).join(" ");
+    note.textContent = msg; note.hidden = !msg;
+    root.dataset.refer = adv.refer ? "1" : "";
     m.layers.forEach((v, i) => {
       $(`#rz-l${i}`).textContent = nf(v);
       $(`#rz-b${i}`).style.inlineSize = Math.min(100, (v / 32) * 100).toFixed(1) + "%";
     });
     $("#rz-drain").textContent = nf(m.drain);
-    if (announce) $("#rz-live").textContent = fill(S.summary, { ecw: nf(ecw), pct: nf(m.applied - 100, 0), ece: nf(m.ece), y: nf(Math.round(m.yieldPct), 0) });
+    if (announce) $("#rz-live").textContent = fill(S.summary, { ecw: nf(ecw), pct: nf(m.applied - 100, 0), ece: nf(m.ece), y: nf(Math.round(m.yieldPct), 0),
+      apct: nf(a.applied - 100, 0), aece: nf(a.ece), ay: nf(Math.round(a.yieldPct), 0) });
     $("[data-w='-1']").disabled = row === 0;
     $("[data-w='1']").disabled = row === TABLE3.length - 1;
     root.dataset.ecw = ecw; root.dataset.row = row;

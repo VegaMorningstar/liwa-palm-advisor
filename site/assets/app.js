@@ -280,6 +280,27 @@
       });
       out.classList.remove("flash"); void out.offsetWidth; out.classList.add("flash");
     }
+    // A shared link (worker/?ec=6.2&m=drip&pools=1#try) opens with that reading filled in.
+    const qs = new URLSearchParams(location.search);
+    const qEc = parseFloat(qs.get("ec"));
+    if (isFinite(qEc)) { num.value = range.value = clamp(qEc, 0.1, 20); }
+    const qM = qs.get("m"), qR = qM && $(`input[name=method][value="${CSS.escape(qM)}"]`);
+    if (qR) qR.checked = true;
+    if (qs.get("pools") === "1") pools.checked = true;
+    const shareBtn = $("#calc-share"), shareMsg = $("#calc-share-msg");
+    if (shareBtn) shareBtn.addEventListener("click", async () => {
+      const u = new URL(location.href);
+      u.search = ""; u.hash = "try";
+      u.searchParams.set("ec", String(clamp(parseFloat(num.value) || 0, 0.1, 20)));
+      u.searchParams.set("m", $("input[name=method]:checked").value);
+      if (pools.checked) u.searchParams.set("pools", "1");
+      const url = u.toString();
+      try {
+        if (navigator.share) { await navigator.share({ title: document.title, url }); return; }
+        await navigator.clipboard.writeText(url);
+        shareMsg.textContent = J.calc_copied;
+      } catch (_) { shareMsg.textContent = url; }
+    });
     range.addEventListener("input", () => { num.value = range.value; renderCalc(); });
     num.addEventListener("input", () => { range.value = num.value; renderCalc(); });
     $$("input[name=method]").forEach((r) => r.addEventListener("change", renderCalc));
@@ -649,14 +670,18 @@
   /* ------------------------------------------------------------------
      Hero parallax, reveal on scroll, active nav
      ------------------------------------------------------------------ */
+  // Parallax: sky (stars, moon, Orion) drifts slowest, then far dunes, then the caravan's dune. Off with
+  // reduced motion (never started) and in Lite mode.
   if (!reduceMotion) {
-    const layers = $$(".hero-art .layer");
+    const layers = $$(".hero-art .layer, .hero .orion");
+    $$(".hero .orion").forEach((o) => (o.dataset.depth = "0.34"));
     let ticking = false;
     window.addEventListener("scroll", () => {
       if (ticking) return; ticking = true;
       requestAnimationFrame(() => {
         const y = window.scrollY;
-        if (y < 900) layers.forEach((l) => (l.style.transform = `translateY(${y * +l.dataset.depth}px)`));
+        const lite = document.documentElement.classList.contains("lite");
+        if (y < 900) layers.forEach((l) => (l.style.transform = lite ? "" : `translateY(${y * +l.dataset.depth}px)`));
         ticking = false;
       });
     }, { passive: true });

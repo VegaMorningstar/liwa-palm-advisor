@@ -72,6 +72,10 @@
         </fieldset>
         <label class="check"><input type="checkbox" id="pools"> {{calc.pools}}</label>
         <div class="result" id="calc-result" aria-live="polite"></div>
+        <div class="share-row js-only">
+          <button type="button" class="btn-sm" id="calc-share"><svg aria-hidden="true"><use href="#i-send"/></svg>{{calc.share}}</button>
+          <span class="share-msg" id="calc-share-msg" role="status"></span>
+        </div>
         <p class="enough-line"><svg aria-hidden="true"><use href="#i-drop"/></svg>{{calc.enough}}</p>
         <p class="src">{{calc.src}}</p>
         <details class="xp"><summary>{{ui.details}}</summary><p>{{calc.details}} <span class="tune">{{ui.tune}}</span></p></details>

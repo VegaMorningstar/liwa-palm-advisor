@@ -186,6 +186,7 @@ def hero_art() -> str:
     </defs>
     <rect class="sky-day" width="1440" height="780" fill="url(#sky)"/>
     <rect class="sky-night" width="1440" height="780" fill="url(#sky-n)"/>
+    <g class="layer" data-depth="0.34">
     <g class="night-only stars" fill="#FFF8E7">{stars()}</g>
     <g class="night-only moon" transform="translate(1170 95)">
       <circle cx="100" cy="100" r="100" fill="url(#moon-glow)"/>
@@ -195,16 +196,17 @@ def hero_art() -> str:
       <circle class="sun-glow" cx="1180" cy="300" r="150" fill="url(#sun)"/>
       <circle cx="1180" cy="300" r="58" fill="#FFF3DC"/>
     </g>
+    </g>
     <g class="anim falcon" transform="translate(900 110)"><g class="glide">{falcon(0, 0, 1.1)}</g></g>
     <g class="anim night-only carpet-path" transform="translate(1000 300)"><g class="drift">{carpet()}</g></g>
     <g transform="translate(0 140)">
-      <g class="layer" data-depth="0.08"><path class="d1" d="M0 390 C180 320 380 330 560 370 S940 290 1160 330 S1380 370 1440 350 V640 H0 Z"/></g>
-      <g class="layer" data-depth="0.16">
+      <g class="layer" data-depth="0.24"><path class="d1" d="M0 390 C180 320 380 330 560 370 S940 290 1160 330 S1380 370 1440 350 V640 H0 Z"/></g>
+      <g class="layer" data-depth="0.14">
         <path class="d2" d="M0 460 C240 390 460 430 700 450 S1100 380 1440 440 V640 H0 Z"/>
         <g class="grove">{grove}</g>{shrubs}
         <g class="anim flock-path" transform="translate(640 400)"><g class="fly">{flock}</g></g>
       </g>
-      <g class="layer" data-depth="0.26">
+      <g class="layer" data-depth="0.05">
         <path class="d3" d="M0 540 C300 480 620 540 920 515 S1300 470 1440 505 V640 H0 Z"/>
         <path class="d3-hi" fill="none" stroke-width="2" opacity=".6" d="M260 535 C380 520 500 505 640 508"/>
         <g class="anim caravan-path" transform="translate(470 516)"><g class="walk">{caravan}</g></g>

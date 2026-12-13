@@ -138,7 +138,8 @@
     "pools": "Water stays on the surface for a long time after irrigation",
     "src": "Salt bands from FAO Paper 29 (date palms). The extra water is the amount that washes salt below the roots.",
     "enough": "Just enough water: protects the palms, the soil and the groundwater.",
-    "details": "FAO leaching formula (leaching: extra water that washes salt below the roots), rounded to the nearest 5% and capped at +30%. These are guidelines: newer research questions the exact limits."
+    "details": "FAO leaching formula (leaching: extra water that washes salt below the roots), rounded to the nearest 5% and capped at +30%. These are guidelines: newer research questions the exact limits.",
+    "share": "Share this reading"
   },
   "phone": {
     "aria": "Demo WhatsApp chat with the advisor",
@@ -308,7 +309,11 @@
       "harvest": "{pct}% of a full harvest",
       "pause": "Pause",
       "play": "Play",
-      "summary": "Water salt {ecw}, {pct}% extra water: average soil salt around the roots {ece}, expected harvest {y}% of full."
+      "summary": "Water salt {ecw}. Usual watering, {pct}% extra: soil salt {ece}, harvest {y}%. With the advisor, {apct}% extra: soil salt {aece}, harvest {ay}%.",
+      "adv_capped": "The advisor never asks for more than 30% extra water; at this salt level that is not enough for a full harvest.",
+      "adv_refer": "At 12 or more the advisor does not add water: it says to get expert help.",
+      "adv_none": "Below 2.7 the advisor sends no extra water for salt (the model's smallest step is shown).",
+      "adv_step": "The advisor's {pct}% is shown at the model's nearest step, {step}%."
     },
     "lm": {
       "dates": "Pictures from {now} ({n_now} clear days) and {then} ({n_then} clear days).",
@@ -365,8 +370,12 @@
         "Down to a farm",
         "Among the palms",
         "Under the ground"
-      ]
-    }
+      ],
+      "fork_usual": "Usual watering",
+      "fork_adv": "With the advisor",
+      "fork_refer": "Advisor: get expert help"
+    },
+    "calc_copied": "Link copied. Anyone who opens it sees this reading and its advice."
   },
   "chat": {
     "method": "How is your farm irrigated?",
@@ -541,9 +550,9 @@
     "github": "Follow on GitHub"
   },
   "rz": {
-    "sub": "A 3D cut through the soil under a palm. Change the salt in the water and how much extra water you give, and watch where the salt ends up.",
+    "sub": "A cut through the soil under two palms. One side shows your usual watering, the other what the advisor would send for the same water. Change the salt and the extra water, and compare where the salt ends up.",
     "ec_label": "Salt in the water (the meter's number)",
-    "w_label": "Extra water, on top of what the palm uses",
+    "w_label": "Usual watering: extra water on top of what the palm uses",
     "less": "Less",
     "more": "More",
     "soil": "Salt in the soil around the roots",
@@ -565,8 +574,15 @@
     "method": "How this is worked out: FAO Irrigation and Drainage Paper 29, Table 3 gives the long-term average soil salt from the water's salt and the share of water that drains below the roots. The salt in each quarter follows FAO-29's own worked method (roots take up 40%, 30%, 20% and 10% of the water from top to bottom). Expected harvest uses FAO-29 Table 4 for date palm.",
     "limits": "Limits: this is FAO's model for surface (basin or flood) irrigation after several years. With drip, salt gathers at the edges of the wet area instead. Real soils differ, so a soil test on your farm is the real answer.",
     "illus": "Model to explain the idea, not measured data.",
-    "alt": "Cut through the soil under a date palm. Water drops sink through four layers of the root zone; the roots take up most of the water near the top and leave salt behind, which builds up deeper down. Only a small share of the water drains below the roots and carries salt away.",
-    "src": "Source: FAO Irrigation and Drainage Paper 29, Tables 3 and 4"
+    "alt": "Cut through the soil under two date palms. Under the label “Usual watering”, with little extra water, white salt builds up around the roots and the crown turns brown. Under “With the advisor”, more water drains below the roots and carries salt away: less salt and a greener crown.",
+    "src": "Source: FAO Irrigation and Drainage Paper 29, Tables 3 and 4",
+    "usual_t": "Usual watering",
+    "adv_t": "With the advisor",
+    "fork_aria": "Usual watering compared with the advisor",
+    "f_water": "Extra water",
+    "f_soil": "Soil salt around the roots",
+    "f_harvest": "Expected harvest",
+    "f_below": "Water that drains below the roots"
   },
   "lm": {
     "title": "Liwa from space",

@@ -29,3 +29,28 @@ export function yieldOf(ece) {
   return 0;
 }
 
+
+// ---------------- what the advisor would send (mirrors src/advisor/engine/salinity.py) ----------------
+// Surface irrigation, as in the model above: LR = ECw / (5 * 4.0 - ECw) (FAO-29), extra water = 1/(1-LR) - 1,
+// rounded to 5 % and capped at 30 % (design parameters, BUILD_SPEC 4.5, not literature).
+// Below 2.7 dS/m the advisor sends no extra water for salt; at 12 dS/m or more it sends "get expert help".
+export const BAND_EDGES = [2.7, 4.5, 7.3, 12];
+const ECE_TARGET = 4.0, ROUND = 5, CAP = 30;
+export function advisorWater(ecw) {
+  const band = BAND_EDGES.filter((e) => ecw >= e).length;
+  if (band >= 4) return { band, refer: true, pct: CAP, capped: true, row: rowFor(CAP) };
+  if (band === 0) return { band, refer: false, pct: 0, capped: false, row: 0 };
+  const denom = 5 * ECE_TARGET - ecw;
+  const lr = denom > 0 ? ecw / denom : 1;
+  // No amount of water reaches the target when LR >= 1: the engine then caps (it never goes negative).
+  const raw = lr < 1 ? (1 / (1 - lr) - 1) * 100 : Infinity;
+  const rounded = raw === Infinity ? CAP + ROUND : Math.max(ROUND, Math.round(raw / ROUND) * ROUND);
+  const pct = Math.min(rounded, CAP);
+  return { band, refer: false, pct, capped: rounded > CAP, row: rowFor(pct) };
+}
+// The model only knows the FAO-29 Table 3 steps: use the largest step that is not more water than advised.
+function rowFor(pct) {
+  let r = 0;
+  TABLE3.forEach(([, applied], i) => { if (applied - 100 <= pct + 0.5) r = i; });
+  return r;
+}
