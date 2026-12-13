@@ -26,8 +26,16 @@ function init() {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const canGL = webgl();
   const saved = localStorage.getItem("jr-mode");
-  const autoOK = () => !html.classList.contains("lite") && !reduce.matches && !(navigator.connection || {}).saveData;
-  let want3d = canGL && (saved ? saved === "3d" : autoOK());
+  // Two tiers, chosen by what the device and the connection can carry (not by screen size):
+  // high = the WebGL journey; light = still pictures and the 2D fork (rz/fork2d.js), same story.
+  // Light when: Lite mode, reduced motion, Save-Data, a 2G/3G connection, under 4 GB of memory
+  // or under 4 processor cores. The reader can still switch with the 3D/pictures button.
+  const conn = navigator.connection || {};
+  const lightTier = () => html.classList.contains("lite") || reduce.matches || !!conn.saveData
+    || /(^|-)(2g|3g)$/.test(conn.effectiveType || "")
+    || (navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 4;
+  root.dataset.tier = canGL && !lightTier() ? "high" : "light";
+  let want3d = canGL && (saved ? saved === "3d" : !lightTier());
   let scene = null, loading = null, u = 0, chapter = -1, near = false;
 
   // ---------- mode ----------
@@ -44,7 +52,7 @@ function init() {
     setMode(!want3d, true);
     if (want3d) root.scrollIntoView({ block: "start", behavior: "instant" });
   });
-  window.addEventListener("litechange", (e) => { if (e.detail.lite && want3d && !saved) setMode(false, false); });
+  window.addEventListener("litechange", (e) => { root.dataset.tier = canGL && !lightTier() ? "high" : "light"; if (e.detail.lite && want3d && !saved) setMode(false, false); });
   window.addEventListener("themechange", (e) => scene && scene.setTheme(e.detail.night));
 
   // ---------- loading the scene when it comes near ----------
@@ -108,8 +116,13 @@ function init() {
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); } }, { passive: true });
   addEventListener("resize", onScroll, { passive: true });
 
+  // Keys step from the chapter the reader is heading to, not from where a smooth scroll has got to,
+  // so pressing down twice quickly (or on a slow device) always moves two chapters.
+  let target = -1, targetT = 0;
+  const from = () => (performance.now() - targetT < 1600 ? target : chapter);
   function go(ch, focusCard) {
     ch = Math.max(0, Math.min(3, ch));
+    target = ch; targetT = performance.now();
     const y = anchors()[ch];
     scrollTo({ top: y, behavior: reduce.matches ? "instant" : "smooth" });
     say(J.chapter.replace("{n}", ch + 1).replace("{t}", J.titles[ch]));
@@ -130,8 +143,8 @@ function init() {
     if (!want3d || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.closest("input, select, textarea, [contenteditable], details")) return;
     const rtl = document.dir === "rtl";
-    if (e.key === "ArrowDown") { go(chapter + 1, true); e.preventDefault(); }
-    else if (e.key === "ArrowUp") { go(chapter - 1, true); e.preventDefault(); }
+    if (e.key === "ArrowDown") { go(from() + 1, true); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { go(from() - 1, true); e.preventDefault(); }
     else if (e.key === "+" || e.key === "=" || e.key === "-") {
       if (scene) scene.zoomBy(e.key === "-" ? 1.15 : 1 / 1.15);
       e.preventDefault();

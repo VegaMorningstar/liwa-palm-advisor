@@ -457,17 +457,17 @@ export async function mount(stage, opts) {
     spaceDay: skyTex([[0, "#0b1d3d"], [0.45, "#3d6d9e"], [0.8, "#d9c3a2"], [1, "#f0d6ae"]]),
     spaceNight: skyTex([[0, "#05061a"], [0.6, "#17184a"], [1, "#3b2a55"]]),
     farmDay: skyTex([[0, "#8fb6cf"], [0.42, "#eccb9c"], [0.75, "#f3d5a8"], [1, "#f4dcb4"]]),
-    farmNight: skyTex([[0, "#0a0b26"], [0.5, "#1c1a42"], [0.85, "#3a2c48"], [1, "#4a3646"]]),
+    farmNight: skyTex([[0, "#0a0e1c"], [0.5, "#1a2032"], [0.85, "#3e3440"], [1, "#5a4444"]]),
   };
   function applyTheme() {
     const inSpace = space.visible;
     scene.background = inSpace ? (night ? SKY.spaceNight : SKY.spaceDay) : (night ? SKY.farmNight : SKY.farmDay);
     // space: linear haze only far away, so the satellite picture stays clear; farm: thicker warm air with
     // distance (exponential), the same colour as the sky near the horizon
-    scene.fog = inSpace ? new Fog(night ? 0x241f3d : 0xe9d3b0, 90, 330) : new FogExp2(night ? 0x2b2440 : 0xf1d3a6, lite ? 0.0065 : 0.0058);
+    scene.fog = inSpace ? new Fog(night ? 0x241f3d : 0xe9d3b0, 90, 330) : new FogExp2(night ? 0x2e2a33 : 0xf1d3a6, lite ? 0.0065 : 0.0058);
     // space: neutral light, so the satellite colours stay true; farm: low golden sun by day, cool moonlight
     // with warm ground bounce at night (moonlit sand stays warm, it does not turn blue)
-    hemi.color.set(night ? 0x9aa0d8 : inSpace ? 0xffffff : 0xffe4bd); hemi.groundColor.set(night ? 0x4a3a34 : inSpace ? 0x777777 : 0x9a6434);
+    hemi.color.set(night ? 0xa8aed0 : inSpace ? 0xffffff : 0xffe4bd); hemi.groundColor.set(night ? 0x4a3a34 : inSpace ? 0x777777 : 0x9a6434);
     hemi.intensity = night ? 1.05 : inSpace ? 1.3 : 1.0;
     sun.color.set(night ? 0xc2cbf2 : inSpace ? 0xffffff : 0xffc483); sun.intensity = night ? 1.4 : inSpace ? 1.6 : 3.1;
     sun.position.set(night ? 40 : -60, night ? 60 : 34, night ? -30 : 38);

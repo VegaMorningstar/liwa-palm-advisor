@@ -1,7 +1,9 @@
 /* Root-zone controls (chapter 4 of the journey on the proof page).
    The numbers and the table work on every device, with or without 3D. When the 3D journey
-   is running it listens for "rz-change" and redraws the soil, roots, water and salt. */
+   is running it listens for "rz-change" and redraws the soil, roots, water and salt.
+   Without 3D (the light tier) fork2d.js draws the same fork in 2D next to the numbers. */
 import { model, TABLE3, advisorWater } from "./model.js";
+import { fork2d } from "./fork2d.js";
 
 const root = document.getElementById("rz");
 if (root) {
@@ -13,6 +15,9 @@ if (root) {
 
   const ecRange = $("#rz-ec"), ecOut = $("#rz-ec-out"), wOut = $("#rz-w-out");
   let ecw = 6.2, row = 1;
+  const cv = $("#rz-fork2d"), belowT = $("#rz-u-below").previousElementSibling.textContent;
+  const f2 = cv && fork2d(cv, { usual: $(".rz-usual .rz-side-t").textContent, adv: $(".rz-adv .rz-side-t").textContent });
+  if (f2) { cv.hidden = false; root.classList.add("has-f2"); }
 
   // Two sides: usual watering (the reader's extra-water setting) and what the advisor would send.
   function side(m, p) {
@@ -63,6 +68,7 @@ if (root) {
     $("[data-w='-1']").disabled = row === 0;
     $("[data-w='1']").disabled = row === TABLE3.length - 1;
     root.dataset.ecw = ecw; root.dataset.row = row;
+    if (f2) f2.update(m, a, [m, a].map((x) => belowT + ": " + nf(x.lf * 100, 0) + "%"));
     window.dispatchEvent(new CustomEvent("rz-change", { detail: { ecw, row } }));
   }
 

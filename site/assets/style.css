@@ -14,6 +14,8 @@
   --palm: #3E5A35;
   --palm-soft: #E3EAD6;
   --oasis: #1F6F6A;
+  /* Abu Dhabi palette check (sand, desert rose, deep teal/navy): two accents used sparingly */
+  --rose: #B86A55; --teal-deep: #0F3440;
   --water: #3F93B5;
   --white: #FFFDF9;
   --b0: #3E7D4A; --b1: #A7A33A; --b2: #D99A2B; --b3: #C2582A; --b4: #8E2A1E;
@@ -1017,25 +1019,26 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
    ===================================================================== */
 [data-theme="night"] {
   color-scheme: dark;
-  --sand-50: #10122F; --sand-100: #181B42; --sand-200: #2E3166;
-  --white: #1B1E4A; --ink: #F1ECF8; --ink-soft: #C9C2DE;
+  /* moonlit desert: deep warm-navy sky, sand that stays warm and desaturated (not purple) */
+  --sand-50: #121521; --sand-100: #1B1F2D; --sand-200: #363441;
+  --white: #1E2232; --rose: #E3A08C; --ink: #F1ECF8; --ink-soft: #C9C2DE;
   --dune: #C79A55; --dune-deep: #E8B65A; --sadu-red: #FF9C86; --sadu-black: #FBF4E4;
   --palm: #93CE7F; --palm-soft: #1C3527; --oasis: #86D9E6; --water: #7CC3E4;
   --shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.35);
 }
-[data-theme="night"] body { background: radial-gradient(1200px 600px at 80% -10%, #22205A 0%, transparent 60%), var(--sand-50); }
+[data-theme="night"] body { background: radial-gradient(1200px 600px at 80% -10%, #2C2A3A 0%, transparent 60%), var(--sand-50); }
 [data-theme="night"] .sky-day, [data-theme="night"] .day-only { display: none; }
 [data-theme="night"] .sky-night, [data-theme="night"] .night-only { display: block; }
 [data-theme="night"] .orion.night-only { display: block; }
-[data-theme="night"] .d1 { fill: #3C3166; } [data-theme="night"] .d2 { fill: #2C2553; } [data-theme="night"] .d3 { fill: #1E1940; } [data-theme="night"] .d3-hi { stroke: #4B3F7C; }
-[data-theme="night"] .band-art .d1 { fill: #2A2756; } [data-theme="night"] .band-art .d2 { fill: #1E1C45; }
-[data-theme="night"] .hero-art use, [data-theme="night"] .band-art use { filter: brightness(.55) saturate(.8) hue-rotate(-8deg); }
+[data-theme="night"] .d1 { fill: #5B4D44; } [data-theme="night"] .d2 { fill: #463A33; } [data-theme="night"] .d3 { fill: #332A25; } [data-theme="night"] .d3-hi { stroke: #7A6656; }
+[data-theme="night"] .band-art .d1 { fill: #4A3E37; } [data-theme="night"] .band-art .d2 { fill: #362D28; }
+[data-theme="night"] .hero-art use, [data-theme="night"] .band-art use, [data-theme="night"] .bush { filter: brightness(.55) saturate(.8) hue-rotate(-8deg); }
 .hero-art .camel { filter: brightness(.8) saturate(1.15); }
-[data-theme="night"] .camel, [data-theme="night"] .houbara { filter: brightness(.62) saturate(.7); }
+[data-theme="night"] .camel, [data-theme="night"] .houbara, [data-theme="night"] .falcon-bird { filter: brightness(.6) saturate(.55); }
 [data-theme="night"] .hero h1 { color: #FBF4E4; text-shadow: 0 2px 18px rgba(8,8,30,.6); }
 [data-theme="night"] .eyebrow { color: #E8B65A; }
 [data-theme="night"] .lede { color: #E4DDF2; }
-[data-theme="night"] .topbar { background: rgba(16,18,47,.88); border-bottom-color: rgba(232,182,90,.2); }
+[data-theme="night"] .topbar { background: rgba(18,21,33,.88); border-bottom-color: rgba(232,182,90,.2); }
 [data-theme="night"] .brand b { color: #E8B65A; }
 [data-theme="night"] .btn-sm { color: #1A1532; }
 [data-theme="night"] .btn-primary { background: #E8B65A; color: #1A1532; box-shadow: 0 6px 22px rgba(232,182,90,.3); }
@@ -1070,7 +1073,7 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
 [data-theme="night"] .rz-bar { background: #10122F; }
 [data-theme="night"] .search-res mark { background: #5B4A1C; }
 [data-theme="night"] .join { background: linear-gradient(135deg, #1F3A2A 0%, #172C22 100%); }
-[data-theme="night"] .footer { background: #0A0B22; }
+[data-theme="night"] .footer { background: #0B0D16; }
 [data-theme="night"] .footer .band-art { background: var(--sand-50); }
 [data-theme="night"] .mode button[aria-pressed="true"] { background: #2E3166; }
 [data-theme="night"] .mode button[data-mode="with"][aria-pressed="true"] { background: #2F6B3A; }
@@ -1391,3 +1394,43 @@ input[type="range"]:focus-visible { outline: 3px solid var(--oasis); outline-off
 .share-row .btn-sm { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; }
 .share-row .btn-sm svg { inline-size: 20px; block-size: 20px; }
 .share-msg { font-size: .86rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+
+/* =====================================================================
+   Abu Dhabi grounding (decoration only, aria-hidden, no extra requests):
+   a woven Sadu trim on the footer, faint Sadu dividers between sections,
+   and a mashrabiya lattice while the 3D journey loads. Static, so nothing
+   to stop under reduced motion; Lite keeps them (they are a few bytes of CSS).
+   ===================================================================== */
+.footer { background: var(--teal-deep); }
+.foot-sadu { opacity: .9; }
+[data-theme="night"] .foot-sadu { opacity: .55; }
+.section + .section { position: relative; }
+.section + .section::before {
+  content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; margin-inline: auto;
+  inline-size: min(280px, 60%); block-size: 11px; opacity: .18; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Crect width='44' height='22' fill='%238E2A1E'/%3E%3Crect y='0' width='44' height='3' fill='%2324170F'/%3E%3Crect y='19' width='44' height='3' fill='%2324170F'/%3E%3Cpath d='M0 19 L11 7 L22 19 Z M22 19 L33 7 L44 19 Z' fill='%2324170F'/%3E%3Cpath d='M11 10 L14 13 L11 16 L8 13 Z M33 10 L36 13 L33 16 L30 13 Z' fill='%23F3E6CF'/%3E%3C/svg%3E") repeat-x;
+  background-size: 22px 11px;
+}
+[data-theme="night"] .section + .section::before { opacity: .3; filter: saturate(.6); }
+.jr.jr-loading .jr-stage { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23E8B65A' stroke-width='1.2' opacity='.22'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Cpath d='M0 24H7M41 24H48M24 0V7M24 41V48'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3C/g%3E%3C/svg%3E"), #0E1430; }
+
+/* Light tier of the journey (no WebGL): the 2D fork replaces the chapter 4 still and follows the
+   sliders. In 3D it is hidden (the scene draws the fork); in print the still comes back. */
+.rz-fork2d { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 2 / 1; border-radius: 14px; margin-block: 6px 12px; background: var(--sand-100); }
+.rz.has-f2 > .jr-still { display: none; }
+.jr.jr-3d .rz-fork2d { display: none; }
+@media (min-width: 900px) { .jr:not(.jr-3d) #j-roots .rz > .rz-fork2d { grid-column: 1; grid-row: 1 / span 8; align-self: start; } }
+@media print { .rz-fork2d { display: none !important; } .rz.has-f2 > .jr-still { display: block !important; } }
+.rz-fork2d[hidden] { display: none; }
+
+/* Audio descriptions (scripts/audio_desc.py): a plain player and the transcript at the start of a section.
+   Nothing loads until play is pressed (preload="none"); kept in Lite mode, since it is not motion. */
+.ad { margin-block: 4px 20px; max-inline-size: 72ch; }
+.ad-t { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; font-weight: 700; font-size: .95rem; color: var(--ink); }
+.ad-t svg { inline-size: 20px; block-size: 20px; color: var(--oasis); }
+.ad-len, .ad-voice { font-weight: 400; color: var(--ink-soft); font-size: .88rem; }
+.ad audio { display: block; inline-size: min(100%, 420px); block-size: 44px; }
+.ad-tx { margin-block-start: 6px; font-size: .95rem; color: var(--ink-soft); }
+.ad-tx summary { cursor: pointer; min-block-size: 44px; display: inline-flex; align-items: center; font-weight: 600; color: var(--oasis); text-decoration: underline; text-underline-offset: 3px; }
+.ad-tx p { margin: 6px 0; }
+[data-theme="night"] .ad audio { color-scheme: dark; }

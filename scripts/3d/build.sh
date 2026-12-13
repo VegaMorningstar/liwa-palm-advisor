@@ -2,11 +2,11 @@
 # Bundle the 3D journey (proof page). Needs node; installs nothing into the repo.
 #   ESBUILD=<path to esbuild> THREE_DIR=<folder containing node_modules/three> sh scripts/3d/build.sh
 # Out: site/assets/journey/journey.js (small loader, no three.js) and scene.js (three.js + the scene, loaded on demand).
-#      site/assets/rz/model.js and ui.js (root-zone controls, work without 3D).
+#      site/assets/rz/model.js, ui.js and fork2d.js (root-zone controls and the 2D fork, work without 3D).
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"; site="$here/../../site/assets"
 mkdir -p "$site/journey" "$site/rz"
-cp "$here/model.js" "$here/ui.js" "$site/rz/"
+cp "$here/model.js" "$here/ui.js" "$here/fork2d.js" "$site/rz/"
 "$ESBUILD" "$here/journey.js" --format=esm --minify --target=es2020 --outfile="$site/journey/journey.js"
 NODE_PATH="$THREE_DIR/node_modules" "$ESBUILD" "$here/journey-scene.js" --bundle --format=esm --minify \
   --target=es2020 --outfile="$site/journey/scene.js" --legal-comments=eof

@@ -44,13 +44,34 @@ Target: WCAG 2.2 level AA, in English, Hindi, Arabic and Urdu, in the light and 
 - Pages work without JavaScript (the content is in the HTML); interactive parts say so in a `noscript` note.
 
 **Decoration**
+- The Sadu trim on the footer, the faint Sadu dividers between sections and the mashrabiya lattice on the
+  3D loading screen are CSS backgrounds: nothing for a screen reader, no extra download, no motion.
+- Night theme: a warm moonlit desert (navy sky, desaturated sand), not a purple one; the wildlife is dimmed
+  to match. Contrast is checked in both themes by the audit.
 - Palms, camels, houbara bustards, the falcon, the carpet, stars and the 3D canvas are `aria-hidden`; the
   footer says they are decoration, not a record of any farm. Orion's stars are real buttons with names (the three
   belt stars are one button, because they are too close together to tap one by one).
 
+**Audio descriptions** (`scripts/audio_desc.py`)
+- The 3D journey (including the fork in the root zone), the problem animation and the WhatsApp demo each start
+  with an audio description in the page's language: a plain `<audio controls>` player (keyboard and screen
+  reader use come from the browser) and the full transcript under it. Nothing downloads until play is pressed.
+- What you hear and what you read come from the same strings, so they cannot drift apart: the build shows the
+  player only when the audio matches the current text, otherwise the transcript alone.
+- The voices are computer-generated (Microsoft neural voices through the edge-tts package) and the page says
+  so. They need a native-speaker check in Hindi, Arabic and Urdu, like the rest of the translations.
+
 ## The 3D journey (proof page)
 
-- Shown only when WebGL works and the reader has not chosen still pictures, Lite mode or reduced motion.
+- Two tiers, chosen by what the device and connection can carry, not by screen size:
+  - high: the WebGL journey, when WebGL works and none of the light-tier conditions hold;
+  - light: still pictures for chapters 1–3 and, in chapter 4, the fork drawn in 2D (`rz/fork2d.js`) that
+    follows the same sliders and model. Light when Lite mode, reduced motion or Save-Data is on, on a 2G/3G
+    connection, or with under 4 GB of memory or under 4 processor cores. The reader can still switch with the
+    3D / pictures button. The light tier never downloads the 3D bundle.
+- The 2D fork's falling drops stop under reduced motion and Lite mode (a still drawing remains); the canvas is
+  `aria-hidden` because the numbers beside it carry the same facts.
+- 3D is shown only when WebGL works and the reader has not chosen still pictures, Lite mode or reduced motion.
 - Every chapter is also a text card with the same information; without 3D each card shows a still picture with
   alt text, and the root-zone controls and data table still work.
 - Controls: scroll; chapter buttons 1–4 (`aria-current` on the chapter shown); arrow keys while focus is in the
@@ -69,6 +90,8 @@ Target: WCAG 2.2 level AA, in English, Hindi, Arabic and Urdu, in the light and 
 | axe-core 4 (WCAG 2.0/2.1/2.2 A and AA, best practice) | every page, 4 languages, 2 themes, at 390, 1024 and 1366 px | 0 violations |
 | Lighthouse (phone profile, light theme) | home, how, proof pages | Accessibility 100 on all three; performance 97, 97, 91 |
 | Usability tasks | `python scripts/usability_test.py` | 48/48 |
+| Audio descriptions | part of the audit: each animated or playable section starts with a transcript and a named player whose file loads | see the latest run below |
+| Light tier | proof page with 2 GB memory reported, 4x CPU slowdown and a slow 4G connection | light tier chosen, 3D bundle not downloaded, 2D fork drawn, no console errors |
 | Keyboard focus in the 3D journey | focus each control on a phone with 3D on | none ends up behind the floating chapter bar |
 
 axe findings that were fixed: the chapter buttons' names did not include their visible number; the Hindi logo
@@ -82,7 +105,8 @@ with its visible words.
 pa11y was not run separately: it uses the same axe-core rules as the check above.
 
 ## Known gaps
-- Hindi, Arabic and Urdu text are drafts until checked by native speakers.
+- Hindi, Arabic and Urdu text are drafts until checked by native speakers; this includes the audio
+  descriptions, which are computer voices and have not been listened to by a native speaker yet.
 - No test yet with a real screen reader user (VoiceOver, TalkBack, NVDA); planned with the pilot.
 - The 3D journey is visual: its information is in the text cards, but the scene itself has no text alternative
   beyond those cards and the stills' alt text.

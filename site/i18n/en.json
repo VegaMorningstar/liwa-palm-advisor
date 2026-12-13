@@ -861,5 +861,12 @@
         "d": "The size of the harvest. “10% yield loss” means about a tenth less fruit."
       }
     ]
+  },
+  "ad": {
+    "label": "Audio description",
+    "tx": "Transcript",
+    "voice": "computer voice",
+    "fork": "The ground opens under two palms, side by side. One side shows your usual watering: salt collects deep in the root zone. The other side shows what the advisor would send: a little more water drains below the roots and carries salt down with it, so the soil around the roots stays less salty. Change the salt or the extra water, and both sides change.",
+    "bot_intro": "This demo plays a WhatsApp chat with the bot, in six steps."
   }
 }

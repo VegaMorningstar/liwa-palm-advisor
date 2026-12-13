@@ -25,6 +25,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import audio_desc  # noqa: E402  (audio descriptions: transcript + player)
 from site_art import art_defs, hero_art, scene_band, orion, mascot  # noqa: E402  (drawings, language-free)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -189,6 +190,7 @@ def main() -> int:
     v = asset_version()
     chat_all = {code: data[code]["chat"] for code, *_ in LANGS}
     wa_all = {code: data[code]["wa"] for code, *_ in LANGS}
+    ad_man = audio_desc.manifest()
     art = {"art_defs": art_defs(), "hero_art": hero_art(), "scene_band": scene_band(), "orion_svg": orion(), "mascot_svg": mascot()}
     index = []
     written = []
@@ -245,7 +247,8 @@ def main() -> int:
                        "page_desc": html.escape(desc, quote=True),
                        "alternates": alternates, "strings_json": strings, "v": v,
                        "page_url": PUBLIC_URL + here, "og_image": f"{PUBLIC_URL}assets/og/og-{code}.png",
-                       "og_locale": OG_LOCALE[code], "og_alt_locales": og_alt, "page_scripts": scripts, "gl_list": gl_list, "gl_jump": gl_jump, **art}
+                       "og_locale": OG_LOCALE[code], "og_alt_locales": og_alt, "page_scripts": scripts, "gl_list": gl_list, "gl_jump": gl_jump, **art,
+                       **{f"ad_{t}": audio_desc.player(d, t, code, base, ad_man) for t in audio_desc.TRACKS}}
 
             missing = []
 
@@ -302,7 +305,7 @@ def asset_version() -> str:
     h = hashlib.sha256()
     for f in ("assets/style.css", "assets/app.js"):
         h.update((SITE / f).read_bytes())
-    for f in sorted((SITE / "assets" / "journey").glob("*.js")) + [SITE / "assets/rz/ui.js", SITE / "assets/map/map.js"]:
+    for f in sorted((SITE / "assets" / "journey").glob("*.js")) + [SITE / "assets/rz/ui.js", SITE / "assets/rz/fork2d.js", SITE / "assets/rz/model.js", SITE / "assets/map/map.js"]:
         if f.exists():
             h.update(f.read_bytes())
     return h.hexdigest()[:10]

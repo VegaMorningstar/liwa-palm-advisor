@@ -11,7 +11,9 @@ in the light and the night theme, at several screen sizes. Fails (exit code 1) w
   * a heading or paragraph is still faded (opacity below 1) 400 ms after it is on screen;
   * text contrast is below WCAG AA (4.5:1, or 3:1 for large text);
   * a button, control or menu link is smaller than 44 x 44 px;
-  * an external link does not answer 200.
+  * an external link does not answer 200;
+  * an animated or playable section (the 3D journey, the problem animation, the WhatsApp demo) has no
+    audio description at its start: a transcript, and a player with a name whose audio file loads.
 
 It also saves a screenshot of the top of each page to docs/screenshots/ (phone 390x844 and laptop 1366x768,
 light theme; --shots-all for every viewport and both themes).
@@ -311,6 +313,7 @@ def check_page(browser, base: str, lang: str, page_id: str, theme: str, vp: str,
     problems += sorted(set(page.evaluate(JS_TARGETS)))
 
     externals.update(page.evaluate(JS_EXTERNAL))
+    problems += audio_descriptions(page)
 
     if shots:
         SHOTS.mkdir(parents=True, exist_ok=True)
@@ -322,6 +325,30 @@ def check_page(browser, base: str, lang: str, page_id: str, theme: str, vp: str,
           f"contrast-skipped {con['skipped']:3}  {'OK' if not problems else f'{len(problems)} problem(s)'}")
     ctx.close()
     return problems
+
+
+# Each animated or playable section starts with its audio description (scripts/audio_desc.py).
+AD_SECTIONS = {"#journey": "#ad-jr", "#anim": "#ad-anim", "#wa-demo": "#ad-bot"}
+JS_AD = """async (pairs) => {
+  const out = [];
+  for (const [sec, ad] of pairs) {
+    if (!document.querySelector(sec)) continue;
+    const el = document.querySelector(ad);
+    if (!el) { out.push(`audio description missing for ${sec}`); continue; }
+    if (!el.querySelector('.ad-tx p')) out.push(`${ad}: no transcript`);
+    const a = el.querySelector('audio');
+    if (!a) { out.push(`${ad}: transcript only, no audio (run scripts/audio_desc.py)`); continue; }
+    const name = a.getAttribute('aria-labelledby') && document.getElementById(a.getAttribute('aria-labelledby'));
+    if (!name || !name.textContent.trim()) out.push(`${ad}: audio player has no name`);
+    const r = await fetch(a.currentSrc || a.src, { method: 'HEAD' }).catch(() => null);
+    if (!r || !r.ok) out.push(`${ad}: audio file does not load`);
+  }
+  return out;
+}"""
+
+
+def audio_descriptions(page) -> list[str]:
+    return page.evaluate(JS_AD, list(AD_SECTIONS.items()))
 
 
 def check_offline(browser, base: str) -> list[str]:

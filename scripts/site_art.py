@@ -172,7 +172,7 @@ def palm(x, y, h, cls="") -> str:
 
 
 def bush(x, y, r, fill="#6C8F48") -> str:
-    return (f'<path fill="{fill}" d="M{x - r} {y} C{x - r} {y - r * .9} {x - r * .3} {y - r * 1.2} {x} {y - r * .9} '
+    return (f'<path class="bush" fill="{fill}" d="M{x - r} {y} C{x - r} {y - r * .9} {x - r * .3} {y - r * 1.2} {x} {y - r * .9} '
             f'C{x + r * .4} {y - r * 1.3} {x + r} {y - r * .8} {x + r} {y} Z"/>')
 
 
@@ -219,7 +219,7 @@ def hero_art() -> str:
         <stop offset="0" stop-color="#F1B98A"/><stop offset=".55" stop-color="#F8DDB6"/><stop offset="1" stop-color="#FBEBD3"/>
       </linearGradient>
       <linearGradient id="sky-n" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#070826"/><stop offset=".55" stop-color="#1A1B4B"/><stop offset="1" stop-color="#3B2A55"/>
+        <stop offset="0" stop-color="#090C1A"/><stop offset=".55" stop-color="#1C2133"/><stop offset="1" stop-color="#4E4044"/>
       </linearGradient>
       <radialGradient id="sun" cx=".5" cy=".5" r=".5">
         <stop offset="0" stop-color="#FFF6E4"/><stop offset=".6" stop-color="#FFE3B3" stop-opacity=".9"/><stop offset="1" stop-color="#FFE3B3" stop-opacity="0"/>

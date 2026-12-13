@@ -16,6 +16,7 @@
   <div class="wrap jr-intro">
     <h2 id="jr-t">{{jr.title}}</h2>
     <p class="sub">{{jr.sub}}</p>
+    {{ad_jr}}
     <p class="help jr-3d-only">{{jr.keys}}</p>
     <div class="jr-intro-row">
       <button type="button" class="btn-small btn-ghost jr-mode" id="jr-mode" hidden></button>
@@ -79,6 +80,7 @@
         <p class="jr-n">4 / 4</p>
         <h3 id="rootzone">{{jr.c3_t}}</h3>
         <img class="jr-still" src="{{base}}assets/journey/still-3.jpg" width="1200" height="800" alt="{{rz.alt}}" loading="lazy" decoding="async">
+        <canvas class="rz-fork2d" id="rz-fork2d" width="600" height="300" aria-hidden="true" hidden></canvas>
         <p class="rz-intro">{{rz.sub}}</p>
         <div class="rz-ctl">
           <label for="rz-ec">{{rz.ec_label}}</label>
