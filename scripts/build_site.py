@@ -55,6 +55,7 @@ PAGES = [
 ]
 # Extra scripts per page (ES modules). app.js runs on every page.
 PAGE_SCRIPTS = {
+    "home": ["assets/hero/moon.js"],
     "dashboard": ["assets/dash/dash.js"],
     "proof": ["assets/rz/ui.js", "assets/map/map.js", "assets/journey/journey.js", "assets/mission/mission.js"],
 }
@@ -320,6 +321,11 @@ def asset_version() -> str:
     h = hashlib.sha256()
     for f in ("assets/style.css", "assets/app.js"):
         h.update((SITE / f).read_bytes())
+    # every script and stylesheet the pages load with ?v= must be in here, or a changed file keeps its old URL
+    # and visitors (and the service worker) go on running the old copy
+    extra = sorted((SITE / "assets" / "dash").glob("*")) + sorted((SITE / "assets" / "mission").glob("*")) + sorted((SITE / "assets" / "hero").glob("*"))
+    for f in extra:
+        h.update(f.read_bytes())
     for f in sorted((SITE / "assets" / "journey").glob("*.js")) + [SITE / "assets/rz/ui.js", SITE / "assets/rz/fork2d.js", SITE / "assets/rz/model.js", SITE / "assets/map/map.js"]:
         if f.exists():
             h.update(f.read_bytes())
@@ -330,6 +336,10 @@ def precache_list(v):
     pages = [f"./{lf}{pf}" for _, _, lf, _ in LANGS for _, pf, _ in PAGES]
     return pages + [
         f"./assets/style.css?v={v}", f"./assets/app.js?v={v}", "./assets/favicon.svg", "./search-index.json",
+        # the dashboard (picture view) and the farmer mission, so they work offline after the first visit.
+        # Not cached on purpose: map tiles, the map library, the 3D files and the per-block detail files.
+        f"./assets/dash/dash.js?v={v}", f"./assets/dash/dash.css?v={v}", "./dash/blocks.json", "./dash/meta.json",
+        f"./assets/hero/moon.js?v={v}", f"./assets/mission/mission.js?v={v}", f"./assets/mission/mission.css?v={v}", "./assets/mission/advise.js",
         "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/apple-touch-icon.png",
         "./manifest-en.webmanifest", "./manifest-hi.webmanifest", "./manifest-ar.webmanifest", "./manifest-ur.webmanifest",
     ]

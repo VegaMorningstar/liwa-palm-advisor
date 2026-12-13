@@ -809,6 +809,7 @@
   (function displayToggles() {
     const html = document.documentElement, meta = $('meta[name="theme-color"]');
     const themeBtns = $$("[data-theme-toggle]"), liteBtns = $$("[data-lite-toggle]");
+    let fxTimer = 0;
     const sync = () => {
       const night = html.getAttribute("data-theme") === "night", lite = html.classList.contains("lite");
       themeBtns.forEach((b) => b.setAttribute("aria-pressed", String(night)));
@@ -817,9 +818,16 @@
     };
     themeBtns.forEach((b) => b.addEventListener("click", () => {
       const night = html.getAttribute("data-theme") !== "night";
+      // On the home page, the sky plays a short sunset or sunrise (CSS, class on <html>); with reduced motion or
+      // Lite mode, or on pages without the hero, the theme swaps at once.
+      if ($(".hero-art") && !matchMedia("(prefers-reduced-motion: reduce)").matches && !html.classList.contains("lite")) {
+        clearTimeout(fxTimer); html.classList.remove("fx-sunset", "fx-sunrise"); void html.offsetWidth;
+        html.classList.add(night ? "fx-sunset" : "fx-sunrise");
+        fxTimer = setTimeout(() => html.classList.remove("fx-sunset", "fx-sunrise"), 1800);
+      }
       if (night) html.setAttribute("data-theme", "night"); else html.removeAttribute("data-theme");
       try { localStorage.setItem("theme", night ? "night" : "day"); } catch (_) {}
-      sync(); say(night ? U.night_on : U.night_off);
+      sync(); say(night ? U.night_on + (html.dataset.moon ? " " + html.dataset.moon : "") : U.night_off);
       window.dispatchEvent(new CustomEvent("themechange", { detail: { night } }));
     }));
     liteBtns.forEach((b) => b.addEventListener("click", () => {

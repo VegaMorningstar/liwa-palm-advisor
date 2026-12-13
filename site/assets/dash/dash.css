@@ -91,3 +91,6 @@ html.lite .dash-haze { display: none; }
 /* Map controls: 44px touch targets (WCAG 2.5.8 / our tap-target audit). */
 .dash .maplibregl-ctrl-group button { inline-size: 44px; block-size: 44px; }
 .dash .maplibregl-ctrl-attrib-button { inline-size: 44px; block-size: 44px; }
+
+/* picture mode: the blocks spread wide, so the frame is shorter than the map's */
+.dash[data-mode="svg"] .dash-stage { block-size: clamp(300px, 58vw, 480px); }

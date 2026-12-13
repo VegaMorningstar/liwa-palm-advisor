@@ -25,7 +25,7 @@ function init() {
   const steps = $$(".jr-step", root), modeBtn = $("#jr-mode"), pauseBtn = $("#jr-pause");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const canGL = webgl();
-  const saved = localStorage.getItem("jr-mode");
+  let saved = null; // the reader's own choice (see readChoice), set once the tier rules below are defined
   // Two tiers, chosen by what the device and the connection can carry (not by screen size):
   // high = the WebGL journey; light = still pictures and the 2D fork (rz/fork2d.js), same story.
   // Light when: Lite mode, reduced motion, Save-Data, a 2G/3G connection, under 4 GB of memory
@@ -34,6 +34,23 @@ function init() {
   const lightTier = () => html.classList.contains("lite") || reduce.matches || !!conn.saveData
     || /(^|-)(2g|3g)$/.test(conn.effectiveType || "")
     || (navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 4;
+  // A saved choice is honoured for 30 days. A "still pictures" choice saved by an older version of this page (a bare
+  // string with no date) is dropped once on a device that qualifies for 3D, so a single stray tap can never lock a
+  // capable visitor out of the scene for good.
+  function readChoice() {
+    let v = null;
+    try { v = localStorage.getItem("jr-mode"); } catch (_) { return null; }
+    if (!v) return null;
+    try {
+      const o = JSON.parse(v);
+      if (o && (o.m === "3d" || o.m === "img") && Date.now() - o.t < 30 * 864e5) return o.m;
+      localStorage.removeItem("jr-mode"); return null;
+    } catch (_) {
+      if (v === "img" && canGL && !lightTier()) { localStorage.removeItem("jr-mode"); return null; }
+      return v === "3d" || v === "img" ? v : null;
+    }
+  }
+  saved = readChoice();
   root.dataset.tier = canGL && !lightTier() ? "high" : "light";
   let want3d = canGL && (saved ? saved === "3d" : !lightTier());
   let scene = null, loading = null, u = 0, chapter = -1, near = false;
@@ -41,10 +58,15 @@ function init() {
   // ---------- mode ----------
   function setMode(on, remember) {
     want3d = on && canGL;
-    if (remember) localStorage.setItem("jr-mode", want3d ? "3d" : "img");
+    if (remember) { saved = want3d ? "3d" : "img"; try { localStorage.setItem("jr-mode", JSON.stringify({ m: saved, t: Date.now() })); } catch (_) {} }
     root.classList.toggle("jr-3d", want3d);
     ui.hidden = !want3d;
-    if (modeBtn) { modeBtn.hidden = !canGL; modeBtn.textContent = want3d ? J.to_img : J.to_3d; }
+    if (modeBtn) {
+      modeBtn.hidden = !canGL; modeBtn.textContent = want3d ? J.to_img : J.to_3d;
+      // On a device that qualifies for 3D, the way back into the scene is a clear invitation, not a small settings link.
+      const invite = !want3d && root.dataset.tier === "high";
+      modeBtn.className = invite ? "btn btn-primary jr-mode jr-mode-cta" : "btn-small btn-ghost jr-mode";
+    }
     if (want3d) { maybeLoad(); onScroll(); }
     if (scene) scene.setVisible(want3d && near);
   }

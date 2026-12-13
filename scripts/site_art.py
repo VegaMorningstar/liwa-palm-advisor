@@ -227,15 +227,21 @@ def hero_art() -> str:
       <radialGradient id="moon-glow" cx=".5" cy=".5" r=".5">
         <stop offset="0" stop-color="#FFF4D6" stop-opacity=".5"/><stop offset="1" stop-color="#FFF4D6" stop-opacity="0"/>
       </radialGradient>
-      <mask id="crescent"><rect width="200" height="200" fill="#fff"/><circle cx="118" cy="88" r="44" fill="#000"/></mask>
+      <linearGradient id="sky-dusk" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3B2D63"/><stop offset=".4" stop-color="#B8526B"/><stop offset=".75" stop-color="#EE8A4C"/><stop offset="1" stop-color="#F7BE78"/>
+      </linearGradient>
     </defs>
     <rect class="sky-day" width="1440" height="780" fill="url(#sky)"/>
+    <rect class="sky-dusk" width="1440" height="780" fill="url(#sky-dusk)"/>
     <rect class="sky-night" width="1440" height="780" fill="url(#sky-n)"/>
     <g class="layer" data-depth="0.34">
     <g class="night-only stars" fill="#FFF8E7">{stars()}</g>
     <g class="night-only moon" transform="translate(1170 95)">
       <circle cx="100" cy="100" r="100" fill="url(#moon-glow)"/>
-      <circle cx="100" cy="100" r="46" fill="#FFF1CC" mask="url(#crescent)" transform="translate(0 0)"/>
+      <g class="moon-flip"><g class="moon-phase" transform="translate(100 100)">
+        <circle r="46" fill="#FFF1CC" opacity=".09"/>
+        <path class="moon-lit" fill="#FFF1CC" d="M0 -46A46 46 0 0 1 0 46A32 46 0 0 0 0 -46Z" transform="rotate(30)"/>
+      </g></g>
     </g>
     <g class="day-only">
       <circle class="sun-glow" cx="1180" cy="300" r="150" fill="url(#sun)"/>

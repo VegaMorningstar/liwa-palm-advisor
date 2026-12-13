@@ -1546,3 +1546,48 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
 .majlis { block-size: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='18' viewBox='0 0 64 18'%3E%3Crect width='64' height='18' fill='%23F3E6CF'/%3E%3Crect x='0' y='1' width='64' height='2' fill='%238E2A1E'/%3E%3Crect x='0' y='15' width='64' height='2' fill='%238E2A1E'/%3E%3Cpath d='M32 3 L41 9 L32 15 L23 9 Z' fill='%230F6E78'/%3E%3Cpath d='M32 6 L37 9 L32 12 L27 9 Z' fill='%23F3E6CF'/%3E%3Cpath d='M0 9 H18 M46 9 H64' stroke='%238E2A1E' stroke-width='1' stroke-dasharray='3 3'/%3E%3C/svg%3E") repeat-x; background-size: 64px 18px; opacity: .9; margin-block: -1px; }
 [data-theme="night"] .majlis { opacity: .5; filter: saturate(.7); }
 @media print { .majlis { display: none; } }
+
+/* the way into the 3D scene, shown as a clear call to action when the device qualifies but the reader is in pictures */
+.jr-mode-cta { margin-block: 4px; }
+
+
+/* =====================================================================
+   Hero moon and the sunset / sunrise when the theme is switched (hero scene only)
+   The moon is the real moon, drawn by assets/hero/moon.js; in Arabic and Urdu the picture is mirrored, so the moon is
+   mirrored back (a mirrored phase would be wrong). The sunset and sunrise run only when motion is allowed and Lite
+   mode is off; otherwise the theme swaps at once, as before. The classes fx-sunset / fx-sunrise are on <html> for 1.8 s.
+   ===================================================================== */
+.sky-dusk { display: none; }
+[dir="rtl"] .hero-art .moon-flip { transform: scaleX(-1); transform-box: fill-box; transform-origin: center; }
+.hero-art .d1, .hero-art .d2, .hero-art .d3 { transition: fill 1.6s ease-in-out; }
+.hero-art use, .hero-art .bush { transition: filter 1.6s ease-in-out; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite).fx-sunset .hero-art :is(.sky-day, .sky-dusk, .sky-night, .day-only, .night-only),
+  html:not(.lite).fx-sunrise .hero-art :is(.sky-day, .sky-dusk, .sky-night, .day-only, .night-only) { display: block; }
+  /* the sky stack is day (bottom), dusk, night (top): sunset fades dusk and then night in over the day; sunrise lifts them off */
+  .fx-sunset .hero-art .sky-dusk { animation: fx-dusk-in 1.7s ease-in-out both; }
+  .fx-sunset .hero-art .sky-night { animation: fx-night-in 1.7s ease-in-out both; }
+  .fx-sunrise .hero-art .sky-dusk { animation: fx-dusk-out 1.7s ease-in-out both; }
+  .fx-sunrise .hero-art .sky-night { animation: fx-night-out 1.7s ease-in-out both; }
+  .fx-sunset .hero-art .day-only { animation: fx-sun-set 1.7s ease-in both; }
+  .fx-sunrise .hero-art .day-only { animation: fx-sun-rise 1.7s ease-out both; }
+  .fx-sunset .hero-art .night-only { animation: fx-star-in 1.7s ease-in-out both; }
+  .fx-sunrise .hero-art .night-only { animation: fx-star-out 1.7s ease-in-out both; }
+  .fx-sunset .hero-art .moon { animation: fx-moon-rise 1.7s ease-out both, fx-star-in 1.7s ease-in-out both; }
+  .fx-sunrise .hero-art .moon { animation: fx-moon-set 1.7s ease-in both, fx-star-out 1.7s ease-in-out both; }
+  /* the soft glow behind the headline follows the sky instead of jumping */
+  html:not(.lite).fx-sunset .hero-copy::before { animation: fx-star-in 1.7s ease-in-out both; }
+  html:not(.lite).fx-sunrise .hero-copy::before { animation: fx-night-in 1.7s ease-in-out both; }
+  .fx-sunset .orion.night-only { animation: fx-star-in 1.7s ease-in-out both; }
+  html:not(.lite).fx-sunrise .orion.night-only { display: block; animation: fx-star-out 1.7s ease-in-out both; }
+}
+@keyframes fx-dusk-in { from { opacity: 0; } 45%, to { opacity: 1; } }
+@keyframes fx-dusk-out { from, 45% { opacity: 1; } to { opacity: 0; } }
+@keyframes fx-night-in { from, 35% { opacity: 0; } to { opacity: 1; } }
+@keyframes fx-night-out { from { opacity: 1; } 60%, to { opacity: 0; } }
+@keyframes fx-sun-set { from { transform: translateY(0); opacity: 1; } 75% { opacity: .85; } to { transform: translateY(330px); opacity: 0; } }
+@keyframes fx-sun-rise { from { transform: translateY(330px); opacity: 0; } 25% { opacity: .85; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fx-star-in { from, 40% { opacity: 0; } to { opacity: 1; } }
+@keyframes fx-star-out { from { opacity: 1; } 55%, to { opacity: 0; } }
+@keyframes fx-moon-rise { from { translate: 0 160px; } to { translate: 0 0; } }
+@keyframes fx-moon-set { from { translate: 0 0; } to { translate: 0 160px; } }

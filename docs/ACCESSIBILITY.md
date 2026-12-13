@@ -143,6 +143,14 @@ Files: `site/assets/mission/{mission.js, mission.css, advise.js}`. Self-containe
   (radios, buttons, number input with a slider and +/- buttons, form submit on Enter). The drawing is `aria-hidden`
   inside one `role="img"` figure with a text description. The reader can also look around with named camera buttons
   (the neighbour's block, your block, the pump, the whole farm).
+- **3D by default on capable devices, drawing as the fallback.** The mission's stage is the journey's own `scene.js`
+  (same terrain, palms, well house, camera system) in `mission` mode, loaded when the mission comes near the screen; the
+  drawing shows until it is ready. Same tier rules and the same saved choice (`jr-mode`, 30 days) as the journey, so
+  there is one switch for both. On a capable device that has chosen the drawing, the way back is a primary button
+  ("Play in 3D"), not a small link. Lite mode, reduced motion, Save-Data, 2G/3G, under 4 GB or 4 cores, no WebGL, or a
+  failed load all keep the drawing. The canvas is `aria-hidden` inside the same `role="img"` figure; the four view
+  buttons are the keyboard way to look around, and dragging the picture is an extra. Under reduced motion the scene
+  only redraws when something changes.
 - **Keyboard / screen reader.** Focus moves to each step's heading; each step is announced in a polite live region
   ("Step 3 of 6: Take the reading"); the phone chat is a `role="log"`; the outcome has a text summary and a numbers
   table under "Show the numbers". Verified with a keyboard-only walk-through (Tab, arrows, Enter) and axe (no violations,

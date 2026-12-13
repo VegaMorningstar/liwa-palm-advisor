@@ -1,6 +1,10 @@
 /* The farmer mission (proof page): six short steps, one decision.
    0 the stakes · 1 at the pump · 2 take the reading · 3 the advice · 4 set the pump · 5 six weeks later.
-   - A drawn scene (SVG) with a camera that moves between named views. Instant under reduced motion / Lite mode.
+   - The scene is 3D by default on a device that can carry it: it is the journey's own scene.js (same terrain, palms,
+     well house and camera system) in its "mission" mode, loaded when the mission comes near the screen. The drawn
+     scene (SVG) shows first, stays for Lite mode / reduced motion / no WebGL / a failed load, and is one tap away
+     ("Use the drawing" / "Play in 3D"). The choice is the journey's own (`jr-mode`, kept 30 days): one switch for both.
+   - Both stages answer to the same four calls: setCam, setCrowns, setRunning, setRole. Instant under reduced motion / Lite mode.
    - The advice is advise.js, which tests/test_mission_parity.py proves equal to the Python engine. This file never
      writes advice of its own: it shows what advise() returns, in the same words as the real bot.
    - The six weeks are SIMULATED and labelled so. They use the same record shape as the dashboard time series
@@ -62,6 +66,7 @@ function init() {
     return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
   };
   const GREEN = "#4F8A3A", DRY = "#C4AE55";
+  let lastV = [0.62, 0.45];
   const crown = (t) => mixHex(DRY, GREEN, Math.max(0, Math.min(1, t)));
   const vigourT = (v) => (v - 0.4) / 0.24;             // vigour 0.40 → dry, 0.64 → green
 
@@ -140,6 +145,7 @@ function init() {
     camName = name; cancelAnimationFrame(raf);
     const to = PRESETS[name];
     camBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cam === name)));
+    if (gl) gl.mission.setCam(name, !!instant || reduced());
     if (instant || reduced()) { cam = [...to]; apply(); return; }
     const from = [...cam], t0 = performance.now(), D = 1200;
     const tick = (t) => {
@@ -150,10 +156,71 @@ function init() {
     raf = requestAnimationFrame(tick);
   }
   const setCrowns = (yours, theirs) => {
+    lastV = [yours, theirs];
+    if (gl) gl.mission.setVigour(yours, theirs);
     svg.querySelector(".ms-g-yours").style.setProperty("--crown", crown(vigourT(yours)));
     svg.querySelector(".ms-g-theirs").style.setProperty("--crown", crown(vigourT(theirs)));
   };
 
+  const setRunning = (on) => { root.classList.toggle("is-running", on); if (gl) gl.mission.setRunning(on); };
+  const setRole = (r) => { st.role = r; root.dataset.role = r; if (gl) gl.mission.setRole(r); };
+
+  /* ---------- the 3D stage: the journey's scene.js, in mission mode ---------- */
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)"), conn = navigator.connection || {};
+  const canGL = (() => { try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (_) { return false; } })();
+  // The same tiers as the journey (journey.js), so one device gets one answer on both.
+  const lightTier = () => html.classList.contains("lite") || reduce.matches || !!conn.saveData
+    || /(^|-)(2g|3g)$/.test(conn.effectiveType || "") || (navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 4;
+  function readChoice() {
+    try {
+      const o = JSON.parse(localStorage.getItem("jr-mode") || "null");
+      if (o && (o.m === "3d" || o.m === "img") && Date.now() - o.t < 30 * 864e5) return o.m;
+    } catch (_) { /* no saved choice, or an old-format one: the journey page tidies those */ }
+    return null;
+  }
+  let saved = readChoice(), want3d = canGL && (saved ? saved === "3d" : !lightTier());
+  let gl = null, glLoading = false, near = false;
+  root.dataset.tier = canGL && !lightTier() ? "high" : "light";
+
+  function applyMode() {
+    const on = !!gl && want3d;
+    fig.classList.toggle("is-3d", on);
+    glBox.hidden = !on;
+    camHint.hidden = !on;
+    modeBtn.hidden = !canGL;
+    modeBtn.textContent = want3d ? S.to_2d : S.to_3d;
+    // On a device that can carry 3D, the way back into it is a clear invitation, not a small setting.
+    modeBtn.className = !want3d && root.dataset.tier === "high" ? "btn btn-primary ms-mode" : "btn-small btn-ghost ms-mode";
+    if (gl) gl.setVisible(on && near);
+  }
+  function maybeLoad() {
+    if (!want3d || !near || gl || glLoading) return;
+    glLoading = true; fig.classList.add("is-loading");
+    const v = new URL(import.meta.url).search;
+    import(new URL("../journey/scene.js" + v, import.meta.url).href)
+      .then((m) => m.mount(glBox, {
+        mission: true, dataBase: ST.base + "maps/liwa/journey/", night: html.dataset.theme === "night",
+        paused: reduced(), text: { usual: "", advisor: "", refer: "" },
+      }))
+      .then((scene) => {
+        fig.classList.remove("is-loading"); glLoading = false;
+        if (!scene || !scene.mission) { console.warn("3D mission scene did not start (no WebGL context); the drawing stays."); want3d = false; modeBtn.hidden = true; applyMode(); return; }
+        gl = scene; window.__ms = scene;
+        gl.mission.setRole(st.role); gl.mission.setVigour(...lastV); gl.mission.setCam(camName, true);
+        gl.mission.setRunning(root.classList.contains("is-running"));
+        gl.start(); applyMode();
+      })
+      .catch((e) => { console.warn("3D mission scene did not start; the drawing stays.", e); glLoading = false; fig.classList.remove("is-loading"); want3d = false; modeBtn.hidden = true; applyMode(); });
+  }
+  const setMode = (on) => {
+    want3d = on && canGL; saved = want3d ? "3d" : "img";
+    try { localStorage.setItem("jr-mode", JSON.stringify({ m: saved, t: Date.now() })); } catch (_) { /* private mode: fine */ }
+    if (want3d) maybeLoad();
+    applyMode();
+    say(want3d ? S.mode_3d : S.mode_2d);
+  };
+  window.addEventListener("themechange", (e) => gl && gl.setTheme(e.detail.night));
+  new IntersectionObserver((es) => { near = es[0].isIntersecting; maybeLoad(); if (gl) gl.setVisible(want3d && near); }, { rootMargin: "100% 0px" }).observe(root);
   /* ---------- layout ---------- */
   const goalT = el("span"), stepsOl = el("ol", { class: "ms-steps", "aria-label": S.steps.join(", ") });
   S.steps.forEach((n, i) => stepsOl.append(el("li", { text: String(i + 1), title: n })));
@@ -162,15 +229,25 @@ function init() {
   soundBtn.addEventListener("click", () => { st.sound = !st.sound; localStorage.setItem("ms-sound", st.sound ? "1" : "0"); setSoundLabel(); sfx.tick(); });
   setSoundLabel();
   const camBtns = CAMS.map((c) => el("button", { type: "button", class: "btn-small btn-ghost", "data-cam": c, "aria-pressed": "false", text: S["cam_" + c], onclick: () => setCam(c) }));
-  const fig = el("figure", { class: "ms-stage", role: "img", "aria-label": S.scene_alt }, svg);
+  const glBox = el("div", { class: "ms-gl", hidden: true });
+  const modeBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-mode", hidden: true, onclick: () => setMode(!want3d) });
+  const camHint = el("small", { class: "ms-hint", hidden: true, text: S.drag_hint });
+  const fig = el("figure", { class: "ms-stage", role: "img", "aria-label": S.scene_alt }, svg, glBox);
   const card = el("div", { class: "ms-card", tabindex: "-1" });
   const live = el("p", { class: "sr-only", role: "status", "aria-live": "polite" });
   app.append(
     el("div", { class: "ms-hud" }, el("p", { class: "ms-goal" }, el("b", { text: S.goal }), goalT), stepsOl, soundBtn),
     el("div", { class: "ms-grid" },
-      el("div", { class: "ms-stage-wrap" }, fig, el("div", { class: "ms-cams", role: "group", "aria-label": S.cam_label }, el("span", { class: "lbl", "aria-hidden": "true", text: S.cam_label }), ...camBtns)),
+      el("div", { class: "ms-stage-wrap" }, fig, el("div", { class: "ms-cams", role: "group", "aria-label": S.cam_label }, el("span", { class: "lbl", "aria-hidden": "true", text: S.cam_label }), ...camBtns, modeBtn, camHint)),
       card),
     live);
+
+  // Turn the view by dragging (the four buttons below are the keyboard way to look around).
+  let drag = null;
+  glBox.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; glBox.setPointerCapture(e.pointerId); });
+  glBox.addEventListener("pointermove", (e) => { if (!drag || !gl) return; gl.orbitBy(-(e.clientX - drag.x) * 0.006, (e.clientY - drag.y) * 0.004); drag = { x: e.clientX, y: e.clientY }; });
+  const endDrag = () => { drag = null; };
+  glBox.addEventListener("pointerup", endDrag); glBox.addEventListener("pointercancel", endDrag);
 
   const say = (t) => { live.textContent = ""; setTimeout(() => { live.textContent = t; }, 30); };
   const nf = (v, d = 2) => v.toFixed(d);
@@ -186,7 +263,7 @@ function init() {
   function go(n, opts = {}) {
     clearInterval(st.timer);
     st.step = n; root.dataset.step = n;
-    root.classList.remove("is-running");
+    setRunning(false);
     [...stepsOl.children].forEach((li, i) => { li.classList.toggle("done", i < n); if (i === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
     goalT.textContent = S.goals[n];
     card.replaceChildren();
@@ -204,7 +281,7 @@ function init() {
     card.append(
       el("h3", { text: S.hook_t }), el("p", { text: S.hook_p }), el("p", { class: "ms-src", text: S.hook_src }),
       el("fieldset", { class: "ms-role" }, el("legend", { class: "lbl", text: S.role_label }),
-        ...["worker", "owner"].map((r) => el("label", {}, el("input", { type: "radio", name: "ms-role", value: r, checked: st.role === r, onchange: () => { st.role = r; root.dataset.role = r; } }), S["role_" + r]))),
+        ...["worker", "owner"].map((r) => el("label", {}, el("input", { type: "radio", name: "ms-role", value: r, checked: st.role === r, onchange: () => setRole(r) }), S["role_" + r]))),
       nextBtn(S.hook_go, () => { sfx.tick(); go(1); }));
   }
   function pump() {
@@ -356,14 +433,14 @@ function init() {
       setCrowns(rows[upTo].yours + 0.04, rows[upTo].theirs + 0.04);
     }
     const finish = () => {
-      draw(6); doneBox.hidden = false; root.classList.remove("is-running");
+      draw(6); doneBox.hidden = false; setRunning(false);
       msg.textContent = fill(S.live_out, { a: `${rows[6].yours.toFixed(2)} (${trend(rows[0].yours, rows[6].yours)})`, b: `${rows[6].theirs.toFixed(2)} (${trend(rows[0].theirs, rows[6].theirs)})` });
       msg.className = "sr-only"; say(msg.textContent);
       if (sim.kind === "good" || sim.kind === "steady") sfx.good();
     };
     draw(0);
     if (reduced()) { finish(); return; }
-    root.classList.add("is-running");
+    setRunning(true);
     let w = 0;
     st.timer = setInterval(() => { w++; draw(w); if (w >= 6) { clearInterval(st.timer); setTimeout(finish, 700); } }, 750);
   }
@@ -371,4 +448,5 @@ function init() {
   function restart() { phone = null; st.advice = null; st.minutes = USUAL; go(2); }
 
   go(0, { instant: true, silent: true });
+  applyMode(); // shows the mode button; maybeLoad() fires when the mission comes near the screen
 }

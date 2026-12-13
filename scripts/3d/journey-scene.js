@@ -85,6 +85,7 @@ export async function mount(stage, opts) {
   const base = opts.dataBase;
   let info = null, heights = null;
   try {
+    if (opts.mission) throw new Error("the mission plays on the farm only: no map data needed");
     info = await (await fetch(base + "journey.json")).json();
     heights = new Uint16Array(await (await fetch(base + "heights.bin")).arrayBuffer());
   } catch (_) { info = null; }
@@ -254,6 +255,7 @@ export async function mount(stage, opts) {
   const frondT = frondTexture();
   const crowns = new InstancedMesh(crownGeo(), new MeshStandardMaterial({ color: 0xffffff, map: frondT, roughness: 0.75, side: DoubleSide, emissive: 0x1a2a0e, emissiveIntensity: 0.55 }), palms.length);
   trunks.castShadow = crowns.castShadow = !lite; trunks.receiveShadow = true;
+  const palmBase = []; // each palm's own colour (the mission fades blocks towards dry and back)
   const o = new Object3D(), GREEN = new Color(0x5f9442), GREEN2 = new Color(0x84b055), DRY = new Color(0xa8965a);
   palms.forEach(([x, z, s, r, h], i) => {
     o.position.set(x, 0, z); o.rotation.set(0, r, 0); o.scale.set(s, s, s); o.updateMatrix();
@@ -261,7 +263,7 @@ export async function mount(stage, opts) {
     o.position.y = 3.4 * s; o.updateMatrix();
     crowns.setMatrixAt(i, o.matrix);
     c.copy(GREEN).lerp(GREEN2, h); if (h > 0.93) c.lerp(DRY, 0.6);
-    crowns.setColorAt(i, c);
+    crowns.setColorAt(i, c); palmBase[i] = c.clone();
   });
   farm.add(trunks, crowns);
   // contact shadows: a soft dark patch under every palm and the well house (also in the light tier, where
@@ -417,6 +419,87 @@ export async function mount(stage, opts) {
   }
   const flock = Array.from({ length: lite ? 3 : 5 }, (_, k) => { const b = houbaraMesh(); b.scale.setScalar(1.2); b.userData.k = k; farm.add(b); return b; });
   const falcon = falconMesh(); falcon.scale.setScalar(1.5); farm.add(falcon);
+
+
+  // =====================================================================
+  // THE FARMER MISSION (opts.mission): the same farm, with a neighbour's weak block, a pump, a person and a pickup.
+  // The mission (assets/mission/mission.js) drives this through the `mission` object returned by mount().
+  // Nothing here exists in the journey, so the journey is unchanged.
+  // =====================================================================
+  let mission = null;
+  const MCAM = {}; // named camera views, filled in below (needs v3)
+  if (opts.mission) {
+    const DRYC = new Color(0xe3c24a), tmp = new Color();
+    crowns.material.emissive.set(0x2a2410); // a neutral glow, so a stressed palm reads yellow and not green
+    const yoursIdx = [], theirsIdx = [];
+    palms.forEach(([x, z], i) => { if (x > 15 && z > -42) theirsIdx.push(i); else if (Math.abs(x) <= 13 && z > -34) yoursIdx.push(i); });
+    // salt on the neighbour's ground: white crust patches
+    const saltMat = new MeshStandardMaterial({ color: 0xfff7ea, roughness: 1 });
+    const saltGeo = new CircleGeometry(1, 10); saltGeo.rotateX(-Math.PI / 2);
+    const NS = lite ? 22 : 46, saltI = new InstancedMesh(saltGeo, saltMat, NS), RR = rng(91);
+    for (let i = 0; i < NS; i++) {
+      o.position.set(16 + RR() * 28, 0.07, -3 - RR() * 38); o.rotation.set(0, RR() * 6.28, 0); const k = 0.5 + RR() * 1.4; o.scale.set(k * 1.5, 1, k); o.updateMatrix(); saltI.setMatrixAt(i, o.matrix);
+    }
+    farm.add(saltI);
+    // wet ground under your palms while the pump runs
+    const wetMat = new MeshBasicMaterial({ color: 0x3f2c1c, transparent: true, opacity: 0, depthWrite: false });
+    const wetGeo = new CircleGeometry(1, 14); wetGeo.rotateX(-Math.PI / 2);
+    const wetI = new InstancedMesh(wetGeo, wetMat, yoursIdx.length);
+    yoursIdx.forEach((pi, j) => { const [x, z] = palms[pi]; o.position.set(x, 0.08, z); o.rotation.set(0, 0, 0); o.scale.set(1.8, 1, 1.8); o.updateMatrix(); wetI.setMatrixAt(j, o.matrix); });
+    wetI.renderOrder = 1; farm.add(wetI);
+    // water moving along the drip lines of your block
+    const lineXs = []; for (let k = 0; k < nLines; k++) { const lx = -FARM_X + k * SP + 0.35; if (Math.abs(lx) <= 13) lineXs.push(lx); }
+    const ND = lite ? 120 : 280, dropPos = new Float32Array(ND * 3), dropT = new Float32Array(ND);
+    for (let i = 0; i < ND; i++) { dropT[i] = RR(); dropPos[i * 3] = lineXs[i % lineXs.length]; dropPos[i * 3 + 1] = 0.14; }
+    const dropG = new BufferGeometry(); dropG.setAttribute("position", new BufferAttribute(dropPos, 3));
+    const drops = new Points(dropG, new PointsMaterial({ color: 0x6fc0f0, size: 0.6, transparent: true, opacity: 0.95, depthWrite: false }));
+    drops.visible = false; drops.frustumCulled = false; farm.add(drops);
+    // the pump, a plain pipe to the farm, a pickup (generic, unbranded) and one person in working clothes
+    const grey = new MeshStandardMaterial({ color: 0x4a5560, roughness: 0.6, metalness: 0.3 }), pipeM = new MeshStandardMaterial({ color: 0x222222, roughness: 0.6 });
+    const pumpG = new Group(); pumpG.position.set(FARM_X + 3.4, 0, -2.4);
+    const pb = new Mesh(new BoxGeometry(1.5, 0.9, 0.9), grey); pb.position.y = 0.45;
+    const motor = new Mesh(new CylinderGeometry(0.34, 0.34, 0.9, 12), new MeshStandardMaterial({ color: 0x2f6f9f, roughness: 0.5 })); motor.rotation.z = Math.PI / 2; motor.position.set(-1.0, 0.55, 0);
+    const led = new Mesh(new SphereGeometry(0.09, 8, 6), new MeshBasicMaterial({ color: 0x6b6b6b })); led.position.set(0.5, 0.95, 0.46);
+    const btn = new Mesh(new CylinderGeometry(0.1, 0.1, 0.06, 10), new MeshStandardMaterial({ color: 0x8e2a1e })); btn.position.set(0.1, 0.93, 0.46);
+    pumpG.add(pb, motor, led, btn);
+    const main = new Mesh(new CylinderGeometry(0.07, 0.07, 2 * FARM_X + 6, 8), pipeM); main.rotation.z = Math.PI / 2; main.position.set(3, 0.1, -2.4);
+    farm.add(pumpG, main);
+    const truck = new Group();
+    const body = new Mesh(new BoxGeometry(4.4, 1.0, 2.0), new MeshStandardMaterial({ color: 0xd9d2c3, roughness: 0.7 })); body.position.y = 0.95;
+    const cab = new Mesh(new BoxGeometry(1.9, 0.9, 1.9), body.material); cab.position.set(1.1, 1.85, 0);
+    const glass = new Mesh(new BoxGeometry(0.1, 0.55, 1.5), new MeshStandardMaterial({ color: 0x516a7a, roughness: 0.2, metalness: 0.4 })); glass.position.set(2.06, 1.9, 0);
+    const wheelG = new CylinderGeometry(0.42, 0.42, 0.3, 14), wheelM = new MeshStandardMaterial({ color: 0x222222, roughness: 1 });
+    [[1.4, 1.0], [-1.4, 1.0], [1.4, -1.0], [-1.4, -1.0]].forEach(([wx, wz]) => { const w = new Mesh(wheelG, wheelM); w.rotation.x = Math.PI / 2; w.position.set(wx, 0.42, wz); truck.add(w); });
+    truck.add(body, cab, glass); truck.position.set(FARM_X + 14, 0, -13); truck.rotation.y = -0.5; farm.add(truck);
+    truck.traverse((m) => { if (m.isMesh) m.castShadow = !lite; });
+    const person = new Group(); person.position.set(FARM_X + 2.2, 0, -0.9); person.rotation.y = 0.5;
+    const shirtM = new MeshStandardMaterial({ color: 0x2f6b8f, roughness: 0.8 }), skinM = new MeshStandardMaterial({ color: 0xa66f48, roughness: 0.8 }), trM = new MeshStandardMaterial({ color: 0x4a4034, roughness: 0.9 });
+    const torso = new Mesh(new BoxGeometry(0.62, 0.8, 0.36), shirtM); torso.position.y = 1.35;
+    const lg = [-0.17, 0.17].map((lx) => { const l = new Mesh(new BoxGeometry(0.24, 0.95, 0.26), trM); l.position.set(lx, 0.48, 0); return l; });
+    const am = [-0.4, 0.4].map((ax) => { const a = new Mesh(new BoxGeometry(0.17, 0.78, 0.2), shirtM); a.position.set(ax, 1.33, 0); return a; });
+    const head = new Mesh(new SphereGeometry(0.22, 12, 10), skinM); head.position.y = 2.0;
+    const cap = new Group(); const dome = new Mesh(new SphereGeometry(0.235, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), shirtM); const brim = new Mesh(new BoxGeometry(0.3, 0.03, 0.2), shirtM); brim.position.set(0, 0.0, 0.25); cap.add(dome, brim); cap.position.y = 2.04;
+    person.add(torso, head, cap, ...lg, ...am); person.traverse((m) => { if (m.isMesh) m.castShadow = !lite; });
+    farm.add(person);
+    const vig = (v) => MathUtils.clamp((v - 0.4) / 0.24, 0, 1);
+    let wet = 0, running = false;
+    mission = {
+      setVigour(yv, tv) {
+        const paint = (idx, v) => idx.forEach((i) => { tmp.copy(DRYC).lerp(palmBase[i], vig(v)); crowns.setColorAt(i, tmp); });
+        paint(yoursIdx, yv); paint(theirsIdx, tv); crowns.instanceColor.needsUpdate = true; requestFrame();
+      },
+      setRunning(on) { running = on; drops.visible = on; led.material.color.set(on ? 0x62e26b : 0x6b6b6b); requestFrame(); },
+      setRole(r) { cap.visible = r === "worker"; requestFrame(); },
+      step(dt) {
+        wet += ((running ? 0.5 : 0) - wet) * Math.min(1, dt * 1.2); wetMat.opacity = wet;
+        if (running) {
+          for (let i = 0; i < ND; i++) { dropT[i] = (dropT[i] + dt * 0.18) % 1; dropPos[i * 3 + 2] = -1 - dropT[i] * 33; }
+          dropG.attributes.position.needsUpdate = true;
+        }
+        person.position.y = Math.sin(time * 1.6) * 0.012; head.rotation.y = Math.sin(time * 0.7) * 0.25;
+      },
+    };
+  }
 
   // night: stars, a crescent moon and a flying carpet
   const starsGeo = new BufferGeometry(), SN = lite ? 500 : 1400, sp = new Float32Array(SN * 3);
@@ -597,11 +680,17 @@ export async function mount(stage, opts) {
   }
   function settle(dt) {
     if (opts.stills) { u = uT; yaw = yawT; pitch = pitchT; zoom = zoomT; return false; }
+    let gliding = false;
+    if (opts.mission) {
+      const km = 1 - Math.exp(-3.4 * dt);
+      mc.p.lerp(mc.pT, km); mc.t.lerp(mc.tT, km);
+      gliding = mc.p.distanceTo(mc.pT) > 0.02 || mc.t.distanceTo(mc.tT) > 0.02;
+    }
     const k = 1 - Math.exp(-SMOOTH * dt);
     u += (uT - u) * k; yaw += (yawT - yaw) * k; pitch += (pitchT - pitch) * k; zoom += (zoomT - zoom) * k;
     const moving = Math.abs(uT - u) > 1e-4 || Math.abs(yawT - yaw) > 1e-4 || Math.abs(pitchT - pitch) > 1e-4 || Math.abs(zoomT - zoom) > 1e-4;
     if (!moving) { u = uT; yaw = yawT; pitch = pitchT; zoom = zoomT; }
-    return moving;
+    return moving || gliding;
   }
   // Move the centre of the view away from the text cards: to the right on wide screens (left in Arabic and
   // Urdu, where the cards sit on the right), and up on phones, where the cards sit at the bottom. At the fork
@@ -609,6 +698,7 @@ export async function mount(stage, opts) {
   const view = { w: 0, h: 0, rtl: false, shift: -1 };
   function applyShift() {
     if (!view.w) return;
+    if (opts.mission) { camera.clearViewOffset(); camera.updateProjectionMatrix(); return; } // the mission's cards sit beside the picture, not over it
     if (opts.stills) { camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
     const k = MathUtils.smoothstep(u, 2.55, 3);
     const wide = view.w / view.h >= 1.1;
@@ -620,11 +710,18 @@ export async function mount(stage, opts) {
     camera.updateProjectionMatrix();
   }
   const P = new Vector3(), T = new Vector3();
+  // mission: named views, and a camera that glides between them (the reader can still turn it by dragging)
+  MCAM.all = [v3(24, 50, 36), v3(6, 0, -32)];
+  MCAM.neighbour = [v3(38, 8.5, 12), v3(30, 1.2, -16)];
+  MCAM.yours = [v3(3, 6.8, 16), v3(0, 2.2, -14)];
+  MCAM.pump = [v3(FARM_X - 2, 3.2, 8), v3(FARM_X + 5.5, 1.2, -3)];
+  const mc = { p: MCAM.all[0].clone(), t: MCAM.all[1].clone(), pT: MCAM.all[0].clone(), tT: MCAM.all[1].clone() };
   function placeCamera() {
     applyShift();
     const inSpace = u < SPLIT;
     if (space.visible !== inSpace) { space.visible = inSpace; farm.visible = !inSpace; applyTheme(); }
     if (inSpace) { const s = ease(MathUtils.clamp(u / SPLIT, 0, 1)); spacePos.getPoint(s, P); spaceTgt.getPoint(s, T); }
+    else if (opts.mission) { P.copy(mc.p); T.copy(mc.t); }
     else { const s = farmT(MathUtils.clamp(u, SPLIT, 3)); farmPos.getPoint(s, P); farmTgt.getPoint(s, T); }
     // the reader's turn (drag, arrow keys, buttons): orbit around the target
     const d = P.clone().sub(T).multiplyScalar(zoom);
@@ -676,6 +773,7 @@ export async function mount(stage, opts) {
       for (let i = 0; i < pa.count; i++) pa.setY(i, carpetBase[i * 3 + 1] + Math.sin(carpetBase[i * 3] * 1.6 + time * 4) * 0.12);
       pa.needsUpdate = true;
     }
+    if (mission) mission.step(dt);
     // beacon at the close-up point
     ring.scale.setScalar(1 + 0.25 * Math.sin(time * 3)); beam.material.opacity = 0.25 + 0.12 * Math.sin(time * 3);
     // palm sway, water drops, salt crystals
@@ -731,6 +829,7 @@ export async function mount(stage, opts) {
 
   applyTheme();
   animate(0.001);
+  if (opts.mission) uT = 1.5; // the farm, never the map
   u = uT;
   placeCamera();
   // Compile every shader before the first frame, without blocking the page where the browser allows it.
@@ -755,6 +854,10 @@ export async function mount(stage, opts) {
       requestFrame();
     },
     setRZ,
+    mission: mission && {
+      setVigour: mission.setVigour, setRunning: mission.setRunning, setRole: mission.setRole,
+      setCam(name, instant) { const v = MCAM[name]; if (!v) return; mc.pT.copy(v[0]); mc.tT.copy(v[1]); if (instant) { mc.p.copy(v[0]); mc.t.copy(v[1]); } requestFrame(); },
+    },
     setTheme(n) { night = n; applyTheme(); },
     setVisible(v) { visible = v; schedule(); },
     pause(p) { paused = p; if (!p) timer.update(); requestFrame(); },

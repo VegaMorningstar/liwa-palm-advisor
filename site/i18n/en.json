@@ -360,10 +360,21 @@
       "night_off": "Night theme off.",
       "lite_on": "Lite mode on: no moving pictures or 3D.",
       "lite_off": "Lite mode off.",
-      "gl_more": "Glossary"
+      "gl_more": "Glossary",
+      "moon": "Moon tonight over Liwa: {phase}, {pct}% lit.",
+      "moon_names": [
+        "new moon",
+        "waxing crescent",
+        "first quarter",
+        "waxing gibbous",
+        "full moon",
+        "waning gibbous",
+        "last quarter",
+        "waning crescent"
+      ]
     },
     "jr": {
-      "to_3d": "Show in 3D",
+      "to_3d": "Explore in 3D",
       "to_img": "Use still pictures",
       "real": "Real satellite data",
       "drawing": "Drawing",
@@ -1114,6 +1125,11 @@
     "dir_hold": "holding",
     "dir_down": "sliding",
     "dir_up": "recovering",
-    "sim_tag": "Simulated"
+    "sim_tag": "Simulated",
+    "to_3d": "Play in 3D",
+    "to_2d": "Use the drawing instead",
+    "mode_3d": "3D view on. Drag the picture to turn it.",
+    "mode_2d": "Drawing view on.",
+    "drag_hint": "Drag the picture to turn it."
   }
 }

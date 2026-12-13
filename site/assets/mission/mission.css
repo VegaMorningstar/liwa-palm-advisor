@@ -112,3 +112,19 @@ html.lite .ms-palm-crown, html.lite .ms-svg .wet { transition: none; }
 .jr-crops .sw { inline-size: 14px; block-size: 14px; border-radius: 4px; flex: none; border: 1px solid rgba(0,0,0,.25); }
 .sw-date { background: #5f9442; } .sw-rhodes { background: #86b24c; } .sw-alfalfa { background: #3f7f35; } .sw-corn { background: #8cb04a; }
 .sw-cabbage { background: #a5c79e; } .sw-cucumber { background: #4f9a3f; } .sw-tomato { background: #d5382b; }
+
+/* ---- 3D stage: the journey's own scene in mission mode (shown when it has loaded; the drawing shows until then) ---- */
+.ms-stage { position: relative; }
+.ms-gl { position: absolute; inset: 0; background: #0E1430; }
+.ms-gl[hidden] { display: block; visibility: hidden; }
+.ms-gl canvas { display: block; inline-size: 100% !important; block-size: 100% !important; touch-action: pan-y; cursor: grab; }
+.ms-gl canvas:active { cursor: grabbing; }
+.ms-stage.is-3d svg { visibility: hidden; }
+.ms-stage.is-loading::after { content: ""; position: absolute; inset-block-end: 12px; inset-inline-end: 12px; inline-size: 18px; block-size: 18px; border-radius: 50%; border: 3px solid #fff8; border-top-color: transparent; animation: ms-spin 1s linear infinite; }
+@keyframes ms-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ms-stage.is-loading::after { animation: none; } }
+html.lite .ms-stage.is-loading::after { animation: none; }
+@media (max-width: 640px) { .ms-stage.is-3d svg { aspect-ratio: 4 / 3; } }
+.ms-cams .ms-mode { margin-inline-start: auto; }
+.ms-cams .ms-hint { flex-basis: 100%; color: var(--ink-soft, inherit); }
+@media print { .ms-gl, .ms-mode, .ms-hint { display: none !important; } .ms-stage.is-3d svg { visibility: visible; } }

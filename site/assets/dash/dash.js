@@ -334,6 +334,7 @@ if (app) {
       bounds: [[w, s], [e, n]], maxBounds: [[w - 0.4, s - 0.3], [e + 0.4, n + 0.3]], minZoom: 8, maxZoom: 17, maxPitch: 70,
       cooperativeGestures: true, attributionControl: { compact: true }, fadeDuration: reduce ? 0 : 250,
     });
+    window.__dashMap = map; // handle for tests and debugging
     map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
     map.addControl(new ml.ScaleControl({ unit: "metric" }), "bottom-left");
     map.on("error", () => {});
@@ -396,7 +397,7 @@ if (app) {
     live.textContent = fill(S.live_view, { v: v === "all" ? S.v_all : S.v_weak });
     if (v === "weak") { const f = weakest(); if (f) select(f.properties.id, { fly: true }); return; }
     clearSelection();
-    if (map) { const [w, s, e, n] = meta.bbox; setTerrainOff(); map.fitBounds([[w, s], [e, n]], { pitch: 0, bearing: 0, duration: reduce ? 0 : 1600, easing: EASE }); }
+    if (map) { const [w, s, e, n] = meta.bbox; map.stop(); setTerrainOff(); map.fitBounds([[w, s], [e, n]], { pitch: 0, bearing: 0, duration: reduce ? 0 : 1600, easing: EASE }); }
     if (svgMode) { selected = null; drawSvg(); }
   }
   function setTerrainOff() { if (tilted) { tilted = false; map.setTerrain(null); $("#dash-3d").setAttribute("aria-pressed", "false"); } }
@@ -405,7 +406,8 @@ if (app) {
   function mountSvg() {
     svgMode = true; app.dataset.mode = "svg";
     $("#dash-map").hidden = true;
-    $("#dash-svg").hidden = false;
+    // <svg> has no .hidden property (it is HTML-only), so the attribute must be removed explicitly.
+    $("#dash-svg").removeAttribute("hidden");
     live.textContent = S.live_img;
     drawSvg();
   }
@@ -413,11 +415,17 @@ if (app) {
   function drawSvg() {
     const svg = $("#dash-svg"), [w, s, e, n] = meta.bbox;
     const A = merc([w, n]), B = merc([e, s]), W = B[0] - A[0], H = B[1] - A[1];
-    svg.setAttribute("viewBox", `0 0 ${W.toFixed(3)} ${H.toFixed(3)}`);
+    // Frame the blocks themselves (with a margin), not the whole survey box, so the picture is not mostly empty.
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    blocks.features.forEach((f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).forEach((pl) => pl[0].forEach((c) => {
+      const m = merc(c); x0 = Math.min(x0, m[0] - A[0]); x1 = Math.max(x1, m[0] - A[0]); y0 = Math.min(y0, m[1] - A[1]); y1 = Math.max(y1, m[1] - A[1]);
+    })));
+    const pad = Math.max(x1 - x0, y1 - y0) * 0.05;
+    svg.setAttribute("viewBox", `${(x0 - pad).toFixed(3)} ${(y0 - pad).toFixed(3)} ${(x1 - x0 + 2 * pad).toFixed(3)} ${(y1 - y0 + 2 * pad).toFixed(3)}`);
     const P = (g) => (g.type === "Polygon" ? [g.coordinates] : g.coordinates).map((poly) =>
       "M" + poly.map((ring) => ring.map((c, i) => { const m = merc(c); return `${i ? "L" : ""}${(m[0] - A[0]).toFixed(4)} ${(m[1] - A[1]).toFixed(4)}`; }).join("")).join("ZM") + "Z").join("");
     let h = `<defs>${Object.entries(SOIL).map(([k, c]) => `<pattern id="hp-${k}" width="0.012" height="0.012" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="0.012" height="0.012" fill="${c}" opacity=".6"/><rect width="0.004" height="0.012" fill="#fff" opacity=".8"/></pattern>`).join("")}</defs>`;
-    h += `<rect width="${W}" height="${H}" fill="#EFDFC0"/>`;
+    h += `<rect x="${(x0 - pad - 5).toFixed(3)}" y="${(y0 - pad - 5).toFixed(3)}" width="${(x1 - x0 + 2 * pad + 10).toFixed(3)}" height="${(y1 - y0 + 2 * pad + 10).toFixed(3)}" fill="#EFDFC0"/>`;
     if (showSoil) h += soil.features.map((f) => `<path d="${P(f.geometry)}" fill="url(#hp-${f.properties.c})" stroke="#5B3A24" stroke-width=".004" stroke-dasharray=".02 .02" />`).join("");
     h += blocks.features.map((f) => {
       const p = f.properties;
