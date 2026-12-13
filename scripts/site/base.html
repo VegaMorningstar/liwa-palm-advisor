@@ -36,6 +36,7 @@
        Lite mode: the reader's choice, or automatically when the browser asks to save data. -->
   <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme"),l=localStorage.getItem("lite"),c=navigator.connection||{};if(t==="night"){d.setAttribute("data-theme","night");document.querySelector('meta[name="theme-color"]').content="#14163A"}if(l==="1"||(l===null&&c.saveData))d.classList.add("lite")}catch(e){}})();</script>
   <link rel="stylesheet" href="{{base}}assets/style.css?v={{v}}">
+  {{page_styles}}
   <noscript><style>.js-only { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -134,6 +135,7 @@
       <a href="{{root}}partners/">{{nav.partners}}</a>
       <a href="{{root}}status/">{{nav.status}}</a>
       <a href="{{root}}glossary/">{{nav.glossary}}</a>
+      <a href="{{root}}citations/">{{nav.citations}}</a>
     </nav>
     <div class="foot-tools js-only">
       <button type="button" class="btn-foot" data-theme-toggle aria-pressed="false"><svg class="i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i-sun" aria-hidden="true"><use href="#i-sun"/></svg>{{ui.night}}</button>

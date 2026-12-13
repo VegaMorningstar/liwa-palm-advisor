@@ -1,0 +1,60 @@
+<!-- ============ FARM DASHBOARD: every palm block on one map, a glance first, the numbers one tap away ============ -->
+<header class="page-head d-dashboard" id="top" data-s>
+  <div class="wrap">
+    <h1>{{pg.dashboard.title}}</h1>
+    <p class="answer">{{pg.dashboard.answer}}</p>
+  </div>
+  {{scene_band}}
+</header>
+
+<section class="section dash-sec" id="dash" aria-labelledby="dash-t" data-s>
+  <div class="wrap">
+    <h2 id="dash-t">{{dash.h2}}</h2>
+    <p class="sub">{{dash.sub}}</p>
+
+    <div class="dash" id="dash-app" data-base="{{base}}dash/" data-tiles="{{base}}maps/liwa/" data-mode="map">
+      <div class="dash-bar js-only">
+        <fieldset class="dash-layers">
+          <legend>{{dash.show}}</legend>
+          <label><input type="radio" name="dash-layer" value="status" checked> {{dash.l_status}}</label>
+          <label><input type="radio" name="dash-layer" value="ndvi"> {{dash.l_ndvi}}</label>
+          <label><input type="radio" name="dash-layer" value="ndmi"> {{dash.l_ndmi}}</label>
+          <label><input type="radio" name="dash-layer" value="si"> {{dash.l_si}}</label>
+          <label><input type="radio" name="dash-layer" value="ndre"> {{dash.l_ndre}} <em class="dash-exp">{{dash.exp}}</em></label>
+          <label class="dash-soil"><input type="checkbox" id="dash-soil"> {{dash.l_soil}}</label>
+        </fieldset>
+        <div class="dash-views" role="group" aria-label="{{dash.views}}">
+          <button type="button" class="btn-small" data-view="all">{{dash.v_all}}</button>
+          <button type="button" class="btn-small" data-view="weak">{{dash.v_weak}}</button>
+          <button type="button" class="btn-small" id="dash-3d" aria-pressed="false" hidden>{{dash.v_3d}}</button>
+          <button type="button" class="btn-small btn-ghost" id="dash-mode" hidden></button>
+        </div>
+      </div>
+      <div class="dash-main">
+        <div class="dash-stage" id="dash-stage">
+          <div id="dash-map" role="region" aria-label="{{dash.aria_map}}"></div>
+          <svg id="dash-svg" class="dash-svg" role="img" aria-label="{{dash.aria_map}}" hidden></svg>
+          <div class="dash-haze" aria-hidden="true"></div>
+          <p class="dash-loading" id="dash-loading">{{dash.loading}}</p>
+        </div>
+
+        <div class="dash-legend" id="dash-legend"></div>
+      </div>
+
+      <div class="dash-side">
+        <aside class="dash-panel" id="dash-panel" aria-labelledby="dash-pt" tabindex="-1">
+        <h3 id="dash-pt">{{dash.g_t}}</h3>
+        <p class="dash-g" id="dash-glance">{{dash.g_none}}</p>
+        </aside>
+      </div>
+    </div>
+
+    <details class="dash-blocks js-only" id="dash-blocks">
+      <summary>{{dash.blocks_t}}</summary>
+      <p class="help">{{dash.blocks_help}}</p>
+      <ul class="dash-list" id="dash-list"></ul>
+    </details>
+    <p class="sr-only" id="dash-live" aria-live="polite"></p>
+    <noscript><p class="not-box">{{dash.noscript}}</p></noscript>
+  </div>
+</section>

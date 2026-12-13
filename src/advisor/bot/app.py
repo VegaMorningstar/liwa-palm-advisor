@@ -17,12 +17,14 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from advisor import db
 from advisor.bot import whatsapp
 from advisor.bot.flows import Inbound, handle
+from advisor.dashboard_api import router as dashboard_router
 
 ROOT = Path(__file__).resolve().parents[3]
 load_dotenv(ROOT / ".env")
 log = logging.getLogger("advisor")
 app = FastAPI(title="Liwa Palm Water Advisor bot")
 con = db.connect()
+app.include_router(dashboard_router)   # read-only data for the farm dashboard
 
 
 @app.get("/webhook")

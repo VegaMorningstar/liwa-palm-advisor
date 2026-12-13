@@ -47,14 +47,19 @@ PAGES = [
     ("owner", "owner/", "owner"),
     ("how", "how/", "how"),
     ("proof", "proof/", "proof"),
+    ("dashboard", "dashboard/", "dashboard"),
     ("partners", "partners/", "partners"),
     ("status", "status/", "status"),
     ("glossary", "glossary/", None),
+    ("citations", "citations/", None),
 ]
 # Extra scripts per page (ES modules). app.js runs on every page.
 PAGE_SCRIPTS = {
+    "dashboard": ["assets/dash/dash.js"],
     "proof": ["assets/rz/ui.js", "assets/map/map.js", "assets/journey/journey.js"],
 }
+# Extra stylesheets per page (kept out of style.css so other pages do not download them).
+PAGE_STYLES = {"dashboard": ["assets/dash/dash.css"]}
 OG_LOCALE = {"en": "en_US", "hi": "hi_IN", "ar": "ar_AE", "ur": "ur_PK"}
 
 
@@ -242,9 +247,11 @@ def main() -> int:
                 [f'  <link rel="alternate" hreflang="{c2}" href="{PUBLIC_URL}{f2}{pfolder}">' for c2, _, f2, _ in LANGS]
                 + [f'  <link rel="alternate" hreflang="x-default" href="{PUBLIC_URL}{pfolder}">'])
             og_alt = "\n".join(f'  <meta property="og:locale:alternate" content="{OG_LOCALE[c2]}">' for c2, *_ in LANGS if c2 != code)
-            strings = json.dumps({"lang": code, "page": pid, "js": d["js"], "chat": chat_all, "wa": wa_all,
-                                  "gl": glossary, "mc": d["mc"]["faq"], "root": root, "base": base},
-                                 ensure_ascii=False).replace("</", "<\\/")
+            page_strings = {"lang": code, "page": pid, "js": d["js"], "chat": chat_all, "wa": wa_all,
+                            "gl": glossary, "mc": d["mc"]["faq"], "root": root, "base": base}
+            if pid == "dashboard":
+                page_strings["dash"] = d["dash"]       # only this page downloads the dashboard strings
+            strings = json.dumps(page_strings, ensure_ascii=False).replace("</", "<\\/")
             scripts = "\n".join(f'<script type="module" src="{base}{s}?v={v}"></script>' for s in PAGE_SCRIPTS.get(pid, []))
             special = {"lang": code, "dir": direction, "base": base, "root": root, "page": pid,
                        "switcher": switcher, "nav_links": "\n    ".join(nav_links), "crumbs": crumbs,
@@ -252,7 +259,8 @@ def main() -> int:
                        "page_desc": html.escape(desc, quote=True),
                        "alternates": alternates, "strings_json": strings, "v": v,
                        "page_url": PUBLIC_URL + here, "og_image": f"{PUBLIC_URL}assets/og/og-{code}.png",
-                       "og_locale": OG_LOCALE[code], "og_alt_locales": og_alt, "page_scripts": scripts, "gl_list": gl_list, "gl_jump": gl_jump, **art,
+                       "og_locale": OG_LOCALE[code], "og_alt_locales": og_alt, "page_scripts": scripts,
+                       "page_styles": "\n".join(f'<link rel="stylesheet" href="{base}{c}?v={v}">' for c in PAGE_STYLES.get(pid, [])), "gl_list": gl_list, "gl_jump": gl_jump, **art,
                        **{f"ad_{t}": audio_desc.player(d, t, code, base, ad_man) for t in audio_desc.TRACKS}}
 
             missing = []

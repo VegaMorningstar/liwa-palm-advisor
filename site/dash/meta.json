@@ -6,10 +6,10 @@
   54.4,
   23.45
  ],
- "blocks": 4,
+ "blocks": 132,
  "status_counts": {
-  "normal": 3,
-  "flag": 1,
+  "normal": 113,
+  "flag": 19,
   "unknown": 0
  },
  "boundary": {

@@ -114,3 +114,22 @@ pa11y was not run separately: it uses the same axe-core rules as the check above
 ## Home page: three acts
 
 The home page is a hero followed by three sections: the problem, the research, the solution. The "50 km²" figure comes from the same satellite file as the map on the proof page, rounded to 5 km², and always sits next to the line that a satellite sees plants, not salt. The cracked-salt background and the dune-ridge dividers are static drawings: they do not move, so there is no reduced-motion or Lite-mode variant to maintain. Hindi, Arabic and Urdu copy for the acts is a draft until a native speaker has read it.
+
+## Farm dashboard
+
+One page (`/dashboard/`), one map, two reading speeds. The glance is the coloured block outlines and pins plus one count ("n of N blocks look weaker than usual"); the dive is a panel with the numbers, small charts, the weekly water need and the soil survey, folded away until asked for.
+
+- **Keyboard and screen readers:** the map itself is a pointer aid. Every block is also a button in the "All blocks" list under the map (weaker blocks first), which selects the block, flies the map to it and opens the panel. The panel takes focus when chosen from the list and its charts have text descriptions. Layer choices are native radio buttons; the soil survey is a checkbox.
+- **No cause without a reading:** blocks on the map come from the government plantation map and the satellite only. None has a farm sending weekly readings, so none shows a cause: the panel says "weaker than usual, cause not known" and "no cause is given". The one place a cause appears is the example farm, labelled SIMULATED in a banner, in the panel and in the legend.
+- **Sources in the legend:** every layer shows its source and date in its own legend entry. The soil survey is drawn hatched, so it is never read as this season, and its survey date is stated as not given by the dataset. Block outlines say "downloaded in 2018".
+- **Two tiers:** map (MapLibre, loaded when the section is near the screen) and picture (the same blocks as an SVG, with the same panel, list and layers). The picture tier is chosen by Lite mode, reduced motion, Save-Data, a slow connection, low device memory or few CPU cores, the same signals as the 3D journey; the reader can switch.
+- **Motion:** the fly-in uses one easing curve, a short haze while moving, then a fade into a drawn palm pattern. Reduced motion and Lite jump straight to the block and skip the haze and the pattern. The 3D button only raises the terrain; it is off by default.
+- **Not yet checked:** the dashboard strings in Hindi, Arabic and Urdu are drafts for a native speaker. The audio descriptions do not cover the dashboard yet.
+
+## Citations
+
+`/citations/` lists every source in APA 7th edition, grouped, each with what it is used for. Author lists and years were checked against the publisher or DOI record (Crossref, DataCite, the FAO pages). Sources whose author lists have not been checked are named as "not yet cited" instead of being guessed.
+
+## Round 4 fixes (live audit, 13 Dec)
+
+The page tab bar fades at the edge that still has tabs; Try a reading fits a 1440x900 screen down to the result; Ask Jamal is smaller, inset from the edge and folds to the mascot after scrolling (always the mascot on phones); Orion is quiet background art with no labels or tapping, away from the headline at every width from 641 px up (checked in all four languages).

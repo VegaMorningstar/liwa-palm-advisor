@@ -891,6 +891,7 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 .d-owner { --door: #4E7A2E; --door-bg: #E8F0D5; }
 .d-how { --door: #0F6E78; --door-bg: #DCEFEF; }
 .d-proof { --door: #1D5C8A; --door-bg: #DFEAF4; }
+.d-dashboard { --door: #8A5A0E; --door-bg: #F7E8C9; }
 .d-partners { --door: #8E2A1E; --door-bg: #F6DFD8; }
 .d-status { --door: #8A5A0E; --door-bg: #F7E8C9; }
 .door-more { display: flex; align-items: center; gap: 10px; margin: 18px 0 0; }
@@ -1292,9 +1293,9 @@ h3 { margin-block: 0 var(--s1); }
 
 /* Door cards: two colours with a meaning. Gold = the two doors where you act (workers, owners);
    one neutral = the four doors that explain or prove. The icon tells the doors apart. */
-.d-worker, .d-owner { --door: #8A5A0E; --door-bg: #F7E8C9; }
+.d-worker, .d-owner, .d-dashboard { --door: #8A5A0E; --door-bg: #F7E8C9; }
 .d-how, .d-proof, .d-partners, .d-status { --door: #42505A; --door-bg: #ECE6DA; }
-[data-theme="night"] .d-worker, [data-theme="night"] .d-owner { --door: #F0C674; --door-bg: #3D3220; }
+[data-theme="night"] .d-worker, [data-theme="night"] .d-owner, [data-theme="night"] .d-dashboard { --door: #F0C674; --door-bg: #3D3220; }
 [data-theme="night"] .d-how, [data-theme="night"] .d-proof, [data-theme="night"] .d-partners, [data-theme="night"] .d-status { --door: #CFC6B4; --door-bg: #2A2840; }
 /* Hover: a small, quick lift (no motion when reduced motion is asked for). */
 .door { transition: transform .14s ease-out, box-shadow .14s ease-out, border-color .14s ease-out; }
@@ -1520,3 +1521,28 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
 .mc-mini .mc-launch-t { display: none; }
 @media (max-width: 640px) { .mc { inset-inline-end: max(12px, env(safe-area-inset-right)); inset-block-end: max(12px, env(safe-area-inset-bottom)); } .mc-mini .mc-launch .mascot { inline-size: 44px; block-size: 44px; } }
 @media (max-width: 640px) { .mc-launch { padding: 4px; min-block-size: 0; } .mc-launch .mascot { inline-size: 48px; block-size: 48px; } .mc-launch-t { display: none; } }
+
+/* ---------- citations: the rigorous page, framed with an eight-point star (girih) border ---------- */
+.cit .sub { margin-block-end: 8px; }
+.cit-h { font-size: 1.25rem; margin-block: 28px 8px; color: var(--teal-deep, #0F6E78); }
+[data-theme="night"] .cit-h { color: var(--oasis); }
+.cit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.cit-ref { position: relative; background: var(--white); border-radius: var(--radius); padding: 20px 18px 12px; box-shadow: var(--shadow); }
+.cit-ref::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; block-size: 14px; border-radius: var(--radius) var(--radius) 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Crect width='28' height='14' fill='%230F6E78'/%3E%3Cpath d='M14 1 L16.2 5 L20.5 4.2 L18.4 7 L20.5 9.8 L16.2 9 L14 13 L11.8 9 L7.5 9.8 L9.6 7 L7.5 4.2 L11.8 5 Z' fill='none' stroke='%23F3E6CF' stroke-width='.9'/%3E%3Cpath d='M0 7 H5 M23 7 H28' stroke='%23F3E6CF' stroke-width='.9'/%3E%3C/svg%3E") repeat-x; background-size: 28px 14px; }
+.cit-ref p { margin: 0; }
+.cit-ref p[lang="en"] { padding-inline-start: 1.5em; text-indent: -1.5em; overflow-wrap: anywhere; }
+.cit-ref p[lang="en"] a { overflow-wrap: anywhere; }
+.cit-use { margin-block-start: 6px !important; font-size: .88rem; color: var(--ink-soft); }
+.cit-pending { max-width: 44em; color: var(--ink-soft); padding-inline-start: 12px; border-inline-start: 4px solid var(--dune); }
+@media print { .cit-ref::before { display: none; } }
+
+/* ---------- Round 4 motifs: sadu stripe on the step tracker, mashrabiya lattice on the tab bar, majlis-carpet border on act dividers.
+   All static background images (no motion, so reduced motion and Lite need no variant). One motif per area: none shares a panel. ---------- */
+.loop::before { height: 10px; top: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Crect width='44' height='22' fill='%238E2A1E'/%3E%3Crect y='0' width='44' height='3' fill='%2324170F'/%3E%3Crect y='19' width='44' height='3' fill='%2324170F'/%3E%3Cpath d='M0 19 L11 7 L22 19 Z M22 19 L33 7 L44 19 Z' fill='%2324170F'/%3E%3Cpath d='M11 10 L14 13 L11 16 L8 13 Z M33 10 L36 13 L33 16 L30 13 Z' fill='%23F3E6CF'/%3E%3Cpath d='M22 5 L24 7 L22 9 L20 7 Z M0 5 L2 7 L0 9 Z M44 5 L42 7 L44 9 Z' fill='%23F3E6CF'/%3E%3C/svg%3E") repeat-x; background-size: 20px 10px; border-radius: 3px; opacity: .85; }
+[data-theme="night"] .loop::before { opacity: .55; }
+.on-page.on-page-bar { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23E8B65A' stroke-width='1.2' opacity='.22'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Cpath d='M0 24H7M41 24H48M24 0V7M24 41V48'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3C/g%3E%3C/svg%3E"); background-size: 48px 48px; }
+.dash-loading { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23E8B65A' stroke-width='1.2' opacity='.22'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Cpath d='M0 24H7M41 24H48M24 0V7M24 41V48'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3C/g%3E%3C/svg%3E"); background-size: 48px 48px; }
+.majlis { block-size: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='18' viewBox='0 0 64 18'%3E%3Crect width='64' height='18' fill='%23F3E6CF'/%3E%3Crect x='0' y='1' width='64' height='2' fill='%238E2A1E'/%3E%3Crect x='0' y='15' width='64' height='2' fill='%238E2A1E'/%3E%3Cpath d='M32 3 L41 9 L32 15 L23 9 Z' fill='%230F6E78'/%3E%3Cpath d='M32 6 L37 9 L32 12 L27 9 Z' fill='%23F3E6CF'/%3E%3Cpath d='M0 9 H18 M46 9 H64' stroke='%238E2A1E' stroke-width='1' stroke-dasharray='3 3'/%3E%3C/svg%3E") repeat-x; background-size: 64px 18px; opacity: .9; margin-block: -1px; }
+[data-theme="night"] .majlis { opacity: .5; filter: saturate(.7); }
+@media print { .majlis { display: none; } }
