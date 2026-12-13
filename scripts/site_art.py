@@ -45,11 +45,11 @@ DEFS = """
     <stop offset="0" stop-color="#D8B57E"/><stop offset=".55" stop-color="#C29A62"/><stop offset="1" stop-color="#F4EEE2"/>
   </linearGradient>
   <linearGradient id="g-wing" x1="1" y1="1" x2="0" y2="0">
-    <stop offset="0" stop-color="#CDA772"/><stop offset=".55" stop-color="#B48A55"/><stop offset=".62" stop-color="#2A2420"/><stop offset="1" stop-color="#15110E"/>
+    <stop offset="0" stop-color="#D2AE7A"/><stop offset="1" stop-color="#A87F4C"/>
   </linearGradient>
-  <linearGradient id="g-falcon" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#5D6C7B"/><stop offset=".5" stop-color="#46525E"/><stop offset="1" stop-color="#2F3943"/>
-  </linearGradient>
+  <pattern id="p-bars" width="1.8" height="1.8" patternUnits="userSpaceOnUse">
+    <rect width=".6" height="1.8" fill="#3A4047" opacity=".32"/>
+  </pattern>
 """
 
 # The original palm (kept: used by small icons) plus a two-tone palm with a trunk and shaded fronds.
@@ -73,52 +73,97 @@ PALM2 = """
 """
 
 
+def _leg(L: float) -> str:
+    """One camel leg, hanging from its top joint at (0, 0) to the ground at y = L: a broad thigh
+    tapering to a knobbly knee half-way down, a thin cannon bone and a wide, flat foot pad."""
+    k, c, f = 0.5 * L, 0.66 * L, 0.9 * L
+    return (f"M-4 0 C-4.4 {0.22 * L:.1f} -3.2 {0.4 * L:.1f} -2.7 {k:.1f} C-3.3 {k + 2:.1f} -2.2 {k + 4:.1f} -1.7 {c:.1f} "
+            f"L-1.7 {f:.1f} C-2.8 {f + 1.2:.1f} -3.4 {L - 1:.1f} -2.6 {L:.1f} L5.4 {L:.1f} C6.4 {L - 1:.1f} 5.4 {f + 1:.1f} 2.1 {f:.1f} "
+            f"L2.1 {c:.1f} C2.8 {k + 4:.1f} 3.7 {k + 2:.1f} 3.2 {k:.1f} C3.8 {0.4 * L:.1f} 4.8 {0.22 * L:.1f} 4.4 0 Z")
+
+
 def camel(x: float, y: float, s: float = 1.0, phase: float = 0.0) -> str:
-    """A dromedary walking to the right (a pace: both left legs, then both right legs).
+    """A dromedary walking to the right. Proportions follow photographs of standing and walking
+    dromedaries: one broad hump centred over the body, legs about as long as the body is deep,
+    knobbly knees, wide feet, and a long neck that dips forward before rising to a small head.
+    It paces: both legs on one side move together, then both on the other.
     (x, y) is where the front feet touch the ground. Local drawing: feet at y = 91."""
     d = f"animation-delay:{-phase:.2f}s"
-    leg = ("M-5 -2 C-6 8 -4 14 -3 18 C-3 20 -2.5 22 -2.5 24 L-2 32 C-2.6 33.6 -2 35 0 35 "
-           "L4.6 35 C5.2 34 4.2 33 2.6 32 L2.6 24 C2.6 22 3 20 3.6 18 C4.6 12 6 6 5 -2 Z")
 
     def lg(hx, hy, cls, fill):
         return (f'<g transform="translate({hx} {hy})"><g class="leg {cls}" style="{d}">'
-                f'<path fill="{fill}" d="{leg}"/></g></g>')
+                f'<path fill="{fill}" d="{_leg(91 - hy)}"/></g></g>')
     return f"""<g class="camel" transform="translate({x - 74 * s:.1f} {y - 91 * s:.1f}) scale({s})">
-    {lg(38, 55, "lb", "url(#g-fur-far)")}{lg(76, 54, "lb", "url(#g-fur-far)")}
-    <path d="M25 45 C21 49 20 55 22 61" fill="none" stroke="#7E4E2A" stroke-width="2.2" stroke-linecap="round"/>
+    {lg(36, 49, "lb", "url(#g-fur-far)")}{lg(76, 47, "lb", "url(#g-fur-far)")}
+    {lg(32, 49, "la", "url(#g-fur)")}{lg(72, 47, "la", "url(#g-fur)")}
+    <path d="M23 41 C19.5 46 19 53 20.5 60" fill="none" stroke="#7E4E2A" stroke-width="2" stroke-linecap="round"/>
+    <path d="M20.5 58 L19 64 L22.5 63.5 Z" fill="#5E3A1E"/>
     <g class="neck" style="{d}">
-      <path fill="url(#g-fur)" d="M76 40 C84 36 88 28 90 20 C91 15 95 11 100 12 L108 15 C111 16 111.5 19.5 108.5 21 L101 21.5 C98 22.5 97 26 96 30 C94 40 89 48 82 52 Z"/>
-      <path fill="#8A5530" d="M98 12.5 L96.5 7.5 L100.5 10.5 Z"/>
-      <circle cx="102" cy="15.4" r="1.1" fill="#2A1A10"/>
+      <path fill="url(#g-fur)" d="M74 33 C82 35 88 41 92.5 40.5 C96.5 39.5 98.5 30 99.5 20 C100 15 104 12.5 108 13 L115.5 15.6 C118.5 16.6 118.6 20.4 115.6 21.4 L109.5 22.6 C106.5 23.4 105.2 25.5 104.8 29 C104 40 100 51 92 54.5 C88 56 83 55 79 52 Z"/>
+      <path fill="#8A5530" d="M102 13.6 L100.6 8.8 L104.6 11.6 Z"/>
+      <circle cx="108.4" cy="16.6" r="1.1" fill="#2A1A10"/>
+      <path d="M115.6 18.2 l1.4 .2" stroke="#5A3418" stroke-width=".9" stroke-linecap="round"/>
     </g>
-    <path fill="url(#g-fur)" d="M24 50 C20 40 28 33 37 32 C40 18 56 12 64 26 C70 28 77 31 81 38 C85 46 82 55 74 58 L36 59 C28 59 24 56 24 50 Z"/>
-    <path fill="url(#g-fur-hi)" d="M37 32 C40 18 56 12 64 26 C58 24 48 26 40 34 Z"/>
-    {lg(33, 55, "la", "url(#g-fur)")}{lg(72, 54, "la", "url(#g-fur)")}
-  </g>"""
+    <path fill="url(#g-fur)" d="M24 40 C26 33 32 30 38 29.5 C43 13 59 9 67 25 C72 27 78 30 81 35 C85 41 85 49 80 53 C76 56 70 56.5 64 56.5 L40 56.5 C32 56.5 25 55 22.5 50 C21.5 47 22 43 24 40 Z"/>
+    <path fill="url(#g-fur-hi)" d="M40 27 C45 15 58 11 64 21 C58 17 48 18 41.5 28.5 Z" opacity=".8"/>
+      </g>"""
 
 
 def houbara(x: float, y: float, s: float = 1.0, phase: float = 0.0) -> str:
-    """A houbara bustard in flight, to the right: sandy back, white belly, black wing tips."""
+    """A houbara bustard in flight, to the right. After photographs of the bird on the ground and
+    field-guide flight descriptions: a heavy, level body, the long pale neck held straight out
+    with its black side stripe, and broad, rounded wings, sandy and mottled on the inner half,
+    black at the hand with a white flash at the base of the flight feathers."""
     d = f"animation-delay:{-phase:.2f}s"
-    wing = ("M0 0 C-4 -10 -12 -18 -25 -22 C-21 -16 -15 -8 -7 2 Z")
-    patch = "M-12.5 -11 C-14.5 -14 -16.5 -16 -18.5 -17 C-16.5 -13 -14.5 -10 -11.5 -8 Z"
+    wing = ("M0 0 C2 -9 1 -18 -2 -26 C-4 -32 -8 -37 -13 -39.5 C-17 -41 -20.5 -39.5 -21 -36 "
+            "C-19.5 -28 -18 -18 -16.5 -10 C-15.5 -5 -13.5 -1.5 -11 1 Z")
+    hand = ("M-2 -26 C-4 -32 -8 -37 -13 -39.5 C-17 -41 -20.5 -39.5 -21 -36 C-20.4 -32 -19.8 -28 -19.2 -24.5 "
+            "C-13 -25 -7 -25.5 -2 -26 Z")
+    flash = "M-5 -26 C-7.5 -29.5 -10.5 -32.5 -14 -34.2 C-13.6 -31 -13.2 -28 -12.8 -25.4 Z"
+    mott = ("M-6 -6 l1.6 -1 M-10 -9 l1.6 -1 M-13 -4 l1.6 -1 M-8 -15 l1.6 -1 M-14 -12 l1.6 -1 "
+            "M-12 -19 l1.6 -1 M-16 -18 l1.6 -1 M-5 -12 l1.6 -1 M-9 -21 l1.6 -1")
+
+    def w(fill_inner, extra=""):
+        return (f'<g class="wing" style="{d}"><path fill="{fill_inner}" d="{wing}"/>'
+                f'<path fill="#1F1A16" d="{hand}"/>{extra}</g>')
+    near_extra = (f'<path fill="#F6F0E4" d="{flash}"/>'
+                  f'<path d="{mott}" stroke="#6B4E2E" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>')
     return f"""<g class="houbara" transform="translate({x:.1f} {y:.1f}) scale({s})">
-    <g transform="translate(40 16)"><g class="wing" style="{d}"><path fill="#7A5E3C" d="{wing}" transform="scale(.8)"/></g></g>
-    <path fill="#8B6B43" d="M15 19 L4 16.5 L6.5 24.5 L15 22 Z"/>
-    <path fill="url(#g-houbara)" d="M14 20 C20 15 34 14 44 16 C48 16 52 14 55 12 C58 10 62 10 64 12 L69.5 13.2 L64 14.6 C61 15.6 58 17 55 19 C48 24 30 26 14 22 Z"/>
-    <path d="M53 13.5 C51.5 16.5 50.5 19 49.5 21.5" stroke="#231B15" stroke-width="1.7" fill="none" stroke-linecap="round"/>
-    <circle cx="62" cy="12.2" r=".9" fill="#1A120C"/>
-    <g transform="translate(36 17)"><g class="wing" style="{d}"><path fill="url(#g-wing)" d="{wing}"/><path fill="#F7F2E8" d="{patch}"/></g></g>
+    <g transform="translate(34 15)">{w("#8E6E46")}</g>
+    <path fill="#9C7A4E" d="M10 18.5 L1 15.5 L2.5 24.5 L10 23.5 Z"/>
+    <path fill="url(#g-houbara)" d="M8 20 C10 14 22 11.5 36 12.5 C41 13 45 14.5 48 16 C53 16.4 58 16 63 16.2 C65.5 14.8 69.5 14.8 71.2 16.6 L75.8 18.2 L71 19.4 C69 21 66 21.4 63 20.8 C58 21.4 53 22.6 48 24.6 C40 28 22 29 12 26 C9 25 7.6 22.5 8 20 Z"/>
+    <path d="M48.5 21.6 C53 20.8 57.5 20.2 62.5 19.6" stroke="#1C1612" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+        <path d="M18 15.6 l2.4 1.2 M24 14.2 l2.4 1.2 M30 14 l2.4 1.2 M21 19 l2.4 1.2 M14 18 l2.4 1.2" stroke="#7A5A36" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
+    <circle cx="68.6" cy="17" r=".85" fill="#1A120C"/>
+    <g transform="translate(30 16)">{w("url(#g-wing)", near_extra)}</g>
   </g>"""
 
 
 def falcon(x: float, y: float, s: float = 1.0) -> str:
-    """A peregrine falcon gliding, seen from below: long pointed wings, barred pale underside."""
-    return f"""<g class="falcon-bird" transform="translate({x:.1f} {y:.1f}) scale({s})">
-    <path fill="url(#g-falcon)" d="M45 11 C48 11 50 14 49.4 17.5 L60 16 C70 14 81 14.5 92 19.5 C81 21 70 22 62 25 L52.5 26.5 L51.5 34 L56 41 L34 41 L38.5 34 L37.5 26.5 L28 25 C20 22 9 21 -2 19.5 C9 14.5 20 14 30 16 L40.6 17.5 C40 14 42 11 45 11 Z"/>
-    <path d="M30 18.5 C36 20 41 21 44 22 M60 18.5 C54 20 49 21 46 22 M41 24 h8 M41.5 27.5 h7 M42 31 h6" stroke="#D9D3C6" stroke-width="1.1" fill="none" opacity=".75"/>
-    <path d="M43 14.5 C42.5 17 43 19 44.5 20 M47 14.5 C47.5 17 47 19 45.5 20" stroke="#1E252C" stroke-width="1.6" fill="none"/>
-  </g>"""
+    """A peregrine falcon gliding to the right, seen from below. After photographs of peregrines
+    in flight: a compact, deep-chested body, long pointed wings swept back from the wrist, a
+    narrow tail, finely barred pale underparts and a dark hood with a heavy moustache stripe."""
+    wing = ("M10 -4 C10.5 -10 8.5 -16 5 -21 C0 -28 -6 -35 -14 -42 "
+            "C-12 -35 -11 -29 -10.8 -23 C-10.8 -16 -11 -9 -9 -4 Z")
+    tip = "M3 -24 C-1.5 -30 -7 -36 -14 -42 C-12 -35 -11.4 -30.5 -11 -26.5 C-6 -25.6 -1.5 -24.8 3 -24 Z"
+    trail = "M-14 -42 C-12 -35 -11 -29 -10.8 -23 C-10.8 -16 -11 -9 -9 -4"
+    tail = "M-11 -2.8 L-25 -3.8 C-26.6 -1.4 -26.6 1.4 -25 3.8 L-11 2.8 Z"
+    body = "M-13 0 C-13 -4.4 -4 -6.4 5 -5.8 C11 -5.4 15 -4.2 16.4 -2 L16.4 2 C15 4.2 11 5.4 5 5.8 C-4 6.4 -13 4.4 -13 0 Z"
+
+    def side(flip):
+        t = ' transform="scale(1 -1)"' if flip else ""
+        return (f'<g{t}><path fill="#C9C3B6" d="{wing}"/><path fill="url(#p-bars)" d="{wing}"/>'
+                f'<path fill="#3B4148" d="{tip}" opacity=".85"/>'
+                f'<path d="{trail}" fill="none" stroke="#3B4148" stroke-width="1.1" opacity=".7"/></g>')
+    return f"""<g class="falcon-bird" transform="translate({x:.1f} {y:.1f}) scale({s})"><g transform="translate(45 26)">
+    <path fill="#B9B2A4" d="{tail}"/><path fill="url(#p-bars)" d="{tail}"/>
+    <path d="M-25 -3.8 C-26.6 -1.4 -26.6 1.4 -25 3.8" fill="none" stroke="#2F353B" stroke-width="1.6"/>
+    {side(False)}{side(True)}
+    <path fill="#E9E3D6" d="{body}"/><path fill="url(#p-bars)" d="{body}" opacity=".9"/>
+    <circle cx="17.4" cy="0" r="4.6" fill="#2B3138"/>
+    <ellipse cx="15.6" cy="0" rx="2.6" ry="1.5" fill="#F2EEE6"/>
+    <path fill="#E3B23C" d="M21.6 -1.2 L24.2 0 L21.6 1.2 Z"/>
+  </g></g>"""
 
 
 def palm(x, y, h, cls="") -> str:

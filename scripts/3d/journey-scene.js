@@ -275,21 +275,29 @@ export async function mount(stage, opts) {
   await breathe();
   // camels: low-poly, walking along a ridge behind the farm
   const furMat = new MeshStandardMaterial({ color: 0xc8915a, roughness: 0.85, flatShading: true });
+  // Proportions after photographs of dromedaries: one broad hump centred over the body, legs
+  // about as long as the body is deep with a knee half-way, wide feet, and a neck that dips
+  // forward from the chest before rising to a small head. Legs pace (same side together).
   function camelMesh() {
     const g = new Group();
-    const body = new Mesh(new SphereGeometry(1, 9, 7), furMat); body.scale.set(1.25, 0.62, 0.5); body.position.y = 2.05;
-    const hump = new Mesh(new SphereGeometry(0.62, 8, 6), furMat); hump.scale.set(1, 0.9, 0.8); hump.position.set(-0.05, 2.62, 0);
-    const neckG = new Group(); neckG.position.set(1.05, 2.25, 0);
-    const neck = new Mesh(new CylinderGeometry(0.16, 0.26, 1.35, 6), furMat); neck.position.set(0.3, 0.45, 0); neck.rotation.z = -0.62;
-    const head = new Mesh(new BoxGeometry(0.62, 0.3, 0.28), furMat); head.position.set(0.82, 0.95, 0);
-    neckG.add(neck, head);
-    const tail = new Mesh(new CylinderGeometry(0.04, 0.06, 0.7, 4), furMat); tail.position.set(-1.25, 1.85, 0); tail.rotation.z = 0.35;
+    const body = new Mesh(new SphereGeometry(1, 9, 7), furMat); body.scale.set(1.3, 0.58, 0.5); body.position.y = 2.35;
+    const hump = new Mesh(new SphereGeometry(0.7, 8, 6), furMat); hump.scale.set(1.05, 0.95, 0.75); hump.position.set(0, 2.78, 0);
+    const neckG = new Group(); neckG.position.set(1.05, 2.45, 0);
+    const lower = new Mesh(new CylinderGeometry(0.2, 0.3, 1.0, 6), furMat); lower.position.set(0.4, -0.2, 0); lower.rotation.z = 1.05;
+    const upper = new Mesh(new CylinderGeometry(0.14, 0.2, 1.25, 6), furMat); upper.position.set(0.95, 0.35, 0); upper.rotation.z = -0.32;
+    const head = new Mesh(new BoxGeometry(0.62, 0.26, 0.24), furMat); head.position.set(1.32, 1.0, 0); head.rotation.z = -0.12;
+    neckG.add(lower, upper, head);
+    const tail = new Mesh(new CylinderGeometry(0.035, 0.06, 0.8, 4), furMat); tail.position.set(-1.3, 2.05, 0); tail.rotation.z = 0.2;
     g.add(body, hump, neckG, tail);
-    const legs = [];
-    for (const [lx, lz] of [[0.78, 0.22], [0.78, -0.22], [-0.82, 0.22], [-0.82, -0.22]]) {
-      const pivot = new Group(); pivot.position.set(lx, 1.75, lz);
-      const leg = new Mesh(new CylinderGeometry(0.09, 0.07, 1.75, 5), furMat); leg.position.y = -0.875;
-      pivot.add(leg); g.add(pivot); legs.push(pivot);
+    const legs = [], thighG = new CylinderGeometry(0.17, 0.11, 1.05, 5), shinG = new CylinderGeometry(0.08, 0.07, 1.05, 5);
+    const kneeG = new SphereGeometry(0.11, 5, 4), footG = new BoxGeometry(0.34, 0.07, 0.2);
+    for (const [lx, lz] of [[0.8, 0.22], [0.8, -0.22], [-0.85, 0.22], [-0.85, -0.22]]) {
+      const pivot = new Group(); pivot.position.set(lx, 2.1, lz);
+      const thigh = new Mesh(thighG, furMat); thigh.position.y = -0.525;
+      const knee = new Mesh(kneeG, furMat); knee.position.y = -1.05;
+      const shin = new Mesh(shinG, furMat); shin.position.y = -1.575;
+      const foot = new Mesh(footG, furMat); foot.position.set(0.06, -2.07, 0);
+      pivot.add(thigh, knee, shin, foot); g.add(pivot); legs.push(pivot);
     }
     g.traverse((m) => { if (m.isMesh) m.castShadow = !lite; });
     g.userData = { legs, neckG };
@@ -297,22 +305,53 @@ export async function mount(stage, opts) {
   }
   const camels = [0, 1, 2].map((k) => { const m = camelMesh(); if (k === 2) m.scale.setScalar(0.62); farm.add(m); return { m, off: k === 0 ? 0 : k === 1 ? -6.5 : -11 }; });
 
-  // birds: a small flock of houbara bustards and one peregrine falcon
-  function birdMesh(colBody, colWing, span) {
-    const g = new Group();
-    const body = new Mesh(new OctahedronGeometry(0.35, 0), new MeshStandardMaterial({ color: colBody, roughness: 0.8, flatShading: true }));
-    body.scale.set(1.9, 0.55, 0.55);
-    const wingGeo = new BufferGeometry();
-    wingGeo.setAttribute("position", new BufferAttribute(new Float32Array([0, 0, 0, -0.35, 0, span, 0.45, 0, 0.12]), 3));
-    wingGeo.computeVertexNormals();
-    const wm = new MeshStandardMaterial({ color: colWing, roughness: 0.9, side: DoubleSide, flatShading: true });
-    const wl = new Mesh(wingGeo, wm), wr = new Mesh(wingGeo, wm); wr.scale.z = -1;
-    g.add(body, wl, wr);
-    g.userData = { wl, wr };
+  // birds: a small flock of houbara bustards and one peregrine falcon. Each wing is a flat
+  // polygon in the x/z plane (x forward, z out along the span), hinged at the body for flapping.
+  function wingGeo(pts) {
+    const v = [];
+    for (let i = 1; i < pts.length - 1; i++) v.push(...pts[0], ...pts[i], ...pts[i + 1]);
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new BufferAttribute(new Float32Array(v.flatMap((n, i) => (i % 2 ? [0, n] : [n]))), 3));
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function wingPair(g, inner, outer, cIn, cOut) {
+    const mIn = new MeshStandardMaterial({ color: cIn, roughness: 0.9, side: DoubleSide, flatShading: true });
+    const mOut = new MeshStandardMaterial({ color: cOut, roughness: 0.9, side: DoubleSide, flatShading: true });
+    const wl = new Group(), wr = new Group(); wr.scale.z = -1;
+    for (const w of [wl, wr]) w.add(new Mesh(wingGeo(inner), mIn), new Mesh(wingGeo(outer), mOut));
+    g.add(wl, wr);
+    return { wl, wr };
+  }
+  // Houbara: heavy level body, long neck held straight out, broad rounded wings, black hands.
+  function houbaraMesh() {
+    const g = new Group(), mat = new MeshStandardMaterial({ color: 0xd2b07c, roughness: 0.85, flatShading: true });
+    const body = new Mesh(new SphereGeometry(0.42, 7, 5), mat); body.scale.set(1.6, 0.75, 0.8);
+    const neck = new Mesh(new CylinderGeometry(0.07, 0.13, 0.8, 5), new MeshStandardMaterial({ color: 0xe8dfcf, roughness: 0.9, flatShading: true }));
+    neck.rotation.z = -Math.PI / 2 + 0.08; neck.position.set(0.95, 0.02, 0);
+    const head = new Mesh(new SphereGeometry(0.11, 5, 4), mat); head.scale.set(1.5, 1, 1); head.position.set(1.4, 0, 0);
+    const tail = new Mesh(new ConeGeometry(0.16, 0.45, 4), mat); tail.rotation.z = -Math.PI / 2; tail.position.set(-0.8, 0, 0);
+    g.add(body, neck, head, tail);
+    Object.assign(g.userData, wingPair(g,
+      [[0.25, 0.1], [0.3, 0.7], [-0.45, 0.75], [-0.45, 0.1]],
+      [[0.3, 0.7], [0.15, 1.3], [-0.15, 1.45], [-0.45, 1.3], [-0.45, 0.75]], 0xc29a62, 0x221c17));
     return g;
   }
-  const flock = Array.from({ length: lite ? 3 : 5 }, (_, k) => { const b = birdMesh(0xd8b57e, 0x3a2f25, 1.3); b.userData.k = k; farm.add(b); return b; });
-  const falcon = birdMesh(0x4a5866, 0x39444f, 1.9); falcon.scale.setScalar(1.2); farm.add(falcon);
+  // Peregrine: compact deep body, long pointed wings swept back from the wrist, narrow tail.
+  function falconMesh() {
+    const g = new Group(), mat = new MeshStandardMaterial({ color: 0x5b6670, roughness: 0.8, flatShading: true });
+    const body = new Mesh(new SphereGeometry(0.34, 7, 5), mat); body.scale.set(1.5, 0.85, 0.85);
+    const head = new Mesh(new SphereGeometry(0.15, 6, 4), new MeshStandardMaterial({ color: 0x2b3138, roughness: 0.8, flatShading: true }));
+    head.position.set(0.5, 0.04, 0);
+    const tail = new Mesh(new BoxGeometry(0.6, 0.04, 0.2), mat); tail.position.set(-0.75, 0, 0);
+    g.add(body, head, tail);
+    Object.assign(g.userData, wingPair(g,
+      [[0.25, 0.1], [0.15, 0.75], [-0.3, 0.7], [-0.3, 0.1]],
+      [[0.15, 0.75], [-0.45, 1.75], [-0.3, 0.7]], 0x8a929a, 0x353c44));
+    return g;
+  }
+  const flock = Array.from({ length: lite ? 3 : 5 }, (_, k) => { const b = houbaraMesh(); b.scale.setScalar(1.2); b.userData.k = k; farm.add(b); return b; });
+  const falcon = falconMesh(); falcon.scale.setScalar(1.5); farm.add(falcon);
 
   // night: stars, a crescent moon and a flying carpet
   const starsGeo = new BufferGeometry(), SN = lite ? 500 : 1400, sp = new Float32Array(SN * 3);
@@ -556,7 +595,7 @@ export async function mount(stage, opts) {
       const k = b.userData.k, a = time * 0.09 + k * 0.05;
       b.position.set(Math.cos(a) * 70 + k * 2.2, 18 + Math.sin(a * 2) * 3 + (k % 2) * 1.5, -40 + Math.sin(a) * 45 - k * 1.6);
       b.rotation.y = -a - Math.PI / 2;
-      const f = Math.sin(time * 9 + k) * 0.7; b.userData.wl.rotation.x = f; b.userData.wr.rotation.x = -f;
+      const f = Math.sin(time * 7 + k) * 0.6; b.userData.wl.rotation.x = f; b.userData.wr.rotation.x = -f;
     });
     // falcon: high, slow circles, wings held out, banked
     const fa = time * 0.16;
