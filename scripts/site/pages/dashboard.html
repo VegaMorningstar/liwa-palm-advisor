@@ -28,17 +28,19 @@
             </div>
             <div class="dash-lgroup" role="group" aria-labelledby="gl-ref"><span class="dash-gl" id="gl-ref">{{dash.grp_ref}}</span>
               <label class="dash-lay"><input type="radio" name="dash-layer" value="chg" aria-describedby="dd-chg"><i class="dash-sw sw-chg" aria-hidden="true"></i><span>{{dash.l_chg}}</span></label>
+              <label class="dash-lay dash-estl"><input type="checkbox" id="dash-est" checked aria-describedby="dd-est"><i class="dash-sw sw-est" aria-hidden="true"></i><span>{{dash.l_est}}</span></label>
               <label class="dash-lay dash-soil"><input type="checkbox" id="dash-soil" aria-describedby="dd-soil"><i class="dash-sw sw-soil" aria-hidden="true"></i><span>{{dash.l_soil}}</span></label>
             </div>
           </div>
           <p class="dash-ld" id="dash-ld"></p>
-          <span class="sr-only" id="dd-status">{{dash.d_status}}</span><span class="sr-only" id="dd-ndvi">{{dash.d_ndvi}}</span><span class="sr-only" id="dd-ndmi">{{dash.d_ndmi}}</span><span class="sr-only" id="dd-si">{{dash.d_si}}</span><span class="sr-only" id="dd-ndre">{{dash.d_ndre}}</span><span class="sr-only" id="dd-chg">{{dash.d_chg}}</span><span class="sr-only" id="dd-soil">{{dash.d_soil}}</span>
+          <span class="sr-only" id="dd-status">{{dash.d_status}}</span><span class="sr-only" id="dd-ndvi">{{dash.d_ndvi}}</span><span class="sr-only" id="dd-ndmi">{{dash.d_ndmi}}</span><span class="sr-only" id="dd-si">{{dash.d_si}}</span><span class="sr-only" id="dd-ndre">{{dash.d_ndre}}</span><span class="sr-only" id="dd-chg">{{dash.d_chg}}</span><span class="sr-only" id="dd-est">{{dash.d_est}}</span><span class="sr-only" id="dd-soil">{{dash.d_soil}}</span>
         </fieldset>
         <div class="dash-views" role="group" aria-labelledby="gl-how"><span class="dash-gl" id="gl-how">{{dash.how_grp}}</span>
           <div class="dash-vrow">
             <button type="button" class="btn-small" data-view="all">{{dash.v_all}}</button>
             <button type="button" class="btn-small" data-view="weak">{{dash.v_weak}}</button>
             <button type="button" class="btn-small" id="dash-3d" aria-pressed="false" hidden>{{dash.v_3d}}</button>
+            <button type="button" class="btn-small" id="dash-img" aria-pressed="false" hidden>{{dash.img_btn}}</button>
             <button type="button" class="btn-small" id="dash-cmp" aria-pressed="false" hidden>{{dash.cmp_btn}}</button>
             <button type="button" class="btn-small btn-ghost" id="dash-mode" hidden></button>
           </div>

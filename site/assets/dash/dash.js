@@ -62,7 +62,7 @@ if (app) {
   const valFor = (f, l) => (l === "ndvi" && tIdx != null && region ? region.ndvi[tIdx][region.col.get(f.properties.id)] : f.properties[l]);
   const colorFor = (f, layer) => layer === "status" ? COL[f.properties.status] || COL.unknown : ramp(layer, valFor(f, layer));
 
-  let blocks = null, soil = null, meta = null, region = null, tIdx = null, cmpOn = false, map2 = null, map = null, ml = null, layer = "status", showSoil = false, selected = null, tilted = false, svgMode = !wantMap;
+  let blocks = null, est = null, showEst = true, soil = null, meta = null, region = null, tIdx = null, cmpOn = false, map2 = null, map = null, ml = null, layer = "status", showSoil = false, selected = null, tilted = false, svgMode = !wantMap;
   const byId = new Map();
 
   // ----- data -----
@@ -97,6 +97,7 @@ if (app) {
     glance();
     legend();
     if (wantMap) mountMap(); else mountSvg();
+    loadEst().then(() => { if (svgMode) drawSvg(); }).catch(() => {});
     $("#dash-caveat").hidden = false;
     getJSON(base + "region.json").then((r) => { region = r; region.col = new Map(r.ids.map((id, i) => [id, i])); setupTime(); buildAnalysis(); }).catch(() => {});
     const mb = $("#dash-mode");
@@ -120,10 +121,11 @@ if (app) {
   }
 
   // the one-line plain-English description of the chosen layer (the same words are read out with each choice)
-  function layerNote() { $("#dash-ld").textContent = S["d_" + layer] + (showSoil ? " " + S.d_soil : ""); }
+  function layerNote() { $("#dash-ld").textContent = S["d_" + layer] + (showSoil ? " " + S.d_soil : "") + (showEst ? " " + S.d_est : ""); }
   function wireControls() {
     $$("input[name='dash-layer']").forEach((r) => r.addEventListener("change", () => r.checked && setLayer(r.value)));
     $("#dash-soil").addEventListener("change", (e) => setSoil(e.target.checked));
+    $("#dash-est").addEventListener("change", (e) => setEst(e.target.checked));
     $$("[data-view]").forEach((b) => b.addEventListener("click", () => view(b.dataset.view)));
   }
 
@@ -157,7 +159,8 @@ if (app) {
     }
     h += layer === "chg" && meta.change
       ? `<p class="dash-src">${fill(S.src_chg, { then: meta.change.then, now: meta.change.now, px: nf1(meta.change.pixel_m) })}</p>`
-      : `<p class="dash-src">${fill(S.src_s2, { date: df(c) })}</p><p class="dash-src">${S.src_bound}</p>`;
+      : `<p class="dash-src">${fill(S.src_s2, { date: df(c) })}</p>${map && !sentinelView ? `<p class="dash-src">${S.img_note}</p>` : ""}<p class="dash-src">${S.src_bound}</p>`;
+    if (showEst && layer !== "chg") h += `<ul class="dash-key"><li><i class="dash-dot dash-estdot" aria-hidden="true"></i>${S.est_lg}</li></ul>`;
     if (showSoil) {
       h += `<ul class="dash-key dash-soilkey">` + Object.keys(SOIL).map((k) => `<li><i class="dash-hatch" style="--h:${SOIL[k]}" aria-hidden="true"></i>${S["soil_" + k]}</li>`).join("") + `</ul>`;
       h += `<p class="dash-src">${S.lg_soil_t}. ${S.src_soil}</p>`;
@@ -216,7 +219,7 @@ if (app) {
   function clearSelection() {
     selected = null;
     $$(".dash-list button").forEach((b) => b.setAttribute("aria-pressed", "false"));
-    if (map) { map.setFilter("sel", ["==", ["get", "id"], ""]); setIllustrated(false); }
+    if (map) { map.setFilter("sel", ["==", ["get", "id"], ""]); if (map.getLayer("est-sel")) map.setFilter("est-sel", ["==", ["get", "id"], ""]); setIllustrated(false); }
     if (svgMode) drawSelection();
     glance();
   }
@@ -409,6 +412,11 @@ if (app) {
   // desert around the oasis) instead of an empty edge. Sentinel-2 cloudless by EOX; our own, newer tiles draw over it in the study area.
   const BASEMAP = { tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg"], tileSize: 256, minzoom: 0, maxzoom: 13,
     attribution: "Sentinel-2 cloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2023)" };
+  // What the eye looks at: Esri World Imagery (Maxar and others, finer than Sentinel-2's 10 m). What the numbers use stays Sentinel-2:
+  // the colours, the indices and the change map are all computed from it, and the reader can switch the picture to it.
+  const ESRI = { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, minzoom: 0, maxzoom: 17,
+    attribution: "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community" };
+  let sentinelView = false;
   const BOUNDS_PAD = 3;   // degrees of room to pan and zoom out beyond the study area
   const rectFeature = (b) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]] } });
   function build() {
@@ -416,21 +424,22 @@ if (app) {
     map = new ml.Map({
       container: "dash-map",
       style: { version: 8, sources: {
-        base: { type: "raster", ...BASEMAP },
+        base: { type: "raster", ...BASEMAP }, esri: ESRI,
         sat: { type: "raster", tiles: [`${abs}satellite/{z}/{x}/{y}.webp`], tileSize: 256, minzoom: 8, maxzoom: 13, bounds: [w, s, e, n], attribution: "Copernicus Sentinel-2" },
         dem: { type: "raster-dem", tiles: [`${abs}terrain/{z}/{x}/{y}.png`], encoding: "terrarium", tileSize: 256, minzoom: 8, maxzoom: 11, bounds: [w, s, e, n] },
         area: { type: "geojson", data: { type: "FeatureCollection", features: [rectFeature([w, s, e, n])] } },
-        blocks: { type: "geojson", data: blocks }, pins: { type: "geojson", data: pinData() }, soil: { type: "geojson", data: soil || { type: "FeatureCollection", features: [] } },
+        blocks: { type: "geojson", data: blocks }, est: { type: "geojson", data: { type: "FeatureCollection", features: [] } }, pins: { type: "geojson", data: pinData() }, soil: { type: "geojson", data: soil || { type: "FeatureCollection", features: [] } },
       }, layers: [
         { id: "bg", type: "background", paint: { "background-color": "#1a2328" } },
         { id: "base", type: "raster", source: "base", paint: { "raster-fade-duration": reduce ? 0 : 200, "raster-saturation": -0.15, "raster-brightness-max": 0.9 } },
-        { id: "sat", type: "raster", source: "sat", paint: { "raster-fade-duration": reduce ? 0 : 200 } },
+        { id: "esri", type: "raster", source: "esri", paint: { "raster-fade-duration": reduce ? 0 : 200 } },
+        { id: "sat", type: "raster", source: "sat", layout: { visibility: "none" }, paint: { "raster-fade-duration": reduce ? 0 : 200 } },
         // Relief: a soft shade from the height data, so the dunes read as dunes even from above.
         { id: "hill", type: "hillshade", source: "dem", paint: { "hillshade-exaggeration": 0.45, "hillshade-shadow-color": "#2A1D10", "hillshade-highlight-color": "#FFF3D6", "hillshade-accent-color": "#5A4026", "hillshade-illumination-direction": 315 } },
         { id: "area-line", type: "line", source: "area", paint: { "line-color": "#F2E7CE", "line-width": 1.2, "line-opacity": 0.7, "line-dasharray": [3, 3] } },
       ] },
       bounds: [[w, s], [e, n]], fitBoundsOptions: { padding: 24 },
-      maxBounds: [[w - BOUNDS_PAD, s - BOUNDS_PAD], [e + BOUNDS_PAD, n + BOUNDS_PAD]], minZoom: 5, maxZoom: 17, maxPitch: 70,
+      maxBounds: [[w - BOUNDS_PAD, s - BOUNDS_PAD], [e + BOUNDS_PAD, n + BOUNDS_PAD]], minZoom: 5, maxZoom: 18, maxPitch: 70,
       cooperativeGestures: true, attributionControl: { compact: true }, fadeDuration: reduce ? 0 : 250,
       locale: { "NavigationControl.ResetBearing": S.north },
     });
@@ -444,6 +453,14 @@ if (app) {
       map.addLayer({ id: "soil-fill", type: "fill", source: "soil", layout: { visibility: "none" },
         paint: { "fill-opacity": 0.6, "fill-pattern": ["match", ["get", "c"], ...Object.keys(SOIL).flatMap((k) => [k, "hatch-" + k]), "hatch-none"] } });
       map.addLayer({ id: "soil-line", type: "line", source: "soil", layout: { visibility: "none" }, paint: { "line-color": "#5B3A24", "line-width": 0.8, "line-dasharray": [2, 2], "line-opacity": 0.7 } });
+      // Estimated farm patches: a different outline (thin, dashed, white), no status colour, never merged with the official blocks.
+      const ev = showEst ? "visible" : "none";
+      map.addLayer({ id: "est-fill", type: "fill", source: "est", layout: { visibility: ev }, paint: { "fill-color": "#FFFFFF", "fill-opacity": 0.07 } });
+      map.addLayer({ id: "est-line", type: "line", source: "est", layout: { visibility: ev }, paint: { "line-color": "#FFFFFF", "line-width": 1.1, "line-opacity": 0.8, "line-dasharray": [1.5, 2.5] } });
+      map.addLayer({ id: "est-sel", type: "line", source: "est", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#FFFFFF", "line-width": 3 } });
+      loadEst().then(() => map.getSource("est") && map.getSource("est").setData(est)).catch(() => {});
+      map.on("click", "est-fill", (ev2) => { const f = ev2.features && ev2.features[0]; if (f) selectEst(f.properties); });
+      map.on("mouseenter", "est-fill", () => (map.getCanvas().style.cursor = "pointer")); map.on("mouseleave", "est-fill", () => (map.getCanvas().style.cursor = ""));
       map.addLayer({ id: "blocks-fill", type: "fill", source: "blocks", paint: { "fill-color": ["get", "c_status"], "fill-opacity": 0.5 } });
       map.addLayer({ id: "ill", type: "fill", source: "blocks", filter: ["==", ["get", "id"], ""],
         paint: { "fill-pattern": "palms", "fill-opacity": 0, "fill-opacity-transition": { duration: reduce ? 0 : 900 } } });
@@ -467,6 +484,8 @@ if (app) {
       if (matchMedia("(max-width: 700px)").matches) $$(".maplibregl-ctrl-attrib", $("#dash-map")).forEach((a) => a.classList.remove("maplibregl-compact-show")); // credits stay one tap away (the i button)
       $("#dash-3d").hidden = false;
       $("#dash-3d").addEventListener("click", () => setTilt(!tilted));
+      $("#dash-img").hidden = false;
+      $("#dash-img").addEventListener("click", () => setImagery(!sentinelView));
       $("#dash-cmp").hidden = false;
       $("#dash-cmp").addEventListener("click", () => setCompare(!cmpOn));
       $("#dash-cmprange").addEventListener("input", (e) => setCmpPos(+e.target.value));
@@ -513,6 +532,39 @@ if (app) {
   }
   function setTerrainOff() { if (tilted) setTilt(false); }
 
+
+  function setImagery(sentinel) {
+    sentinelView = sentinel;
+    const set = (m) => { if (!m) return; m.setLayoutProperty("esri", "visibility", sentinel ? "none" : "visible"); m.setLayoutProperty("sat", "visibility", sentinel ? "visible" : "none"); };
+    set(map); set(map2);
+    const b = $("#dash-img"); b.setAttribute("aria-pressed", String(sentinel));
+    live.textContent = sentinel ? S.img_live_s2 : S.img_live_hi;
+    legend();
+  }
+
+  // ----- estimated farm patches (from imagery; not an official boundary) -----
+  let estPromise = null;
+  const loadEst = () => (estPromise = estPromise || getJSON(base + "estimated.json").then((d) => (est = d)));
+  async function setEst(on) {
+    showEst = on;
+    if (on && !est) { try { await loadEst(); } catch (_) { showEst = false; $("#dash-est").checked = false; live.textContent = S.nodata; return; } if (map && map.getSource("est")) map.getSource("est").setData(est); }
+    if (map && map.getLayer("est-fill")) ["est-fill", "est-line"].forEach((l) => map.setLayoutProperty(l, "visibility", on ? "visible" : "none"));
+    if (svgMode) drawSvg();
+    legend(); layerNote();
+  }
+  function selectEst(p) {
+    selected = null;
+    $$(".dash-list button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    if (map) { map.setFilter("sel", ["==", ["get", "id"], ""]); map.setFilter("est-sel", ["==", ["get", "id"], p.id]); setIllustrated(false); }
+    const area = p.kind === "area", name = fill(area ? S.est_area_blk : S.est_blk, { id: p.id });
+    panel.innerHTML = `<h3 id="dash-pt">${name} <small>${fill(S.blk_ha, { ha: nf1(p.ha) })}</small></h3>
+      <p class="dash-chip s-unknown"><i class="dash-dot s-unknown" aria-hidden="true"></i>${S.est_chip}</p>
+      <p class="dash-g">${area ? S.est_area_panel : S.est_panel}</p>
+      <div class="dash-acts"><button type="button" class="btn-small btn-ghost" id="dash-close">${S.close}</button></div>`;
+    $("#dash-close").addEventListener("click", () => { if (map) map.setFilter("est-sel", ["==", ["get", "id"], ""]); clearSelection(); });
+    panel.focus({ preventScroll: false });
+    live.textContent = name + ". " + S.est_chip;
+  }
 
   // ----- one picture date at a time: the plant-vigour layer for any of the dates where nearly every block was clear -----
   function setupTime() {
@@ -561,14 +613,15 @@ if (app) {
         container: "dash-map2", interactive: false, attributionControl: false, fadeDuration: 0, minZoom: map.getMinZoom(), maxPitch: 0,
         center: map.getCenter(), zoom: map.getZoom(), bearing: 0, pitch: 0,
         style: { version: 8, sources: {
-          base: { type: "raster", ...BASEMAP },
+          base: { type: "raster", ...BASEMAP }, esri: ESRI,
           sat: { type: "raster", tiles: [`${abs}satellite/{z}/{x}/{y}.webp`], tileSize: 256, minzoom: 8, maxzoom: 13, bounds: [w, s, e, n] },
           dem: { type: "raster-dem", tiles: [`${abs}terrain/{z}/{x}/{y}.png`], encoding: "terrarium", tileSize: 256, minzoom: 8, maxzoom: 11, bounds: [w, s, e, n] },
           vegthen: veg(abs, "vegetation_then"), blocks: { type: "geojson", data: blocks },
         }, layers: [
           { id: "bg", type: "background", paint: { "background-color": "#1a2328" } },
           { id: "base", type: "raster", source: "base", paint: { "raster-saturation": -0.15, "raster-brightness-max": 0.9 } },
-          { id: "sat", type: "raster", source: "sat" },
+          { id: "esri", type: "raster", source: "esri", layout: { visibility: sentinelView ? "none" : "visible" } },
+          { id: "sat", type: "raster", source: "sat", layout: { visibility: sentinelView ? "visible" : "none" } },
           { id: "hill", type: "hillshade", source: "dem", paint: { "hillshade-exaggeration": 0.45, "hillshade-shadow-color": "#2A1D10", "hillshade-highlight-color": "#FFF3D6", "hillshade-accent-color": "#5A4026", "hillshade-illumination-direction": 315 } },
           { id: "veg-then", type: "raster", source: "vegthen" }, cmpLine,
         ] },
@@ -729,6 +782,7 @@ if (app) {
     let h = `<defs>${Object.entries(SOIL).map(([k, c]) => `<pattern id="hp-${k}" width="0.012" height="0.012" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="0.012" height="0.012" fill="${c}" opacity=".6"/><rect width="0.004" height="0.012" fill="#fff" opacity=".8"/></pattern>`).join("")}</defs>`;
     h += `<rect x="${(x0 - pad - 5).toFixed(3)}" y="${(y0 - pad - 5).toFixed(3)}" width="${(x1 - x0 + 2 * pad + 10).toFixed(3)}" height="${(y1 - y0 + 2 * pad + 10).toFixed(3)}" fill="#1b2529"/>`;
     if (showSoil) h += soil.features.map((f) => `<path d="${P(f.geometry)}" fill="url(#hp-${f.properties.c})" stroke="#5B3A24" stroke-width=".004" stroke-dasharray=".02 .02" />`).join("");
+    if (showEst && est) h += est.features.map((f) => `<path class="dash-est" d="${P(f.geometry)}" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".8" stroke-width=".012" stroke-dasharray=".03 .05"/>`).join("");
     h += blocks.features.map((f) => {
       const p = f.properties;
       return `<path class="dash-blk" data-id="${p.id}" d="${P(f.geometry)}" fill="${colorFor(f, layer)}" fill-opacity="${layer === "status" ? 0.6 : 0.85}" stroke="${COL[p.status] || COL.unknown}" stroke-width="${p.status === "flag" ? 0.03 : 0.015}"${p.status === "unknown" ? ' stroke-dasharray=".04 .04"' : ""}/>`;

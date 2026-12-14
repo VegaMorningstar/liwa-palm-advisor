@@ -351,7 +351,7 @@ def precache_list(v):
 def map_precache():
     """What the dashboard map needs to open with no signal: the map library, the overview tiles (zoom 8-11) and the region file.
     Closer tiles, the per-block files and the other layers are kept as they are used (see the fetch handler in the service worker)."""
-    out = [f"./assets/map/vendor/{p.name}" for p in sorted((SITE / "assets/map/vendor").glob("*")) if p.is_file()] + ["./dash/region.json"]
+    out = [f"./assets/map/vendor/{p.name}" for p in sorted((SITE / "assets/map/vendor").glob("*")) if p.is_file()] + ["./dash/region.json", "./dash/estimated.json"]
     for z in range(8, 12):
         out += [f"./maps/liwa/satellite/{z}/" + p.relative_to(SITE / f"maps/liwa/satellite/{z}").as_posix() for p in sorted((SITE / f"maps/liwa/satellite/{z}").rglob("*.webp"))]
     return out
@@ -359,7 +359,7 @@ def map_precache():
 
 def map_version():
     h = hashlib.sha256()
-    for rel in ("maps/liwa/meta.json", "dash/meta.json", "dash/region.json"):
+    for rel in ("maps/liwa/meta.json", "dash/meta.json", "dash/region.json", "dash/estimated.json"):
         h.update((SITE / rel).read_bytes())
     return h.hexdigest()[:10]
 
@@ -380,7 +380,7 @@ const PRECACHE = {json.dumps(precache)};
 // layer and per-block file is saved the first time it is used. Its name changes only when the map data is rebuilt.
 const MAPCACHE = "palm-map-{map_version()}";
 const MAPPRE = {json.dumps(map_precache())};
-const MAPFILES = /\\/maps\\/liwa\\/(satellite|vegetation|vegetation_then|change)\\/|\\/assets\\/map\\/vendor\\/|\\/dash\\/(block\\/|region\\.json|soil\\.json)/;
+const MAPFILES = /\\/maps\\/liwa\\/(satellite|vegetation|vegetation_then|change)\\/|\\/assets\\/map\\/vendor\\/|\\/dash\\/(block\\/|region\\.json|estimated\\.json|soil\\.json)/;
 
 self.addEventListener("install", (e) => {{
   e.waitUntil(

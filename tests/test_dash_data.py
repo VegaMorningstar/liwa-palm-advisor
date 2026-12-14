@@ -107,3 +107,19 @@ def test_the_region_file_is_consistent_with_the_blocks():
         assert all(v is None or -1 <= v <= 1 for v in row)
     for k in ("then", "now"):
         assert set(region["green"][k]["used"]) <= set(region["green"][k]["km2"])
+
+
+def test_estimated_patches_are_marked_as_estimates_and_stay_off_the_official_blocks():
+    est = json.loads((DASH / "estimated.json").read_text(encoding="utf-8"))
+    assert "Not an official boundary" in est["note"]
+    official = [shape(f["geometry"]) for f in blocks]
+    from shapely.strtree import STRtree
+    tree = STRtree(official)
+    for f in est["features"]:
+        p = f["properties"]
+        assert set(p) == {"id", "ha", "kind"}, p                  # nothing that looks like a reading or a status
+        assert p["id"].startswith("e") and p["kind"] in {"patch", "area"} and p["ha"] >= 3
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+        for i in tree.query(g):
+            assert g.intersection(official[i]).area <= 0.05 * official[i].area, p["id"]   # not drawn over an official block

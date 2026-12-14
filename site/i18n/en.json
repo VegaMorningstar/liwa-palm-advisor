@@ -1083,7 +1083,19 @@
     "cmp_leg": "Green = vegetated ground (SAVI 0.15 or more), darker = denser. Same Sentinel-2 method and the same Nov–Dec weeks in both years.",
     "an_scored": "Blocks scored",
     "an1_alert_col": "At or under the alert level",
-    "an_table": "Show the numbers"
+    "an_table": "Show the numbers",
+    "img_btn": "Sentinel-2 imagery",
+    "img_note": "Background picture: high-resolution imagery (Esri, Maxar), taken on various dates. The colours and numbers come from the Sentinel-2 pictures above.",
+    "img_live_s2": "Showing Sentinel-2 imagery, the pictures the numbers come from.",
+    "img_live_hi": "Showing high-resolution imagery.",
+    "l_est": "Estimated farm patches",
+    "d_est": "Dashed white outlines are farm patches estimated from the satellite picture. They are not official boundaries and have no readings.",
+    "est_lg": "Dashed outline: a patch estimated from the satellite picture. Not an official boundary; no reading, no status.",
+    "est_blk": "Estimated patch {id}",
+    "est_chip": "estimated from imagery",
+    "est_panel": "Estimated from the Sentinel-2 vegetation picture, not an official boundary. It has no weekly reading and no status, because nobody has checked it on the ground.",
+    "est_area_blk": "Estimated farmland area {id}",
+    "est_area_panel": "Several farms that run together, estimated from the Sentinel-2 vegetation picture. Not an official boundary and not one farm. It has no weekly reading and no status, because nobody has checked it on the ground."
   },
   "cit": {
     "intro": "References follow APA 7th edition. Titles stay in their original language. Each entry says what we use it for.",

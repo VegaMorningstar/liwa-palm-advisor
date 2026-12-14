@@ -300,3 +300,8 @@ html.lite .dash-haze { display: none; }
   html.dash-printing #dash-panel svg text { fill: #000 !important; }
 }
 @media (max-width: 640px) { .dash-fig svg text { font-size: 11px; } .dash-fig svg .an-y { font-size: 9px; } .dash-fig svg .an-thr-t { font-size: 10.5px; } }
+
+.sw-est { background: repeating-linear-gradient(90deg, #ffffff 0 4px, transparent 4px 7px); border: 1px solid #ffffffaa; background-color: #ffffff14; }
+.dash-estdot { background: #ffffff14; border: 1.5px dashed #fff; }
+.dash-est { pointer-events: none; }
+.dash-lgroup .dash-estl { order: 0; }
