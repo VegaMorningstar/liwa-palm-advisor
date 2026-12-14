@@ -59,6 +59,23 @@ INDEX_KEYS = ("ndvi", "ndmi", "si", "ndre")
 # Minimum spread for the z-score, in each index's own units (about the pixel-to-pixel noise of Sentinel-2 indices over a
 # palm block). A tunable design parameter: it stops a very steady history giving z = -47 for a small change.
 MIN_SPREAD = {"ndvi": 0.03, "ndmi": 0.03, "si": 0.02, "ndre": 0.02}
+# Physical range of each index. A block mean outside it is a calculation artefact (a few pixels with non-physical, negative
+# reflectance after the L2A offset pull the mean of per-pixel ratios out of range), never a plant measurement: it is dropped.
+VALID_RANGE = {"ndvi": (-1.0, 1.0), "ndmi": (-1.0, 1.0), "si": (0.0, 1.0), "ndre": (-1.0, 1.0)}
+
+
+def qa(series: list[dict]) -> tuple[list[dict], int]:
+    """The series with every out-of-range index value set to None, and how many values that was."""
+    out, n = [], 0
+    for o in series:
+        o = dict(o)
+        for k, (lo, hi) in VALID_RANGE.items():
+            v = o.get(k)
+            if v is not None and not (lo <= v <= hi):
+                o[k] = None
+                n += 1
+        out.append(o)
+    return out, n
 ASSETS = {"red": "red", "green": "green", "nir": "nir", "swir": "swir16", "re1": "rededge1", "re2": "rededge2", "scl": "scl"}
 
 
@@ -118,7 +135,8 @@ def _refl(item, key, win_bounds_utm, shape_hw, ds_crs_cache):
     arr = src.read(1, window=win, out_shape=shape_hw, boundless=False, resampling=rasterio.enums.Resampling.nearest)
     if key == "scl":
         return arr
-    return np.where(arr > 0, arr.astype("float32") * scale + off, np.nan)
+    refl = arr.astype("float32") * scale + off
+    return np.where((arr > 0) & (refl > 0), refl, np.nan)   # non-positive reflectance is not a measurement: left out of the means
 
 
 def observe(item, geom4326) -> dict | None:
@@ -391,10 +409,13 @@ def reanalyse() -> int:
     """Re-run analyse() on the saved per-block series (same satellite numbers, new statistics) and rewrite the summary files."""
     bj = json.loads((OUT / "blocks.json").read_text())
     before = {k: 0 for k in ("normal", "flag", "unknown")}
+    dropped_total = 0
     for f in bj["features"]:
         before[f["properties"]["status"]] += 1
         path = OUT / "block" / f"{f['properties']['id']}.json"
         rec = json.loads(path.read_text())
+        rec["series"], dropped = qa(rec["series"])
+        dropped_total += dropped
         cur = analyse(rec["series"])
         rec["current"] = cur
         path.write_text(json.dumps(rec, separators=(",", ":")))
@@ -406,8 +427,10 @@ def reanalyse() -> int:
     meta = json.loads((OUT / "meta.json").read_text())
     meta["status_counts"] = counts
     meta["rules"]["min_spread"] = MIN_SPREAD
+    meta["rules"]["valid_range"] = VALID_RANGE
+    meta["rules"]["out_of_range_dropped"] = dropped_total
     (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
-    print("before", before, "after", counts)
+    print("before", before, "after", counts, "| out-of-range index values dropped:", dropped_total)
     return 0
 
 
@@ -443,7 +466,7 @@ def main() -> int:
     feats = []
     for _, row in blocks.iterrows():
         bid = row["id"]
-        ser = series.get(bid, [])
+        ser, _ = qa(series.get(bid, []))
         cur = analyse(ser)
         c = row.geometry.representative_point()
         cell = wx.get(f"{round(c.x, 1)},{round(c.y, 1)}", {})

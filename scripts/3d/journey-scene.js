@@ -499,6 +499,17 @@ export async function mount(stage, opts) {
     flow.visible = false; flow.frustumCulled = false; farm.add(flow);
     // one full-size date palm beside the well house, with its bunches, as a shade tree
     if (!lite) { const hero = buildPalm(false); hero.position.set(FARM_X + 11.6, 0, -2.4); hero.rotation.y = 1.1; hero.scale.setScalar(1.15); hero.userData.setHealth(0.9); farm.add(hero); obstacles.push([hero.position.x, hero.position.z, 0.6]); heroPalm = hero; }
+    // the UAE flag on a pole by the well house, as on most Gulf farms (a place marker: red hoist band, green, white, black)
+    const fcv = document.createElement("canvas"); fcv.width = 256; fcv.height = 128; const fg = fcv.getContext("2d");
+    [["#00732F", 0], ["#FFFFFF", 43], ["#000000", 86]].forEach(([c, y]) => { fg.fillStyle = c; fg.fillRect(0, y, 256, 43); });
+    fg.fillStyle = "#EF3340"; fg.fillRect(0, 0, 64, 128);
+    const flagTex = new CanvasTexture(fcv); flagTex.colorSpace = SRGBColorSpace;
+    const flagPole = new Group(); flagPole.position.set(FARM_X + 8.4, 0, 2.2);
+    const poleM = new Mesh(new CylinderGeometry(0.06, 0.09, 7, 8), new MeshStandardMaterial({ color: 0xcfcfcf, roughness: 0.4, metalness: 0.6 })); poleM.position.y = 3.5; poleM.castShadow = !lite;
+    const ball = new Mesh(new SphereGeometry(0.14, 10, 8), new MeshStandardMaterial({ color: 0xd4a73a, roughness: 0.3, metalness: 0.7 })); ball.position.y = 7.1;
+    const flagPivot = new Group(); flagPivot.position.set(0.06, 6.55, 0);
+    const flagM = new Mesh(new PlaneGeometry(2.1, 1.05, 1, 1), new MeshBasicMaterial({ map: flagTex, side: DoubleSide })); flagM.position.x = 1.05;
+    flagPivot.add(flagM); flagPole.add(poleM, ball, flagPivot); farm.add(flagPole); obstacles.push([flagPole.position.x, flagPole.position.z, 0.3]);
     const truck = buildTruck(lite); truck.position.set(FARM_X + 14, 0, -13); truck.rotation.y = -0.5; farm.add(truck);
     const farmer = buildFarmer(lite), person = farmer.g, head = farmer.head, lg = farmer.legs, am = farmer.arms, kn = farmer.knees, el2 = farmer.elbows;
     const HOME = [FARM_X + 3.4, -0.6], HOME_ROT = -2.98; // in front of the pump, facing it
@@ -620,6 +631,7 @@ export async function mount(stage, opts) {
       step(dt) {
         if (walk.on) walkStep(dt);
         cat.update(time);
+        flagPivot.rotation.y = Math.sin(time * 1.7) * 0.12; flagM.rotation.y = Math.sin(time * 2.3 + 1) * 0.1;
         // the basin farmer tips water from a bucket (both arms rise and fall together); the flood farmer works a hoe (arms in step, elbows bending)
         const pour = Math.sin(time * 1.3) * 0.5, hoe = Math.sin(time * 1.1 + 1) * 0.5;
         basinFolk.a2[0].rotation.x = pour - 0.5; basinFolk.a2[1].rotation.x = pour - 0.5; basinFolk.e2[0].rotation.x = basinFolk.e2[1].rotation.x = -0.6 - pour * 0.4;

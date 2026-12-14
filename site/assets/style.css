@@ -1614,3 +1614,6 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
 .on-page-bar a[aria-current="location"] .op-start { background: #fff; color: var(--sadu-black); }
 .stats-src .more-link { display: inline; white-space: normal; }
 [data-theme="night"] .on-page-bar .op-start { background: #F2C14E; color: #1a0a06; }
+
+/* the dashboard is a tool page: the decorative dune strip shrinks to a thin band so the map sits close under the title */
+.d-dashboard .band-art { max-block-size: 64px; inline-size: 100%; margin-block-start: -6px; }

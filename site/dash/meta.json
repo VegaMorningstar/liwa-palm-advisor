@@ -8,9 +8,9 @@
  ],
  "blocks": 132,
  "status_counts": {
-  "normal": 122,
+  "normal": 118,
   "flag": 10,
-  "unknown": 0
+  "unknown": 4
  },
  "boundary": {
   "source": "MOCCAE palm plantation polygons (UAE), via NYU Spatial Data Repository",
@@ -46,7 +46,26 @@
    "ndmi": 0.03,
    "si": 0.02,
    "ndre": 0.02
-  }
+  },
+  "valid_range": {
+   "ndvi": [
+    -1.0,
+    1.0
+   ],
+   "ndmi": [
+    -1.0,
+    1.0
+   ],
+   "si": [
+    0.0,
+    1.0
+   ],
+   "ndre": [
+    -1.0,
+    1.0
+   ]
+  },
+  "out_of_range_dropped": 95
  },
  "weather": "Open-Meteo archive (weekly ET0 and rain)",
  "change": {

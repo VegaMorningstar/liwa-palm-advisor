@@ -503,8 +503,9 @@ function init() {
     setTimeout(() => {
       typing.remove();
       const b = bandOf(a);
-      const lines = [fill(S.band_line, { n: a.band, name: b.name, loss: b.loss }), actText(a)];
-      if (a.code === "LEACH" || a.code === "STEADY") lines.push(fill(S.dose_line, { min: st.advMin, usual: USUAL }));
+      // One short answer in the chat: the band, and the number that matters. The fuller advice (the rule's own words) sits under "Why?".
+      const dose = a.code === "LEACH" || a.code === "STEADY";
+      const lines = dose ? [fill(S.band_line, { n: a.band, name: b.name, loss: b.loss }), fill(S.dose_short, { min: st.advMin, usual: USUAL })] : [fill(S.band_line, { n: a.band, name: b.name, loss: b.loss }), actText(a)];
       chat.append(el("div", { class: "msg bot", text: lines.join("\n") }));
       chat.scrollTop = chat.scrollHeight;
       sfx.reply();
@@ -521,7 +522,7 @@ function init() {
     if (a.code === "REFER") {
       kids.push(el("h4", { text: S.refer_t }), el("p", { text: S.refer_p }), nextBtn(S.again, restart, "btn btn-ghost"));
     } else {
-      kids.push(el("p", { class: "ms-note", text: S.engine_note }), nextBtn(S.set_go, () => { sfx.tick(); st.minutes = USUAL; go(4); }));
+      kids.push(el("details", { class: "xp" }, el("summary", { text: S.why }), el("p", { text: actText(a) })), el("p", { class: "ms-note", text: S.engine_note }), nextBtn(S.set_go, () => { sfx.tick(); st.minutes = USUAL; go(4); }));
     }
     card.append(...kids);
     phone.chat.scrollTop = phone.chat.scrollHeight;
@@ -538,7 +539,13 @@ function init() {
       el("div", { class: "ms-pump", role: "group", "aria-labelledby": "ms-min-l" },
         el("button", { type: "button", "aria-label": S.mins_less, text: "−", onclick: () => adj(-5) }), out,
         el("button", { type: "button", "aria-label": S.mins_more, text: "+", onclick: () => adj(5) })),
-      nextBtn(S.start, () => { sfx.pump(); go(5); }));
+      // Hold on the pump while it runs (the water-flow stream is already built) before the six weeks begin.
+      nextBtn(S.start, (ev) => {
+        sfx.pump();
+        const b = ev.currentTarget; b.disabled = true; b.textContent = S.pump_running;
+        setRunning(true); say(S.pump_running);
+        st.timer = setTimeout(() => go(5), reduced() ? 700 : 4200);
+      }));
   }
 
   /* ---------- the six simulated weeks ---------- */

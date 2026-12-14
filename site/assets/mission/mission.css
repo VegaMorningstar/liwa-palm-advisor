@@ -26,7 +26,9 @@
 .ms-sound { min-block-size: 44px; }
 
 .ms-grid { display: grid; gap: 22px; align-items: start; }
-@media (min-width: 960px) { .ms-grid { grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr); } .ms-stage-wrap { position: sticky; top: calc(var(--top) + 12px); } }
+/* the game takes the room: about three quarters of a wide screen, with the card beside it kept lean */
+#mission > .wrap { max-inline-size: 1360px; }
+@media (min-width: 960px) { .ms-grid { grid-template-columns: minmax(0, 2.7fr) minmax(300px, 1fr); } .ms-stage-wrap { position: sticky; top: calc(var(--top) + 12px); } }
 .ms-stage { margin: 0; border-radius: 18px; overflow: hidden; border: 2px solid var(--dune-deep); box-shadow: var(--shadow); background: var(--ms-sky1); }
 .ms-stage svg { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 2 / 1; }
 .ms-cams { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }

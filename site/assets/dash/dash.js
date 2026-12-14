@@ -58,9 +58,11 @@ if (app) {
     return mix(hex(r.stops[i]), hex(r.stops[i + 1]), t - i);
   }
   const SOIL = { none: "#CFE3B4", slight: "#E3D08A", moderate: "#D9A557", strong: "#B8683A", very_strong: "#7C2F1C" };
-  const colorFor = (f, layer) => layer === "status" ? COL[f.properties.status] || COL.unknown : ramp(layer, f.properties[layer]);
+  // The plant-vigour layer can show any picture date (the time slider); every other layer shows the latest picture.
+  const valFor = (f, l) => (l === "ndvi" && tIdx != null && region ? region.ndvi[tIdx][region.col.get(f.properties.id)] : f.properties[l]);
+  const colorFor = (f, layer) => layer === "status" ? COL[f.properties.status] || COL.unknown : ramp(layer, valFor(f, layer));
 
-  let blocks = null, soil = null, meta = null, map = null, ml = null, layer = "status", showSoil = false, selected = null, tilted = false, svgMode = !wantMap;
+  let blocks = null, soil = null, meta = null, region = null, tIdx = null, cmpOn = false, map2 = null, map = null, ml = null, layer = "status", showSoil = false, selected = null, tilted = false, svgMode = !wantMap;
   const byId = new Map();
 
   // ----- data -----
@@ -95,6 +97,8 @@ if (app) {
     glance();
     legend();
     if (wantMap) mountMap(); else mountSvg();
+    $("#dash-caveat").hidden = false;
+    getJSON(base + "region.json").then((r) => { region = r; region.col = new Map(r.ids.map((id, i) => [id, i])); setupTime(); buildAnalysis(); }).catch(() => {});
     const mb = $("#dash-mode");
     mb.hidden = !gl;
     mb.textContent = wantMap ? S.v_img : S.v_map;
@@ -125,16 +129,29 @@ if (app) {
 
   // ----- legend: each layer says where it comes from and which date -----
   function legend() {
-    const L = $("#dash-legend"), c = meta.satellite.dates;
+    const L = $("#dash-legend"), c = (layer === "ndvi" && tIdx != null && region) ? region.dates[tIdx] : meta.satellite.dates;
     let h = "";
+    // the middle block on the scale: turns an abstract range into "here is where most of Liwa actually sits"
+    const tick = (lo, hi, fmt) => {
+      const v = blocks.features.map((f) => valFor(f, layer)).filter((x) => x != null && isFinite(x)).sort((x, y) => x - y);
+      if (!v.length) return ["", ""];
+      const m = v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+      return [`<b class="dash-tick" style="left:${(Math.min(1, Math.max(0, (m - lo) / (hi - lo))) * 100).toFixed(1)}%"></b>`, `<p class="dash-src">${fill(S.lg_mid, { v: fmt(m) })}</p>`];
+    };
+    if (cmpOn) {
+      h += `<div class="dash-ramp" dir="ltr"><span>${S.lg_ramp_lo}</span><i style="background:linear-gradient(90deg,#74C476,#00441B)" aria-hidden="true"></i><span>${S.lg_ramp_hi}</span></div><p class="dash-src">${S.cmp_leg}</p>`;
+      h += `<p class="dash-src">${fill(S.src_chg, { then: meta.change.then, now: meta.change.now, px: nf1(meta.change.pixel_m) })}</p>`;
+      L.innerHTML = h; return;
+    }
     if (layer === "status") {
       h += `<ul class="dash-key">` + ["normal", "flag", "cause", "unknown"].map((k) =>
         `<li><i class="dash-dot s-${k}" aria-hidden="true"></i>${S["lg_" + k]}</li>`).join("") + `</ul>`;
     } else if (layer === "chg") {
-      h += `<div class="dash-ramp"><span>${S.lg_chg_lo}</span><i style="background:linear-gradient(90deg,${RAMPS.chg.stops.join(",")})" aria-hidden="true"></i><span>${S.lg_chg_hi}</span></div><p class="dash-src">${S.lg_scale}</p>`;
+      const [t, m] = tick(RAMPS.chg.lo, RAMPS.chg.hi, (x) => (x > 0 ? "+" : "") + nf1(x));
+      h += `<div class="dash-ramp" dir="ltr"><span>${S.lg_chg_lo}</span><i style="background:linear-gradient(90deg,${RAMPS.chg.stops.join(",")})" aria-hidden="true">${t}</i><span>${S.lg_chg_hi}</span></div>${m}<p class="dash-src">${S.lg_scale}</p>`;
     } else {
-      const r = RAMPS[layer];
-      h += `<div class="dash-ramp"><span>${S.lg_ramp_lo} ${nf(r.lo)}</span><i style="background:linear-gradient(90deg,${r.stops.join(",")})" aria-hidden="true"></i><span>${S.lg_ramp_hi} ${nf(r.hi)}</span></div>`;
+      const r = RAMPS[layer], [t, m] = tick(r.lo, r.hi, nf);
+      h += `<div class="dash-ramp" dir="ltr"><span>${S.lg_ramp_lo} ${nf(r.lo)}</span><i style="background:linear-gradient(90deg,${r.stops.join(",")})" aria-hidden="true">${t}</i><span>${S.lg_ramp_hi} ${nf(r.hi)}</span></div>${m}`;
       h += `<p class="dash-src">${S.lg_scale}</p>`;
       if (layer === "ndre") h += `<p class="dash-warn">${S.lg_ndre}</p>`;
     }
@@ -174,12 +191,14 @@ if (app) {
     panel.innerHTML = `<h3 id="dash-pt">${fill(S.blk, { id })} <small>${fill(S.blk_ha, { ha: nf1(p.ha) })}</small></h3>
       <p class="dash-chip s-${p.status}"><i class="dash-dot s-${p.status}" aria-hidden="true"></i>${S["st_" + p.status]}</p>
       <p class="dash-g">${S["s_" + p.status]}</p>
+      ${shapeSvg(f)}
       <div id="dash-vig" class="dash-vig" aria-busy="true"></div>
       <p class="dash-unattr">${S.unattr}</p>
       ${p.pass ? `<p class="dash-src">${fill(S.pass, { date: df(p.pass) })}</p>` : ""}
       <details class="xp dash-detail"><summary>${S.detail}</summary><div id="dash-detail" aria-busy="true">…</div></details>
-      <button type="button" class="btn-small btn-ghost" id="dash-close">${S.close}</button>`;
+      <div class="dash-acts"><button type="button" class="btn-small btn-ghost" id="dash-close">${S.close}</button><button type="button" class="btn-small btn-ghost" id="dash-print">${S.print}</button></div>`;
     $("#dash-close").addEventListener("click", clearSelection);
+    $("#dash-print").addEventListener("click", printBlock);
     if (focusPanel) panel.focus({ preventScroll: false });
     else if (!matchMedia("(min-width: 960px)").matches) panel.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
     try {
@@ -347,7 +366,7 @@ if (app) {
   function paintLayer() {
     map.setPaintProperty("pins", "circle-color", ["get", "c_" + layer]);
     map.setPaintProperty("blocks-fill", "fill-color", ["get", "c_" + layer]);
-    map.setPaintProperty("blocks-fill", "fill-opacity", layer === "status" ? 0.5 : 0.78);
+    map.setPaintProperty("blocks-fill", "fill-opacity", cmpOn ? 0 : layer === "status" ? 0.5 : 0.78);
   }
 
   // ----- the map (MapLibre, loaded when the section is near) -----
@@ -386,19 +405,32 @@ if (app) {
     return x.getImageData(0, 0, 48, 48);
   }
 
+  // A global satellite basemap sits under the Liwa tiles, so zooming out always shows real geography (the Gulf coast, the
+  // desert around the oasis) instead of an empty edge. Sentinel-2 cloudless by EOX; our own, newer tiles draw over it in the study area.
+  const BASEMAP = { tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg"], tileSize: 256, minzoom: 0, maxzoom: 13,
+    attribution: "Sentinel-2 cloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2023)" };
+  const BOUNDS_PAD = 3;   // degrees of room to pan and zoom out beyond the study area
+  const rectFeature = (b) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]] } });
   function build() {
     const [w, s, e, n] = meta.bbox, abs = new URL(tiles, location.href).href;
     map = new ml.Map({
       container: "dash-map",
       style: { version: 8, sources: {
+        base: { type: "raster", ...BASEMAP },
         sat: { type: "raster", tiles: [`${abs}satellite/{z}/{x}/{y}.webp`], tileSize: 256, minzoom: 8, maxzoom: 13, bounds: [w, s, e, n], attribution: "Copernicus Sentinel-2" },
         dem: { type: "raster-dem", tiles: [`${abs}terrain/{z}/{x}/{y}.png`], encoding: "terrarium", tileSize: 256, minzoom: 8, maxzoom: 11, bounds: [w, s, e, n] },
+        area: { type: "geojson", data: { type: "FeatureCollection", features: [rectFeature([w, s, e, n])] } },
         blocks: { type: "geojson", data: blocks }, pins: { type: "geojson", data: pinData() }, soil: { type: "geojson", data: soil || { type: "FeatureCollection", features: [] } },
       }, layers: [
         { id: "bg", type: "background", paint: { "background-color": "#1a2328" } },
+        { id: "base", type: "raster", source: "base", paint: { "raster-fade-duration": reduce ? 0 : 200, "raster-saturation": -0.15, "raster-brightness-max": 0.9 } },
         { id: "sat", type: "raster", source: "sat", paint: { "raster-fade-duration": reduce ? 0 : 200 } },
+        // Relief: a soft shade from the height data, so the dunes read as dunes even from above.
+        { id: "hill", type: "hillshade", source: "dem", paint: { "hillshade-exaggeration": 0.45, "hillshade-shadow-color": "#2A1D10", "hillshade-highlight-color": "#FFF3D6", "hillshade-accent-color": "#5A4026", "hillshade-illumination-direction": 315 } },
+        { id: "area-line", type: "line", source: "area", paint: { "line-color": "#F2E7CE", "line-width": 1.2, "line-opacity": 0.7, "line-dasharray": [3, 3] } },
       ] },
-      bounds: [[w, s], [e, n]], maxBounds: [[w - 0.4, s - 0.3], [e + 0.4, n + 0.3]], minZoom: 8, maxZoom: 17, maxPitch: 70,
+      bounds: [[w, s], [e, n]], fitBoundsOptions: { padding: 24 },
+      maxBounds: [[w - BOUNDS_PAD, s - BOUNDS_PAD], [e + BOUNDS_PAD, n + BOUNDS_PAD]], minZoom: 5, maxZoom: 17, maxPitch: 70,
       cooperativeGestures: true, attributionControl: { compact: true }, fadeDuration: reduce ? 0 : 250,
       locale: { "NavigationControl.ResetBearing": S.north },
     });
@@ -428,12 +460,16 @@ if (app) {
       map.addLayer({ id: "sel", type: "line", source: "blocks", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#FFFFFF", "line-width": 4 } });
       ["blocks-fill", "pins"].forEach((l) => map.on("click", l, (ev) => { const f = ev.features && ev.features[0]; if (f) select(f.properties.id, { fly: true }); }));
       ["blocks-fill", "pins"].forEach((l) => { map.on("mouseenter", l, () => (map.getCanvas().style.cursor = "pointer")); map.on("mouseleave", l, () => (map.getCanvas().style.cursor = "")); });
-      map.fitBounds([[w, s], [e, n]], { duration: 0, padding: 8 });
+      map.fitBounds([[w, s], [e, n]], { duration: 0, padding: 24 });
       if (showSoil) { map.setLayoutProperty("soil-fill", "visibility", "visible"); map.setLayoutProperty("soil-line", "visibility", "visible"); }
       if (layer !== "status") paintLayer();
       app.classList.add("dash-map-ready");
+      if (matchMedia("(max-width: 700px)").matches) $$(".maplibregl-ctrl-attrib", $("#dash-map")).forEach((a) => a.classList.remove("maplibregl-compact-show")); // credits stay one tap away (the i button)
       $("#dash-3d").hidden = false;
       $("#dash-3d").addEventListener("click", () => setTilt(!tilted));
+      $("#dash-cmp").hidden = false;
+      $("#dash-cmp").addEventListener("click", () => setCompare(!cmpOn));
+      $("#dash-cmprange").addEventListener("input", (e) => setCmpPos(+e.target.value));
       map.resize();
     });
     map.once("idle", () => map.resize());
@@ -455,20 +491,218 @@ if (app) {
     if (on) map.setFilter("ill", ["==", ["get", "id"], id]);
     map.setPaintProperty("ill", "fill-opacity", on ? 0.5 : 0);
   }
+  // Terrain view. The height data covers the study area only, so while it is on the camera stays over it (outside, the ground
+  // would drop to sea level in one step). A low sun and a raking angle are what show dune relief; the hillshade layer is always on.
   function setTilt(on) {
-    tilted = on; map.setTerrain(on ? { source: "dem", exaggeration: 2.5 } : null);
+    tilted = on;
+    const [w, s, e, n] = meta.bbox, q = 0.04;
+    map.setMaxBounds(on ? [[w - q, s - q], [e + q, n + q]] : [[w - BOUNDS_PAD, s - BOUNDS_PAD], [e + BOUNDS_PAD, n + BOUNDS_PAD]]);
+    map.setMinZoom(on ? 8 : 5);
+    map.setTerrain(on ? { source: "dem", exaggeration: 3 } : null);
+    if (map.setSky) map.setSky(on ? { "sky-color": "#9DB7C9", "horizon-color": "#EBD9B4", "fog-color": "#E4CFA2", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.8, "fog-ground-blend": 0.4 } : { "sky-color": "#000", "horizon-color": "#000", "fog-color": "#000", "sky-horizon-blend": 0, "horizon-fog-blend": 0, "fog-ground-blend": 0 });
     $("#dash-3d").setAttribute("aria-pressed", String(on));
-    const o = { pitch: on ? 60 : 0, bearing: on ? -15 : 0 };
+    const o = { pitch: on ? 62 : 0, bearing: on ? -20 : 0 };
     reduce ? map.jumpTo(o) : map.easeTo({ ...o, duration: 1200, easing: EASE });
   }
   function view(v) {
     live.textContent = fill(S.live_view, { v: v === "all" ? S.v_all : S.v_weak });
     if (v === "weak") { const f = weakest(); if (f) select(f.properties.id, { fly: true }); return; }
     clearSelection();
-    if (map) { const [w, s, e, n] = meta.bbox; map.stop(); setTerrainOff(); map.fitBounds([[w, s], [e, n]], { pitch: 0, bearing: 0, duration: reduce ? 0 : 1600, easing: EASE }); }
+    if (map) { const [w, s, e, n] = meta.bbox; map.stop(); setTerrainOff(); map.fitBounds([[w, s], [e, n]], { pitch: 0, bearing: 0, padding: 24, duration: reduce ? 0 : 1600, easing: EASE }); }
     if (svgMode) { selected = null; drawSvg(); }
   }
-  function setTerrainOff() { if (tilted) { tilted = false; map.setTerrain(null); $("#dash-3d").setAttribute("aria-pressed", "false"); } }
+  function setTerrainOff() { if (tilted) setTilt(false); }
+
+
+  // ----- one picture date at a time: the plant-vigour layer for any of the dates where nearly every block was clear -----
+  function setupTime() {
+    const box = $("#dash-time"), rng = $("#dash-tmrange");
+    rng.max = String(region.dates.length - 1); rng.value = rng.max;
+    box.hidden = false;
+    const show = () => {
+      if (tIdx == null) { $("#dash-tmout").textContent = fill(S.tm_t + ": {d}", { d: df(meta.satellite.dates) }); return; }
+      const n = region.ndvi[tIdx].filter((v) => v != null).length;
+      $("#dash-tmout").textContent = fill(S.tm_out, { date: df(region.dates[tIdx]), n: nf0(n), m: nf0(region.ids.length) });
+    };
+    const apply = (i) => {
+      tIdx = i;
+      blocks.features.forEach((f) => { f.properties.c_ndvi = colorFor(f, "ndvi"); });
+      if (map && map.getSource("blocks")) { map.getSource("blocks").setData(blocks); map.getSource("pins").setData(pinData()); }
+      const r = $("input[name='dash-layer'][value='ndvi']"); r.checked = true;
+      setLayer("ndvi"); show();
+    };
+    rng.addEventListener("input", () => { if (cmpOn) setCompare(false); apply(+rng.value); });
+    $("#dash-tmlatest").addEventListener("click", () => { rng.value = rng.max; apply(null); });
+    show();
+  }
+
+  // ----- compare 2019 and now: two maps on the same camera, the 2019 one clipped by a slider -----
+  const veg = (abs, name) => ({ type: "raster", tiles: [`${abs}${name}/{z}/{x}/{y}.png`], tileSize: 256, minzoom: 8, maxzoom: 13, bounds: meta.bbox });
+  const cmpLine = { id: "cmp-line", type: "line", source: "blocks", paint: { "line-color": "rgba(255,255,255,.55)", "line-width": 0.9 } };
+  function setCmpPos(v) {
+    $("#dash-cmpbar").style.setProperty("--pct", v + "%");
+    $("#dash-map2").style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+  }
+  let syncFn = null;
+  function setCompare(on) {
+    if (!map || on === cmpOn) return;
+    const abs = new URL(tiles, location.href).href, [w, s, e, n] = meta.bbox;
+    cmpOn = on;
+    const btn = $("#dash-cmp"); btn.setAttribute("aria-pressed", String(on)); btn.textContent = on ? S.cmp_off : S.cmp_btn;
+    $("#dash-cmpbar").hidden = !on; $("#dash-map2").hidden = !on; $("#dash-cmphint").hidden = !on;
+    if (on) {
+      clearSelection(); setTerrainOff(); $("#dash-3d").disabled = true;
+      map.addSource("vegnow", veg(abs, "vegetation"));
+      map.addLayer({ id: "veg-now", type: "raster", source: "vegnow" }, "soil-fill");
+      map.addLayer(cmpLine);
+      ["blocks-line", "unknown-line", "pins"].forEach((l) => map.setLayoutProperty(l, "visibility", "none"));
+      map.setPaintProperty("blocks-fill", "fill-opacity", 0);
+      map2 = new ml.Map({
+        container: "dash-map2", interactive: false, attributionControl: false, fadeDuration: 0, minZoom: map.getMinZoom(), maxPitch: 0,
+        center: map.getCenter(), zoom: map.getZoom(), bearing: 0, pitch: 0,
+        style: { version: 8, sources: {
+          base: { type: "raster", ...BASEMAP },
+          sat: { type: "raster", tiles: [`${abs}satellite/{z}/{x}/{y}.webp`], tileSize: 256, minzoom: 8, maxzoom: 13, bounds: [w, s, e, n] },
+          dem: { type: "raster-dem", tiles: [`${abs}terrain/{z}/{x}/{y}.png`], encoding: "terrarium", tileSize: 256, minzoom: 8, maxzoom: 11, bounds: [w, s, e, n] },
+          vegthen: veg(abs, "vegetation_then"), blocks: { type: "geojson", data: blocks },
+        }, layers: [
+          { id: "bg", type: "background", paint: { "background-color": "#1a2328" } },
+          { id: "base", type: "raster", source: "base", paint: { "raster-saturation": -0.15, "raster-brightness-max": 0.9 } },
+          { id: "sat", type: "raster", source: "sat" },
+          { id: "hill", type: "hillshade", source: "dem", paint: { "hillshade-exaggeration": 0.45, "hillshade-shadow-color": "#2A1D10", "hillshade-highlight-color": "#FFF3D6", "hillshade-accent-color": "#5A4026", "hillshade-illumination-direction": 315 } },
+          { id: "veg-then", type: "raster", source: "vegthen" }, cmpLine,
+        ] },
+      });
+      syncFn = () => map2 && map2.jumpTo({ center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: 0 });
+      map.on("move", syncFn); syncFn();
+      setCmpPos(+$("#dash-cmprange").value);
+      live.textContent = S.cmp_hint;
+    } else {
+      map.off("move", syncFn); syncFn = null;
+      if (map2) { map2.remove(); map2 = null; }
+      ["veg-now", "cmp-line"].forEach((l) => map.getLayer(l) && map.removeLayer(l));
+      if (map.getSource("vegnow")) map.removeSource("vegnow");
+      ["blocks-line", "unknown-line", "pins"].forEach((l) => map.setLayoutProperty(l, "visibility", "visible"));
+      $("#dash-3d").disabled = false;
+      paintLayer();
+    }
+    legend();
+  }
+
+  // ----- the block's outline, drawn from its own coordinates (north up, to scale in both directions) -----
+  function shapeSvg(f) {
+    const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+    const b = bbox(f.geometry), k = Math.cos(((b[1] + b[3]) / 2) * Math.PI / 180), W = (b[2] - b[0]) * k, H = b[3] - b[1];
+    if (!(W > 0 && H > 0)) return "";
+    const sc = 100 / Math.max(W, H), vw = (W * sc).toFixed(1), vh = (H * sc).toFixed(1);
+    const d = polys.map((pl) => pl.map((ring) => "M" + ring.map((c) => `${((c[0] - b[0]) * k * sc).toFixed(1)} ${((b[3] - c[1]) * sc).toFixed(1)}`).join("L") + "Z").join("")).join("");
+    return `<svg class="dash-shape" viewBox="-3 -3 ${+vw + 6} ${+vh + 6}" aria-hidden="true" focusable="false"><path d="${d}" fill-rule="evenodd"/></svg>`;
+  }
+  // a one-page report: everything on the page is hidden but the block's own panel, with its numbers open
+  function printBlock() {
+    $$("#dash-panel details").forEach((d) => (d.open = true));
+    docEl.classList.add("dash-printing");
+    const done = () => { docEl.classList.remove("dash-printing"); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    window.print();
+  }
+
+  // ----- Analysis: the same numbers as the map, added up across every block -----
+  function buildAnalysis() {
+    const sec = $("#dash-an"), grid = $("#dash-an-grid");
+    const R = region, nD = R.dates.length, esc = (t) => String(t).replace(/"/g, "&quot;");
+    const sd = (iso) => new Intl.DateTimeFormat(loc, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+    const med = (a) => { const b = a.filter((x) => x != null).sort((x, y) => x - y); return b.length ? (b.length % 2 ? b[b.length >> 1] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2) : null; };
+    const fig = (cls, h, svg, note, extra = "") => `<figure class="dash-fig ${cls}"><h4>${h}</h4>${svg}${extra}<p class="dash-src">${note}</p></figure>`;
+    const out = [];
+
+    // 1. how many blocks were at or under the alert level, picture by picture
+    {
+      const W = 440, H = 210, L = 34, Rr = 8, T = 22, B = 44, mx = Math.max(...R.low.map((x) => x[0]), 5) * 1.18;
+      const bw = (W - L - Rr) / nD, Y = (v) => T + (1 - v / mx) * (H - T - B);
+      const medZ = R.z.map((row) => med(row));
+      const dipI = medZ.findIndex((m, i) => m != null && m <= -2 && (medZ[i + 1] == null || medZ[i + 1] >= -1));
+      let g = "";
+      for (let v = 0; v <= mx; v += mx > 40 ? 20 : 5) g += `<line class="g" x1="${L}" x2="${W - Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${L - 5}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${v}</text>`;
+      const bars = R.low.map(([lo, m], i) => {
+        const x = L + i * bw + bw * 0.15, w = bw * 0.7, dip = i === dipI;
+        return `<rect class="${dip ? "an-dip" : "an-bar"}" x="${x.toFixed(1)}" y="${Y(lo).toFixed(1)}" width="${w.toFixed(1)}" height="${(H - B - Y(lo)).toFixed(1)}" rx="2"/><text class="an-v" x="${(x + w / 2).toFixed(1)}" y="${(Y(lo) - 4).toFixed(1)}" text-anchor="middle">${lo}</text><text x="${(x + w / 2).toFixed(1)}" y="${H - 28}" text-anchor="middle">${sd(R.dates[i])}</text><text class="an-y" x="${(x + w / 2).toFixed(1)}" y="${H - 16}" text-anchor="middle">${R.dates[i].slice(0, 4)}</text>`;
+      }).join("");
+      const last = R.low[nD - 1], { flag, n } = counts();
+      const alt = fill(S.an1_alt, { n: nf0(nD), a: df(R.dates[0]), b: df(R.dates[nD - 1]), lo: nf0(last[0]), m: nf0(last[1]) });
+      const rows = R.dates.map((d, i) => `<tr><th scope="row">${df(d)}</th><td dir="ltr">${R.low[i][1]}</td><td dir="ltr">${R.low[i][0]}</td></tr>`).join("");
+      const dip = dipI >= 0 ? `<p class="dash-warn">${fill(S.an1_dip, { date: df(R.dates[dipI]) })}</p>` : "";
+      out.push(fig("an-wide", S.an1_t, `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(alt)}" dir="ltr"><text class="an-u" x="${L}" y="12">${S.an1_bar}</text>${g}${bars}</svg>`,
+        fill(S.an1_note, { flag: nf0(flag), n: nf0(n) }),
+        dip + `<details class="xp"><summary>${S.an_table}</summary><table class="dash-tab"><thead><tr><th scope="col"></th><th scope="col">${S.an_scored}</th><th scope="col">${S.an1_alert_col}</th></tr></thead><tbody>${rows}</tbody></table></details>`));
+    }
+
+    // 2. where each block stands: a histogram of the latest score
+    {
+      const zs = blocks.features.filter((f) => f.properties.status !== "unknown" && f.properties.z && isFinite(f.properties.z.ndvi)).map((f) => f.properties.z.ndvi);
+      const lo = -6, hi = 4, step = 0.5, nb = (hi - lo) / step, bins = new Array(nb).fill(0);
+      zs.forEach((z) => { bins[Math.min(nb - 1, Math.max(0, Math.floor((z - lo) / step)))]++; });
+      const W = 440, H = 190, L = 30, Rr = 8, T = 22, B = 28, mx = Math.max(...bins) * 1.12, X = (z) => L + ((z - lo) / (hi - lo)) * (W - L - Rr), Y = (v) => T + (1 - v / mx) * (H - T - B);
+      const below = zs.filter((z) => z <= -1.5).length;
+      let g = "";
+      for (let z = lo; z <= hi; z += 2) g += `<text x="${X(z).toFixed(1)}" y="${H - 12}" text-anchor="middle">${z}</text>`;
+      const rects = bins.map((c, i) => { const z0 = lo + i * step; return c ? `<rect class="${z0 + step <= -1.5 ? "an-dip2" : "an-bar2"}" x="${(X(z0) + 1).toFixed(1)}" y="${Y(c).toFixed(1)}" width="${(X(z0 + step) - X(z0) - 2).toFixed(1)}" height="${(H - B - Y(c)).toFixed(1)}"/>` : ""; }).join("");
+      const alt = fill(S.an2_alt, { n: nf0(zs.length), lo: nf0(below) });
+      out.push(fig("", S.an2_t, `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(alt)}" dir="ltr"><text class="an-u" x="${L}" y="12">${fill(S.an_blocks, { n: nf0(zs.length) })}</text>${rects}<line class="g" x1="${L}" x2="${W - Rr}" y1="${H - B}" y2="${H - B}"/><line class="an-thr" x1="${X(-1.5).toFixed(1)}" x2="${X(-1.5).toFixed(1)}" y1="${T - 4}" y2="${H - B}"/><text class="an-thr-t" x="${(X(-1.5) - 4).toFixed(1)}" y="${T + 6}" text-anchor="end">${S.an2_alert} −1.5</text>${g}</svg>`, S.an2_note));
+    }
+
+    // 3. compare blocks
+    {
+      const ids = R.ids, nm = (id) => fill(S.blk, { id });
+      const wk = weakest(), byN = blocks.features.filter((f) => f.properties.ndvi != null).sort((a, b) => a.properties.ndvi - b.properties.ndvi);
+      const pick = [wk && wk.properties.id, byN.length && byN[byN.length >> 1].properties.id, byN.length && byN[byN.length - 1].properties.id];
+      const STY = [{ c: "#F2C14E", d: "" }, { c: "#7FC8E8", d: "6 3" }, { c: "#F2E7CE", d: "1.5 3" }];
+      const sel = [0, 1, 2].map((i) => `<label>${fill(S.an3_pick, { i: i + 1 })} <select data-an="${i}"><option value="">${S.an3_none}</option>${ids.map((id) => `<option value="${id}"${id === pick[i] ? " selected" : ""}>${nm(id)}</option>`).join("")}</select></label>`).join("");
+      out.push(`<figure class="dash-fig an-wide"><h4>${S.an3_t}</h4><div class="dash-an-sel">${sel}</div><div id="dash-an3"></div><p class="dash-src">${fill(S.an3_note, { n: nf0(nD) })}</p></figure>`);
+      const draw = () => {
+        const chosen = $$("select[data-an]", grid).map((x, i) => [x.value, i]).filter(([v]) => v);
+        const W = 440, H = 200, L = 38, Rr = 10, T = 12, B = 34;
+        const t = (d) => Date.parse(d + "T00:00:00Z"), t0 = t(R.dates[0]), t1 = t(R.dates[nD - 1]);
+        const vals = chosen.flatMap(([id]) => R.ndvi.map((row) => row[R.col.get(id)])).filter((v) => v != null);
+        const box = $("#dash-an3");
+        if (!vals.length) { box.innerHTML = ""; return; }
+        const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo || 0.1) * 0.15;
+        const X = (d) => L + ((t(d) - t0) / (t1 - t0)) * (W - L - Rr), Y = (v) => T + (1 - (v - (lo - pad)) / (hi - lo + 2 * pad)) * (H - T - B);
+        let g = "";
+        const st = hi - lo > 0.3 ? 0.1 : 0.05;
+        for (let v = Math.ceil((lo - pad) / st) * st; v <= hi + pad; v += st) g += `<line class="g" x1="${L}" x2="${W - Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${L - 5}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${v.toFixed(2)}</text>`;
+        [2025, 2026].forEach((y) => { const x = X(`${y}-01-01`); if (x > L && x < W - Rr) g += `<line class="g y" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${H - B}"/><text x="${(x + 3).toFixed(1)}" y="${H - 14}">${y}</text>`; });
+        const lines = chosen.map(([id, i]) => {
+          const pts = R.dates.map((d, k) => [d, R.ndvi[k][R.col.get(id)]]).filter(([, v]) => v != null);
+          const stl = STY[i];
+          return `<polyline fill="none" stroke="${stl.c}" stroke-width="2" ${stl.d ? `stroke-dasharray="${stl.d}"` : ""} points="${pts.map(([d, v]) => `${X(d).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}"/>` + pts.map(([d, v]) => `<circle cx="${X(d).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" fill="${stl.c}"/>`).join("");
+        }).join("");
+        const names = chosen.map(([id]) => nm(id)).join(", ");
+        const leg = chosen.map(([id, i]) => `<span class="an-key"><svg viewBox="0 0 28 8" aria-hidden="true"><line x1="0" x2="28" y1="4" y2="4" stroke="${STY[i].c}" stroke-width="2.4" ${STY[i].d ? `stroke-dasharray="${STY[i].d}"` : ""}/></svg>${nm(id)}</span>`).join(" ");
+        box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(fill(S.an3_alt, { names, n: nf0(nD) }))}" dir="ltr">${g}${lines}</svg><p class="dash-leg">${leg}</p>`;
+      };
+      grid.addEventListener("change", (e) => { if (e.target.matches("select[data-an]")) draw(); });
+      setTimeout(draw, 0);
+    }
+
+    // 4. green area on each picture date, with the days that were left out
+    if (R.green) {
+      const G = R.green, items = [];
+      ["then", "now"].forEach((k) => Object.keys(G[k].km2).sort().forEach((d) => items.push({ d, v: G[k].km2[d], k, st: G[k].used.includes(d) ? "used" : G[k].dropped.includes(d) ? "drop" : "pale" })));
+      const W = 440, H = 210, L = 34, Rr = 8, T = 22, B = 44, mx = Math.max(...items.map((x) => x.v)) * 1.15, gap = 14;
+      const bw = (W - L - Rr - gap) / items.length, Y = (v) => T + (1 - v / mx) * (H - T - B);
+      let g = "";
+      for (let v = 0; v <= mx; v += 100) g += `<line class="g" x1="${L}" x2="${W - Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${L - 5}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${v}</text>`;
+      const bars = items.map((it, i) => {
+        const x = L + i * bw + (it.k === "now" ? gap : 0) + bw * 0.15, w = bw * 0.7;
+        return `<rect class="an-g-${it.st}" x="${x.toFixed(1)}" y="${Y(it.v).toFixed(1)}" width="${w.toFixed(1)}" height="${(H - B - Y(it.v)).toFixed(1)}" rx="2"/><text class="an-v" x="${(x + w / 2).toFixed(1)}" y="${(Y(it.v) - 4).toFixed(1)}" text-anchor="middle">${nf0(it.v)}</text><text x="${(x + w / 2).toFixed(1)}" y="${H - 28}" text-anchor="middle">${sd(it.d)}</text><text class="an-y" x="${(x + w / 2).toFixed(1)}" y="${H - 16}" text-anchor="middle">${it.d.slice(0, 4)}</text>`;
+      }).join("");
+      const drop = items.filter((x) => x.st === "drop").map((x) => df(x.d)).join(", ") || "–";
+      out.push(fig("", S.an4_t, `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(fill(S.an4_alt, { then: meta.change.then, now: meta.change.now, drop }))}" dir="ltr"><text class="an-u" x="${L}" y="12">km²</text>${g}${bars}</svg>`, S.an4_note));
+    }
+    grid.innerHTML = out.join("");
+    sec.hidden = false;
+  }
 
   // ----- picture mode: the same blocks as one SVG (no WebGL, light tier) -----
   function mountSvg() {
