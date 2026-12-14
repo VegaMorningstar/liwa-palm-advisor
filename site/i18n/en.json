@@ -47,7 +47,9 @@
     "eyebrow": "Al Dhafra · Liwa Oasis",
     "title": "Know your water.<br>Protect your palms.",
     "cta1": "Try the demo",
-    "badge": "Pilot with Liwa farms: December 2026"
+    "badge": "Pilot with Liwa farms: December 2026",
+    "cta2": "Play the farmer mission",
+    "hose": "Built for the person who holds the hose."
   },
   "facts": {
     "aria": "The advisor in three numbers",
@@ -698,7 +700,8 @@
       "sources_link": "All data sources and credits",
       "next_p": "Do you work in extension, research or a farm organisation? There are ways to take part.",
       "next_a": "Get involved",
-      "jm": "The farmer mission"
+      "jm": "The farmer mission",
+      "start": "Start here"
     },
     "partners": {
       "kicker": "Officers, researchers and partners",
@@ -991,7 +994,7 @@
     "soil_t": "Soil survey (reference only)",
     "soil_note": "A past field survey of the top 50 cm. It does not show this season.",
     "method": "How this is worked out",
-    "method_p": "For each block we average the satellite numbers over its clear pixels (at least 70% clear). Usual is the median of the same weeks in 2023, 2024 and 2025. A block is flagged after two pictures in a row that are well below usual. NDRE is experimental.",
+    "method_p": "For each block we average the satellite numbers over its clear pixels (at least 70% clear). Usual is the median of the same weeks in 2023, 2024 and 2025. A block is flagged after two pictures in a row that are well below usual. NDRE is experimental. The spread is never taken below a small minimum (0.03 for vigour and moisture, 0.02 for soil brightness and chlorophyll), so a block whose earlier years were almost identical does not give an absurd score from a small change.",
     "sim_btn": "Preview a farm that sends weekly readings",
     "sim_t": "Example farm",
     "sim_banner": "SIMULATED: made-up numbers that show what a farm sending weekly readings would see. Not a real farm.",
@@ -1175,6 +1178,27 @@
     "intro_all": "One farm, three farmers, three ways of watering.",
     "intro_basin": "Basin: a ring of water round each palm.",
     "intro_flood": "Flood: a whole strip under water.",
-    "intro_you": "And you: drip, at the pump. This is your day."
+    "intro_you": "And you: drip, at the pump. This is your day.",
+    "more": "More",
+    "card_hide": "Hide the step",
+    "card_show": "Show the step",
+    "act_fill": "The farmer fills a cup from the water coming out of the pipe…",
+    "act_dip": "…and dips the salt meter in the cup.",
+    "act_read": "Now read the meter and send the number from the phone."
+  },
+  "stats": {
+    "aria": "The map, in numbers",
+    "t1": "palm blocks on the map",
+    "t2": "flagged at the last satellite pass",
+    "t3": "latest clear Sentinel-2 pass",
+    "src": "Counted from the dashboard's own data: MOCCAE plantation boundaries and Copernicus Sentinel-2. A flag means look at the block, not that something is wrong.",
+    "more": "See how a flag is decided"
+  },
+  "ba": {
+    "aria": "Before and after",
+    "b_t": "Before",
+    "b_p": "Water by habit. Salt builds at the roots where nobody sees it, and the first sign is a yellow leaf.",
+    "a_t": "After",
+    "a_p": "One meter reading a week, sent on WhatsApp. One plain answer back: leach, hold steady, or ask an agronomist."
   }
 }

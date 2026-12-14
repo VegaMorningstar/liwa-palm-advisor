@@ -31,7 +31,7 @@ import {
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { model, UPTAKE, advisorWater } from "./model.js";
-import { buildFarmer, buildPump, buildTruck, buildCat } from "./mission-parts.js";
+import { buildFarmer, buildPump, buildTruck, buildCat, buildKit } from "./mission-parts.js";
 import { soilCanvas, label, buildPalm, buildRoots, W, RZ, BELOW, Q, BOTTOM, sandNormalTexture, barkTexture, frondTexture, blobTexture, textSprite } from "./parts.js";
 
 const SPLIT = 0.75; // u where the real map hands over to the drawing (inside the haze)
@@ -55,7 +55,8 @@ export async function mount(stage, opts) {
   try {
     renderer = new WebGLRenderer({ antialias: !lite, powerPreference: lite ? "low-power" : "high-performance", alpha: false, preserveDrawingBuffer: !!opts.stills });
   } catch (_) { return null; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1 : 1.75));
+  // 1.5 is the ceiling: a phone at 3x would draw 2.25x the pixels for a difference nobody sees on this soft-lit scene
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1 : 1.5));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -333,6 +334,20 @@ export async function mount(stage, opts) {
   const stand = new Mesh(new BoxGeometry(1.8, 2.8, 1.8), new MeshStandardMaterial({ color: 0x6e5a48, roughness: 1, wireframe: false })); stand.position.set(2.9, 1.4, -0.4);
   [walls, roof, tank, stand].forEach((m) => { m.castShadow = !lite; m.receiveShadow = true; });
   house.add(walls, roof, door, tank, stand);
+  // detail a visitor sees up close: window with a shutter, a door frame and handle, a roof lip, a step, tank bands and a ladder
+  const trim = new MeshStandardMaterial({ color: 0x8a6a48, roughness: 0.9 }), metal = new MeshStandardMaterial({ color: 0x7d868c, roughness: 0.5, metalness: 0.5 });
+  const doorFrame = new Mesh(new BoxGeometry(1.1, 1.85, 0.06), trim); doorFrame.position.set(-0.6, 0.93, 1.585);
+  const handle = new Mesh(new BoxGeometry(0.05, 0.14, 0.05), metal); handle.position.set(-0.25, 0.9, 1.66);
+  const win = new Mesh(new PlaneGeometry(0.8, 0.6), new MeshStandardMaterial({ color: 0x28323a, roughness: 0.3, metalness: 0.3 })); win.position.set(0.9, 1.55, 1.61);
+  const shutter = new Mesh(new BoxGeometry(0.42, 0.64, 0.05), new MeshStandardMaterial({ color: 0x1f6f6a, roughness: 0.8 })); shutter.position.set(1.52, 1.55, 1.64);
+  const lip = new Mesh(new BoxGeometry(4.1, 0.12, 3.7), trim); lip.position.y = 2.88;
+  const step = new Mesh(new BoxGeometry(1.3, 0.14, 0.5), new MeshStandardMaterial({ color: 0xb9b4a8, roughness: 1 })); step.position.set(-0.6, 0.07, 1.95);
+  const bands = [3.3, 3.9].map((y) => { const b = new Mesh(new CylinderGeometry(1.13, 1.13, 0.07, 20), metal); b.position.set(2.9, y, -0.4); return b; });
+  const ladder = new Group();
+  [-0.17, 0.17].forEach((x) => { const rail = new Mesh(new BoxGeometry(0.05, 3.5, 0.05), metal); rail.position.set(x, 1.75, 0); ladder.add(rail); });
+  for (let k = 0; k < 8; k++) { const rung = new Mesh(new BoxGeometry(0.34, 0.04, 0.04), metal); rung.position.set(0, 0.4 + k * 0.42, 0); ladder.add(rung); }
+  ladder.position.set(2.9, 0, 0.75);
+  house.add(doorFrame, handle, win, shutter, lip, step, ...bands, ladder);
   house.position.set(FARM_X + 7, 0, -6);
   farm.add(house);
   const obstacles = [[FARM_X + 7, -6, 3.2], [FARM_X + 9.9, -6.4, 1.4]]; // circles (x, z, radius) the mission's walker cannot enter
@@ -472,17 +487,27 @@ export async function mount(stage, opts) {
     // the pump station, the old pickup, the farmer and a cat (all in mission-parts.js)
     const pipeM = new MeshStandardMaterial({ color: 0x222222, roughness: 0.6 });
     const pumpP = buildPump(lite), pumpG = pumpP.g, led = pumpP.led; pumpG.position.set(FARM_X + 3.4, 0, -2.4); pumpG.rotation.y = 0;
-    const main = new Mesh(new CylinderGeometry(0.07, 0.07, 2 * FARM_X + 6, 8), pipeM); main.rotation.z = Math.PI / 2; main.position.set(3, 0.1, -2.4);
+    let heroPalm = null;
+    const mainM = pipeM.clone(); mainM.emissive = new Color(0x000000);
+    const main = new Mesh(new CylinderGeometry(0.07, 0.07, 2 * FARM_X + 6, 8), mainM); main.rotation.z = Math.PI / 2; main.position.set(3, 0.1, -2.4);
     farm.add(pumpG, main);
+    // water moving along the main from the pump to the rows (the drops below take over along each drip line)
+    const NF = lite ? 36 : 70, flowPos = new Float32Array(NF * 3), flowT = new Float32Array(NF);
+    for (let i = 0; i < NF; i++) { flowT[i] = i / NF; flowPos[i * 3 + 1] = 0.21; flowPos[i * 3 + 2] = -2.4; }
+    const flowG = new BufferGeometry(); flowG.setAttribute("position", new BufferAttribute(flowPos, 3));
+    const flow = new Points(flowG, new PointsMaterial({ color: 0x8fd4ff, size: 0.5, transparent: true, opacity: 0.95, depthWrite: false }));
+    flow.visible = false; flow.frustumCulled = false; farm.add(flow);
+    // one full-size date palm beside the well house, with its bunches, as a shade tree
+    if (!lite) { const hero = buildPalm(false); hero.position.set(FARM_X + 11.6, 0, -2.4); hero.rotation.y = 1.1; hero.scale.setScalar(1.15); hero.userData.setHealth(0.9); farm.add(hero); obstacles.push([hero.position.x, hero.position.z, 0.6]); heroPalm = hero; }
     const truck = buildTruck(lite); truck.position.set(FARM_X + 14, 0, -13); truck.rotation.y = -0.5; farm.add(truck);
-    const farmer = buildFarmer(lite), person = farmer.g, head = farmer.head, lg = farmer.legs, am = farmer.arms;
+    const farmer = buildFarmer(lite), person = farmer.g, head = farmer.head, lg = farmer.legs, am = farmer.arms, kn = farmer.knees, el2 = farmer.elbows;
     const HOME = [FARM_X + 3.4, -0.6], HOME_ROT = -2.98; // in front of the pump, facing it
     person.position.set(HOME[0], 0, HOME[1]); person.rotation.y = HOME_ROT;
     const skinM = farmer.mats.skin, trM = farmer.mats.trouser;
     farm.add(person);
     const cat = buildCat(lite); cat.g.position.set(FARM_X + 6.2, 0, -3.3); cat.g.rotation.y = 0.3; farm.add(cat.g); obstacles.push([FARM_X + 6.2, -3.3, 0.35]);
     // ---- the cold open: two other farmers who water another way (basin, flood), so the reader sees the choice ----
-    const folk = (shirt, px, pz, ry) => { const f = buildFarmer(lite); f.mats.shirt.color.set(shirt); f.g.position.set(px, 0, pz); f.g.rotation.y = ry; farm.add(f.g); return { g: f.g, a2: f.arms }; };
+    const folk = (shirt, px, pz, ry) => { const f = buildFarmer(lite); f.mats.shirt.color.set(shirt); f.g.position.set(px, 0, pz); f.g.rotation.y = ry; farm.add(f.g); return { g: f.g, a2: f.arms, e2: f.elbows }; };
     const blueM = new MeshBasicMaterial({ color: 0x4aa3d8, transparent: true, opacity: 0.8, depthWrite: false });
     const basinFolk = folk(0xb5651d, 22.5, -17, 2.4), floodFolk = folk(0x6b7280, 4.5, -57.2, -1.2);
     // basin: a ring of standing water round each palm near the first farmer
@@ -502,6 +527,30 @@ export async function mount(stage, opts) {
     const fwd = new Vector3(), arms = am, legs = lg;
     const marker = new Mesh(new RingGeometry(2.5, 3.0, 40), new MeshBasicMaterial({ color: 0xf2c14e, transparent: true, opacity: 0.85, side: DoubleSide, depthWrite: false }));
     marker.rotation.x = -Math.PI / 2; marker.position.set(pumpG.position.x + 0.3, 0.13, pumpG.position.z + 0.2); marker.visible = false; farm.add(marker);
+    // ---- in-world cues: a ring on the ground at the pump (where to act) and a small phone floating over the farmer (when the phone is the thing) ----
+    const cueRing = marker; let cueKind = "";
+    const cuePhone = textSprite("\u{1F4F1}", { dir: "ltr" }); cuePhone.visible = false; farm.add(cuePhone);
+    // ---- acted out: the farmer fills a cup from the drain and dips the conductivity meter, then reads it ----
+    const kit = buildKit(), hand = farmer.hand;
+    kit.cup.position.set(0.02, -0.08, 0.06); kit.cup.visible = false; kit.meter.position.set(0.0, 0.06, 0.1); kit.meter.visible = false; hand.add(kit.cup);
+    kit.meter.rotation.x = 0.0; person.add(kit.meter); kit.meter.position.set(0.0, 1.0, 0.45);
+    const act = { k: "", t: 0, cb: null };
+    const lerp = MathUtils.lerp, sm = (a) => a * a * (3 - 2 * a);
+    function actStep(dt) {
+      act.t += dt; const t = act.t;
+      // 0-1.8 s: bend to the drain, the right arm reaches down and the cup fills; 1.8-3.6 s: stand, bring the cup up and dip the meter; then hold and read
+      const reach = sm(MathUtils.clamp(t / 0.7, 0, 1)) * (1 - sm(MathUtils.clamp((t - 1.5) / 0.5, 0, 1)));
+      arms[1].rotation.x = lerp(0, -0.9, reach) + lerp(0, -1.0, sm(MathUtils.clamp((t - 1.8) / 0.6, 0, 1)));
+      el2[1].rotation.x = lerp(-0.1, -0.5, reach) + lerp(0, -0.7, sm(MathUtils.clamp((t - 1.8) / 0.6, 0, 1)));
+      person.rotation.x = lerp(0, 0.28, reach);
+      kit.cup.visible = true; kit.water.scale.y = Math.max(0.01, sm(MathUtils.clamp((t - 0.6) / 1.0, 0, 1)));
+      const dip = sm(MathUtils.clamp((t - 2.6) / 0.5, 0, 1)) * (1 - sm(MathUtils.clamp((t - 3.7) / 0.4, 0, 1)));
+      kit.meter.visible = t > 2.2; kit.meter.position.set(0.17, 1.12 - dip * 0.12, 0.55); kit.meter.rotation.set(0.1, 0, 0);
+      kit.lcd.material.color.set(t > 3.2 ? 0x8bf59a : 0x6b6b6b);
+      if (t > 4.2 && act.cb) { const f = act.cb; act.cb = null; f(); }
+      requestFrame();
+    }
+    function endAct() { act.k = ""; kit.cup.visible = false; kit.meter.visible = false; person.rotation.x = 0; arms[1].rotation.x = 0; el2[1].rotation.x = 0; }
     const nearWhat = () => {
       const dp = Math.hypot(walk.x - pumpG.position.x, walk.z - pumpG.position.z);
       if (dp < 4.2) return "pump";
@@ -534,6 +583,9 @@ export async function mount(stage, opts) {
       }
       const amp = sp > 0.06 ? 0.7 : 0, sw = Math.sin(walk.ph) * amp;
       legs[0].rotation.x = sw; legs[1].rotation.x = -sw; arms[0].rotation.x = -sw * 0.7; arms[1].rotation.x = sw * 0.7;
+      // knees bend as a leg swings forward (positive x on a hanging limb carries the foot back), elbows give a little with each arm swing
+      kn[0].rotation.x = amp ? Math.max(0, -Math.sin(walk.ph)) * 1.0 : 0; kn[1].rotation.x = amp ? Math.max(0, Math.sin(walk.ph)) * 1.0 : 0;
+      el2[0].rotation.x = amp ? -0.25 - 0.2 * Math.max(0, -sw) : 0; el2[1].rotation.x = amp ? -0.25 - 0.2 * Math.max(0, sw) : 0;
       person.position.set(walk.x, sp > 0.06 ? Math.abs(Math.sin(walk.ph)) * 0.06 : 0, walk.z);
       mc.tT.set(walk.x, 1.5, walk.z); mc.pT.set(walk.x, 5.4, walk.z + 11);
       marker.scale.setScalar(1 + 0.08 * Math.sin(time * 4));
@@ -545,29 +597,51 @@ export async function mount(stage, opts) {
         const paint = (idx, v) => idx.forEach((i) => { tmp.copy(DRYC).lerp(palmBase[i], vig(v)); crowns.setColorAt(i, tmp); });
         paint(yoursIdx, yv); paint(theirsIdx, tv); crowns.instanceColor.needsUpdate = true; requestFrame();
       },
-      setRunning(on) { running = on; drops.visible = on; led.material.color.set(on ? 0x62e26b : 0x6b6b6b); requestFrame(); },
+      setRunning(on) {
+        running = on; drops.visible = on; flow.visible = on; led.material.color.set(on ? 0x62e26b : 0x6b6b6b);
+        mainM.emissive.set(on ? 0x14476a : 0x000000); // the main shows blue while water is in it
+        if (!on) { pumpP.needle.rotation.z = 0.8; pumpG.position.y = 0; }
+        requestFrame();
+      },
       setRole(r) { farmer.setRole(r); requestFrame(); },
       labels, setLabels(on) { labels.forEach((l) => (l.visible = on)); requestFrame(); },
       setWalk(on) {
         walk.on = on; mc.fast = on; marker.visible = on;
         if (on) { paused = false; walk.x = person.position.x; walk.z = person.position.z; walk.near = ""; }
-        else { walk.mx = walk.my = 0; walk.x = HOME[0]; walk.z = HOME[1]; person.position.set(HOME[0], 0, HOME[1]); person.rotation.y = HOME_ROT; legs.forEach((l) => (l.rotation.x = 0)); arms.forEach((a) => (a.rotation.x = 0)); paused = !!opts.paused; }
+        else { walk.mx = walk.my = 0; walk.x = HOME[0]; walk.z = HOME[1]; person.position.set(HOME[0], 0, HOME[1]); person.rotation.y = HOME_ROT; legs.forEach((l) => (l.rotation.x = 0)); arms.forEach((a) => (a.rotation.x = 0)); kn.forEach((k) => (k.rotation.x = 0)); el2.forEach((e) => (e.rotation.x = 0)); paused = !!opts.paused; }
         requestFrame();
       },
       setMove(x, y) { walk.mx = x; walk.my = y; requestFrame(); },
       onNear(fn) { walk.cb = fn; },
+      cuePhone, setCue(kind) { cueKind = kind || ""; requestFrame(); },
+      /** Act out taking a sample: "sample" plays the cup-and-meter sequence once, then calls done(). "" stops it. */
+      act(kind, done) { if (!kind || walk.on) { endAct(); return; } act.k = kind; act.t = 0; act.cb = () => { done && done(); }; person.rotation.y = HOME_ROT; requestFrame(); },
       goHome() { walk.x = HOME[0]; walk.z = HOME[1]; person.position.set(HOME[0], 0, HOME[1]); requestFrame(); },
       step(dt) {
         if (walk.on) walkStep(dt);
         cat.update(time);
-        basinFolk.a2[0].rotation.x = Math.sin(time * 1.3) * 0.5; floodFolk.a2[1].rotation.x = Math.sin(time * 1.1 + 1) * 0.5;
+        // the basin farmer tips water from a bucket (both arms rise and fall together); the flood farmer works a hoe (arms in step, elbows bending)
+        const pour = Math.sin(time * 1.3) * 0.5, hoe = Math.sin(time * 1.1 + 1) * 0.5;
+        basinFolk.a2[0].rotation.x = pour - 0.5; basinFolk.a2[1].rotation.x = pour - 0.5; basinFolk.e2[0].rotation.x = basinFolk.e2[1].rotation.x = -0.6 - pour * 0.4;
+        floodFolk.a2[0].rotation.x = hoe - 0.4; floodFolk.a2[1].rotation.x = hoe - 0.4; floodFolk.e2[0].rotation.x = floodFolk.e2[1].rotation.x = -0.5 + hoe * 0.5;
         strip.material.opacity = 0.7 + 0.08 * Math.sin(time * 1.7);
         wet += ((running ? 0.5 : 0) - wet) * Math.min(1, dt * 1.2); wetMat.opacity = wet;
+        if (running) {
+          for (let i = 0; i < NF; i++) { flowT[i] = (flowT[i] + dt * 0.35) % 1; flowPos[i * 3] = FARM_X + 3 - flowT[i] * (2 * FARM_X + 6); }
+          flowG.attributes.position.needsUpdate = true;
+          pumpP.needle.rotation.z = -0.9 + Math.sin(time * 23) * 0.03; // the gauge swings to working pressure and trembles there
+          pumpG.position.y = Math.sin(time * 61) * 0.004; // motor hum: a hair of vibration
+        }
         if (running) {
           for (let i = 0; i < ND; i++) { dropT[i] = (dropT[i] + dt * 0.18) % 1; dropPos[i * 3 + 2] = -1 - dropT[i] * 33; }
           dropG.attributes.position.needsUpdate = true;
         }
-        if (!walk.on) { person.position.y = Math.sin(time * 1.6) * 0.012; head.rotation.y = Math.sin(time * 0.7) * 0.25; }
+        if (heroPalm) heroPalm.userData.sway(time);
+        cueRing.visible = cueKind === "pump" || walk.on; cuePhone.visible = cueKind === "phone";
+        if (cueRing.visible) cueRing.scale.setScalar(1 + 0.08 * Math.sin(time * 4));
+        if (cuePhone.visible) { cuePhone.position.y = 3.15 + Math.sin(time * 2.2) * 0.12; cuePhone.position.x = person.position.x; cuePhone.position.z = person.position.z; }
+        if (act.k) actStep(dt);
+        if (!walk.on && !act.k) { person.position.y = Math.sin(time * 1.6) * 0.012; head.rotation.y = Math.sin(time * 0.7) * 0.25; }
       },
     };
   }
@@ -891,6 +965,7 @@ export async function mount(stage, opts) {
     const lh = (camera.aspect < 1 ? 0.075 : 0.1) * Math.tan(MathUtils.degToRad(camera.fov / 2));
     [lblUsual, lblAdv, lblRefer].forEach((l) => l.scale.set(lh * l.userData.aspect, lh, 1));
     if (mission) mission.labels.forEach((l) => l.scale.set(lh * l.userData.aspect * 1.25, lh * 1.25, 1));
+    if (mission) mission.cuePhone.scale.set(lh * 1.9 * mission.cuePhone.userData.aspect, lh * 1.9, 1);
     // Move the centre of the view away from the text cards: to the right on wide screens (left in Arabic and
     // Urdu, where the cards sit on the right), and up on phones, where the cards sit at the bottom.
     const rtl = document.dir === "rtl";
@@ -914,7 +989,8 @@ export async function mount(stage, opts) {
 
   return {
     setProgress(v) { uT = MathUtils.clamp(v, 0, 3); requestFrame(); },
-    orbitBy(dy, dp = 0) { yawT = MathUtils.clamp(yawT + dy, -1.0, 1.0); pitchT = MathUtils.clamp(pitchT + dp, -0.25, 0.3); requestFrame(); },
+    // the journey keeps the view near its route; the mission lets you go right round the pump and look from above (yaw +-2.4, pitch -0.3..0.55)
+    orbitBy(dy, dp = 0) { const Y = mission ? 2.4 : 1.0; yawT = MathUtils.clamp(yawT + dy, -Y, Y); pitchT = MathUtils.clamp(pitchT + dp, mission ? -0.3 : -0.25, mission ? 0.55 : 0.3); requestFrame(); },
     zoomBy(f) { zoomT = MathUtils.clamp(zoomT * f, 0.6, 1.5); requestFrame(); },
     resetOrbit() { yawT = 0; pitchT = 0; zoomT = 1; requestFrame(); },
     setLayer: async (name) => {
@@ -931,7 +1007,7 @@ export async function mount(stage, opts) {
     setRZ,
     mission: mission && {
       setVigour: mission.setVigour, setRunning: mission.setRunning, setRole: mission.setRole,
-      setLabels: mission.setLabels, setWalk: mission.setWalk, setMove: mission.setMove, onNear: mission.onNear, goHome: mission.goHome,
+      setLabels: mission.setLabels, setWalk: mission.setWalk, setMove: mission.setMove, onNear: mission.onNear, goHome: mission.goHome, setCue: mission.setCue, act: mission.act,
       setCam(name, instant) { const v = MCAM[name]; if (!v) return; mc.pT.copy(v[0]); mc.tT.copy(v[1]); if (instant) { mc.p.copy(v[0]); mc.t.copy(v[1]); } requestFrame(); },
     },
     setTheme(n) { night = n; applyTheme(); },

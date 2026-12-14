@@ -64,9 +64,11 @@ def main():
         sat = Image.fromarray(arr)
     sat.save(OUT / "sat.jpg", quality=84, optimize=True, progressive=True)
     base = ImageEnhance.Brightness(ImageEnhance.Color(sat).enhance(0.15)).enhance(1.08).convert("RGBA")
+    # The change picture sits on a darker, flat grey so the thin ribbon of changed palms stands out (see enhance_change.py).
+    base_chg = ImageEnhance.Brightness(ImageEnhance.Color(sat).enhance(0.0)).enhance(0.6).convert("RGBA")
     for layer, name in (("vegetation", "veg"), ("change", "chg")):
         over = mosaic(layer, TEX_Z, bbox, "png", "RGBA").resize((TEX_W, h), Image.LANCZOS)
-        Image.alpha_composite(base, over).convert("RGB").save(OUT / f"{name}.jpg", quality=84, optimize=True, progressive=True)
+        Image.alpha_composite(base_chg if name == "chg" else base, over).convert("RGB").save(OUT / f"{name}.jpg", quality=84, optimize=True, progressive=True)
 
     dem = mosaic("terrain", DEM_Z, bbox, "png", "RGB")
     a = np.asarray(dem, dtype=np.float64)

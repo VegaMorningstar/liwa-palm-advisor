@@ -198,3 +198,7 @@ html.lite .dash-haze { display: none; }
   .dash-layers label.dash-lay .dash-sw { inline-size: 16px; }
   .dash-ld { min-block-size: 0; }
 }
+
+/* The dark instrument sits on the warm page like a lit panel set into a wall: a soft shadow and a thin gold edge make the change of mood deliberate. */
+.dash { box-shadow: 0 28px 60px -28px rgba(30, 16, 6, .65), 0 0 0 1px rgba(242, 193, 78, .22); }
+.dash-sec { background: linear-gradient(to bottom, var(--sand-100, #f6ead4) 0, transparent 120px); }

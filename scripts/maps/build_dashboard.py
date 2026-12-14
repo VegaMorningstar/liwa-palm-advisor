@@ -56,6 +56,9 @@ VALID_SCL = (4, 5)
 TODAY = date(2026, 12, 12)
 BASE_YEARS = (2023, 2024, 2025)
 INDEX_KEYS = ("ndvi", "ndmi", "si", "ndre")
+# Minimum spread for the z-score, in each index's own units (about the pixel-to-pixel noise of Sentinel-2 indices over a
+# palm block). A tunable design parameter: it stops a very steady history giving z = -47 for a small change.
+MIN_SPREAD = {"ndvi": 0.03, "ndmi": 0.03, "si": 0.02, "ndre": 0.02}
 ASSETS = {"red": "red", "green": "green", "nir": "nir", "swir": "swir16", "re1": "rededge1", "re2": "rededge2", "scl": "scl"}
 
 
@@ -330,7 +333,7 @@ def analyse(series: list[dict]) -> dict:
         for o in now:
             b = baseline_for(series, o["date"], key)
             v = o.get(key)
-            z = z_score(v, b[0], b[1]) if (b and v is not None) else None
+            z = z_score(v, b[0], b[1], floor=MIN_SPREAD[key]) if (b and v is not None) else None
             zseries.append((o["date"], z))
         bl = baseline_for(series, last["date"], key)
         out[f"{key}_baseline"] = round(bl[0], 4) if bl else None
@@ -384,13 +387,40 @@ def r5(g, nd=5):
     return {"type": m["type"], "coordinates": rr(m["coordinates"])}
 
 
+def reanalyse() -> int:
+    """Re-run analyse() on the saved per-block series (same satellite numbers, new statistics) and rewrite the summary files."""
+    bj = json.loads((OUT / "blocks.json").read_text())
+    before = {k: 0 for k in ("normal", "flag", "unknown")}
+    for f in bj["features"]:
+        before[f["properties"]["status"]] += 1
+        path = OUT / "block" / f"{f['properties']['id']}.json"
+        rec = json.loads(path.read_text())
+        cur = analyse(rec["series"])
+        rec["current"] = cur
+        path.write_text(json.dumps(rec, separators=(",", ":")))
+        pr = f["properties"]
+        pr.update({"status": cur.get("status", "unknown"), "ndvi": cur.get("ndvi"), "ndmi": cur.get("ndmi"), "si": cur.get("si"), "ndre": cur.get("ndre"),
+                   "nb": cur.get("ndvi_baseline"), "z": cur.get("z"), "pass": cur.get("last_satellite_pass"), "flags": cur.get("deviation_flags", [])})
+    (OUT / "blocks.json").write_text(json.dumps(bj, separators=(",", ":")))
+    counts = {k: sum(1 for f in bj["features"] if f["properties"]["status"] == k) for k in ("normal", "flag", "unknown")}
+    meta = json.loads((OUT / "meta.json").read_text())
+    meta["status_counts"] = counts
+    meta["rules"]["min_spread"] = MIN_SPREAD
+    (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
+    print("before", before, "after", counts)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=str(ROOT / ".cache" / "dash"))
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--cached-only", action="store_true", help="use only observations already cached (for a quick preview)")
+    ap.add_argument("--reanalyse", action="store_true", help="recompute z-scores, flags and statuses from the series already in site/dash/block/ (no download)")
     args = ap.parse_args()
+    if args.reanalyse:
+        return reanalyse()
     cache = Path(args.cache)
     cache.mkdir(parents=True, exist_ok=True)
 
@@ -446,7 +476,7 @@ def main() -> int:
             "soil": {"source": "Environment Agency Abu Dhabi, Abu Dhabi Soil Survey, SoilSalinity0_50cm (OpenData)", "date": None,
                      "note": "survey date is not given in the dataset; historical field survey, not a current reading"},
             "satellite": {"source": "Copernicus Sentinel-2 L2A via Earth Search (AWS)", "dates": sorted(items)[-1], "indices": list(INDEX_KEYS)},
-            "rules": {"min_clear": MIN_CLEAR, "baseline_years": list(BASE_YEARS), "window_days": 15, "flag": "2 consecutive z <= -1.5 (BUILD_SPEC 4.6)"},
+            "rules": {"min_clear": MIN_CLEAR, "baseline_years": list(BASE_YEARS), "window_days": 15, "flag": "2 consecutive z <= -1.5 (BUILD_SPEC 4.6)", "min_spread": MIN_SPREAD},
             "weather": "Open-Meteo archive (weekly ET0 and rain)"}
     (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
     print(json.dumps(meta["status_counts"]), flush=True)

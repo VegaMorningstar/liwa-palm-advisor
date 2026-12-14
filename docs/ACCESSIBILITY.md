@@ -202,3 +202,19 @@ Files: `site/assets/mission/{mission.js, mission.css, advise.js}`. Self-containe
   same words the advisor sends. Real blocks have no readings, so they show the existing "no cause is given" line.
 - **Parcels sooner.** Block outlines are heavier at the whole-area view, and the dots give way to shaped parcels from about
   zoom 11 instead of 12.5 to 14.
+
+## Round 3–6 changes (14 Dec)
+
+**Mission controls.** The row under the picture keeps the four views and "Walk around", plus a "More" button (`aria-expanded`, `aria-controls`) that opens "Go to the pump", "Tilt to steer" and the 2D/3D switch. Full screen is an icon button on the picture (its name is its `aria-label`, 40 px square). The drag and walking hints are chips on the picture, not extra lines under it. In full screen the step card can be collapsed with "Hide the step" (`aria-expanded`), so the farm is not covered while you walk.
+
+**Acted-out reading.** In the reading step the farmer fills a cup from the water out of the pipe and dips the meter (about 4 s). The same words are in a polite live region (`.ms-act`). It does not play with reduced motion, and the step works the same without it. A ring at the pump and a phone over the farmer mark where the step happens (decoration only; the card says the same in words).
+
+**View limits.** The mission lets you turn right round the pump (yaw ±2.4) and look from above; the journey keeps its narrower limit. Pixel ratio is capped at 1.5 (1 on the light tier).
+
+**Dashboard data.** A block's z-score now uses `max(1.4826·MAD, floor)`, with a design floor per index (NDVI/NDMI 0.03, SI/NDRE 0.02), so a block that is nearly always steady cannot score −47 on a tiny wobble. The floors are listed in `site/dash/meta.json` (`rules.min_spread`) and explained in the dashboard's method note, in all four languages. Flags went from 19 to 10 as a result.
+
+**Change layer.** The "Change since 2019" tiles were grown and saturated (`scripts/maps/enhance_change.py`; marked in `maps/liwa/meta.json`), and the grey base under them is darker and flatter, so the ribbon of changed palms stands out and does not rely on hue alone. The 3D texture and the still pictures were rebuilt to match.
+
+**Home.** A second hero button (the farmer mission), a "who holds the hose" line, a strip of three numbers read from the dashboard's own data at build time (blocks, flagged at the last pass, date of the last clear pass) with its source and a link, and a before/after pair. No impact figure is claimed: there is none to cite yet. The first proof tab carries a "Start here" tag. The phone menu button is no longer hidden on the home page.
+
+**Needs a person.** New strings in hi, ar and ur (the mission controls and acts, the home strip, before/after, "Start here") are machine-drafted and need a native-speaker read. Phone behaviour (tilt, the pad, full screen, frame rate) and the offline service worker still need to be checked on a real device.

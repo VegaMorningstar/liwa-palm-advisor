@@ -127,9 +127,10 @@ if (root) {
         layers: [
           { id: "bg", type: "background", paint: { "background-color": "#E8CFA4" } },
           { id: "sat", type: "raster", source: "sat", paint: { "raster-fade-duration": reduce ? 0 : 200 } },
-          // A grey copy of the photo under the overlays, so their colours read clearly (also for colour-blind readers).
+          // A dark, flat grey copy of the photo under the overlays: a deliberately muted base, so the thin ribbon of changed palms reads
+          // clearly (also for colour-blind readers) and the picture does not look like a failed load.
           { id: "satgrey", type: "raster", source: "sat", layout: { visibility: "none" },
-            paint: { "raster-saturation": -0.85, "raster-brightness-min": 0.25, "raster-fade-duration": 0 } },
+            paint: { "raster-saturation": -1, "raster-brightness-min": 0.04, "raster-brightness-max": 0.62, "raster-contrast": -0.1, "raster-fade-duration": 0 } },
           { id: "veg", type: "raster", source: "veg", layout: { visibility: "none" }, paint: { "raster-resampling": "nearest" } },
           { id: "chg", type: "raster", source: "chg", layout: { visibility: "none" }, paint: { "raster-resampling": "nearest" } },
         ],

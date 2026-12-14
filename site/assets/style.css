@@ -1277,8 +1277,7 @@ h3 { margin-block: 0 var(--s1); }
 /* Line length: body text stops at about 72 characters, however wide the screen. */
 .prose p, .section p, .sub, .answer, .lede, .help, .xp p, .card p { max-inline-size: 72ch; }
 
-/* Home: the door cards are the one place the six pages are listed, so no door bar in its header. */
-[data-page="home"] .topbar .sections, [data-page="home"] .topbar .menu-btn { display: none !important; }
+/* Home keeps the same header bar (and the phone menu button) as every other page: a visitor on a phone must always be able to reach the dashboard and the proof. */
 
 /* "On this page": its own bar under the page title; sticks under the header once scrolled to. */
 .on-page.on-page-bar { display: block; margin: 0; position: sticky; inset-block-start: var(--hdr, 64px); z-index: 40;
@@ -1591,3 +1590,27 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
 @keyframes fx-star-out { from { opacity: 1; } 55%, to { opacity: 0; } }
 @keyframes fx-moon-rise { from { translate: 0 160px; } to { translate: 0 0; } }
 @keyframes fx-moon-set { from { translate: 0 0; } to { translate: 0 160px; } }
+
+/* ---------- round 6: second hero button, "who holds the hose", sourced numbers, before/after ---------- */
+.hero-cta2 { background: rgba(255,253,249,.9); }
+.hose { margin: 14px 0 0; font: 600 1.02rem/1.4 var(--serif); color: var(--sadu-black); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 22px 0 6px; }
+.stat { background: var(--white); border: 1.5px solid var(--sand-200); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 2px; }
+.stat b { font: 600 1.9rem/1.1 var(--serif); color: var(--sadu-black); font-variant-numeric: tabular-nums; }
+.stat span { font-size: .9rem; color: var(--ink-soft); line-height: 1.35; }
+.stats-src { font-size: .88rem; color: var(--ink-soft); margin: 6px 0 22px; max-width: 60ch; }
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0 26px; }
+.ba > div { border-radius: var(--radius); padding: 16px 18px; border: 1.5px solid var(--sand-200); background: var(--white); }
+.ba h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.ba p { margin: 0; line-height: 1.5; }
+.ba-b { border-inline-start: 5px solid var(--sadu-red); }
+.ba-a { border-inline-start: 5px solid var(--palm); }
+@media (max-width: 640px) { .ba { grid-template-columns: 1fr; } }
+[data-theme="night"] .stat, [data-theme="night"] .ba > div { background: rgba(27,30,74,.85); border-color: #3a3f78; }
+[data-theme="night"] .hose { color: var(--ink); }
+/* "Start here" on the first proof tab: the order the page was built for */
+.on-page-bar .op-start { font-style: normal; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: var(--sadu-red); color: #fff; border-radius: 999px; padding: 2px 8px; margin-inline-end: 8px; }
+:lang(ar) .on-page-bar .op-start, :lang(hi) .on-page-bar .op-start, :lang(ur) .on-page-bar .op-start { letter-spacing: 0; text-transform: none; font-size: .78rem; }
+.on-page-bar a[aria-current="location"] .op-start { background: #fff; color: var(--sadu-black); }
+.stats-src .more-link { display: inline; white-space: normal; }
+[data-theme="night"] .on-page-bar .op-start { background: #F2C14E; color: #1a0a06; }

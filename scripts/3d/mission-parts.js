@@ -15,27 +15,34 @@ import {
 const mat = (color, rough = 0.8, metal = 0) => new MeshStandardMaterial({ color, roughness: rough, metalness: metal });
 const shadow = (g, on) => g.traverse((m) => { if (m.isMesh) { m.castShadow = on; m.receiveShadow = true; } });
 
-/** The farmer. Faces +z. Returns { g, legs: [l, r], arms: [l, r], head, setRole("worker" | "owner") }. */
+/** The farmer. Faces +z. Returns { g, legs: [l, r], knees: [l, r], arms: [l, r], elbows: [l, r], hand, head, setRole("worker" | "owner") }. */
 export function buildFarmer(lite) {
   const g = new Group();
   const skin = mat(0xa8714a, 0.75), shirt = mat(0x2f6b8f, 0.85), trouser = mat(0x7b6a4f, 0.9), boot = mat(0x2a2420, 0.7);
   const white = mat(0xf3efe6, 0.9), black = mat(0x16130f, 0.8), hair = mat(0x1d1712, 0.9);
-  // legs: pivot at the hip, capsule hanging down, a boot at the end
+  // legs: a pivot at the hip, a thigh, and a shin that bends at the knee (so the walk is a step, not a swing of two poles)
+  const knees = [];
   const legs = [-0.11, 0.11].map((x) => {
     const p = new Group(); p.position.set(x, 0.93, 0);
-    const l = new Mesh(new CapsuleGeometry(0.095, 0.62, 3, 8), trouser); l.position.y = -0.4;
-    const b = new Mesh(new BoxGeometry(0.17, 0.11, 0.3), boot); b.position.set(0, -0.82, 0.05);
-    p.add(l, b); g.add(p); return p;
+    const th = new Mesh(new CapsuleGeometry(0.095, 0.3, 3, 8), trouser); th.position.y = -0.23;
+    const k = new Group(); k.position.y = -0.45;
+    const sh = new Mesh(new CapsuleGeometry(0.085, 0.24, 3, 8), trouser); sh.position.y = -0.23;
+    const b = new Mesh(new BoxGeometry(0.17, 0.11, 0.3), boot); b.position.set(0, -0.38, 0.05);
+    k.add(sh, b); p.add(th, k); g.add(p); knees.push(k); return p;
   });
   // torso
   const torso = new Mesh(new CapsuleGeometry(0.19, 0.4, 4, 10), shirt); torso.scale.set(1.15, 1, 0.78); torso.position.y = 1.3; g.add(torso);
-  // arms: pivot at the shoulder, sleeve, hand
+  // arms: a pivot at the shoulder, an upper arm, and a forearm that bends at the elbow and ends in a hand (the cup and meter go in the hand)
+  const elbows = [];
   const arms = [-0.31, 0.31].map((x) => {
     const p = new Group(); p.position.set(x, 1.5, 0);
-    const a = new Mesh(new CapsuleGeometry(0.065, 0.5, 3, 8), shirt); a.position.y = -0.3;
-    const h = new Mesh(new SphereGeometry(0.06, 8, 6), skin); h.position.y = -0.64;
-    p.add(a, h); g.add(p); return p;
+    const a = new Mesh(new CapsuleGeometry(0.065, 0.22, 3, 8), shirt); a.position.y = -0.18;
+    const e = new Group(); e.position.y = -0.34;
+    const f = new Mesh(new CapsuleGeometry(0.058, 0.2, 3, 8), shirt); f.position.y = -0.17;
+    const h = new Mesh(new SphereGeometry(0.06, 8, 6), skin); h.position.y = -0.33;
+    e.add(f, h); p.add(a, e); g.add(p); elbows.push(e); return p;
   });
+  const hand = new Group(); hand.position.set(0, -0.36, 0.02); elbows[1].add(hand); // the right hand holds what the farmer carries
   // head
   const neck = new Mesh(new CylinderGeometry(0.06, 0.07, 0.1, 8), skin); neck.position.y = 1.62; g.add(neck);
   const head = new Group(); head.position.y = 1.78; g.add(head);
@@ -70,7 +77,7 @@ export function buildFarmer(lite) {
   }
   setRole("worker");
   shadow(g, !lite);
-  return { g, legs, arms, head, setRole, mats: { shirt, trouser, skin } };
+  return { g, legs, knees, arms, elbows, hand, head, setRole, mats: { shirt, trouser, skin } };
 }
 
 /** The pump station, centred on the concrete pad, discharge towards -x (where the farm is). Returns { g, led, button, needle }. */
@@ -101,7 +108,9 @@ export function buildPump(lite) {
   const gauge = new Group(); gauge.position.set(-0.12, 1.38, 0.2);
   const gb = new Mesh(new CylinderGeometry(0.075, 0.075, 0.05, 18), dark); gb.rotation.x = Math.PI / 2;
   const gf = new Mesh(new CylinderGeometry(0.062, 0.062, 0.012, 18), mat(0xf4f1e8, 0.6)); gf.rotation.x = Math.PI / 2; gf.position.z = 0.027;
-  const needle = new Mesh(new BoxGeometry(0.005, 0.05, 0.004), red); needle.position.z = 0.036; needle.rotation.z = 0.8;
+  // the needle turns about its foot, so the box is lifted by half its length inside a pivot
+  const needle = new Group(); needle.position.z = 0.036; needle.rotation.z = 0.8;
+  const nb = new Mesh(new BoxGeometry(0.006, 0.05, 0.004), red); nb.position.y = 0.025; needle.add(nb);
   gauge.add(gb, gf, needle);
   // a short pipe run to the ground main (the main itself is drawn by the scene)
   const feed = new Mesh(new CylinderGeometry(0.085, 0.085, 0.75, 12), steel); feed.position.set(-0.77, 0.38, 0);
@@ -201,4 +210,19 @@ export function buildCat(lite) {
       blink = (t % 5.3) < 0.14 ? 0.1 : 1; eyes.forEach((e) => (e.scale.y = 1.2 * blink));
     },
   };
+}
+
+/** The sampling kit the farmer acts with in the reading step: a clear cup (with a water level that rises) and a pen-shaped
+    conductivity meter with a small display. Returns { cup, water, meter, lcd } - the caller parents them and animates them. */
+export function buildKit() {
+  const cup = new Group(), meter = new Group();
+  const glass = new Mesh(new CylinderGeometry(0.075, 0.055, 0.14, 14, 1, true), new MeshStandardMaterial({ color: 0xcfe6f2, roughness: 0.2, transparent: true, opacity: 0.55, side: DoubleSide }));
+  const base = new Mesh(new CylinderGeometry(0.055, 0.055, 0.01, 14), mat(0xcfe6f2, 0.3)); base.position.y = -0.07;
+  const water = new Mesh(new CylinderGeometry(0.068, 0.055, 0.12, 14), new MeshBasicMaterial({ color: 0x4aa3d8, transparent: true, opacity: 0.85 })); water.position.y = -0.005; water.scale.y = 0.01;
+  cup.add(glass, base, water);
+  const body = new Mesh(new CylinderGeometry(0.018, 0.018, 0.24, 10), mat(0xe9e2d0, 0.5)); body.position.y = 0.12;
+  const probe = new Mesh(new CylinderGeometry(0.008, 0.008, 0.07, 8), mat(0x8a949c, 0.3, 0.7)); probe.position.y = -0.035;
+  const lcd = new Mesh(new BoxGeometry(0.026, 0.04, 0.006), new MeshBasicMaterial({ color: 0x6b6b6b })); lcd.position.set(0, 0.18, 0.019);
+  meter.add(body, probe, lcd);
+  return { cup, water, meter, lcd };
 }

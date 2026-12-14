@@ -190,13 +190,16 @@ function init() {
     fig.classList.toggle("is-3d", on);
     glBox.hidden = !on;
     camHint.hidden = !on || walking;
-    walkBtn.hidden = !on; homeBtn.hidden = !on; fsBtn.hidden = !on;
+    walkBtn.hidden = !on; homeBtn.hidden = !on; fsBtn.hidden = !on; moreBtn.hidden = !on;
+    if (!on) setMore(false);
     tiltBtn.hidden = !on || !("DeviceOrientationEvent" in window) || !coarse.matches;
     if (!on && walking) stopWalk(true);
     modeBtn.hidden = !canGL;
     modeBtn.textContent = want3d ? S.to_2d : S.to_3d;
     // On a device that can carry 3D, the way back into it is a clear invitation, not a small setting.
     modeBtn.className = !want3d && root.dataset.tier === "high" ? "btn btn-primary ms-mode" : "btn-small btn-ghost ms-mode";
+    // The row keeps what you use all the time (the four views, Walk around). Rare controls live under "More"; the way into 3D stays in the row.
+    (on ? moreMenu : camsRow).append(modeBtn);
     if (gl) gl.setVisible(on && near);
   }
   function maybeLoad() {
@@ -212,7 +215,7 @@ function init() {
         fig.classList.remove("is-loading"); glLoading = false;
         if (!scene || !scene.mission) { console.warn("3D mission scene did not start (no WebGL context); the drawing stays."); want3d = false; modeBtn.hidden = true; applyMode(); return; }
         gl = scene; window.__ms = scene;
-        gl.mission.setRole(st.role); gl.mission.setVigour(...lastV); gl.mission.setCam(camName, true);
+        gl.mission.setRole(st.role); gl.mission.setVigour(...lastV); gl.mission.setCam(camName, true); applyCue(false);
         gl.mission.setRunning(root.classList.contains("is-running"));
         gl.start(); applyMode();
         if (seen && st.step === 0 && !reduced()) coldOpen();
@@ -232,11 +235,26 @@ function init() {
   let introDone = false, introStarted = false, seen = false, introTimers = [];
   const introTxt = el("p", { class: "ms-intro", hidden: true, role: "status", "aria-live": "polite" });
   const skipBtn = el("button", { type: "button", class: "btn-small ms-skip", hidden: true, text: S.intro_skip, onclick: () => endIntro() });
+  // In-world cues: a ring at the pump where the pump is the thing (steps 2 and 5), a phone over the farmer where the phone is (steps 3 and 4);
+  // and in step 3 (the reading) the farmer acts out taking the sample. None of it during the cold open, or while you walk the farm yourself.
+  function applyCue(fresh) {
+    if (!gl) return;
+    const n = st.step, calm = introDone && !walking;
+    gl.mission.setCue(!calm ? "" : n === 1 || n === 4 ? "pump" : n === 2 || n === 3 ? "phone" : "");
+    if (fresh) { gl.mission.act(""); actTxt.hidden = true; }
+    if (fresh && calm && n === 2 && !reduced()) {
+      actTxt.hidden = false; actTxt.textContent = S.act_fill;
+      const t2 = setTimeout(() => { if (st.step === 2) actTxt.textContent = S.act_dip; }, 1900);
+      introTimers.push(t2);
+      gl.mission.act("sample", () => { if (st.step === 2) { actTxt.textContent = S.act_read; setTimeout(() => { actTxt.hidden = true; }, 3500); } });
+    }
+  }
   function endIntro() {
     introTimers.forEach(clearTimeout); introTimers = []; introDone = true;
     introTxt.hidden = true; skipBtn.hidden = true;
     if (gl) { gl.mission.setLabels(false); }
     setCam(STEP_CAM[st.step] || "neighbour", false);
+    if (gl) applyCue(true);
   }
   function coldOpen() {
     if (!gl || introDone || introStarted) return;
@@ -261,6 +279,7 @@ function init() {
   const NEAR = { pump: "near_pump", yours: "near_yours", neighbour: "near_neighbour", crops: "near_crops", house: "near_house" };
   let nearNow = "";
   function updateHint() {
+    camHint.hidden = walking || !fig.classList.contains("is-3d"); // the two hints share one spot on the picture
     if (!walking) { walkHint.hidden = true; return; }
     const parts = [nearNow ? S[NEAR[nearNow]] : ""];
     if (st.step === 4) parts.push(nearNow === "pump" ? S.at_pump_set : S.walk_to_pump);
@@ -289,7 +308,7 @@ function init() {
     if (!gl || walking) return;
     if (!introDone) endIntro();
     walking = true; walkBtn.setAttribute("aria-pressed", "true"); walkBtn.textContent = S.walk_off;
-    pad.hidden = false; gl.mission.setWalk(true); gl.mission.onNear((n) => { nearNow = n; updateHint(); });
+    pad.hidden = false; gl.mission.act(""); actTxt.hidden = true; gl.mission.setWalk(true); gl.mission.onNear((n) => { nearNow = n; updateHint(); });
     gl.resetOrbit();
     document.addEventListener("keydown", onKey); document.addEventListener("keyup", onKey);
     cancelAnimationFrame(loop); loop = requestAnimationFrame(inputLoop);
@@ -303,7 +322,7 @@ function init() {
     walkBtn.setAttribute("aria-pressed", "false"); walkBtn.textContent = S.walk_on; pad.hidden = true;
     document.removeEventListener("keydown", onKey); document.removeEventListener("keyup", onKey);
     if (gl) { gl.mission.setMove(0, 0); gl.mission.setWalk(false); gl.resetOrbit(); setCam(camName, true); }
-    nearNow = ""; updateHint(); if (!quiet) say(S.walk_stopped);
+    nearNow = ""; updateHint(); applyCue(false); if (!quiet) say(S.walk_stopped);
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !walking && root.classList.contains("ms-full") && !document.fullscreenElement) setFull(false); });
   // tilt to steer (phones). iOS asks for permission on a tap.
@@ -327,7 +346,9 @@ function init() {
   // full screen: the whole mission (stage plus step card) fills the screen; the card floats over the picture
   function setFull(on) {
     root.classList.toggle("ms-full", on); html.classList.toggle("ms-lock", on);
-    fsBtn.setAttribute("aria-pressed", String(on)); fsBtn.textContent = on ? S.full_off : S.full_on;
+    fsBtn.setAttribute("aria-pressed", String(on)); fsBtn.textContent = on ? "\u2715" : "\u26F6";
+    fsBtn.setAttribute("aria-label", on ? S.full_off : S.full_on); fsBtn.title = on ? S.full_off : S.full_on;
+    if (!on) root.classList.remove("ms-card-min");
     if (on && root.requestFullscreen) root.requestFullscreen().catch(() => {}); // the class is the fallback (iPhone has no element full screen)
     if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
     if (gl) setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
@@ -348,12 +369,20 @@ function init() {
   const walkBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-walk", hidden: true, "aria-pressed": "false", text: S.walk_on, onclick: () => (walking ? stopWalk() : startWalk()) });
   const homeBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-home", hidden: true, text: S.go_pump, onclick: () => { gl && gl.mission.goHome(); setCam("pump", true); } });
   const tiltBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-tilt", hidden: true, "aria-pressed": "false", text: S.tilt_off, onclick: () => toggleTilt() });
-  const fsBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-fs", hidden: true, "aria-pressed": "false", text: S.full_on, onclick: () => setFull(!root.classList.contains("ms-full")) });
+  // Full screen is a small icon button on the picture itself (its name is the aria-label), not another word in the row.
+  const fsBtn = el("button", { type: "button", class: "ms-fs", hidden: true, "aria-pressed": "false", "aria-label": S.full_on, title: S.full_on, text: "\u26F6", onclick: () => setFull(!root.classList.contains("ms-full")) });
+  const moreMenu = el("div", { class: "ms-more", id: "ms-more", hidden: true, role: "group", "aria-label": S.more });
+  const moreBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-morebtn", hidden: true, "aria-expanded": "false", "aria-controls": "ms-more", text: S.more, onclick: () => setMore(moreMenu.hidden) });
+  const setMore = (on) => { moreMenu.hidden = !on; moreBtn.setAttribute("aria-expanded", String(on)); };
+  const actTxt = el("p", { class: "ms-intro ms-act", hidden: true, role: "status", "aria-live": "polite" });
+  const cardToggle = el("button", { type: "button", class: "btn-small btn-ghost ms-cardtoggle", "aria-expanded": "true", text: S.card_hide, onclick: () => {
+    const min = root.classList.toggle("ms-card-min"); cardToggle.setAttribute("aria-expanded", String(!min)); cardToggle.textContent = min ? S.card_show : S.card_hide; } });
   const walkHint = el("p", { class: "ms-walkhint", hidden: true, role: "status", "aria-live": "polite" });
   const padBtn = (cls, label, glyph, k) => el("button", { type: "button", class: "ms-pad-" + cls, "aria-label": label, text: glyph, "data-k": k });
   const pad = el("div", { class: "ms-pad", role: "group", "aria-label": S.pad_label, hidden: true },
     padBtn("u", S.pad_up, "▲", "up"), padBtn("l", S.pad_left, "◀", "left"), padBtn("r", S.pad_right, "▶", "right"), padBtn("d", S.pad_down, "▼", "down"));
-  glBox.append(pad, introTxt, skipBtn);
+  glBox.append(pad, introTxt, actTxt, skipBtn, fsBtn, camHint, walkHint);
+  for (const b of [fsBtn]) b.addEventListener("pointerdown", (e) => e.stopPropagation()); // a press on the button must not start a drag of the view
   // the on-screen pad (also works with a mouse)
   function wirePad() {
     pad.addEventListener("pointerdown", (e) => { const b = e.target.closest("button"); if (!b) return; e.preventDefault(); b.setPointerCapture(e.pointerId); padK.add(b.dataset.k); b.classList.add("on"); });
@@ -364,12 +393,15 @@ function init() {
   wirePad();
   const fig = el("figure", { class: "ms-stage", role: "img", "aria-label": S.scene_alt }, svg, glBox);
   const card = el("div", { class: "ms-card", tabindex: "-1" });
+  const cardWrap = el("div", { class: "ms-cardwrap" }, cardToggle, card);
+  moreMenu.append(homeBtn, tiltBtn);
+  const camsRow = el("div", { class: "ms-cams", role: "group", "aria-label": S.cam_label }, el("span", { class: "lbl", "aria-hidden": "true", text: S.cam_label }), ...camBtns, walkBtn, moreBtn, moreMenu);
   const live = el("p", { class: "sr-only", role: "status", "aria-live": "polite" });
   app.append(
     el("div", { class: "ms-hud" }, el("p", { class: "ms-goal" }, el("b", { text: S.goal }), goalT), stepsOl, soundBtn),
     el("div", { class: "ms-grid" },
-      el("div", { class: "ms-stage-wrap" }, fig, el("div", { class: "ms-cams", role: "group", "aria-label": S.cam_label }, el("span", { class: "lbl", "aria-hidden": "true", text: S.cam_label }), ...camBtns, walkBtn, homeBtn, tiltBtn, fsBtn, modeBtn, camHint, walkHint)),
-      card),
+      el("div", { class: "ms-stage-wrap" }, fig, camsRow),
+      cardWrap),
     live);
 
   // Turn the view by dragging (the four buttons below are the keyboard way to look around).
@@ -400,6 +432,7 @@ function init() {
     [stakes, pump, reading, advice, setPump, outcome][n]();
     updateHint();
     if (!introDone && n > 0 && gl) endIntro();
+    applyCue(true);
     setCam(STEP_CAM[n], opts.instant);
     if (!opts.silent) {
       const h = card.querySelector("h3"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }

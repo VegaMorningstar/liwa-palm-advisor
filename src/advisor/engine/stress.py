@@ -22,10 +22,16 @@ def baseline(values: Sequence[float]) -> tuple[float, float]:
     return med, mad
 
 
-def z_score(value: float, med: float, mad: float, scale: float = 1.4826) -> float | None:
-    if mad <= 0:
+def z_score(value: float, med: float, mad: float, scale: float = 1.4826, floor: float = 0.0) -> float | None:
+    """(value - median) / spread, where spread = max(1.4826 * MAD, floor).
+
+    `floor` is a minimum spread (in the index's own units). Without it, a block whose earlier years were almost
+    identical has a MAD near zero and a small change gives an absurd z (we saw -47). The default 0 keeps the
+    original behaviour; the dashboard passes a floor set from typical Sentinel-2 index noise (a tunable design parameter)."""
+    spread = max(scale * mad, floor)
+    if spread <= 0:
         return None
-    return (value - med) / (scale * mad)
+    return (value - med) / spread
 
 
 @dataclass

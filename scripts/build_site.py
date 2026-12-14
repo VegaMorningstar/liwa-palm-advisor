@@ -49,7 +49,7 @@ PAGES = [
     ("proof", "proof/", "proof"),
     ("dashboard", "dashboard/", "dashboard"),
     ("partners", "partners/", "partners"),
-    ("status", "status/", "status"),
+    ("status", "status/", None),   # reachable from the footer and the home page; not in the main bar (it is a build log, not a page to sell)
     ("glossary", "glossary/", None),
     ("citations", "citations/", None),
 ]
@@ -203,6 +203,9 @@ def main() -> int:
     art["act1_n"] = str(int(round(_m["totals"]["loss_km2"] / 5.0)) * 5)
     art["act1_year"] = _m["now"]["dates"][0][:4]
     art["act1_year0"] = _m["then"]["dates"][0][:4]
+    # The strip of sourced numbers on the home page: all read from the dashboard's own data file, never typed in.
+    _dm = json.loads((SITE / "dash/meta.json").read_text(encoding="utf-8"))
+    art["st_blocks"] = str(_dm["blocks"]); art["st_flag"] = str(_dm["status_counts"]["flag"]); art["st_date"] = _dm["satellite"]["dates"].split(",")[-1].strip()
     index = []
     written = []
 

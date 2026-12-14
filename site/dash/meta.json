@@ -8,8 +8,8 @@
  ],
  "blocks": 132,
  "status_counts": {
-  "normal": 113,
-  "flag": 19,
+  "normal": 122,
+  "flag": 10,
   "unknown": 0
  },
  "boundary": {
@@ -40,7 +40,13 @@
    2025
   ],
   "window_days": 15,
-  "flag": "2 consecutive z <= -1.5 (BUILD_SPEC 4.6)"
+  "flag": "2 consecutive z <= -1.5 (BUILD_SPEC 4.6)",
+  "min_spread": {
+   "ndvi": 0.03,
+   "ndmi": 0.03,
+   "si": 0.02,
+   "ndre": 0.02
+  }
  },
  "weather": "Open-Meteo archive (weekly ET0 and rain)"
 }

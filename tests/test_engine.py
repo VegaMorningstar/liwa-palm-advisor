@@ -101,6 +101,14 @@ def test_z_zero_mad():
     assert stress.z_score(0.3, 0.3, 0) is None
 
 
+def test_z_floor_stops_huge_scores():
+    # earlier years almost identical (MAD 0.002): a 0.14 drop used to read as z = -47
+    assert stress.z_score(0.17, 0.31, 0.002) < -40
+    assert stress.z_score(0.17, 0.31, 0.002, floor=0.03) == pytest.approx(-0.14 / 0.03)
+    # a floor never makes a zero-spread block scoreable by itself being zero
+    assert stress.z_score(0.3, 0.3, 0, floor=0.0) is None
+
+
 # ---------- advice: one test per row of BUILD_SPEC 4.7 ----------
 def week(**kw):
     base = dict(today=TODAY, method="drip", last_reading_ec=1.5, last_reading_date=TODAY - timedelta(days=1),
