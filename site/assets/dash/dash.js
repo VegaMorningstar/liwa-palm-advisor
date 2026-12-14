@@ -46,6 +46,8 @@ if (app) {
     ndmi: { lo: -0.15, hi: 0.2, stops: ["#E8D9B0", "#B7C9C0", "#5FA3B8", "#1D5C8A"] },
     si: { lo: 0.04, hi: 0.2, stops: ["#3B2F26", "#8A6A45", "#D6B26B", "#F7EBC9"] },
     ndre: { lo: 0.0, hi: 0.4, stops: ["#E8D9B0", "#B9C9A0", "#4FA58F", "#0F6E78"] },
+    // change since 2019: net points of the block's area, orange = less green, blue = greener (colour-blind safe, the same pair as the Real map)
+    chg: { lo: -50, hi: 50, stops: ["#B35806", "#FDB863", "#A8A69C", "#92C5DE", "#053061"] },
   };
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, t) => "#" + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, "0")).join("");
@@ -128,12 +130,17 @@ if (app) {
     if (layer === "status") {
       h += `<ul class="dash-key">` + ["normal", "flag", "cause", "unknown"].map((k) =>
         `<li><i class="dash-dot s-${k}" aria-hidden="true"></i>${S["lg_" + k]}</li>`).join("") + `</ul>`;
+    } else if (layer === "chg") {
+      h += `<div class="dash-ramp"><span>${S.lg_chg_lo}</span><i style="background:linear-gradient(90deg,${RAMPS.chg.stops.join(",")})" aria-hidden="true"></i><span>${S.lg_chg_hi}</span></div><p class="dash-src">${S.lg_scale}</p>`;
     } else {
       const r = RAMPS[layer];
       h += `<div class="dash-ramp"><span>${S.lg_ramp_lo} ${nf(r.lo)}</span><i style="background:linear-gradient(90deg,${r.stops.join(",")})" aria-hidden="true"></i><span>${S.lg_ramp_hi} ${nf(r.hi)}</span></div>`;
+      h += `<p class="dash-src">${S.lg_scale}</p>`;
       if (layer === "ndre") h += `<p class="dash-warn">${S.lg_ndre}</p>`;
     }
-    h += `<p class="dash-src">${fill(S.src_s2, { date: df(c) })}</p><p class="dash-src">${S.src_bound}</p>`;
+    h += layer === "chg" && meta.change
+      ? `<p class="dash-src">${fill(S.src_chg, { then: meta.change.then, now: meta.change.now, px: nf1(meta.change.pixel_m) })}</p>`
+      : `<p class="dash-src">${fill(S.src_s2, { date: df(c) })}</p><p class="dash-src">${S.src_bound}</p>`;
     if (showSoil) {
       h += `<ul class="dash-key dash-soilkey">` + Object.keys(SOIL).map((k) => `<li><i class="dash-hatch" style="--h:${SOIL[k]}" aria-hidden="true"></i>${S["soil_" + k]}</li>`).join("") + `</ul>`;
       h += `<p class="dash-src">${S.lg_soil_t}. ${S.src_soil}</p>`;
@@ -150,7 +157,8 @@ if (app) {
       <p class="dash-g" id="dash-glance">${fill(S.g_text, { flag: nf0(flag), n: nf0(n) })}</p>
       <p class="dash-unattr">${S.unattr}</p>
       <button type="button" class="btn-small" id="dash-sim">${S.sim_btn}</button>
-      <details class="xp"><summary>${S.method}</summary><p>${S.method_p}</p></details>`;
+      <details class="xp"><summary>${S.method}</summary><p>${S.method_p}</p></details>
+      <details class="xp"><summary>${S.dm_t}</summary><p>${S.dm_p}</p></details>`;
     $("#dash-sim").addEventListener("click", simulated);
   }
 
@@ -198,13 +206,18 @@ if (app) {
     vigour(rec);
     const c = rec.current || {}, box = $("#dash-detail");
     const rows = INDEX.map(([k, lk]) => {
-      const v = c[k], b = c[k + "_baseline"];
-      return `<tr><th scope="row">${S[lk]}</th><td dir="ltr">${v == null ? "–" : nf(v)}</td><td dir="ltr">${b == null ? "–" : nf(b)}</td></tr>`;
+      const v = c[k], b = c[k + "_baseline"], z = c.z && c.z[k];
+      return `<tr><th scope="row">${S[lk]}</th><td dir="ltr">${v == null ? "–" : nf(v)}</td><td dir="ltr">${b == null ? "–" : nf(b)}</td><td dir="ltr">${z == null || !isFinite(z) ? "–" : (z > 0 ? "+" : "") + nf1(z)}</td></tr>`;
     }).join("");
-    let h = `<table class="dash-tab"><thead><tr><th scope="col"></th><th scope="col">${S.now}</th><th scope="col">${S.usual}</th></tr></thead><tbody>${rows}</tbody></table>`;
+    let h = `<table class="dash-tab"><thead><tr><th scope="col"></th><th scope="col">${S.now}</th><th scope="col">${S.usual}</th><th scope="col">${S.z_col}</th></tr></thead><tbody>${rows}</tbody></table><p class="dash-src">${S.z_note}</p>`;
+    // how much of the block the latest picture could actually see (the quality gate the flag relies on)
+    const lastObs = rec.series.filter((o) => o.date === c.last_satellite_pass).pop();
+    if (lastObs && lastObs.clear != null) h += `<p class="dash-src">${fill(S.clear_line, { pct: nf0(Math.round(lastObs.clear * 100)) })}</p>`;
     h += `<h4>${S.chart_t}</h4>` + INDEX.map(([k, lk]) => chart(rec, k, S[lk])).join("");
     const last = rec.series.filter((o) => o.et0 != null).pop();
     if (last) h += `<p class="dash-src">${fill(S.wx, { et: nf1(last.et0), rain: nf1(last.rain) })}</p>`;
+    const bp = byId.get(rec.id) && byId.get(rec.id).properties;
+    if (bp && bp.chg != null && meta.change) h += `<h4>${S.l_chg}</h4><p>${fill(S.chg_line, { then: meta.change.then, net: (bp.chg > 0 ? "+" : "") + nf1(bp.chg), loss: nf0(bp.chg_loss), gain: nf0(bp.chg_gain) })}</p>`;
     const sc = rec.soil && rec.soil.category;
     h += `<h4>${S.soil_t}</h4><p>${S["soil_" + (sc || "unknown")]}</p><p class="dash-src">${S.soil_note} ${S.src_soil}</p>`;
     box.innerHTML = h; box.removeAttribute("aria-busy");
@@ -340,7 +353,7 @@ if (app) {
   // ----- the map (MapLibre, loaded when the section is near) -----
   function mountMap() {
     app.dataset.mode = "map";
-    blocks.features.forEach((f) => { ["status", "ndvi", "ndmi", "si", "ndre"].forEach((k) => (f.properties["c_" + k] = colorFor(f, k))); });
+    blocks.features.forEach((f) => { ["status", "ndvi", "ndmi", "si", "ndre", "chg"].forEach((k) => (f.properties["c_" + k] = colorFor(f, k))); });
     const io = new IntersectionObserver(async (es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
@@ -387,9 +400,10 @@ if (app) {
       ] },
       bounds: [[w, s], [e, n]], maxBounds: [[w - 0.4, s - 0.3], [e + 0.4, n + 0.3]], minZoom: 8, maxZoom: 17, maxPitch: 70,
       cooperativeGestures: true, attributionControl: { compact: true }, fadeDuration: reduce ? 0 : 250,
+      locale: { "NavigationControl.ResetBearing": S.north },
     });
     window.__dashMap = map; // handle for tests and debugging
-    map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
+    map.addControl(new ml.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
     map.addControl(new ml.ScaleControl({ unit: "metric" }), "bottom-left");
     map.on("error", () => {});
     map.on("load", () => {

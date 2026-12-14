@@ -334,7 +334,7 @@ def main():
                   "median of the clearest full-coverage dates per period. Same season (Nov-Dec) in both years. "
                   "Shows vegetation, not soil salt.",
         "credits": {
-            "sentinel2": "Contains modified Copernicus Sentinel data 2019 and 2026 (wording to confirm against the Sentinel data legal notice).",
+            "sentinel2": "Contains modified Copernicus Sentinel data 2019 and 2026.",
             "dem": "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
         },
     }

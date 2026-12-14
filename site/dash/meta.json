@@ -48,5 +48,12 @@
    "ndre": 0.02
   }
  },
- "weather": "Open-Meteo archive (weekly ET0 and rain)"
+ "weather": "Open-Meteo archive (weekly ET0 and rain)",
+ "change": {
+  "then": "2019",
+  "now": "2026",
+  "pixel_m": 17.6,
+  "min_px": 4,
+  "rule": "vegetated in either year (SAVI >= 0.15) and |change in SAVI| >= 0.08; counted over the block's pixels"
+ }
 }

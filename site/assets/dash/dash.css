@@ -124,6 +124,7 @@ html.lite .dash-haze { display: none; }
 .sw-ndvi { background: linear-gradient(90deg, #E8D9B0, #B9C46A, #5E9A3E, #1E5F2E); }
 .sw-ndmi { background: linear-gradient(90deg, #E8D9B0, #B7C9C0, #5FA3B8, #1D5C8A); }
 .sw-si { background: linear-gradient(90deg, #3B2F26, #8A6A45, #D6B26B, #F7EBC9); }
+.sw-chg { background: linear-gradient(90deg, #B35806, #FDB863, #A8A69C, #92C5DE, #053061); }
 .sw-ndre { background: linear-gradient(90deg, #E8D9B0, #B9C9A0, #4FA58F, #0F6E78); }
 .sw-soil { background: repeating-linear-gradient(45deg, #D9A557 0 3px, #fff 3px 5px); }
 .dash-ld { margin: 0; font-size: .86rem; color: var(--i-soft); max-inline-size: 70ch; min-block-size: 2.6em; }

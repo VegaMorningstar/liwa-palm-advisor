@@ -23,6 +23,13 @@ def main() -> int:
     base, httpd = serve()
     n_blocks = len(json.load(open(__file__.replace("scripts/dashboard_check.py", "site/dash/blocks.json")))["features"])
     bad: list[str] = []
+    # the per-block change numbers (scripts/maps/zonal_change.py) must be on every block and add up
+    for f in json.load(open(__file__.replace("scripts/dashboard_check.py", "site/dash/blocks.json")))["features"]:
+        q = f["properties"]
+        if q.get("chg") is None or not (0 <= q["chg_loss"] <= 100 and 0 <= q["chg_gain"] <= 100 and q["chg_loss"] + q["chg_gain"] <= 100.1) \
+                or abs(q["chg"] - (q["chg_gain"] - q["chg_loss"])) > 0.15:
+            bad.append(f"block {q.get('id')}: change numbers missing or inconsistent: {q}")
+            break
     with sync_playwright() as pw:
         b = pw.chromium.launch(channel="chrome", args=ARGS)
         # 1. phone, picture view

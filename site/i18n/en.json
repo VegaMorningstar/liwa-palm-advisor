@@ -1027,7 +1027,20 @@
     "vig_note": "Usual is the middle value of the same weeks in the other years (2023 to 2025), so the first years have fewer comparisons. The alert level is 1.5 spreads below usual: two pictures in a row under it raise the flag.",
     "vig_few": "Too few clear pictures to draw a trend.",
     "msg_t": "Message to the farm owner",
-    "msg_sim": "SIMULATED"
+    "msg_sim": "SIMULATED",
+    "z_col": "Score",
+    "z_note": "Score: how far the block is from its own usual for these weeks, in units of its normal spread. Weak means −1.5 or lower (+1.5 or higher for soil brightness), in two pictures in a row.",
+    "clear_line": "{pct}% of the block's pixels were clear in the latest picture. A block needs 70% to be counted.",
+    "lg_scale": "Fixed scale, the same on every date: it is not stretched to fit the data, so the same colour always means the same value.",
+    "north": "Turn the map back to north",
+    "dm_t": "Data and methods",
+    "dm_p": "Block outlines: MOCCAE palm plantation polygons from 2018 (WGS 84); the source gives no positional accuracy, and blocks may have changed since. Block areas are measured in UTM zone 40N. Pictures: Sentinel-2 L2A; each block's numbers are the mean of its clear pixels on the 10 m red-band grid (the shortwave-infrared and red-edge bands are 20 m natively and are resampled to it). The change map is drawn on a Web Mercator grid of about 19 m at the equator, which is 17.6 m on the ground here; its areas are counted per pixel with a latitude correction (error under 0.5% across this area).",
+    "l_chg": "Change since 2019",
+    "d_chg": "How much green cover each block has gained or lost since 2019. Orange is less green, blue is greener, grey is little change. Counted from the same satellite pictures as the Real map.",
+    "lg_chg_lo": "50 points or more: less green",
+    "lg_chg_hi": "50 points or more: greener",
+    "src_chg": "Change: Sentinel-2 clear-day mixes of Nov–Dec {then} and Nov–Dec {now}, counted over each block's pixels (a {px} m grid). Outlines are from 2018; blocks may have changed since.",
+    "chg_line": "Since {then}: net {net} points of the block's area ({loss}% lost green cover, {gain}% gained)."
   },
   "cit": {
     "intro": "References follow APA 7th edition. Titles stay in their original language. Each entry says what we use it for.",
