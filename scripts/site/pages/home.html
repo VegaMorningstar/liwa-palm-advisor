@@ -6,11 +6,29 @@
     <p class="eyebrow">{{hero.eyebrow}}</p>
     <h1>{{hero.title}}</h1>
     <p class="lede">{{home.lede}}</p>
+    <p class="hero-one">{{hero.one}}</p>
     <div class="cta">
       <a class="btn btn-primary" href="{{root}}worker/#try">{{hero.cta1}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      <a class="btn btn-ghost hero-cta2" href="{{root}}proof/#mission">{{hero.cta2}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
-    <p class="hose">{{hero.hose}}</p>
+    <p class="hero-scope"><svg aria-hidden="true"><use href="#i-sprout"/></svg>{{hero.scope}} <a href="{{root}}how/#liwa">{{hero.scope_more}}</a></p>
+  </div>
+  <a class="hero-mission" href="{{root}}proof/#mission">
+    <img src="{{base}}assets/journey/mission-preview.jpg" width="960" height="481" alt="{{hero.prev_alt}}" decoding="async" fetchpriority="high">
+    <span class="hm-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="hm-t">{{hero.cta2}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
+    <span class="hm-tag">{{hero.prev_tag}}</span>
+  </a>
+</section>
+
+<!-- Three readers, three paths: pick yours -->
+<section class="paths" aria-labelledby="paths-t" data-s>
+  <div class="wrap">
+    <h2 id="paths-t" class="paths-t">{{home.doors_t}}</h2>
+    <ul class="door-grid paths-grid">
+      <li><a class="door d-worker" href="{{root}}worker/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-meter"/></svg></span><span class="door-t">{{paths.w}}</span><span class="door-p">{{doors.worker}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a class="door d-owner" href="{{root}}owner/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-leaf"/></svg></span><span class="door-t">{{paths.o}}</span><span class="door-p">{{doors.owner}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a class="door d-proof" href="{{root}}proof/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-sat"/></svg></span><span class="door-t">{{paths.j}}</span><span class="door-p">{{paths.j_p}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    </ul>
   </div>
 </section>
 
@@ -75,8 +93,6 @@
     </div>
     <ul class="door-grid">
       <li><a class="door d-dashboard" href="{{root}}dashboard/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-sat"/></svg></span><span class="door-t">{{pg.dashboard.title}}</span><span class="door-p">{{doors.dashboard}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-      <li><a class="door d-worker" href="{{root}}worker/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-meter"/></svg></span><span class="door-t">{{pg.worker.title}}</span><span class="door-p">{{doors.worker}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-      <li><a class="door d-owner" href="{{root}}owner/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-leaf"/></svg></span><span class="door-t">{{pg.owner.title}}</span><span class="door-p">{{doors.owner}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
     </ul>
     <nav class="act-more" aria-label="{{acts.a3.more_t}}">
       <a href="{{root}}partners/">{{pg.partners.title}}</a>

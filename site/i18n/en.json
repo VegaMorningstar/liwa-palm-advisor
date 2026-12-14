@@ -49,7 +49,12 @@
     "cta1": "Try the demo",
     "badge": "Pilot with Liwa farms: December 2026",
     "cta2": "Play the farmer mission",
-    "hose": "Built for the person who holds the hose."
+    "hose": "Built for the person who holds the hose.",
+    "one": "One number, one message, one decision.",
+    "scope": "Built for Liwa specifically, not Abu Dhabi broadly.",
+    "scope_more": "What is local",
+    "prev_alt": "Still from the 3D farmer mission: a walled date palm farm among sand dunes. Green palms on one side; on the other, yellowing palms on white salt patches. A small pump house sits in the corner.",
+    "prev_tag": "3D drawing, not a real farm"
   },
   "facts": {
     "aria": "The advisor in three numbers",
@@ -1095,7 +1100,12 @@
     "est_chip": "estimated from imagery",
     "est_panel": "Estimated from the Sentinel-2 vegetation picture, not an official boundary. It has no weekly reading and no status, because nobody has checked it on the ground.",
     "est_area_blk": "Estimated farmland area {id}",
-    "est_area_panel": "Several farms that run together, estimated from the Sentinel-2 vegetation picture. Not an official boundary and not one farm. It has no weekly reading and no status, because nobody has checked it on the ground."
+    "est_area_panel": "Several farms that run together, estimated from the Sentinel-2 vegetation picture. Not an official boundary and not one farm. It has no weekly reading and no status, because nobody has checked it on the ground.",
+    "narr": "In one line: {st}; {trend}.",
+    "narr0": "In one line: {st}.",
+    "n_down": "since {then}, more of it lost green cover than gained",
+    "n_up": "since {then}, more of it gained green cover than lost",
+    "n_same": "green cover about the same as in {then}"
   },
   "cit": {
     "intro": "References follow APA 7th edition. Titles stay in their original language. Each entry says what we use it for.",
@@ -1265,7 +1275,17 @@
     "wa_name": "WhatsApp",
     "working": "Working…",
     "num_ph": "e.g. 6.2",
-    "num_err": "Type a number from 0.1 to 20."
+    "num_err": "Type a number from 0.1 to 20.",
+    "res_t": "Your result",
+    "res_read": "Your reading",
+    "res_adv": "The advisor said",
+    "res_you": "You set",
+    "res_out": "Result",
+    "res_min": "{n} min per valve",
+    "res_good": "Followed the advice",
+    "res_low": "Less water than advised",
+    "res_high": "More water than advised",
+    "res_fao": "The number behind it: date palms keep their full yield while the irrigation water stays below 2.7 dS/m (1 mS/cm = 1 dS/m). Source: FAO Irrigation and Drainage Paper 29, Table 4."
   },
   "stats": {
     "aria": "The map, in numbers",
@@ -1281,5 +1301,23 @@
     "b_p": "Water by habit. Salt builds at the roots where nobody sees it, and the first sign is a yellow leaf.",
     "a_t": "After",
     "a_p": "One meter reading a week, sent on WhatsApp. One plain answer back: leach, hold steady, or ask an agronomist."
+  },
+  "paths": {
+    "w": "I hold the meter",
+    "o": "I own the farm",
+    "j": "I am reviewing the project",
+    "j_p": "The evidence: the farmer mission, the real satellite map and every rule, each with its source."
+  },
+  "liwa": {
+    "t": "Built for Liwa specifically",
+    "sub": "Not general advice for Abu Dhabi, the UAE or the desert. Each part of the advice is set for date palms in Liwa.",
+    "l1_t": "The crop",
+    "l1": "Salt limits are FAO Paper 29’s numbers for date palms, the palm Liwa grows, not a generic crop.",
+    "l2_t": "The weather",
+    "l2": "Weather comes from Open-Meteo for each farm’s own location, not an average for the country.",
+    "l3_t": "The map",
+    "l3": "The satellite map covers the palm blocks around Liwa only: MOCCAE plantation boundaries and Copernicus Sentinel-2.",
+    "l4_t": "The people",
+    "l4": "Replies come in English, Hindi, Arabic and Urdu, the languages of the people who do the weekly test."
   }
 }

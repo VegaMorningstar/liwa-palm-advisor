@@ -24,6 +24,12 @@
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --track: .14em;
+  /* Phase 2 design tokens (see docs/DESIGN_SYSTEM.md) */
+  --ok: var(--b0); --watch: var(--b1); --warn: var(--b2); --bad: var(--b4); --est: #7A6A9A;
+  --fs-xs: .8rem; --fs-s: .9rem; --fs-m: 1rem; --fs-l: 1.25rem; --fs-xl: 1.563rem;
+  --fs-2xl: clamp(1.8rem, 4vw, 2.44rem); --fs-3xl: clamp(2.2rem, 6vw, 3.8rem);
+  --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px; --s7: 64px; --s8: 96px;
+  --t-fast: 160ms ease-out; --t-slow: 480ms cubic-bezier(.2,.7,.2,1);
 }
 :lang(ar) {
   --serif: "Noto Naskh Arabic", "Geeza Pro", "Al Bayan", "Times New Roman", serif;
@@ -150,7 +156,7 @@ h1 { font-size: clamp(2.3rem, 6.6vw, 4.4rem); font-weight: 600; color: var(--sad
 :lang(ar) h1, :lang(hi) h1 { line-height: 1.35; }
 .lede { font-size: clamp(1.05rem, 2.2vw, 1.28rem); max-width: 34em; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 24px; border-radius: 999px; font-weight: 650; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 24px; border-radius: 999px; font-weight: 650; text-decoration: none; transition: transform var(--t-fast), box-shadow var(--t-fast); }
 .btn:hover { transform: translateY(-2px); }
 .btn-primary { background: var(--sadu-red); color: #fff; box-shadow: 0 6px 18px rgba(142,42,30,.3); }
 .btn-ghost { background: rgba(255,253,249,.75); color: var(--ink); border: 1.5px solid var(--dune-deep); }
@@ -1617,3 +1623,40 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
 
 /* the dashboard is a tool page: the decorative dune strip shrinks to a thin band so the map sits close under the title */
 .d-dashboard .band-art { max-block-size: 64px; inline-size: 100%; margin-block-start: -6px; }
+
+
+/* ---------- Phase 2: homepage hero (one line, scope line, mission preview) and the three paths ---------- */
+.hero-one { margin: var(--s3) 0 0; font: 700 var(--fs-l)/1.35 var(--serif); color: var(--sadu-red); }
+.hero-scope { margin: var(--s3) 0 0; font-size: var(--fs-s); color: var(--ink-soft); max-width: 36em; }
+.hero-scope svg { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-inline-end: var(--s2); color: var(--palm); fill: currentColor; }
+.hero-scope a { font-weight: 600; display: inline-block; padding-block: 12px; margin-inline-start: var(--s1); }
+.hero-mission { position: relative; z-index: 2; display: block; margin: var(--s4) clamp(20px, 6vw, 72px) var(--s5); max-width: 560px; border-radius: 18px; overflow: hidden; border: 2px solid var(--dune-deep); box-shadow: 0 14px 34px rgba(60,35,15,.22); text-decoration: none; color: #fff; transition: transform var(--t-fast), box-shadow var(--t-fast); }
+.hero-mission:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(60,35,15,.28); }
+.hero-mission img { width: 100%; height: auto; aspect-ratio: 960 / 481; object-fit: cover; }
+.hero-mission::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(30,15,5,.78), transparent 55%), radial-gradient(120% 95% at 50% 45%, transparent 60%, rgba(40,20,8,.35)); }
+.hm-play { position: absolute; z-index: 1; top: 50%; left: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; display: grid; place-items: center; background: rgba(142,42,30,.92); box-shadow: 0 6px 18px rgba(0,0,0,.3); transition: transform var(--t-fast); }
+.hm-play svg { width: 30px; height: 30px; color: #fff; margin-inline-start: 4px; }
+.hero-mission:hover .hm-play { transform: scale(1.08); }
+.hm-t { position: absolute; z-index: 1; inset-inline-start: var(--s3); bottom: var(--s3); display: inline-flex; align-items: center; gap: var(--s2); font: 700 var(--fs-l)/1.2 var(--serif); text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.hm-t svg { width: 20px; height: 20px; }
+[dir="rtl"] .hm-t svg { transform: scaleX(-1); }
+.hm-tag { position: absolute; z-index: 1; inset-inline-end: var(--s2); top: var(--s2); padding: 2px 10px; border-radius: 999px; background: rgba(36,23,15,.78); color: #fff; font-size: var(--fs-xs); font-weight: 700; }
+@media (min-width: 1100px) {
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; }
+  .hero-mission { margin: var(--s6) clamp(20px, 5vw, 72px) var(--s6) 0; justify-self: end; width: 100%; }
+  [dir="rtl"] .hero-mission { margin: var(--s6) 0 var(--s6) clamp(20px, 5vw, 72px); }
+}
+@media (prefers-reduced-motion: reduce) { .hero-mission, .hm-play { transition: none; } .hero-mission:hover { transform: none; } }
+[data-theme="night"] .hero-one { color: #FFB59E; }
+[data-theme="night"] .hero-scope { color: #E4DDF2; }
+[data-theme="night"] .hero-scope svg, [data-theme="night"] .hero-scope a { color: #9FD8D3; }
+
+.paths { padding: var(--s6) 0 var(--s5); }
+.paths-t { margin: 0 0 var(--s4); font-size: var(--fs-2xl); }
+.paths-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+
+/* How it works: what is local about the advice */
+.liwa-list { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); list-style: none; padding: 0; margin: var(--s4) 0 0; }
+.liwa-list li { padding: var(--s3) var(--s4); background: var(--white); border-radius: var(--radius); border: 1px solid var(--sand-200); border-inline-start: 5px solid var(--oasis); }
+.liwa-list b { display: block; font-family: var(--serif); font-size: var(--fs-l); margin-bottom: var(--s1); }
+[data-theme="night"] .liwa-list li { background: rgba(20,16,30,.55); border-color: #4a3f60; }

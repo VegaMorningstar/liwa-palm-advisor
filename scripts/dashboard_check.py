@@ -46,7 +46,11 @@ def main() -> int:
         ctx.close()
         # 2 + 3. desktop map
         ctx = b.new_context(viewport={"width": 1366, "height": 850})
-        pg = ctx.new_page(); pg.goto(base + "dashboard/", wait_until="load"); pg.wait_for_timeout(4500)
+        # the site's battery saver turns on "lite" (picture view) when the test machine is unplugged and low; this check is about the map
+        ctx.add_init_script("try { localStorage.setItem('lite', '0') } catch (e) {}")
+        pg = ctx.new_page(); pg.goto(base + "dashboard/", wait_until="load")
+        # wait for the map itself (not a fixed delay): on a busy machine it can take longer than a few seconds
+        pg.wait_for_function("() => window.__dashMap && window.__dashMap.loaded()", timeout=90000); pg.wait_for_timeout(2000)
         count = "() => { const m = window.__dashMap; return m.queryRenderedFeatures({layers:['pins']}).map(f => f.properties.id).filter((v,i,a) => a.indexOf(v) === i).length }"
         pg.locator("button[data-view=weak]").click(); pg.wait_for_timeout(1000)  # click again mid-flight on purpose
         pg.locator("button[data-view=all]").click(); pg.wait_for_timeout(3000)

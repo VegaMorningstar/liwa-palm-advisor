@@ -305,3 +305,7 @@ html.lite .dash-haze { display: none; }
 .dash-estdot { background: #ffffff14; border: 1.5px dashed #fff; }
 .dash-est { pointer-events: none; }
 .dash-lgroup .dash-estl { order: 0; }
+
+/* Phase 2: one-line block narrative at the top of the panel */
+.dash-narr { margin: 0 0 var(--s2, 8px); font: 600 1rem/1.45 var(--serif); color: var(--ink); }
+[data-theme="night"] .dash-narr { color: #FBF4E4; }

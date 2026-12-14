@@ -53,6 +53,37 @@ function init() {
       o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + ms / 1000);
     } catch (_) { /* no audio: fine */ }
   }
+  /* Ambient wind: soft filtered noise with a slow swell. Plays only while sound is on,
+     the mission is on screen and the tab is visible; it fades out otherwise. */
+  const amb = { on: false, g: null, src: null };
+  function ambSync() {
+    const want = st.sound && seen && !document.hidden;
+    if (want === amb.on) return;
+    amb.on = want;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const now = ac.currentTime;
+      if (want) {
+        if (ac.state === "suspended") ac.resume();
+        const len = ac.sampleRate * 4, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } // brown noise
+        const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+        const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 420; bp.Q.value = 0.5;
+        const g = ac.createGain(); g.gain.value = 0.0001; g.gain.exponentialRampToValueAtTime(0.05, now + 1.5);
+        const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.08; lg.gain.value = 0.025;
+        lfo.connect(lg).connect(g.gain); lfo.start();
+        src.connect(bp).connect(g).connect(ac.destination); src.start();
+        amb.src = src; amb.g = g; amb.lfo = lfo;
+      } else if (amb.src) {
+        const { src, g, lfo } = amb; amb.src = null;
+        g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+        setTimeout(() => { try { src.stop(); lfo.stop(); } catch (_) {} }, 900);
+      }
+    } catch (_) { /* no audio: fine */ }
+  }
+  document.addEventListener("visibilitychange", () => ambSync());
   const buzz = (n) => { if (st.sound && navigator.vibrate) navigator.vibrate(n); };
   const sfx = {
     tick: () => { tone(660, 60, "triangle"); buzz(8); },
@@ -359,7 +390,7 @@ function init() {
   S.steps.forEach((n, i) => stepsOl.append(el("li", { text: String(i + 1), title: n })));
   const soundBtn = el("button", { type: "button", class: "btn-small btn-ghost ms-sound", "aria-pressed": String(st.sound) });
   const setSoundLabel = () => { soundBtn.textContent = st.sound ? S.sound_on : S.sound_off; soundBtn.setAttribute("aria-pressed", String(st.sound)); };
-  soundBtn.addEventListener("click", () => { st.sound = !st.sound; localStorage.setItem("ms-sound", st.sound ? "1" : "0"); setSoundLabel(); sfx.tick(); });
+  soundBtn.addEventListener("click", () => { st.sound = !st.sound; localStorage.setItem("ms-sound", st.sound ? "1" : "0"); setSoundLabel(); sfx.tick(); ambSync(); });
   setSoundLabel();
   const camBtns = CAMS.map((c) => el("button", { type: "button", class: "btn-small btn-ghost", "data-cam": c, "aria-pressed": "false", text: S["cam_" + c], onclick: () => { if (!introDone) endIntro(); if (walking) stopWalk(true); setCam(c); } }));
   const glBox = el("div", { class: "ms-gl", hidden: true });
@@ -646,7 +677,18 @@ function init() {
       el("tbody", {}, ...rows.map((r) => el("tr", {}, el("th", { scope: "row", text: String(r.w) }), el("td", { dir: "ltr", text: r.yours.toFixed(2) }), el("td", { dir: "ltr", text: r.theirs.toFixed(2) })))));
     const doneBox = el("div", { hidden: true });
     const text = { good: S.out_good, steady: S.out_steady, low: S.out_low, high: fill(S.out_high, { x: Math.max(5, sim.extra) }) }[sim.kind];
+    // Result card: the reading, the advice, what you did, and the FAO number it all rests on.
+    const verdict = { good: S.res_good, steady: S.res_good, low: S.res_low, high: S.res_high }[sim.kind];
+    const resCard = el("section", { class: "ms-result ms-res-" + sim.kind, "aria-label": S.res_t },
+      el("h4", { text: S.res_t }),
+      el("dl", {},
+        el("div", {}, el("dt", { text: S.res_read }), el("dd", { dir: "ltr", text: st.ec.toFixed(1) + " mS/cm" })),
+        el("div", {}, el("dt", { text: S.res_adv }), el("dd", { text: fill(S.res_min, { n: st.advMin }) })),
+        el("div", {}, el("dt", { text: S.res_you }), el("dd", { text: fill(S.res_min, { n: st.minutes }) })),
+        el("div", { class: "ms-res-v" }, el("dt", { text: S.res_out }), el("dd", { text: verdict }))),
+      el("p", { class: "ms-res-fao", text: S.res_fao }));
     doneBox.append(
+      resCard,
       el("p", { text }),
       el("details", { class: "xp" }, el("summary", { text: S.table_sum }), table),
       el("p", { class: "ms-note" }, el("span", { class: "ms-sim", text: S.sim_tag }), " ", S.sim_note),
@@ -678,7 +720,7 @@ function init() {
 
   function restart() { phone = null; st.advice = null; st.minutes = USUAL; go(2); }
 
-  new IntersectionObserver((es) => { seen = es[0].isIntersecting; if (seen && gl && st.step === 0 && !reduced()) coldOpen(); }, { threshold: 0.6 }).observe(fig);
+  new IntersectionObserver((es) => { seen = es[0].isIntersecting; ambSync(); if (seen && gl && st.step === 0 && !reduced()) coldOpen(); }, { threshold: 0.6 }).observe(fig);
   go(0, { instant: true, silent: true });
   applyMode(); // shows the mode button; maybeLoad() fires when the mission comes near the screen
 }

@@ -183,6 +183,14 @@ if (app) {
   }
 
   const INDEX = [["ndvi", "i_ndvi"], ["ndmi", "i_ndmi"], ["si", "i_si"], ["ndre", "i_ndre"]];
+  // One line per block: its status now, and whether it is greener or less green than in the first year of the change map.
+  // Both halves come from the block's own data (status from the flag rule, net change from the change map); nothing is inferred.
+  function narrative(p) {
+    const st = S["st_" + p.status] || "";
+    if (p.chg == null || !meta.change) return fill(S.narr0, { st });
+    const k = Math.abs(p.chg) < 2 ? "n_same" : p.chg > 0 ? "n_up" : "n_down";
+    return fill(S.narr, { st, trend: fill(S[k], { then: meta.change.then }) });
+  }
   async function select(id, { fly = false, focusPanel = false } = {}) {
     const f = byId.get(id); if (!f) return;
     selected = id;
@@ -192,6 +200,7 @@ if (app) {
     if (map) { map.setFilter("sel", ["==", ["get", "id"], id]); if (fly) flyTo(f); }
     if (svgMode) drawSelection();
     panel.innerHTML = `<h3 id="dash-pt">${fill(S.blk, { id })} <small>${fill(S.blk_ha, { ha: nf1(p.ha) })}</small></h3>
+      <p class="dash-narr">${narrative(p)}</p>
       <p class="dash-chip s-${p.status}"><i class="dash-dot s-${p.status}" aria-hidden="true"></i>${S["st_" + p.status]}</p>
       <p class="dash-g">${S["s_" + p.status]}</p>
       ${shapeSvg(f)}
@@ -456,6 +465,8 @@ if (app) {
       // Estimated farm patches: a different outline (thin, dashed, white), no status colour, never merged with the official blocks.
       const ev = showEst ? "visible" : "none";
       map.addLayer({ id: "est-fill", type: "fill", source: "est", layout: { visibility: ev }, paint: { "fill-color": "#FFFFFF", "fill-opacity": 0.07 } });
+      // Confidence halo: a soft, wide blur under the dashed edge, so an estimated boundary reads as "about here", not a surveyed line.
+      map.addLayer({ id: "est-halo", type: "line", source: "est", layout: { visibility: ev }, paint: { "line-color": "#D9CCF5", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 14], "line-blur": ["interpolate", ["linear"], ["zoom"], 10, 3, 15, 10], "line-opacity": 0.45 } });
       map.addLayer({ id: "est-line", type: "line", source: "est", layout: { visibility: ev }, paint: { "line-color": "#FFFFFF", "line-width": 1.1, "line-opacity": 0.8, "line-dasharray": [1.5, 2.5] } });
       map.addLayer({ id: "est-sel", type: "line", source: "est", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#FFFFFF", "line-width": 3 } });
       loadEst().then(() => map.getSource("est") && map.getSource("est").setData(est)).catch(() => {});
@@ -548,7 +559,7 @@ if (app) {
   async function setEst(on) {
     showEst = on;
     if (on && !est) { try { await loadEst(); } catch (_) { showEst = false; $("#dash-est").checked = false; live.textContent = S.nodata; return; } if (map && map.getSource("est")) map.getSource("est").setData(est); }
-    if (map && map.getLayer("est-fill")) ["est-fill", "est-line"].forEach((l) => map.setLayoutProperty(l, "visibility", on ? "visible" : "none"));
+    if (map && map.getLayer("est-fill")) ["est-fill", "est-halo", "est-line"].forEach((l) => map.setLayoutProperty(l, "visibility", on ? "visible" : "none"));
     if (svgMode) drawSvg();
     legend(); layerNote();
   }

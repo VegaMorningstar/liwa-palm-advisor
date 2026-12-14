@@ -259,3 +259,28 @@ html.ms-lock { overflow: hidden; }
 .ms.ms-full .ms-gl .ms-walkhint, .ms.ms-full .ms-gl .ms-hint { background: #fffbf2ee; color: #1a0a06; }
 .ms-intro { inset-inline-end: 62px; }
 .ms.ms-full .ms-gl .ms-hint { inset-block-start: 64px; }
+
+/* Phase 2: cinematic finish for the 3D view. A soft vignette and a fine film grain over the canvas,
+   drawn in CSS so it costs the GPU nothing. pointer-events: none, so dragging still turns the view. */
+.ms-gl::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 95% at 50% 45%, transparent 55%, rgba(40,20,8,.32) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light; opacity: .55;
+}
+[data-theme="night"] .ms-gl::after { opacity: .4; }
+html.lite .ms-gl::after { background: radial-gradient(120% 95% at 50% 45%, transparent 55%, rgba(40,20,8,.3) 100%); }
+
+/* Result card at the end of the six weeks: reading, advice, what you set, and the FAO number. */
+.ms-result { margin: var(--s3, 16px) 0 0; padding: var(--s3, 16px) var(--s4, 24px); border-radius: 14px; background: var(--white); border: 1px solid var(--sand-200); border-inline-start: 6px solid var(--ok, #3E7D4A); }
+.ms-result.ms-res-low, .ms-result.ms-res-high { border-inline-start-color: var(--warn, #D99A2B); }
+.ms-result h4 { margin: 0 0 var(--s2, 8px); font-family: var(--serif); font-size: 1.15rem; }
+.ms-result dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--s2, 8px) var(--s3, 16px); margin: 0; }
+.ms-result dt { font-size: .8rem; color: var(--ink-soft); }
+.ms-result dd { margin: 0; font-weight: 700; font-size: 1.05rem; }
+.ms-res-v dd { color: var(--palm); }
+.ms-res-low .ms-res-v dd, .ms-res-high .ms-res-v dd { color: var(--dune-deep); }
+.ms-res-fao { margin: var(--s3, 16px) 0 0; font-size: .85rem; color: var(--ink-soft); }
+[data-theme="night"] .ms-result { background: rgba(20,16,30,.6); border-color: #4a3f60; }
+[data-theme="night"] .ms-res-v dd { color: #9fd18b; }
