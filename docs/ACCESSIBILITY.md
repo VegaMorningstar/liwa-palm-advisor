@@ -261,3 +261,13 @@ Files: `site/assets/mission/{mission.js, mission.css, advise.js}`. Self-containe
 - **Camels.** Two-tone coat, thicker legs with knees and hooves, a proper neck and head, a woven saddle blanket on the leader, a lift of self-light so a camel against the sun is shaded and not a black cut-out, and a gait with the knees folding and the body bobbing. One camel builder serves both the mission and the home page's journey.
 - **Not testable from here:** a real phone (touch, battery, thermal throttling) and the offline service worker on a device. The camera and sequence were run in desktop Chrome with software rendering (about 4 fps), so the timing of the acts is seen slower than on a real GPU.
 
+
+## Round 14 changes (basins, drippers, ghaf, flag, light)
+
+- The mission's 3D start error reported in audit rounds 16 and 18 ("Cannot access 'ma' before initialization") came from a half-built bundle served between 20:56 and 21:53 on 14 Dec, before the round 13 commit. The committed build starts the 3D mission with no error, both by default and from "Play in 3D" after a saved choice of the drawing.
+- Every palm stands in a basin: a raised rim of dug sand around a damp floor. Two inline drippers sit on the drip line, one on each side of the trunk, each with a wet patch.
+- The windbreak is now ghaf: a leaning trunk, a few spreading limbs, and a wide, flat-bottomed crown of see-through feathery leaves.
+- The UAE flag is cloth: waves run from the pole to the free end and grow along the way, and the folds are lit.
+- The day sun is lower, about 19 degrees instead of 26, and a little warmer, so shadows are longer. No new post-processing was added, so the frame rate is unchanged.
+- The journey's still pictures, which are its 2D fallback, were re-rendered so they show the same farm.
+- None of these is a control or a text change. The page layout, focus order and labels are unchanged, and axe is still clean on 84 mission views.

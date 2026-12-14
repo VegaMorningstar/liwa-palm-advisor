@@ -27,7 +27,7 @@ import {
   RingGeometry, CircleGeometry, Vector3, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, TextureLoader,
   SRGBColorSpace, InstancedMesh, Object3D, BufferGeometry, BufferAttribute, Points, PointsMaterial,
   MathUtils, DoubleSide, CatmullRomCurve3, ACESFilmicToneMapping, PCFShadowMap, RepeatWrapping, Timer,
-  AdditiveBlending, FogExp2, Vector2,
+  AdditiveBlending, FogExp2, Vector2, LatheGeometry,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { model, UPTAKE, advisorWater } from "./model.js";
@@ -77,6 +77,9 @@ export async function mount(stage, opts) {
   Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160 });
   sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3;
   scene.add(hemi, sun, sun.target);
+  // Day sun low in the west-south-west, about 19 degrees up: late-afternoon light with long shadows across the rows
+  // (was about 26 degrees). Night: the moon, high.
+  const SUN_DAY = new Vector3(-62, 26, 40), SUN_NIGHT = new Vector3(40, 60, -30);
   const lamp = new PointLight(0xffb45a, 0, 26, 1.6); // well house lamp, night only
   scene.add(lamp);
 
@@ -312,6 +315,41 @@ export async function mount(stage, opts) {
   for (let k = 0; k < nLines; k++) { o.position.set(-FARM_X + k * SP + 0.35, 0.04, FARM_Z1 / 2); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); drip.setMatrixAt(k, o.matrix); }
   farm.add(drip);
 
+  // Basins and drippers (audit round 17). Every palm stands in a basin: a low rim of dug-up sand, with the floor inside
+  // dark and damp where the water stands. The drip line runs through it, and two inline drippers sit on the line, one each
+  // side of the trunk, each with its own wet patch: the pipe visibly feeds this tree. Instanced, so a few hundred palms
+  // cost three draw calls. The rim rises 12 cm; the ground is flat, so the "dish" is made by the rim, not by digging the mesh.
+  {
+    const RIM_IN = new Color(0x6e4c30), RIM = new Color(0xc99a68), EDGE = new Color(0xb88a5b), tc = new Color();
+    const prof = [[0, 0.014], [0.95, 0.014], [1.08, 0.04], [1.22, 0.11], [1.38, 0.125], [1.58, 0.06], [1.85, -0.01]].reverse().map(([r, y]) => new Vector2(r, y)); // outside in, so the faces look up
+    const bg = new LatheGeometry(prof, lite ? 12 : 20);
+    const bp = bg.attributes.position, bcol = new Float32Array(bp.count * 3);
+    for (let i = 0; i < bp.count; i++) {
+      const r = Math.hypot(bp.getX(i), bp.getZ(i));
+      if (r < 1.0) tc.copy(RIM_IN); else if (r < 1.38) tc.copy(RIM_IN).lerp(RIM, (r - 1.0) / 0.38); else tc.copy(RIM).lerp(EDGE, (r - 1.38) / 0.47);
+      bcol[i * 3] = tc.r; bcol[i * 3 + 1] = tc.g; bcol[i * 3 + 2] = tc.b;
+    }
+    bg.setAttribute("color", new BufferAttribute(bcol, 3)); bg.computeVertexNormals();
+    const basins = new InstancedMesh(bg, new MeshStandardMaterial({ vertexColors: true, roughness: 1 }), palms.length);
+    basins.receiveShadow = true;
+    const fit = new CylinderGeometry(0.075, 0.075, 0.2, 8); fit.rotateX(Math.PI / 2);
+    const drippers = new InstancedMesh(fit, new MeshStandardMaterial({ color: 0x1f3a2a, roughness: 0.55 }), palms.length * 2);
+    const spotG = new CircleGeometry(0.38, 12); spotG.rotateX(-Math.PI / 2);
+    const spots = new InstancedMesh(spotG, new MeshBasicMaterial({ color: 0x3e2a1a, transparent: true, opacity: 0.55, depthWrite: false }), palms.length * 2);
+    palms.forEach(([x, z, sc], i) => {
+      o.rotation.set(0, 0, 0);
+      o.position.set(x, 0, z); o.scale.set(sc, 1, sc); o.updateMatrix(); basins.setMatrixAt(i, o.matrix);
+      const lx = -FARM_X + Math.round((x + FARM_X) / SP) * SP + 0.35;
+      [-0.75, 0.75].forEach((dz, k) => {
+        o.scale.set(1, 1, 1);
+        o.position.set(lx, 0.06, z + dz); o.updateMatrix(); drippers.setMatrixAt(i * 2 + k, o.matrix);
+        o.position.set(lx, 0.022, z + dz); o.updateMatrix(); spots.setMatrixAt(i * 2 + k, o.matrix);
+      });
+    });
+    spots.renderOrder = 1;
+    farm.add(basins, drippers, spots);
+  }
+
   // ---- crop plots: [column, row, kind, ground colour] ----
   {
     const plots = [[0, 0, "rhodes", 0x86b24c], [1, 0, "alfalfa", 0x4f8f3d], [0, 1, "cabbage", 0xa97a4e], [1, 1, "corn", 0xa97a4e], [0, 2, "cucumber", 0xa97a4e], [1, 2, "tomato", 0xa97a4e]];
@@ -347,7 +385,7 @@ export async function mount(stage, opts) {
     [rhodes, alfalfa, cabbage, corn, cuke, post, tomato, tomRed].forEach((m) => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
   }
 
-  // well house, tank and a few green shrubs (ghaf-like trees) for shade
+  // well house, tank, and a windbreak of ghaf trees along the farm's east edge
   const house = new Group();
   const white = new MeshStandardMaterial({ color: 0xeee4d3, roughness: 0.9, flatShading: true });
   const walls = new Mesh(new BoxGeometry(3.6, 2.6, 3.2), white); walls.position.y = 1.3;
@@ -375,13 +413,54 @@ export async function mount(stage, opts) {
   farm.add(house);
   const obstacles = [[FARM_X + 7, -6, 3.2], [FARM_X + 9.9, -6.4, 1.4]]; // circles (x, z, radius) the mission's walker cannot enter
   lamp.position.set(FARM_X + 6.4, 2.4, -4.2);
-  const shrubMat = new MeshStandardMaterial({ color: 0x6b8f45, roughness: 0.9, flatShading: true });
+  // Ghaf (Prosopis cineraria), the native windbreak tree the site's own caption names. Not a round bush: a short, leaning,
+  // gnarled trunk that splits low into a few spreading limbs, and a wide, irregular, flat-topped crown of fine grey-green
+  // feathery leaves you can see through, its underside cut flat where camels and goats browse. The leaves are crossed
+  // cards with a drawn texture of tiny paired leaflets (alpha-tested, so they also cast lacy shadows).
+  const ghafLeafTex = (() => {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 128; const g = cv.getContext("2d");
+    const cols = ["#7c9157", "#93a86a", "#6a7f4a", "#88a061"];
+    for (let k = 0; k < 70; k++) {
+      let x = 10 + R() * 108, y = 14 + R() * 100; const a = R() * Math.PI * 2, len = 14 + R() * 16;
+      g.strokeStyle = "#5e5a3c"; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
+      g.fillStyle = cols[k % 4];
+      for (let t = 0.15; t < 1; t += 0.12) {
+        const px = x + Math.cos(a) * len * t, py = y + Math.sin(a) * len * t;
+        for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(px + Math.cos(a + sd * 1.3) * 2.6, py + Math.sin(a + sd * 1.3) * 2.6, 2.6, 1.2, a + sd * 1.3, 0, 7); g.fill(); }
+      }
+    }
+    const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; return tx;
+  })();
+  const ghafLeaf = new MeshStandardMaterial({ map: ghafLeafTex, alphaTest: 0.3, side: DoubleSide, roughness: 0.9, color: 0xdfe8c8 });
+  const ghafBark = new MeshStandardMaterial({ color: 0x5b4a3a, roughness: 1, flatShading: true });
+  const padH = new PlaneGeometry(2.6, 2.6); padH.rotateX(-Math.PI / 2);
+  const padV = new PlaneGeometry(2.6, 1.0);
+  function ghafTree() {
+    const tr = new Group(), lean = (R() - 0.5) * 0.3, H = 1.5 + R() * 0.5;
+    const trunk = new Mesh(new CylinderGeometry(0.15, 0.26, H, 6), ghafBark); trunk.position.y = H / 2; trunk.rotation.z = lean; tr.add(trunk);
+    const top = new Vector3(-Math.sin(lean) * H, H, 0);
+    const n = 3 + Math.floor(R() * 2), yaw0 = R() * 6.28;
+    for (let k = 0; k < n; k++) {
+      const yaw = yaw0 + (k / n) * Math.PI * 2 + (R() - 0.5) * 0.6, tilt = 0.75 + R() * 0.35, L = 1.4 + R() * 0.8;
+      const limb = new Mesh(new CylinderGeometry(0.06, 0.12, L, 5), ghafBark);
+      const dir = new Vector3(Math.sin(tilt) * Math.cos(yaw), Math.cos(tilt), Math.sin(tilt) * Math.sin(yaw));
+      limb.position.copy(top).addScaledVector(dir, L / 2); limb.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dir); tr.add(limb);
+      const end = top.clone().addScaledVector(dir, L);
+      // a leaf pad at the limb's end: one flat card on top, two crossed hanging cards under it (the flat browse line)
+      const pad = new Group(); pad.position.set(end.x, end.y + 0.15, end.z); pad.rotation.y = R() * 3.14; pad.scale.setScalar(0.8 + R() * 0.45);
+      const h = new Mesh(padH, ghafLeaf); h.position.y = 0.3 + R() * 0.15; h.rotation.z = (R() - 0.5) * 0.25;
+      const v1 = new Mesh(padV, ghafLeaf), v2 = new Mesh(padV, ghafLeaf); v2.rotation.y = Math.PI / 2;
+      pad.add(h, v1, v2); tr.add(pad);
+      [h, v1, v2].forEach((m) => { m.castShadow = !lite; });
+    }
+    const crownTop = new Mesh(padH, ghafLeaf); crownTop.position.set(top.x, top.y + 1.25 + R() * 0.3, top.z); crownTop.scale.setScalar(1.1 + R() * 0.3); crownTop.castShadow = !lite; tr.add(crownTop);
+    trunk.castShadow = !lite;
+    return tr;
+  }
   for (let k = 0; k < 9; k++) {
-    const tr = new Group();
-    const top = new Mesh(new SphereGeometry(1.3 + R() * 0.8, 7, 5), shrubMat); top.scale.y = 0.62; top.position.y = 2.1;
-    const st = new Mesh(new CylinderGeometry(0.12, 0.18, 2.1, 5), trunks.material); st.position.y = 1;
-    tr.add(top, st); tr.position.set(FARM_X + 4 + R() * 9, 0, -12 - k * 7 - R() * 3); obstacles.push([tr.position.x, tr.position.z, 0.7]);
-    top.castShadow = !lite; farm.add(tr);
+    const tr = ghafTree(); tr.rotation.y = R() * 6.28;
+    tr.position.set(FARM_X + 4 + R() * 9, 0, -12 - k * 7 - R() * 3); obstacles.push([tr.position.x, tr.position.z, 0.7]);
+    farm.add(tr);
   }
 
   await breathe();
@@ -587,7 +666,24 @@ export async function mount(stage, opts) {
     const poleM = new Mesh(new CylinderGeometry(0.08, 0.12, 9.5, 8), new MeshStandardMaterial({ color: 0xcfcfcf, roughness: 0.4, metalness: 0.6 })); poleM.position.y = 4.75; poleM.castShadow = !lite;
     const ball = new Mesh(new SphereGeometry(0.2, 10, 8), new MeshStandardMaterial({ color: 0xd4a73a, roughness: 0.3, metalness: 0.7 })); ball.position.y = 9.6;
     const flagPivot = new Group(); flagPivot.position.set(0.08, 8.7, 0);
-    const flagM = new Mesh(new PlaneGeometry(3.2, 1.6, 1, 1), new MeshBasicMaterial({ map: flagTex, side: DoubleSide })); flagM.position.x = 1.6;
+    // Cloth, not a board: a 16 x 8 grid whose waves travel from the pole to the free end, growing as they go (the hoist is
+    // tied to the pole and barely moves), with a second, faster ripple and a little sag at the fly. Lit, so the folds shade;
+    // a touch of self-light keeps the colours readable at night under the well-house lamp.
+    const flagGeo = new PlaneGeometry(3.2, 1.6, 16, 8); flagGeo.translate(1.6, 0, 0);
+    const flagBase = flagGeo.attributes.position.array.slice();
+    const flagM = new Mesh(flagGeo, new MeshStandardMaterial({ map: flagTex, side: DoubleSide, roughness: 0.85, emissive: 0xffffff, emissiveMap: flagTex, emissiveIntensity: 0.18 }));
+    flagM.castShadow = !lite;
+    const waveFlag = (t) => {
+      const a = flagGeo.attributes.position.array;
+      for (let i = 0; i < a.length; i += 3) {
+        const x0 = flagBase[i], y0 = flagBase[i + 1], u = Math.max(0, x0 / 3.2), amp = Math.pow(u, 1.15); // (x0 can be -2e-16 at the pole: pow of a negative is NaN)
+        a[i + 2] = amp * (0.3 * Math.sin(5.5 * u * Math.PI - t * 5.2) + 0.09 * Math.sin(13 * u - t * 9.1 + y0 * 2.2));
+        a[i] = x0 - amp * (0.1 + 0.05 * Math.sin(t * 2.1));
+        a[i + 1] = y0 - u * u * 0.14 + amp * 0.04 * Math.sin(7 * u - t * 6 + 1);
+      }
+      flagGeo.attributes.position.needsUpdate = true; flagGeo.computeVertexNormals();
+    };
+    waveFlag(0);
     flagPivot.add(flagM); flagPole.add(poleM, ball, flagPivot); farm.add(flagPole); obstacles.push([flagPole.position.x, flagPole.position.z, 0.3]);
     const truck = buildTruck(lite); truck.position.set(FARM_X + 14, 0, -13); truck.rotation.y = -0.5; farm.add(truck);
     const farmer = buildFarmer(lite), person = farmer.g, head = farmer.head, lg = farmer.legs, am = farmer.arms, kn = farmer.knees, el2 = farmer.elbows;
@@ -601,8 +697,8 @@ export async function mount(stage, opts) {
     const blueM = new MeshBasicMaterial({ color: 0x4aa3d8, transparent: true, opacity: 0.8, depthWrite: false });
     const basinFolk = folk(0xb5651d, 22.5, -17, 2.4), floodFolk = folk(0x6b7280, 4.5, -57.2, -1.2);
     // basin: a ring of standing water round each palm near the first farmer
-    const basinGeo = new CircleGeometry(1.7, 20); basinGeo.rotateX(-Math.PI / 2);
-    palms.forEach(([x, z]) => { if (Math.hypot(x - 22.5, z + 17) < 9.5 && x > 15) { const b = new Mesh(basinGeo, blueM); b.position.set(x, 0.1, z); b.renderOrder = 1; farm.add(b); } });
+    const basinGeo = new CircleGeometry(1.22, 20); basinGeo.rotateX(-Math.PI / 2); // the water stands inside the basin's rim
+    palms.forEach(([x, z, sc]) => { if (Math.hypot(x - 22.5, z + 17) < 9.5 && x > 15) { const b = new Mesh(basinGeo, blueM); b.position.set(x, 0.07, z); b.scale.set(sc, 1, sc); b.renderOrder = 1; farm.add(b); } });
     // flood: a whole strip between two rows, under water
     const strip = new Mesh(new PlaneGeometry(26, 3.4), blueM.clone()); strip.rotation.x = -Math.PI / 2; strip.position.set(-9, 0.1, -58.6); strip.renderOrder = 1; farm.add(strip);
     // labels over the three farmers, shown only during the cold open
@@ -807,7 +903,7 @@ export async function mount(stage, opts) {
           if (want !== fpOn) { fpOn = want; farmer.setFirstPerson(want); }
         }
         cat.update(time);
-        flagPivot.rotation.y = Math.sin(time * 1.7) * 0.12; flagM.rotation.y = Math.sin(time * 2.3 + 1) * 0.1;
+        flagPivot.rotation.y = Math.sin(time * 0.7) * 0.06; waveFlag(time);
         // the basin farmer tips water from a bucket (both arms rise and fall together); the flood farmer works a hoe (arms in step, elbows bending)
         const pour = Math.sin(time * 1.3) * 0.5, hoe = Math.sin(time * 1.1 + 1) * 0.5;
         basinFolk.a2[0].rotation.x = pour - 0.5; basinFolk.a2[1].rotation.x = pour - 0.5; basinFolk.e2[0].rotation.x = basinFolk.e2[1].rotation.x = -0.6 - pour * 0.4;
@@ -950,8 +1046,8 @@ export async function mount(stage, opts) {
     // with warm ground bounce at night (moonlit sand stays warm, it does not turn blue)
     hemi.color.set(night ? 0xa8aed0 : inSpace ? 0xffffff : 0xffe4bd); hemi.groundColor.set(night ? 0x4a3a34 : inSpace ? 0x777777 : 0x9a6434);
     hemi.intensity = night ? 1.05 : inSpace ? 1.3 : 1.0;
-    sun.color.set(night ? 0xc2cbf2 : inSpace ? 0xffffff : 0xffc483); sun.intensity = night ? 1.4 : inSpace ? 1.6 : 3.1;
-    sun.position.set(night ? 40 : -60, night ? 60 : 34, night ? -30 : 38);
+    sun.color.set(night ? 0xc2cbf2 : inSpace ? 0xffffff : 0xffb873); sun.intensity = night ? 1.4 : inSpace ? 1.6 : 3.1;
+    sun.position.copy(night ? SUN_NIGHT : SUN_DAY);
     lamp.intensity = night && !inSpace ? 40 : 0;
     stars.visible = night; moon.visible = moonCut.visible = night && !inSpace; carpet.visible = night && !inSpace;
     renderer.toneMappingExposure = night ? 1.3 : inSpace ? 0.95 : 1.0;
@@ -1088,7 +1184,7 @@ export async function mount(stage, opts) {
     const showFork = !inSpace && u > 2.55;
     lblUsual.visible = showFork; lblAdv.visible = showFork && !adv.refer; lblRefer.visible = showFork && adv.refer;
     // keep the sun's shadow box on what the camera sees in the farm
-    if (!inSpace) { sun.target.position.set(T.x, 0, Math.min(T.z, -6)); sun.position.copy(sun.target.position).add(night ? v3(40, 60, -30) : v3(-60, 34, 38)); }
+    if (!inSpace) { sun.target.position.set(T.x, 0, Math.min(T.z, -6)); sun.position.copy(sun.target.position).add(night ? SUN_NIGHT : SUN_DAY); }
   }
 
   // ---------------- animation ----------------
