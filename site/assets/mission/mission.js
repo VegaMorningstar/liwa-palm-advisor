@@ -38,7 +38,7 @@ function init() {
   };
   const NS = "http://www.w3.org/2000/svg";
   const TOTAL = 6, USUAL = 60;       // minutes per valve the farm usually runs
-  const st = { step: 0, role: "worker", ec: 6.2, method: "drip", advice: null, advMin: USUAL, minutes: USUAL, sound: localStorage.getItem("ms-sound") === "1", timer: 0 };
+  const st = { step: 0, beat: 0, role: "worker", ec: 6.2, method: "drip", advice: null, advMin: USUAL, minutes: USUAL, sound: localStorage.getItem("ms-sound") === "1", timer: 0 };
   root.dataset.role = st.role;
 
   /* ---------- sound and vibration (off unless the reader turns it on) ---------- */
@@ -140,8 +140,10 @@ function init() {
   svg.innerHTML = svgHtml;
   // The person stands at the pump, in front of the well house.
   const PRESETS = { all: [0, 0, 1200, 600], neighbour: [20, 270, 560, 280], yours: [500, 270, 500, 250], pump: [880, 340, 320, 160] };
+  PRESETS.bucket = PRESETS.phone = PRESETS.pumppov = PRESETS.pump; // the drawing has one close view of the pump; the 3D scene has three (the drum, the phone, the timer)
   const CAMS = ["neighbour", "yours", "pump", "all"];
-  const STEP_CAM = ["neighbour", "pump", "pump", "pump", "pump", "all"];
+  // step 2 (the reading) moves its own camera: the drum while the meter is dipped, then the phone; step 3 stays on the phone, step 4 pulls back to the farmer's own look at the pump's timer
+  const STEP_CAM = ["neighbour", "pump", "bucket", "phone", "pumppov", "all"];
   let cam = [...PRESETS.all], raf = 0, camName = "all";
   const apply = () => svg.setAttribute("viewBox", cam.map((v) => v.toFixed(1)).join(" "));
   function setCam(name, instant) {
@@ -235,20 +237,17 @@ function init() {
   let introDone = false, introStarted = false, seen = false, introTimers = [];
   const introTxt = el("p", { class: "ms-intro", hidden: true, role: "status", "aria-live": "polite" });
   const skipBtn = el("button", { type: "button", class: "btn-small ms-skip", hidden: true, text: S.intro_skip, onclick: () => endIntro() });
-  // In-world cues: a ring at the pump where the pump is the thing (steps 2 and 5), a phone over the farmer where the phone is (steps 3 and 4);
-  // and in step 3 (the reading) the farmer acts out taking the sample. None of it during the cold open, or while you walk the farm yourself.
+  // In-world cue: a ring at the pump where the pump is the thing (steps 2 and 5 of six). The reading (step 3) is acted by the farmer himself:
+  // each beat has its own button, and the act it starts plays once. None of it during the cold open, or while you walk the farm yourself.
   function applyCue(fresh) {
     if (!gl) return;
     const n = st.step, calm = introDone && !walking;
-    gl.mission.setCue(!calm ? "" : n === 1 || n === 4 ? "pump" : n === 2 || n === 3 ? "phone" : "");
-    if (fresh) { gl.mission.act(""); actTxt.hidden = true; }
-    if (fresh && calm && n === 2 && !reduced()) {
-      actTxt.hidden = false; actTxt.textContent = S.act_fill;
-      const t2 = setTimeout(() => { if (st.step === 2) actTxt.textContent = S.act_dip; }, 1900);
-      introTimers.push(t2);
-      gl.mission.act("sample", () => { if (st.step === 2) { actTxt.textContent = S.act_read; setTimeout(() => { actTxt.hidden = true; }, 3500); } });
-    }
+    gl.mission.setCue(!calm ? "" : n === 1 || n === 4 ? "pump" : "");
+    if (fresh) actTxt.hidden = true;
   }
+  // the farmer's pose for where the reader is: meter up after the dip, phone up from the pick-up to the advice, hands down otherwise
+  function poseName() { return st.step === 2 ? (st.beat === 1 ? "meter" : st.beat >= 2 ? "phone" : "rest") : st.step === 3 ? "phone" : "rest"; }
+  function syncPose() { if (gl && !walking) { gl.mission.setMeter(st.ec.toFixed(1)); gl.mission.pose(poseName()); syncScreen(); } }
   function endIntro() {
     introTimers.forEach(clearTimeout); introTimers = []; introDone = true;
     introTxt.hidden = true; skipBtn.hidden = true;
@@ -322,7 +321,7 @@ function init() {
     walkBtn.setAttribute("aria-pressed", "false"); walkBtn.textContent = S.walk_on; pad.hidden = true;
     document.removeEventListener("keydown", onKey); document.removeEventListener("keyup", onKey);
     if (gl) { gl.mission.setMove(0, 0); gl.mission.setWalk(false); gl.resetOrbit(); setCam(camName, true); }
-    nearNow = ""; updateHint(); applyCue(false); if (!quiet) say(S.walk_stopped);
+    nearNow = ""; updateHint(); applyCue(false); syncPose(); if (!quiet) say(S.walk_stopped);
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !walking && root.classList.contains("ms-full") && !document.fullscreenElement) setFull(false); });
   // tilt to steer (phones). iOS asks for permission on a tap.
@@ -423,13 +422,17 @@ function init() {
   /* ---------- steps ---------- */
   let phone = null;            // the phone persists across steps 2 and 3
   function go(n, opts = {}) {
-    clearInterval(st.timer);
+    clearInterval(st.timer); clearInterval(st.tick);
+    if (gl) gl.mission.act("");
     st.step = n; root.dataset.step = n;
     setRunning(false);
     [...stepsOl.children].forEach((li, i) => { li.classList.toggle("done", i < n); if (i === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
     goalT.textContent = S.goals[n];
     card.replaceChildren();
+    if (n === 4 && gl && !walking && gl.mission.state().pose === "phone" && !reduced()) gl.mission.act("lower");   // the phone goes back in the pocket as the camera pulls back
+    if (n !== 4) { st.beat = n === 3 ? 4 : 0; }
     [stakes, pump, reading, advice, setPump, outcome][n]();
+    if (n !== 4) syncPose(); else if (gl && !walking && !gl.mission.state().act) gl.mission.pose("rest");
     updateHint();
     if (!introDone && n > 0 && gl) endIntro();
     applyCue(true);
@@ -454,60 +457,110 @@ function init() {
     card.append(el("h3", { text: S.pump_t }), el("p", { text: S["pump_" + st.role] }), nextBtn(S.pump_go, () => { sfx.tick(); go(2); }));
   }
 
+  /* ---------- the phone: a phone-shaped screen that always fits (no scrolling inside it), the same four moments as the one the farmer holds ---------- */
+  // msgs is what the chat shows; the 3D phone in the farmer's hand draws the same thing (syncScreen).
+  let msgs = [], draft = "", typingNow = false;
+  const phoneMode = () => (!phone ? "off" : st.beat >= 3 ? "chat" : st.beat === 2 ? "home" : "off");
+  function syncScreen() {
+    if (!gl) return;
+    const mode = phoneMode();
+    gl.mission.setPhone({ mode, msgs, typing: typingNow, draft });
+  }
   function buildPhone() {
-    const chat = el("div", { class: "chat", role: "log", "aria-live": "polite" }, el("div", { class: "msg bot", text: S.ph_ask }));
-    const lcd = el("output", { class: "ms-lcd", dir: "ltr", "aria-hidden": "true" });
-    const num = el("input", { id: "ms-ec", type: "number", inputmode: "decimal", min: "0.1", max: "20", step: "0.1", value: String(st.ec), "aria-label": S.meter });
-    const range = el("input", { type: "range", min: "0.1", max: "20", step: "0.1", value: String(st.ec), "aria-label": S.meter, tabindex: "-1" });
-    const setEc = (v, fromRange) => {
-      v = Math.min(20, Math.max(0.1, Math.round(v * 10) / 10)); st.ec = v;
-      if (!fromRange) range.value = v;
-      if (document.activeElement !== num) num.value = v;
-      lcd.innerHTML = `${v.toFixed(1)}<small>mS/cm</small>`;
+    msgs = [{ me: false, text: S.ph_ask }]; draft = ""; typingNow = false;
+    const chat = el("div", { class: "ms-ph-chat", role: "log", "aria-live": "polite" });
+    const paint = () => {
+      chat.replaceChildren(...msgs.slice(-4).map((m) => el("div", { class: "msg " + (m.me ? "me" : "bot"), dir: m.me ? "ltr" : null, text: m.text })));
+      if (typingNow) chat.append(el("div", { class: "msg bot", text: "…" }));
     };
-    num.addEventListener("input", () => { const v = parseFloat(num.value); if (isFinite(v)) setEc(v); });
-    num.addEventListener("change", () => { const v = parseFloat(num.value); setEc(isFinite(v) ? v : st.ec); num.value = st.ec; });
-    range.addEventListener("input", () => { setEc(parseFloat(range.value), true); num.value = st.ec; sfx.tick(); });
-    const step = (d) => { setEc(st.ec + d); num.value = st.ec; sfx.tick(); };
-    const form = el("form", { class: "ms-compose", autocomplete: "off" },
-      lcd,
-      el("label", { class: "lbl", for: "ms-ec", text: S.meter }),
-      el("div", { class: "ms-num" }, el("button", { type: "button", "aria-label": S.meter_less, text: "−", onclick: () => step(-0.1) }), num, el("button", { type: "button", "aria-label": S.meter_more, text: "+", onclick: () => step(0.1) })),
-      range,
-      el("fieldset", { class: "ms-meth" }, el("legend", { text: S.method }),
-        ...["drip", "bubbler", "basin", "flood"].map((m) => el("label", {}, el("input", { type: "radio", name: "ms-method", value: m, checked: st.method === m, onchange: () => { st.method = m; } }), S["m_" + m]))),
-      el("button", { type: "submit", class: "btn-sm", text: S.send }));
-    setEc(st.ec);
-    form.addEventListener("submit", (e) => { e.preventDefault(); send(); });
-    const box = el("div", { class: "phone ms-phone", role: "region", "aria-label": S.ph_aria },
-      el("div", { class: "phone-top" }, el("div", { class: "avatar", "aria-hidden": "true" }, (() => { const s = document.createElementNS(NS, "svg"); s.innerHTML = '<use href="#palm"/>'; return s; })()),
-        el("div", {}, el("b", { text: S.ph_name }), el("small", { text: S.ph_status }))),
-      chat, form);
-    return { box, chat, form, num };
+    paint();
+    const err = el("p", { class: "ms-ph-err", role: "alert", hidden: true, text: S.num_err });
+    const num = el("input", { id: "ms-ec", class: "ms-ph-in", type: "text", inputmode: "decimal", autocomplete: "off", dir: "ltr", placeholder: S.num_ph, "aria-label": S.meter, maxlength: "5" });
+    num.addEventListener("input", () => { draft = num.value; err.hidden = true; syncScreen(); });
+    const sendBtn = el("button", { type: "submit", class: "ms-ph-send", "aria-label": S.send }, (() => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path d="M3 20 L21 12 L3 4 L5 11 L14 12 L5 13Z" fill="currentColor"/>'; return s; })());
+    const meth = el("fieldset", { class: "ms-ph-meth" }, el("legend", { text: S.method }),
+      ...["drip", "bubbler", "basin", "flood"].map((m) => el("label", {}, el("input", { type: "radio", name: "ms-method", value: m, checked: st.method === m, onchange: () => { st.method = m; } }), el("span", { text: S["m_" + m] }))));
+    const form = el("form", { class: "ms-ph-form", autocomplete: "off", novalidate: true }, meth, err, el("div", { class: "ms-ph-row" }, num, sendBtn));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = parseFloat(String(num.value).replace(",", "."));
+      if (!isFinite(v) || v < 0.1 || v > 20) { err.hidden = false; num.focus(); sfx.tick(); return; }
+      st.ec = Math.round(v * 10) / 10; send();
+    });
+    const wa = el("button", { type: "button", class: "ms-ph-wa", onclick: () => { if (st.step === 2 && st.beat === 2) openWa(); } },
+      (() => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 48 48"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<rect width="48" height="48" rx="12" fill="#25B865"/><path d="M24 11a13 13 0 0 0-11 19.6L11 38l7.6-2A13 13 0 1 0 24 11Z" fill="none" stroke="#fff" stroke-width="3"/><path d="M19 18c0 6 5 11 11 11l2-3-4-2-2 1.5a9 9 0 0 1-3.5-3.5L24 20l-2-4Z" fill="#fff"/>'; return s; })(),
+      el("span", { text: S.wa_name }));
+    const dim = (n) => el("span", { class: "ms-ph-app", "aria-hidden": "true", style: `--c:${["#C0504D", "#E0A030", "#4A7FB5", "#8A63B5", "#5AA0A0", "#C07A4A", "#6A6F78"][n]}` });
+    const home = el("div", { class: "ms-ph-home" }, el("div", { class: "ms-ph-time", "aria-hidden": "true", text: "9:41" }),
+      el("div", { class: "ms-ph-apps" }, wa, ...[0, 1, 2, 3, 4, 5, 6].map(dim)));
+    const head = el("div", { class: "ms-ph-head" }, el("div", { class: "avatar", "aria-hidden": "true" }, (() => { const s = document.createElementNS(NS, "svg"); s.innerHTML = '<use href="#palm"/>'; return s; })()),
+      el("div", {}, el("b", { text: S.ph_name }), el("small", { text: S.ph_status })));
+    const chatView = el("div", { class: "ms-ph-chatview" }, head, chat, form);
+    const screen = el("div", { class: "ms-ph-s", "data-mode": "off" }, home, chatView);
+    const box = el("div", { class: "ms-ph", role: "region", "aria-label": S.ph_aria, hidden: true }, el("span", { class: "ms-ph-notch", "aria-hidden": "true" }), screen);
+    const api = {
+      box, chat, form, num, wa, paint,
+      show(mode) { box.hidden = mode === "off"; screen.dataset.mode = mode; home.hidden = mode !== "home"; chatView.hidden = mode !== "chat"; },
+    };
+    return api;
   }
 
+  /* ---------- step 3: the reading, in four beats, each its own button ---------- */
+  // 0 take the reading (the meter goes into the drum) - 1 pick up the phone - 2 open WhatsApp - 3 type the number and send it
+  function openWa() {
+    if (st.step !== 2 || st.beat !== 2) return;
+    st.beat = 3; sfx.tick(); phone.show("chat"); syncScreen(); renderBeat();
+    say(S.b4_p); setTimeout(() => phone.num.focus({ preventScroll: true }), 50);
+  }
+  function renderBeat() {
+    const names = [S.b1_btn, S.b2_btn, S.b3_btn, S.b4_name];
+    beatList.replaceChildren(...names.map((n, i) => { const li = el("li", { text: n }); li.classList.toggle("done", i < st.beat); if (i === st.beat) li.setAttribute("aria-current", "step"); return li; }));
+    beatList.setAttribute("aria-label", fill(S.beat_n, { n: Math.min(st.beat + 1, 4), t: 4 }));
+    const b = st.beat;
+    const act = (txt, fn) => el("button", { type: "button", class: "btn btn-primary", text: txt, onclick: fn });
+    const kids = [];
+    if (b === 0) kids.push(el("p", { text: S.b1_p }), act(S.b1_btn, doDip));
+    else if (b === 1) kids.push(el("p", { class: "ms-read" }, el("output", { class: "ms-lcd", dir: "ltr", html: `${st.ec.toFixed(1)}<small>mS/cm</small>` })), el("p", { text: fill(S.b1_done, { ec: st.ec.toFixed(1) }) }), act(S.b2_btn, doPick));
+    else if (b === 2) kids.push(el("p", { text: S.b3_p }), act(S.b3_btn, openWa));
+    else kids.push(el("p", { class: "ms-read" }, el("output", { class: "ms-lcd", dir: "ltr", html: `${st.ec.toFixed(1)}<small>mS/cm</small>` })), el("p", { text: fill(S.b4_p, { ec: st.ec.toFixed(1) }) }));
+    beatBox.replaceChildren(...kids);
+  }
+  // an act in the scene, then the next beat; with no 3D (or reduced motion) the beat just moves on
+  function playAct(kind, text, next) {
+    const btn = beatBox.querySelector("button"); if (btn) { btn.disabled = true; btn.textContent = S.working; }
+    const done = () => { if (st.step !== 2) return; actTxt.hidden = true; next(); };
+    if (!gl || walking || reduced()) { next(); return; }
+    actTxt.hidden = false; actTxt.textContent = text; say(text);
+    gl.mission.setMeter(st.ec.toFixed(1));
+    gl.mission.act(kind, done);
+  }
+  function doDip() { sfx.tick(); setCam("bucket", false); playAct("dip", S.act_dip, () => { st.beat = 1; renderBeat(); say(fill(S.b1_done, { ec: st.ec.toFixed(1) })); if (gl) gl.mission.pose("meter"); }); }
+  function doPick() { sfx.tick(); playAct("pickup", S.act_pick, () => { st.beat = 2; phone.show("home"); renderBeat(); setCam("phone", false); syncPose(); say(S.b3_p); }); }
+  let beatList, beatBox;
   function reading() {
     setCrowns(0.62, 0.45);
     phone = buildPhone();
-    card.append(el("h3", { text: S.read_t }), phone.box);
+    st.beat = 0;
+    beatList = el("ol", { class: "ms-beats" }); beatBox = el("div", { class: "ms-beatbox", "aria-live": "polite" });
+    card.append(el("h3", { text: S.read_t }), beatList, beatBox, phone.box);
+    renderBeat(); phone.show("off");
   }
 
   function send() {
-    const { chat, form } = phone;
+    const { form } = phone;
     const a = advise(st.ec, st.method, false);
     st.advice = a; st.advMin = doseMinutes(USUAL, a.pct);
     sfx.send();
-    chat.append(el("div", { class: "msg me", dir: "ltr", text: fill(S.you_sent, { ec: st.ec.toFixed(1) }) }));
-    form.hidden = true;
-    const typing = el("div", { class: "msg bot", text: S.typing }); chat.append(typing); chat.scrollTop = chat.scrollHeight;
+    msgs.push({ me: true, text: fill(S.you_sent, { ec: st.ec.toFixed(1) }) }); typingNow = true; draft = "";
+    form.hidden = true; phone.paint(); syncScreen();
     setTimeout(() => {
-      typing.remove();
+      typingNow = false;
       const b = bandOf(a);
       // One short answer in the chat: the band, and the number that matters. The fuller advice (the rule's own words) sits under "Why?".
       const dose = a.code === "LEACH" || a.code === "STEADY";
       const lines = dose ? [fill(S.band_line, { n: a.band, name: b.name, loss: b.loss }), fill(S.dose_short, { min: st.advMin, usual: USUAL })] : [fill(S.band_line, { n: a.band, name: b.name, loss: b.loss }), actText(a)];
-      chat.append(el("div", { class: "msg bot", text: lines.join("\n") }));
-      chat.scrollTop = chat.scrollHeight;
+      msgs.push({ me: false, text: lines.join("\n") });
+      phone.paint(); syncScreen();
       sfx.reply();
       go(3, { keep: true });
       say(fill(S.live_sent, { ec: st.ec.toFixed(1) }) + " " + lines.join(" "));
@@ -518,7 +571,7 @@ function init() {
     setCrowns(0.62, 0.45);
     const a = st.advice;
     const kids = [el("h3", { text: S.advice_t }), phone.box];
-    phone.form.hidden = true;
+    phone.form.hidden = true; phone.show("chat"); phone.paint(); syncScreen();
     if (a.code === "REFER") {
       kids.push(el("h4", { text: S.refer_t }), el("p", { text: S.refer_p }), nextBtn(S.again, restart, "btn btn-ghost"));
     } else {
@@ -531,7 +584,9 @@ function init() {
   function setPump() {
     setCrowns(0.62, 0.45);
     const out = el("output", { dir: "ltr", id: "ms-min", "aria-live": "off", text: String(st.minutes) });
-    const adj = (d) => { st.minutes = Math.min(120, Math.max(20, st.minutes + d)); out.textContent = st.minutes; sfx.tick(); };
+    const showT = (m, mode) => { if (gl) gl.mission.setTimer(m, mode); };
+    const adj = (d) => { st.minutes = Math.min(120, Math.max(20, st.minutes + d)); out.textContent = st.minutes; showT(st.minutes, "set"); sfx.tick(); };
+    showT(st.minutes, "set");
     card.append(
       el("h3", { text: S.set_t }),
       el("p", { text: fill(S.set_p, { adv: st.advMin, usual: USUAL }) }),
@@ -544,7 +599,11 @@ function init() {
         sfx.pump();
         const b = ev.currentTarget; b.disabled = true; b.textContent = S.pump_running;
         setRunning(true); say(S.pump_running);
-        st.timer = setTimeout(() => go(5), reduced() ? 700 : 4200);
+        // the timer on the pump counts the minutes down at demo speed while the pump runs, then the six weeks begin
+        const T = reduced() ? 700 : 4200, t0 = performance.now(), mins = st.minutes;
+        clearInterval(st.tick); showT(mins, "run");
+        st.tick = setInterval(() => showT(mins * Math.max(0, 1 - (performance.now() - t0) / T), "run"), 120);
+        st.timer = setTimeout(() => { clearInterval(st.tick); showT(0, "done"); go(5); }, T);
       }));
   }
 

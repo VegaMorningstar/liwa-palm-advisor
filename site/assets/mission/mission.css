@@ -47,24 +47,72 @@
 .ms-note { font-size: .85rem; color: var(--ink-soft); border-inline-start: 3px solid var(--dune); padding-inline-start: 12px; margin: 14px 0 0; }
 .ms-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; }
 
-/* the phone: same shell as the Try-a-reading phone, shorter chat */
-.ms-phone { max-width: 380px; margin: 14px auto 0; }
-.ms-phone .chat { block-size: 250px; }
-.ms[data-step="3"] .ms-phone .chat { block-size: 330px; }
-.ms-compose { background: #F4EFE8; padding: 10px 12px 12px; color: #1B1B1B; }
-.ms-compose[hidden] { display: none; }
-.ms-lcd { display: block; inline-size: max-content; margin: 0 auto 8px; padding: 6px 16px; border-radius: 8px; background: #1A2A1A; color: #9BE58F;
+/* the reading: four labelled beats, and a phone-shaped screen that always fits. Everything inside the phone is in em of the phone's height,
+   so it scales as one thing, and the chat shows the newest messages that fit (nothing scrolls inside the phone). */
+.ms-beats { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 4px 0 10px; counter-reset: beat; }
+.ms-beats li { counter-increment: beat; display: inline-flex; gap: 6px; align-items: center; font-size: .78rem; line-height: 1.2; padding: 4px 10px 4px 6px; border-radius: 999px;
+  border: 1.5px solid var(--sand-200); color: var(--ink-soft); background: var(--white); }
+.ms-beats li::before { content: counter(beat); display: grid; place-items: center; inline-size: 1.5em; block-size: 1.5em; border-radius: 50%; background: var(--sand-200); color: var(--ink); font-weight: 700; }
+.ms-beats li.done { color: var(--ink); border-color: #4F8A3A; }
+.ms-beats li.done::before { content: "\2713"; background: #4F8A3A; color: #fff; }
+.ms-beats li[aria-current="step"] { color: #fff; background: #7A3A17; border-color: #7A3A17; font-weight: 650; }   /* fixed colours: the same contrast by day and by night */
+.ms-beats li[aria-current="step"]::before { background: #fff; color: #7A3A17; }
+.ms-beatbox p { margin: 8px 0; }
+.ms-read { margin: 4px 0; }
+.ms-lcd { display: block; inline-size: max-content; margin: 4px 0 8px; padding: 6px 16px; border-radius: 8px; background: #1A2A1A; color: #9BE58F;
   font: 700 1.9rem/1.1 ui-monospace, "SF Mono", Menlo, monospace; border: 3px solid #4a4a4a; letter-spacing: .06em; }
 .ms-lcd small { font-size: .7rem; margin-inline-start: 6px; opacity: .8; }
-.ms-num { display: flex; gap: 8px; align-items: center; justify-content: center; }
-.ms-num input[type="number"] { inline-size: 7ch; min-block-size: 44px; text-align: center; font: 700 1.1rem var(--sans); border: 2px solid var(--dune-deep); border-radius: 10px; background: #fff; color: #1B1B1B; }
-.ms-num button { inline-size: 44px; block-size: 44px; border-radius: 50%; border: 2px solid var(--dune-deep); background: #fff; color: #1B1B1B; font: 700 1.3rem var(--sans); cursor: pointer; }
-.ms-compose input[type="range"] { inline-size: 100%; margin: 8px 0 2px; }
-.ms-compose .lbl { color: #1B1B1B; margin-top: 8px; text-align: center; }
-.ms-meth { border: 0; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; color: #1B1B1B; }
-.ms-meth legend { font-weight: 650; text-align: center; margin: 4px auto; padding: 0; float: none; inline-size: 100%; }
-.ms-meth label { display: inline-flex; gap: 6px; align-items: center; min-block-size: 44px; }
-.ms-compose .btn-sm { display: block; margin: 8px auto 0; }
+
+.ms-ph { --h: min(440px, 64vh); position: relative; block-size: var(--h); inline-size: calc(var(--h) / 2); max-inline-size: 100%; font-size: calc(var(--h) / 31); margin: 14px auto 0; box-sizing: border-box;
+  padding: .55em; background: #15181d; border-radius: 2.2em; box-shadow: 0 8px 26px #0005, inset 0 0 0 2px #3a3f47; color: #1B1B1B; }
+.ms-ph[hidden] { display: none; }
+.ms-ph-notch { position: absolute; inset-block-start: .95em; inset-inline: 0; margin-inline: auto; inline-size: .8em; block-size: .8em; border-radius: 50%; background: #05070a; z-index: 2; }
+.ms-ph-s { inline-size: 100%; block-size: 100%; border-radius: 1.75em; overflow: hidden; background: #E7DED0; display: flex; flex-direction: column; }
+.ms-ph-home, .ms-ph-chatview { flex: 1 1 auto; min-block-size: 0; display: flex; flex-direction: column; }
+.ms-ph-home[hidden], .ms-ph-chatview[hidden] { display: none; }
+.ms-ph-home { background: linear-gradient(#1f5d52, #103a5a); color: #fff; padding: 2.6em 1em 1em; align-items: center; }
+.ms-ph-time { font: 700 3em/1 var(--sans); margin-block: .4em 1.6em; }
+.ms-ph-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2em .8em; inline-size: 100%; }
+.ms-ph-app { display: block; aspect-ratio: 1; border-radius: .9em; background: var(--c); opacity: .85; }
+.ms-ph-wa { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: .3em; cursor: pointer; font-size: .72em; font-weight: 650; color: #fff; text-align: center; border-radius: 1em; min-block-size: 24px; }
+.ms-ph-wa svg { inline-size: 100%; block-size: auto; aspect-ratio: 1; display: block; }
+.ms-ph-wa:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.ms-ph-head { display: flex; gap: .6em; align-items: center; background: #0B6B4E; color: #fff; padding: 2.1em .8em .6em; flex: 0 0 auto; }
+.ms-ph-head .avatar { inline-size: 2.2em; block-size: 2.2em; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: 0 0 auto; }
+.ms-ph-head .avatar svg { inline-size: 70%; block-size: 70%; }
+.ms-ph-head b { display: block; font-size: .95em; line-height: 1.15; }
+.ms-ph-head small { font-size: .7em; opacity: .85; }
+.ms-ph-chat { flex: 1 1 auto; min-block-size: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: .45em; padding: .6em .7em; }
+.ms-ph-chat .msg { max-inline-size: 88%; padding: .45em .7em; border-radius: .9em; font-size: .9em; line-height: 1.3; white-space: pre-line; overflow-wrap: anywhere; }
+.ms-ph-chat .msg.bot { align-self: flex-start; background: #fff; border-end-start-radius: .25em; }
+.ms-ph-chat .msg.me { align-self: flex-end; background: #D9FDD3; border-end-end-radius: .25em; }
+.ms-ph-form { flex: 0 0 auto; background: #F4EFE8; padding: .5em .6em .7em; }
+.ms-ph-form[hidden] { display: none; }
+.ms-ph-meth { border: 0; margin: 0 0 .4em; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .25em; }
+.ms-ph-meth legend { font-size: .72em; font-weight: 650; padding: 0; margin-block-end: .2em; float: none; inline-size: 100%; }
+.ms-ph-meth label { position: relative; display: flex; }
+.ms-ph-meth input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.ms-ph-meth span { flex: 1; display: grid; place-items: center; min-block-size: 24px; padding: .2em .3em; font-size: .78em; border: 1.5px solid #b9aa90; border-radius: .7em; background: #fff; text-align: center; line-height: 1.15; }
+.ms-ph-meth input:checked + span { background: #0B6B4E; border-color: #0B6B4E; color: #fff; font-weight: 650; }
+.ms-ph-meth input:focus-visible + span { outline: 3px solid var(--dune-deep); outline-offset: 2px; }
+.ms-ph-row { display: flex; gap: .4em; align-items: center; }
+.ms-ph-in { flex: 1 1 auto; min-inline-size: 0; min-block-size: 44px; box-sizing: border-box; font: 700 1.1em var(--sans); padding: 0 .8em; border: 2px solid #b9aa90; border-radius: 1.4em; background: #fff; color: #1B1B1B; }
+.ms-ph-in:focus-visible { outline: 3px solid var(--dune-deep); outline-offset: 1px; }
+.ms-ph-send { flex: 0 0 auto; inline-size: 44px; block-size: 44px; border-radius: 50%; border: 0; background: #0B8A63; color: #fff; display: grid; place-items: center; cursor: pointer; }
+.ms-ph-send svg { inline-size: 55%; block-size: 55%; }
+.ms-ph-send:focus-visible { outline: 3px solid var(--dune-deep); outline-offset: 2px; }
+.ms-ph-err { margin: 0 0 .3em; font-size: .78em; font-weight: 650; color: #8E2A1E; }
+[dir="rtl"] .ms-ph-send svg { transform: scaleX(-1); }
+/* full screen: the phone stands at the side of the picture, whole (the 3D phone in the farmer's hands is at the middle of it), instead of squeezing into the card */
+.ms.ms-full .ms-ph { position: fixed; z-index: 3; inset-block-start: 100px; inset-inline-start: 14px; --h: min(560px, calc(100vh - 190px)); margin: 0; }
+@media (max-width: 760px) {
+  .ms.ms-full .ms-ph { position: relative; inset: auto; margin: 10px auto 0; --h: min(300px, 36vh); }
+  .ms.ms-full[data-step="2"] .ms-cardwrap, .ms.ms-full[data-step="3"] .ms-cardwrap { max-block-size: 68%; }   /* the phone needs room to be whole */
+  .ms.ms-full[data-step="2"] .ms-ph, .ms.ms-full[data-step="3"] .ms-ph { --h: min(320px, 38vh); }
+  .ms.ms-full .ms-read { display: none; }
+  .ms.ms-full .ms-beats li:not([aria-current="step"]) { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { .ms-ph { transition: opacity .2s; } }
 .ms-msg-dose { font-weight: 650; }
 
 /* pump control */
@@ -188,6 +236,7 @@ html.ms-lock { overflow: hidden; }
 .ms-fs:focus-visible { outline: 3px solid #f2c14e; outline-offset: 2px; }
 .ms-fs[hidden] { display: none; }
 .ms-act { inset-inline-end: 62px; }
+.ms.ms-full .ms-act { inset-block-end: 62px; }   /* above the row of views, not over it */
 .ms-cardwrap { display: block; }
 .ms-cardtoggle { display: none; }
 .ms.ms-full .ms-cardwrap { position: absolute; z-index: 3; inset-block-start: 64px; inset-inline-end: 14px; inline-size: min(380px, calc(100vw - 28px)); max-block-size: calc(100% - 140px); display: flex; flex-direction: column; gap: 6px; }

@@ -31,7 +31,7 @@ import {
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { model, UPTAKE, advisorWater } from "./model.js";
-import { buildFarmer, buildPump, buildTruck, buildCat, buildKit } from "./mission-parts.js";
+import { buildFarmer, buildPump, buildTruck, buildCat, buildKit, buildBucket, buildPhone3d } from "./mission-parts.js";
 import { soilCanvas, label, buildPalm, buildRoots, W, RZ, BELOW, Q, BOTTOM, sandNormalTexture, barkTexture, frondTexture, blobTexture, textSprite } from "./parts.js";
 
 const SPLIT = 0.75; // u where the real map hands over to the drawing (inside the haze)
@@ -189,6 +189,29 @@ export async function mount(stage, opts) {
   const ground = new Mesh(gg, new MeshStandardMaterial({ vertexColors: true, roughness: 0.96, normalMap: sandN, normalScale: new Vector2(0.55, 0.55) }));
   ground.receiveShadow = true;
   farm.add(ground);
+  // The mission's sand never ends in view: a coarse ring of the same dunes carries on from the detailed ground's
+  // edge (x +-210, z -300..130) out to 800 m, where the haze has taken it completely. Without it, a low camera at
+  // the edge saw the end of the plane against the bare sky. Cells line up with the edge so there is no overlap.
+  if (opts.mission) {
+    const CELL = lite ? 20 : 10, X0 = -800, X1 = 800, Z0 = -890, Z1 = 710, NX = (X1 - X0) / CELL, NZ = (Z1 - Z0) / CELL;
+    const pos = new Float32Array((NX + 1) * (NZ + 1) * 3), col = new Float32Array(pos.length), idx = [];
+    for (let j = 0, v = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++, v++) {
+      const x = X0 + i * CELL, z = Z0 + j * CELL, y = duneY(x, z);
+      pos[v * 3] = x; pos[v * 3 + 1] = y; pos[v * 3 + 2] = z;
+      c.copy(SAND).lerp(SAND2, MathUtils.clamp(y / 14, 0, 1)); col[v * 3] = c.r; col[v * 3 + 1] = c.g; col[v * 3 + 2] = c.b;
+    }
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+      const cx = X0 + (i + 0.5) * CELL, cz = Z0 + (j + 0.5) * CELL;
+      if (Math.abs(cx) < 210 && cz > -300 && cz < 130) continue; // the detailed ground covers this cell
+      const a = j * (NX + 1) + i, b = a + 1, d2 = a + NX + 1, e = d2 + 1;
+      idx.push(a, d2, b, b, d2, e);
+    }
+    const ag = new BufferGeometry();
+    ag.setAttribute("position", new BufferAttribute(pos, 3)); ag.setAttribute("color", new BufferAttribute(col, 3));
+    ag.setIndex(idx); ag.computeVertexNormals();
+    const apron = new Mesh(ag, new MeshStandardMaterial({ vertexColors: true, roughness: 0.96 }));
+    apron.receiveShadow = false; farm.add(apron);
+  }
 
   // The cut belongs to the journey's root-zone chapters. The mission hides all of it (wall, fork windows, label numbers,
   // the two hero palms and roots) so the farm reads as a field in the desert, not a slice of cake.
@@ -363,36 +386,62 @@ export async function mount(stage, opts) {
 
   await breathe();
   // camels: low-poly, walking along a ridge behind the farm
-  const furMat = new MeshStandardMaterial({ color: 0xc8915a, roughness: 0.85, flatShading: true });
-  // Proportions after photographs of dromedaries: one broad hump centred over the body, legs
-  // about as long as the body is deep with a knee half-way, wide feet, and a neck that dips
-  // forward from the chest before rising to a small head. Legs pace (same side together).
-  function camelMesh() {
-    const g = new Group();
-    const body = new Mesh(new SphereGeometry(1, 9, 7), furMat); body.scale.set(1.3, 0.58, 0.5); body.position.y = 2.35;
-    const hump = new Mesh(new SphereGeometry(0.7, 8, 6), furMat); hump.scale.set(1.05, 0.95, 0.75); hump.position.set(0, 2.78, 0);
-    const neckG = new Group(); neckG.position.set(1.05, 2.45, 0);
-    const lower = new Mesh(new CylinderGeometry(0.2, 0.3, 1.0, 6), furMat); lower.position.set(0.4, -0.2, 0); lower.rotation.z = 1.05;
-    const upper = new Mesh(new CylinderGeometry(0.14, 0.2, 1.25, 6), furMat); upper.position.set(0.95, 0.35, 0); upper.rotation.z = -0.32;
-    const head = new Mesh(new BoxGeometry(0.62, 0.26, 0.24), furMat); head.position.set(1.32, 1.0, 0); head.rotation.z = -0.12;
-    neckG.add(lower, upper, head);
-    const tail = new Mesh(new CylinderGeometry(0.035, 0.06, 0.8, 4), furMat); tail.position.set(-1.3, 2.05, 0); tail.rotation.z = 0.2;
-    g.add(body, hump, neckG, tail);
-    const legs = [], thighG = new CylinderGeometry(0.17, 0.11, 1.05, 5), shinG = new CylinderGeometry(0.08, 0.07, 1.05, 5);
-    const kneeG = new SphereGeometry(0.11, 5, 4), footG = new BoxGeometry(0.34, 0.07, 0.2);
-    for (const [lx, lz] of [[0.8, 0.22], [0.8, -0.22], [-0.85, 0.22], [-0.85, -0.22]]) {
-      const pivot = new Group(); pivot.position.set(lx, 2.1, lz);
-      const thigh = new Mesh(thighG, furMat); thigh.position.y = -0.525;
-      const knee = new Mesh(kneeG, furMat); knee.position.y = -1.05;
-      const shin = new Mesh(shinG, furMat); shin.position.y = -1.575;
-      const foot = new Mesh(footG, furMat); foot.position.set(0.06, -2.07, 0);
-      pivot.add(thigh, knee, shin, foot); g.add(pivot); legs.push(pivot);
+  // Two-tone coat (light back, darker belly, legs and hooves), a lift of self-light so a camel seen against the sun is
+  // shaded, not a black cut-out, a woven saddle blanket on the leader, and a walking gait: legs pace (same side
+  // together) with the knee folding as the foot comes forward, and the body bobs and rolls a little with each stride.
+  const furMat = new MeshStandardMaterial({ color: 0xd2a066, roughness: 0.85, flatShading: true, emissive: 0x4a3018, emissiveIntensity: 0.55 });
+  const furDark = new MeshStandardMaterial({ color: 0xa97a48, roughness: 0.9, flatShading: true, emissive: 0x2e1c0c, emissiveIntensity: 0.55 });
+  const hoofMat = new MeshStandardMaterial({ color: 0x4a3626, roughness: 0.95, flatShading: true });
+  const muzzleMat = new MeshStandardMaterial({ color: 0xe6c9a0, roughness: 0.9, flatShading: true, emissive: 0x4a3018, emissiveIntensity: 0.4 });
+  const blanketTex = (() => {
+    const cv = document.createElement("canvas"); cv.width = 64; cv.height = 32; const g = cv.getContext("2d");
+    g.fillStyle = "#9c2f22"; g.fillRect(0, 0, 64, 32); g.fillStyle = "#f0dcb4";
+    for (let k = 0; k < 4; k++) { g.beginPath(); const x = 8 + k * 16; g.moveTo(x, 6); g.lineTo(x + 6, 16); g.lineTo(x, 26); g.lineTo(x - 6, 16); g.fill(); }
+    g.fillStyle = "#23170f"; g.fillRect(0, 0, 64, 3); g.fillRect(0, 29, 64, 3);
+    const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; return t;
+  })();
+  const blanketMat = new MeshStandardMaterial({ map: blanketTex, roughness: 0.9, side: DoubleSide });
+  function camelMesh(blanket) {
+    const g = new Group(), rig = new Group(); g.add(rig);
+    const body = new Mesh(new SphereGeometry(1, 10, 8), furMat); body.scale.set(1.45, 0.66, 0.56); body.position.y = 2.4;
+    const belly = new Mesh(new SphereGeometry(1, 9, 6, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), furDark); belly.scale.set(1.43, 0.6, 0.55); belly.position.y = 2.4;
+    const chest = new Mesh(new SphereGeometry(0.55, 8, 6), furMat); chest.scale.set(0.9, 1.05, 0.95); chest.position.set(1.0, 2.35, 0);
+    const hump = new Mesh(new SphereGeometry(0.72, 9, 7), furMat); hump.scale.set(1.0, 1.05, 0.8); hump.position.set(-0.05, 2.95, 0);
+    const neckG = new Group(); neckG.position.set(1.15, 2.55, 0);
+    const lower = new Mesh(new CylinderGeometry(0.24, 0.36, 1.05, 7), furMat); lower.position.set(0.42, -0.1, 0); lower.rotation.z = 1.0;
+    const upper = new Mesh(new CylinderGeometry(0.17, 0.25, 1.3, 7), furMat); upper.position.set(1.0, 0.5, 0); upper.rotation.z = -0.28;
+    const head = new Mesh(new BoxGeometry(0.7, 0.34, 0.3), furMat); head.position.set(1.4, 1.2, 0); head.rotation.z = -0.22;
+    const muzzle = new Mesh(new BoxGeometry(0.3, 0.26, 0.26), muzzleMat); muzzle.position.set(1.72, 1.1, 0); muzzle.rotation.z = -0.22;
+    const earG = new ConeGeometry(0.06, 0.2, 4), eyeG = new SphereGeometry(0.045, 5, 4);
+    for (const zz of [0.11, -0.11]) {
+      const ear = new Mesh(earG, furDark); ear.position.set(1.18, 1.42, zz); ear.rotation.z = -0.3;
+      const eye = new Mesh(eyeG, hoofMat); eye.position.set(1.52, 1.27, zz * 1.45);
+      neckG.add(ear, eye);
+    }
+    neckG.add(lower, upper, head, muzzle);
+    const tail = new Mesh(new CylinderGeometry(0.04, 0.07, 0.95, 5), furDark); tail.position.set(-1.45, 2.05, 0); tail.rotation.z = 0.25;
+    rig.add(body, belly, chest, hump, neckG, tail);
+    if (blanket) {
+      const bl = new Mesh(new BoxGeometry(1.3, 0.05, 1.45), blanketMat); bl.position.set(0.1, 2.92, 0); bl.rotation.z = 0.0;
+      const drape = new Mesh(new BoxGeometry(1.2, 0.5, 0.05), blanketMat); drape.position.set(0.1, 2.5, 0.78); const drape2 = drape.clone(); drape2.position.z = -0.78;
+      bl.scale.set(0.95, 1, 1); rig.add(bl, drape, drape2);
+    }
+    const legs = [], thighG = new CylinderGeometry(0.2, 0.14, 1.1, 6), shinG = new CylinderGeometry(0.11, 0.09, 1.05, 6);
+    const kneeG = new SphereGeometry(0.14, 6, 5), footG = new BoxGeometry(0.4, 0.1, 0.26);
+    for (const [lx, lz] of [[0.85, 0.28], [0.85, -0.28], [-0.9, 0.28], [-0.9, -0.28]]) {
+      const pivot = new Group(); pivot.position.set(lx, 2.15, lz);
+      const thigh = new Mesh(thighG, furDark); thigh.position.y = -0.55;
+      const kg = new Group(); kg.position.y = -1.1;
+      const knee = new Mesh(kneeG, furDark);
+      const shin = new Mesh(shinG, furDark); shin.position.y = -0.55;
+      const foot = new Mesh(footG, hoofMat); foot.position.set(0.07, -1.08, 0);
+      kg.add(knee, shin, foot); pivot.add(thigh, kg); pivot.userData.knee = kg; g.add(pivot); legs.push(pivot);
     }
     g.traverse((m) => { if (m.isMesh) m.castShadow = !lite; });
-    g.userData = { legs, neckG };
+    g.userData = { legs, neckG, rig };
     return g;
   }
-  const camels = [0, 1, 2].map((k) => { const m = camelMesh(); if (k === 2) m.scale.setScalar(0.62); farm.add(m); return { m, off: k === 0 ? 0 : k === 1 ? -6.5 : -11 }; });
+  const camels = [0, 1, 2].map((k) => { const m = camelMesh(k === 0); m.scale.setScalar(k === 2 ? 0.9 : 1.45); farm.add(m); return { m, off: k === 0 ? 0 : k === 1 ? -6.5 : -11 }; });
 
   // birds: a small flock of houbara bustards and one peregrine falcon. Each wing is a flat
   // polygon in the x/z plane (x forward, z out along the span), hinged at the body for flapping.
@@ -450,6 +499,8 @@ export async function mount(stage, opts) {
   // =====================================================================
   let mission = null;
   const MCAM = {}; // named camera views, filled in below (needs v3)
+  const fence = { lines: null }; // the farm's frond fence outline (set in the mission block); the walker cannot cross it except at the gate
+  let camObs = null; // solid circles [x, z, r] the camera is kept out of (set by the mission's walk section; see keepCameraAboveGround)
   if (opts.mission) {
     const DRYC = new Color(0xe3c24a), tmp = new Color();
     crowns.material.emissive.set(0x2a2410); // a neutral glow, so a stressed palm reads yellow and not green
@@ -463,14 +514,42 @@ export async function mount(stage, opts) {
       o.position.set(16 + RR() * 28, 0.07, -3 - RR() * 38); o.rotation.set(0, RR() * 6.28, 0); const k = 0.5 + RR() * 1.4; o.scale.set(k * 1.5, 1, k); o.updateMatrix(); saltI.setMatrixAt(i, o.matrix);
     }
     farm.add(saltI);
-    // The edge of the farm: a low sand berm that sits on the ground and blends into the dunes (no slab, no fence).
-    // Open on the east side by the pump and well house, where the track comes in.
-    const bp = [], X0 = -FARM_X - 3.5, X1 = FARM_X + 3.5, ZF = 2.8, ZB = FARM_Z1 - 3;
-    for (let x = X0; x <= X1; x += 3.1) { bp.push([x, ZF]); bp.push([x, ZB]); }
-    for (let z = ZF - 3.1; z > ZB; z -= 3.1) { bp.push([X0, z]); if (z < -12) bp.push([X1, z]); }
-    const bermI = new InstancedMesh(new SphereGeometry(1, 7, 4), new MeshStandardMaterial({ color: 0xdcae74, roughness: 1, flatShading: true }), bp.length);
-    bp.forEach(([x, z], i) => { o.position.set(x + (RR() - 0.5) * 1.2, 0.05, z + (RR() - 0.5) * 1.2); o.rotation.set(0, RR() * 3.1, 0); o.scale.set(2.3 + RR() * 0.8, 0.42 + RR() * 0.3, 1.2 + RR() * 0.5); o.updateMatrix(); bermI.setMatrixAt(i, o.matrix); });
-    bermI.receiveShadow = true; bermI.castShadow = !lite; farm.add(bermI);
+    // The edge of the farm: a woven palm-frond fence (areesh / barasti), the way Gulf farms are fenced: panels of dried
+    // fronds laced to date-palm posts, on the same outline as before. Open on the east side by the pump and well house,
+    // where the track comes in. Panels are one instanced box with a woven, jagged-topped texture; posts are another.
+    const X0 = -FARM_X - 3.5, X1 = FARM_X + 3.5, ZF = 2.8, ZB = FARM_Z1 - 3, ZG = -12; // outline; ZG: the gate gap runs from ZG to ZF on the east side
+    const FH = 1.85, PANEL = 3.1;
+    const weave = (() => {
+      const cv = document.createElement("canvas"); cv.width = 256; cv.height = 160; const g = cv.getContext("2d");
+      const W2 = 256, TOP = 26, tones = ["#d9bb7a", "#c9a45f", "#b88f4c", "#e2c98f", "#a97f3f"], r = rng(7);
+      g.fillStyle = "#b8924f"; g.fillRect(0, TOP, W2, 160 - TOP);
+      // frond leaflets: rows of slanted strokes, each row leaning the other way (a herringbone), one colour per stroke
+      for (let row = 0; row < 14; row++) for (let x = -8; x < W2 + 8; x += 7) {
+        g.strokeStyle = tones[Math.floor(r() * tones.length)]; g.lineWidth = 3.2; g.lineCap = "round";
+        const y = TOP + 4 + row * 9.4, lean = row % 2 ? 1 : -1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + lean * 8, y + 9); g.stroke();
+      }
+      // jagged tips along the top edge (leaflet ends sticking up)
+      for (let x = 0; x < W2; x += 6) { g.strokeStyle = tones[Math.floor(r() * 3)]; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 2, TOP + 6); g.lineTo(x + 2 + (r() - 0.5) * 6, 4 + r() * 16); g.stroke(); }
+      // the lacing: two dark twine bands and the thin top and bottom rails
+      g.fillStyle = "#4a3320"; g.fillRect(0, TOP + 22, W2, 4); g.fillRect(0, 106, W2, 4); g.fillRect(0, 150, W2, 10);
+      g.fillStyle = "rgba(60,40,22,0.35)"; for (let x = 0; x < W2; x += 32) g.fillRect(x, TOP + 22, 2, 88);
+      const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t;
+    })();
+    const fp = [], fq = []; // panels [cx, cz, length, rotY] and posts [x, z]
+    const addRun = (ax, az, bx, bz) => {
+      const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / PANEL)), dx = (bx - ax) / n, dz = (bz - az) / n, rot = Math.atan2(-dz, dx);
+      for (let i = 0; i < n; i++) { fp.push([ax + dx * (i + 0.5), az + dz * (i + 0.5), Math.hypot(dx, dz) + 0.06, rot]); fq.push([ax + dx * i, az + dz * i]); }
+      fq.push([bx, bz]);
+    };
+    addRun(X0, ZF, X1, ZF); addRun(X0, ZB, X1, ZB); addRun(X0, ZF, X0, ZB); addRun(X1, ZB, X1, ZG);
+    const fenceM = new MeshStandardMaterial({ map: weave, alphaTest: 0.5, roughness: 1, side: DoubleSide });
+    const panelI = new InstancedMesh(new BoxGeometry(1, FH, 0.1), fenceM, fp.length);
+    fp.forEach(([x, z, L, rot], i) => { o.position.set(x, FH / 2 + 0.05, z); o.rotation.set(0, rot, 0); o.scale.set(L, 1, 1); o.updateMatrix(); panelI.setMatrixAt(i, o.matrix); });
+    panelI.castShadow = !lite; panelI.receiveShadow = true; farm.add(panelI);
+    const postI = new InstancedMesh(new CylinderGeometry(0.08, 0.11, FH + 0.45, 6), new MeshStandardMaterial({ color: 0x6a4a2c, roughness: 1, flatShading: true }), fq.length);
+    fq.forEach(([x, z], i) => { o.position.set(x, (FH + 0.45) / 2 - 0.1, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); postI.setMatrixAt(i, o.matrix); });
+    postI.castShadow = !lite; farm.add(postI);
+    fence.lines = { X0, X1, ZF, ZB, ZG };
     // wet ground under your palms while the pump runs
     const wetMat = new MeshBasicMaterial({ color: 0x3f2c1c, transparent: true, opacity: 0, depthWrite: false });
     const wetGeo = new CircleGeometry(1, 14); wetGeo.rotateX(-Math.PI / 2);
@@ -535,33 +614,105 @@ export async function mount(stage, opts) {
     // ---- free roam: the person walks the farm (camera-relative controls, a chase camera, nothing to walk through) ----
     const walk = { on: false, x: HOME[0], z: HOME[1], mx: 0, my: 0, ph: 0, near: "", cb: null };
     const obs = obstacles.concat(palms.map(([x, z, s2]) => [x, z, 0.45 * s2 + 0.1]), [[pumpG.position.x + 0.3, pumpG.position.z, 1.35], [truck.position.x, truck.position.z, 3.0]]);
+    camObs = obs;
     const fwd = new Vector3(), arms = am, legs = lg;
     const marker = new Mesh(new RingGeometry(2.5, 3.0, 40), new MeshBasicMaterial({ color: 0xf2c14e, transparent: true, opacity: 0.85, side: DoubleSide, depthWrite: false }));
     marker.rotation.x = -Math.PI / 2; marker.position.set(pumpG.position.x + 0.3, 0.13, pumpG.position.z + 0.2); marker.visible = false; farm.add(marker);
     // ---- in-world cues: a ring on the ground at the pump (where to act) and a small phone floating over the farmer (when the phone is the thing) ----
     const cueRing = marker; let cueKind = "";
     const cuePhone = textSprite("\u{1F4F1}", { dir: "ltr" }); cuePhone.visible = false; farm.add(cuePhone);
-    // ---- acted out: the farmer fills a cup from the drain and dips the conductivity meter, then reads it ----
-    const kit = buildKit(), hand = farmer.hand;
-    kit.cup.position.set(0.02, -0.08, 0.06); kit.cup.visible = false; kit.meter.position.set(0.0, 0.06, 0.1); kit.meter.visible = false; hand.add(kit.cup);
-    kit.meter.rotation.x = 0.0; person.add(kit.meter); kit.meter.position.set(0.0, 1.0, 0.45);
+    // ---- acted out (the reading step): the farmer dips the meter (left hand) in a water drum by the pump and reads it, then takes the
+    // phone out of a pocket (right hand) and holds it up. Each is its own act, started by its own button; between acts the farmer keeps the pose.
+    // Arms are posed by a two-bone reach: a target in the world becomes a shoulder swing and an elbow bend (+ a sideways lean),
+    // so the hand really is on the meter, the drum's water and the phone, whatever the lean of the body.
+    const kit = buildKit(), handL = farmer.handL;
+    const drum = buildBucket(); drum.g.position.set(HOME[0] + 0.31, 0, HOME[1] - 0.4); farm.add(drum.g); // on the farmer's left, under the left shoulder
+    obstacles.push([drum.g.position.x, drum.g.position.z, 0.32]);
+    const phone3 = buildPhone3d(); farm.add(phone3.g); phone3.g.visible = false;
+    kit.meter.position.set(0, -0.14, 0.03); handL.add(kit.meter); kit.meter.visible = false;
+    let meterText = "6.2";
     const act = { k: "", t: 0, cb: null };
-    const lerp = MathUtils.lerp, sm = (a) => a * a * (3 - 2 * a);
-    function actStep(dt) {
-      act.t += dt; const t = act.t;
-      // 0-1.8 s: bend to the drain, the right arm reaches down and the cup fills; 1.8-3.6 s: stand, bring the cup up and dip the meter; then hold and read
-      const reach = sm(MathUtils.clamp(t / 0.7, 0, 1)) * (1 - sm(MathUtils.clamp((t - 1.5) / 0.5, 0, 1)));
-      arms[1].rotation.x = lerp(0, -0.9, reach) + lerp(0, -1.0, sm(MathUtils.clamp((t - 1.8) / 0.6, 0, 1)));
-      el2[1].rotation.x = lerp(-0.1, -0.5, reach) + lerp(0, -0.7, sm(MathUtils.clamp((t - 1.8) / 0.6, 0, 1)));
-      person.rotation.x = lerp(0, 0.28, reach);
-      kit.cup.visible = true; kit.water.scale.y = Math.max(0.01, sm(MathUtils.clamp((t - 0.6) / 1.0, 0, 1)));
-      const dip = sm(MathUtils.clamp((t - 2.6) / 0.5, 0, 1)) * (1 - sm(MathUtils.clamp((t - 3.7) / 0.4, 0, 1)));
-      kit.meter.visible = t > 2.2; kit.meter.position.set(0.17, 1.12 - dip * 0.12, 0.55); kit.meter.rotation.set(0.1, 0, 0);
-      kit.lcd.material.color.set(t > 3.2 ? 0x8bf59a : 0x6b6b6b);
-      if (t > 4.2 && act.cb) { const f = act.cb; act.cb = null; f(); }
+    const lerp = MathUtils.lerp, sm = (a) => a * a * (3 - 2 * a), clamp01 = (x) => MathUtils.clamp(x, 0, 1);
+    const L1 = 0.34, L2 = 0.36, tmpV = new Vector3();
+    // point a hand (0 = left, 1 = right) at a world position; returns the forearm's overall forward angle (to keep a held tool vertical)
+    function armTo(i, wx, wy, wz) {
+      person.updateMatrixWorld(true);
+      const l = person.worldToLocal(tmpV.set(wx, wy, wz)), sx = i === 0 ? -0.31 : 0.31;
+      const dz = l.z, dy = l.y - 1.5, dx = l.x - sx, dd = Math.min(Math.hypot(dz, dy), L1 + L2 - 0.01);
+      const bend = Math.PI - Math.acos(MathUtils.clamp((L1 * L1 + L2 * L2 - dd * dd) / (2 * L1 * L2), -1, 1));
+      const phi = Math.atan2(dz, -dy), al = Math.acos(MathUtils.clamp((L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd), -1, 1));
+      arms[i].rotation.set(-(phi - al), 0, MathUtils.clamp(Math.atan2(dx, Math.hypot(dz, dy)), -0.9, 0.9));
+      el2[i].rotation.set(-bend, 0, 0);
+      return phi - al + bend;
+    }
+    const armRest = (i) => { arms[i].rotation.set(0, 0, 0); el2[i].rotation.set(0, 0, 0); };
+    const armEase = (i, k) => { arms[i].rotation.x *= k; arms[i].rotation.z *= k; el2[i].rotation.x *= k; }; // k: 1 = keep the pose, 0 = at rest
+    const world = (lx, ly, lz) => { person.updateMatrixWorld(true); return person.localToWorld(new Vector3(lx, ly, lz)); };
+    const barrelTop = () => ({ x: drum.g.position.x, y: drum.surface, z: drum.g.position.z });
+    // where things are when held: the meter up at chest height (left), the phone in front of the face (right), the eyes behind it
+    const METER_UP = [-0.2, 1.3, 0.34], PHONE_AT = [0.12, 1.36, 0.3], EYE = [0.12, 1.58, 0.05];
+    const POCKET_R = [0.2, 0.98, 0.12], POCKET_L = [-0.2, 1.2, 0.12];
+    const meterTurn = Math.PI * 0.75; // the meter's display faces back and to the farmer's left, where the camera stands for this act
+    function holdMeter() { const p = world(...METER_UP); const fa = armTo(0, p.x, p.y, p.z); kit.meter.rotation.set(fa, -meterTurn, 0); }
+    function placePhone() { phone3.g.position.copy(world(...PHONE_AT)); phone3.g.lookAt(world(...EYE)); }
+    function holdPhone() { placePhone(); const p = world(PHONE_AT[0] + 0.05, PHONE_AT[1] - 0.085, PHONE_AT[2] - 0.03); armTo(1, p.x, p.y, p.z); armRest(0); head.rotation.x = 0.35; }
+    // camera views for the acts: the farmer's left side with the drum, the phone in front of the eyes, and the farmer's own look at the pump's timer
+    MCAM.bucket = [world(-1.9, 1.8, -1.9), world(-0.3, 0.98, 0.3)];
+    MCAM.phone = [world(...EYE), world(PHONE_AT[0], PHONE_AT[1], PHONE_AT[2])];
+    MCAM.pumppov = [world(0.05, 1.66, 0.12), new Vector3(pumpG.position.x + 1.55, 1.3, pumpG.position.z + 0.3)];
+    let fpvWant = false, fpOn = false;
+    const ph = { pose: "rest" };
+    function applyPose(name) {
+      ph.pose = name; act.k = ""; person.rotation.x = 0; head.rotation.x = 0; armRest(0); armRest(1);
+      kit.meter.visible = name === "meter"; phone3.g.visible = name === "phone"; kit.meter.rotation.set(0, 0, 0);
+      if (name === "meter") { kit.setReading(meterText); holdMeter(); }
+      if (name === "phone") holdPhone();
       requestFrame();
     }
-    function endAct() { act.k = ""; kit.cup.visible = false; kit.meter.visible = false; person.rotation.x = 0; arms[1].rotation.x = 0; el2[1].rotation.x = 0; }
+    function actStep(dt) {
+      act.t += dt; const t = act.t;
+      if (act.k === "dip") {
+        // 0-0.8 s: the left hand brings the meter down over the drum (the body leans a little); 0.8-1.6: the probe goes under;
+        // 1.6-2.9: it sits in the water, the display counting; 2.9-3.9: it comes up to chest height showing the number. Done at 4.3.
+        kit.meter.visible = true;
+        const lean = sm(clamp01(t / 0.8)) * (1 - sm(clamp01((t - 2.9) / 0.8)));
+        person.rotation.x = 0.16 * lean;
+        const s = barrelTop(), up = world(...METER_UP);
+        const down = sm(clamp01((t - 0.1) / 0.8)) * (1 - sm(clamp01((t - 2.9) / 0.8)));
+        const submerge = sm(clamp01((t - 0.8) / 0.8)) * (1 - sm(clamp01((t - 2.9) / 0.5)));
+        // the hand's height puts the probe tip (0.27 below the grip) 3 cm under the surface while submerged
+        const hy = s.y + 0.27 - 0.03 * submerge;
+        const fa = armTo(0, lerp(up.x, s.x, down), lerp(up.y, hy, down), lerp(up.z, s.z, down));
+        kit.meter.rotation.set(fa, lerp(-meterTurn, -0.6, down) , 0);
+        head.rotation.x = 0.22 * down;
+        drum.ripple.material.opacity = submerge > 0.5 && t < 2.9 ? 0.55 * (0.5 + 0.5 * Math.sin(t * 9)) : 0; drum.ripple.scale.setScalar(1 + ((t * 1.6) % 1) * 1.6);
+        kit.setReading(t > 2.2 ? meterText : null);
+        if (t > 4.3) { drum.ripple.material.opacity = 0; ph.pose = "meter"; act.k = ""; person.rotation.x = 0; head.rotation.x = 0; holdMeter(); const f = act.cb; act.cb = null; f && f(); }
+      } else if (act.k === "pickup") {
+        // 0-0.7 s: the left hand puts the meter away in the shirt pocket (it disappears into it), then drops to rest; 0.5-1.4: the right hand dips to the
+        // trouser pocket and comes back with the phone; 1.4-2.6: the phone is raised in front of the face and the head tips down to it. Done at 2.9.
+        const mu = world(...METER_UP), sp = world(...POCKET_L), pk = world(...POCKET_R);
+        if (t < 0.7) { const k = sm(t / 0.7); const fa = armTo(0, lerp(mu.x, sp.x, k), lerp(mu.y, sp.y, k), lerp(mu.z, sp.z, k)); kit.meter.rotation.set(fa, -meterTurn, 0); kit.meter.visible = t < 0.6; }
+        else { kit.meter.visible = false; armTo(0, sp.x, sp.y, sp.z); armEase(0, 1 - sm(clamp01((t - 0.7) / 0.6))); }
+        if (t > 0.5 && t < 1.4) { const k = sm((t - 0.5) / 0.9); const r0 = world(0.31, 0.2, 0.0); armTo(1, lerp(r0.x, pk.x, k), lerp(r0.y + 0.55, pk.y, k), lerp(r0.z + 0.1, pk.z, k)); phone3.g.visible = k > 0.8; phone3.g.position.copy(world(POCKET_R[0], POCKET_R[1] + 0.07, POCKET_R[2] + 0.03)); phone3.g.rotation.set(0, HOME_ROT, 0); }
+        else if (t >= 1.4) {
+          const k = sm(clamp01((t - 1.4) / 1.2)); phone3.g.visible = true;
+          const a = world(POCKET_R[0], POCKET_R[1] + 0.07, POCKET_R[2] + 0.03), b = world(...PHONE_AT);
+          phone3.g.position.set(lerp(a.x, b.x, k), lerp(a.y, b.y, k), lerp(a.z, b.z, k)); phone3.g.lookAt(world(...EYE));
+          armTo(1, phone3.g.position.x + 0.05 * k, phone3.g.position.y - 0.085 * k, phone3.g.position.z - 0.03 * k); head.rotation.x = 0.35 * k;
+        }
+        if (t > 2.9) { ph.pose = "phone"; act.k = ""; holdPhone(); const f = act.cb; act.cb = null; f && f(); }
+      } else if (act.k === "lower") {
+        // 0-1.0 s: the phone goes back into the pocket and the arm comes down
+        const k = sm(clamp01(t / 0.9)), pk = world(POCKET_R[0], POCKET_R[1] + 0.07, POCKET_R[2] + 0.03), b = world(...PHONE_AT);
+        phone3.g.position.set(lerp(b.x, pk.x, k), lerp(b.y, pk.y, k), lerp(b.z, pk.z, k)); phone3.g.lookAt(world(...EYE)); head.rotation.x = 0.35 * (1 - k);
+        armTo(1, phone3.g.position.x + 0.05 * (1 - k), phone3.g.position.y - 0.085 * (1 - k), phone3.g.position.z - 0.03 * (1 - k));
+        if (t > 1.0) { applyPose("rest"); const f = act.cb; act.cb = null; f && f(); }
+      }
+      requestFrame();
+    }
+    function endActK() { act.k = ""; }
+    function endAct() { act.k = ""; }
     const nearWhat = () => {
       const dp = Math.hypot(walk.x - pumpG.position.x, walk.z - pumpG.position.z);
       if (dp < 4.2) return "pump";
@@ -586,6 +737,14 @@ export async function mount(stage, opts) {
             const side = Math.sign(dx * ez - dz * ex) || 1;
             nx = obs[k][0] + (ex / d) * m - (ez / d) * side * v * 0.6; nz = obs[k][1] + (ez / d) * m + (ex / d) * side * v * 0.6;
           }
+        }
+        const F = fence.lines; // the frond fence is solid except at the east gate: cancel the part of the step that crosses it
+        if (F) {
+          const inX = (x) => x > F.X0 - 0.3 && x < F.X1 + 0.3, inZ = (z) => z > F.ZB - 0.3 && z < F.ZF + 0.3;
+          const crosses = (a, b, line) => (a - line) * (b - line) <= 0 && a !== b;
+          if (inX(nx) && (crosses(walk.z, nz, F.ZF) || crosses(walk.z, nz, F.ZB))) nz = walk.z;
+          if (inZ(nz) && crosses(walk.x, nx, F.X0)) nx = walk.x;
+          if (nz < F.ZG && nz > F.ZB && crosses(walk.x, nx, F.X1)) nx = walk.x;
         }
         walk.x = nx; walk.z = nz;
         let da = Math.atan2(dx, dz) - person.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da));
@@ -626,10 +785,27 @@ export async function mount(stage, opts) {
       onNear(fn) { walk.cb = fn; },
       cuePhone, setCue(kind) { cueKind = kind || ""; requestFrame(); },
       /** Act out taking a sample: "sample" plays the cup-and-meter sequence once, then calls done(). "" stops it. */
+      /** Play one act once, then call done(): "dip" (the meter into the drum, then its number), "pickup" (meter away, phone out and up), "lower" (phone away). "" stops it. */
       act(kind, done) { if (!kind || walk.on) { endAct(); return; } act.k = kind; act.t = 0; act.cb = () => { done && done(); }; person.rotation.y = HOME_ROT; requestFrame(); },
+      /** Put the farmer straight into a pose, no animation: "rest", "meter" (meter up showing its number) or "phone" (phone held up). */
+      pose(name) { if (!walk.on) applyPose(name); },
+      /** The number the meter will show after a dip. */
+      setMeter(text) { meterText = String(text); if (ph.pose === "meter") kit.setReading(meterText); },
+      /** Redraw the held phone's screen: { mode: "off" | "home" | "chat", msgs: [{ me, text }], typing, draft }. */
+      setPhone(o) { phone3.setScreen(o); requestFrame(); },
+      /** The irrigation timer on the pump's control box: minutes, and "set" | "run" | "done". */
+      setTimer(min, mode) { pumpP.setTimer(min, mode || "set"); requestFrame(); },
+      /** Camera presets that sit at the farmer's eyes hide the farmer's own head. */
+      /** Test hook: the pose, the phone's place and whether it is shown. */
+      state() { return { pose: ph.pose, act: act.k, phone: phone3.g.visible, at: phone3.g.position.toArray(), eye: camera.position.toArray() }; },
+      onCam(name) { fpvWant = name === "phone" || name === "pumppov"; requestFrame(); },
       goHome() { walk.x = HOME[0]; walk.z = HOME[1]; person.position.set(HOME[0], 0, HOME[1]); requestFrame(); },
       step(dt) {
         if (walk.on) walkStep(dt);
+        { // first-person views: once the camera has arrived at the eyes, the farmer's head steps out of the way; any other view shows it again
+          const want = fpvWant && !walk.on && camera.position.distanceTo(mc.pT) < 0.45;
+          if (want !== fpOn) { fpOn = want; farmer.setFirstPerson(want); }
+        }
         cat.update(time);
         flagPivot.rotation.y = Math.sin(time * 1.7) * 0.12; flagM.rotation.y = Math.sin(time * 2.3 + 1) * 0.1;
         // the basin farmer tips water from a bucket (both arms rise and fall together); the flood farmer works a hoe (arms in step, elbows bending)
@@ -867,6 +1043,24 @@ export async function mount(stage, opts) {
     camera.updateProjectionMatrix();
   }
   const P = new Vector3(), T = new Vector3();
+  // CAMERA GUARD (PHYSICS.md rule: the camera is never allowed below the ground or inside something solid).
+  // Pitching the free-look view down-and-round used to swing the camera under the sand: the ground is one-sided,
+  // so from below it vanished and left a boulder's underside against the bare sky. Every frame, after the orbit is
+  // applied, the camera is (1) kept inside the ground's footprint, (2) pushed out of trees, buildings and the pump,
+  // and (3) lifted to a clear height above the highest sand within 1.5 m. The view still looks at the same target.
+  const CAM_CLEAR = opts.mission ? 1.1 : 0.8;
+  function keepCameraAboveGround(p) {
+    if (space.visible || mc.fpv) return; // in first person the camera is the farmer's eyes: where it is, it is
+    if (opts.mission) {
+      p.x = MathUtils.clamp(p.x, -170, 170); p.z = MathUtils.clamp(p.z, -250, 110);
+      if (camObs) for (let k = 0; k < camObs.length; k++) {
+        const o = camObs[k], ex = p.x - o[0], ez = p.z - o[1], m = o[2] + 0.5, dd = Math.hypot(ex, ez);
+        if (dd < m) { if (dd < 1e-4) p.x += m; else { p.x = o[0] + ex / dd * m; p.z = o[1] + ez / dd * m; } }
+      }
+    } else if (p.z > -2) return; // the journey's cut: in front of the soil wall the camera may be below ground level on purpose
+    const g = Math.max(duneY(p.x, p.z), duneY(p.x + 1.5, p.z), duneY(p.x - 1.5, p.z), duneY(p.x, p.z + 1.5), duneY(p.x, p.z - 1.5));
+    if (p.y < g + CAM_CLEAR) p.y = g + CAM_CLEAR;
+  }
   // mission: named views, and a camera that glides between them (the reader can still turn it by dragging)
   MCAM.all = [v3(24, 50, 36), v3(6, 0, -32)];
   MCAM.neighbour = [v3(38, 8.5, 12), v3(30, 1.2, -16)];
@@ -889,6 +1083,7 @@ export async function mount(stage, opts) {
     const side = new Vector3(0, 1, 0).cross(d).normalize();
     if (side.lengthSq() > 0) d.applyAxisAngle(side, pitch);
     camera.position.copy(T).add(d);
+    keepCameraAboveGround(camera.position);
     camera.lookAt(T);
     const showFork = !inSpace && u > 2.55;
     lblUsual.visible = showFork; lblAdv.visible = showFork && !adv.refer; lblRefer.visible = showFork && adv.refer;
@@ -909,8 +1104,13 @@ export async function mount(stage, opts) {
       m.position.set(x + off, duneY(x + off, z) + 0.02, z);
       m.rotation.y = 0;
       const ph = time * 3.2 + k;
-      m.userData.legs.forEach((l, j) => { l.rotation.z = Math.sin(ph + (j % 2 ? Math.PI : 0)) * 0.38; });
-      m.userData.neckG.rotation.z = Math.sin(ph * 2) * 0.05;
+      m.userData.legs.forEach((l, j) => {
+        const q = ph + (j % 2 ? Math.PI : 0);
+        l.rotation.z = Math.sin(q) * 0.4; // swing (pacing: same side together)
+        l.userData.knee.rotation.z = -Math.max(0, Math.cos(q)) * 0.7; // the knee folds as the foot comes forward
+      });
+      m.userData.rig.position.y = Math.abs(Math.sin(ph)) * 0.09 - 0.04; m.userData.rig.rotation.x = Math.sin(ph) * 0.025;
+      m.userData.neckG.rotation.z = Math.sin(ph * 2 - 0.6) * 0.07;
     });
     // houbaras: a loose flock crossing the sky in a long loop
     flock.forEach((b) => {
@@ -1001,8 +1201,8 @@ export async function mount(stage, opts) {
 
   return {
     setProgress(v) { uT = MathUtils.clamp(v, 0, 3); requestFrame(); },
-    // the journey keeps the view near its route; the mission lets you go right round the pump and look from above (yaw +-2.4, pitch -0.3..0.55)
-    orbitBy(dy, dp = 0) { const Y = mission ? 2.4 : 1.0; yawT = MathUtils.clamp(yawT + dy, -Y, Y); pitchT = MathUtils.clamp(pitchT + dp, mission ? -0.3 : -0.25, mission ? 0.55 : 0.3); requestFrame(); },
+    // the journey keeps the view near its route; the mission lets you go right round the pump and look from above (yaw +-2.4, pitch -0.3..0.42; the camera guard keeps it above the ground)
+    orbitBy(dy, dp = 0) { if (mc.fpv) return; const Y = mission ? 2.4 : 1.0; yawT = MathUtils.clamp(yawT + dy, -Y, Y); pitchT = MathUtils.clamp(pitchT + dp, mission ? -0.3 : -0.25, mission ? 0.42 : 0.3); requestFrame(); },
     zoomBy(f) { zoomT = MathUtils.clamp(zoomT * f, 0.6, 1.5); requestFrame(); },
     resetOrbit() { yawT = 0; pitchT = 0; zoomT = 1; requestFrame(); },
     setLayer: async (name) => {
@@ -1020,7 +1220,10 @@ export async function mount(stage, opts) {
     mission: mission && {
       setVigour: mission.setVigour, setRunning: mission.setRunning, setRole: mission.setRole,
       setLabels: mission.setLabels, setWalk: mission.setWalk, setMove: mission.setMove, onNear: mission.onNear, goHome: mission.goHome, setCue: mission.setCue, act: mission.act,
-      setCam(name, instant) { const v = MCAM[name]; if (!v) return; mc.pT.copy(v[0]); mc.tT.copy(v[1]); if (instant) { mc.p.copy(v[0]); mc.t.copy(v[1]); } requestFrame(); },
+      pose: mission.pose, state: mission.state, setMeter: mission.setMeter, setPhone: mission.setPhone, setTimer: mission.setTimer,
+      /** Test hook: put the camera at p looking at t (arrays of x, y, z). */
+      setView(p, t, instant) { mc.pT.set(...p); mc.tT.set(...t); if (instant) { mc.p.copy(mc.pT); mc.t.copy(mc.tT); } requestFrame(); },
+      setCam(name, instant) { const v = MCAM[name]; if (!v) return; mission.onCam(name); mc.fpv = name === "phone" || name === "pumppov"; if (mc.fpv) { yawT = pitchT = 0; zoomT = 1; } mc.pT.copy(v[0]); mc.tT.copy(v[1]); if (instant) { mc.p.copy(v[0]); mc.t.copy(v[1]); } requestFrame(); },
     },
     setTheme(n) { night = n; applyTheme(); },
     setVisible(v) { visible = v; schedule(); },
@@ -1028,6 +1231,8 @@ export async function mount(stage, opts) {
     get paused() { return paused; },
     start() { running = true; resize(); schedule(); },
     renderNow() { placeCamera(); renderer.render(scene, camera); },
+    /** Test hook: where the camera is, and the sand height under it. */
+    camState() { return { x: camera.position.x, y: camera.position.y, z: camera.position.z, ground: duneY(camera.position.x, camera.position.z) }; },
     hasData: !!info,
     canvas: renderer.domElement,
   };
