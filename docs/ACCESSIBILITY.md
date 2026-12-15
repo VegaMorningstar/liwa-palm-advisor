@@ -271,3 +271,20 @@ Files: `site/assets/mission/{mission.js, mission.css, advise.js}`. Self-containe
 - The day sun is lower, about 19 degrees instead of 26, and a little warmer, so shadows are longer. No new post-processing was added, so the frame rate is unchanged.
 - The journey's still pictures, which are its 2D fallback, were re-rendered so they show the same farm.
 - None of these is a control or a text change. The page layout, focus order and labels are unchanged, and axe is still clean on 84 mission views.
+
+## Judge-device check (15 Dec 2026, Priority 10)
+
+- **Breakpoints.** 375, 414, 430, 768, 834, 1366 and 1920 px, on all 10 pages in all 4 languages (280 page views). No page scrolls sideways and no element sits off-screen. The only controls under 24 px are radios and checkboxes, whose labels are 44 px or taller and are the real tap area, and inline links inside sentences. Both are allowed by WCAG 2.5.8.
+- **Slow hardware and networks** (Chrome DevTools throttling: 6× slower CPU, 400 ms latency, 500 kbit/s):
+  - Homepage: the headline shows at about 2 s and the page completes at about 8 s.
+  - Dashboard: the connection test picks the light picture view, which shows all 132 blocks at about 9 s.
+  - Mission, slow network: it starts with the drawing, which is playable at once. After "Play in 3D", the 3D farm is ready in about 33 s.
+  - Mission, slow CPU on a good network: 3D is ready in about 14 s.
+  - While 3D loads, the spinner now has words ("Loading the 3D farm. You can keep playing with the drawing."), which are also announced to screen readers. "Use the drawing instead" stays visible the whole time.
+- **Every link.** 2,724 internal links and #anchors in the built site all resolve. The full six-step mission (phone and desktop, in 3D), the usability tasks (48 of 48) and `dashboard_check.py` all pass.
+- **axe.** Every page passes in all 4 languages, light and dark, at 390 and 1366 px. The mission passes in 84 views. No violations.
+- **Keyboard.** I tabbed through every page in English and Arabic, at phone and desktop sizes. Every control is reachable and shows a focus ring. The audio players had no ring, because their buttons live in the player's shadow DOM; fixed. On a phone, the block shapes in the picture map are mouse- and touch-only, but the "All blocks" list below the map is the keyboard route to every block.
+- **Screen reader (checked through the accessibility tree, not a live VoiceOver or NVDA session).**
+  - Headings form a clean outline on the homepage, the mission and the dashboard, and no control is unnamed.
+  - The homepage preview link now says its action ("Play the farmer mission") before the picture description.
+- **Not done here.** A real phone, a live VoiceOver or NVDA session, and the offline service worker on a real device. These still need a person with the device.

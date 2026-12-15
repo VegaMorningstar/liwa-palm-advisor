@@ -1431,6 +1431,8 @@ input[type="range"]:focus-visible { outline: 3px solid var(--oasis); outline-off
 .ad-t svg { inline-size: 20px; block-size: 20px; color: var(--oasis); }
 .ad-len, .ad-voice { font-weight: 400; color: var(--ink-soft); font-size: .88rem; }
 .ad audio { display: block; inline-size: min(100%, 420px); block-size: 44px; }
+/* the player's own buttons live in its shadow tree, so :focus-visible never matches the element itself: ring the player when anything in it has focus */
+.ad audio:focus, .ad audio:focus-within { outline: 3px solid var(--oasis); outline-offset: 3px; border-radius: 22px; }
 .ad-tx { margin-block-start: 6px; font-size: .95rem; color: var(--ink-soft); }
 .ad-tx summary { cursor: pointer; min-block-size: 44px; display: inline-flex; align-items: center; font-weight: 600; color: var(--oasis); text-decoration: underline; text-underline-offset: 3px; }
 .ad-tx p { margin: 6px 0; }

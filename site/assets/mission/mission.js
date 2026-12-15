@@ -237,7 +237,9 @@ function init() {
   }
   function maybeLoad() {
     if (!want3d || !near || gl || glLoading) return;
-    glLoading = true; fig.classList.add("is-loading");
+    glLoading = true; fig.classList.add("is-loading"); fig.dataset.load = S.loading3d;
+    // announced after this tick: say() is declared further down, so never call it synchronously here
+    setTimeout(() => { if (glLoading) say(S.loading3d); }, 0);
     const v = new URL(import.meta.url).search;
     import(new URL("../journey/scene.js" + v, import.meta.url).href)
       .then((m) => m.mount(glBox, {
