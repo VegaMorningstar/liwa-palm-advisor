@@ -288,3 +288,22 @@ html.lite .ms-gl::after { background: radial-gradient(120% 95% at 50% 45%, trans
 /* Words with the loading ring: on a slow phone or network the 3D farm can take half a minute, and a bare spinner reads as frozen.
    The drawing stays playable underneath the whole time. */
 .ms-stage.is-loading::before { content: attr(data-load); position: absolute; z-index: 2; inset-block-end: 10px; inset-inline-end: 40px; padding: 4px 10px; border-radius: 999px; background: rgba(36,23,15,.78); color: #fff; font: 600 .8rem/1.3 var(--sans); max-inline-size: calc(100% - 60px); }
+
+/* "Turn your phone sideways" prompt (phones held upright, shown once per visit) */
+.ms-rotate { position: fixed; z-index: 60; inset-inline: 12px; inset-block-end: max(12px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 16px; background: #1a0f0aee; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.35); animation: ms-rot-in .35s ease-out both; }
+.ms-rotate[hidden] { display: none; }
+.ms-rotate p { margin: 0; flex: 1; font-size: .95rem; line-height: 1.35; }
+.ms-rotate .btn-small { min-height: 44px; min-width: 64px; background: #F0C674; color: #1a0f0a; border: 0; border-radius: 12px; font-weight: 700; }
+.ms-rotate-ic { flex: none; inline-size: 26px; block-size: 42px; border: 3px solid #fff; border-radius: 7px; position: relative; animation: ms-rot 2.2s ease-in-out infinite; }
+.ms-rotate-ic::after { content: ""; position: absolute; inset-inline: 8px; inset-block-end: 3px; block-size: 3px; border-radius: 2px; background: #fff; }
+@keyframes ms-rot { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@keyframes ms-rot-in { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ms-rotate, .ms-rotate-ic { animation: none; } .ms-rotate-ic { transform: rotate(-90deg); } }
+html.lite .ms-rotate, html.lite .ms-rotate-ic { animation: none; }
+/* Phone turned sideways: the farm picture fills the screen height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .ms-stage svg, .ms-stage.is-3d svg { aspect-ratio: auto; block-size: calc(100svh - 24px); }
+  .ms-stage-wrap { position: static; }
+}
+@media print { .ms-rotate { display: none !important; } }

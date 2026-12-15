@@ -723,6 +723,27 @@ function init() {
   function restart() { phone = null; st.advice = null; st.minutes = USUAL; go(2); }
 
   new IntersectionObserver((es) => { seen = es[0].isIntersecting; ambSync(); if (seen && gl && st.step === 0 && !reduced()) coldOpen(); }, { threshold: 0.6 }).observe(fig);
+
+  // Phones held upright: when the mission comes into view, suggest turning the phone sideways (a bigger farm, and
+  // "Tilt to steer" works best that way). Shown once per visit, never on a mouse/keyboard screen; it goes away by itself
+  // as soon as the phone is turned, and turning it scrolls the picture into view.
+  const portrait = matchMedia("(orientation: portrait)");
+  const rot = el("div", { class: "ms-rotate", role: "status", hidden: true },
+    el("span", { class: "ms-rotate-ic", "aria-hidden": "true" }),
+    el("p", { text: S.rotate }),
+    el("button", { type: "button", class: "btn-small", text: S.rotate_ok, onclick: () => { rotSeen = true; rot.hidden = true; } }));
+  root.append(rot);
+  let rotSeen = sessionStorage.getItem("ms-rotate") === "1", msInView = false;
+  const rotSync = () => {
+    const show = msInView && !rotSeen && coarse.matches && portrait.matches && !root.classList.contains("ms-full");
+    if (show && rot.hidden) sessionStorage.setItem("ms-rotate", "1");
+    rot.hidden = !show;
+  };
+  new IntersectionObserver((es) => { msInView = es[0].isIntersecting; rotSync(); }, { threshold: 0.25 }).observe(fig);
+  portrait.addEventListener("change", () => {
+    if (!portrait.matches) { rotSeen = true; if (msInView) setTimeout(() => fig.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }), 250); }
+    rotSync();
+  });
   go(0, { instant: true, silent: true });
   applyMode(); // shows the mode button; maybeLoad() fires when the mission comes near the screen
 }

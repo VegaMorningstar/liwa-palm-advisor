@@ -1310,7 +1310,9 @@
     "res_low": "Less water than advised",
     "res_high": "More water than advised",
     "res_fao": "The number behind it: date palms keep their full yield while the irrigation water stays below 2.7 dS/m (1 mS/cm = 1 dS/m). Source: FAO Irrigation and Drainage Paper 29, Table 4.",
-    "loading3d": "Loading the 3D farm. You can keep playing with the drawing."
+    "loading3d": "Loading the 3D farm. You can keep playing with the drawing.",
+    "rotate": "Turn your phone sideways: the farm fills the screen, and Tilt to steer works best that way.",
+    "rotate_ok": "OK"
   },
   "stats": {
     "aria": "The map, in numbers",

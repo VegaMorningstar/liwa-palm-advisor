@@ -309,3 +309,18 @@ html.lite .dash-haze { display: none; }
 /* Phase 2: one-line block narrative at the top of the panel */
 .dash-narr { margin: 0 0 var(--s2, 8px); font: 600 1rem/1.45 var(--serif); color: var(--ink); }
 [data-theme="night"] .dash-narr { color: #FBF4E4; }
+
+/* Phones: the layer choices become one row of chips you swipe sideways, grouped and labelled, so the map
+   sits right under them instead of a screen further down. Group names stay visible as small chip-row labels. */
+@media (max-width: 640px) {
+  .dash-lgrid { display: flex; flex-wrap: nowrap; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+    padding-block-end: 6px; margin-inline: -8px; padding-inline: 8px; scrollbar-width: thin; }
+  .dash-lgroup { flex: none; flex-wrap: nowrap; gap: 6px; align-items: flex-end; scroll-snap-align: start; }
+  .dash-lgroup + .dash-lgroup { border-inline-start: 1px solid var(--i-line); padding-inline-start: 14px; }
+  .dash-gl { flex: none; align-self: center; writing-mode: horizontal-tb; max-inline-size: 5.5em; font-size: .62rem; line-height: 1.2; }
+  .dash-layers label.dash-lay { flex: none; white-space: nowrap; }
+  .dash-layers label.dash-lay .tag, .dash-layers label.dash-lay small { display: none; }
+  .dash-stage { block-size: min(62svh, 520px); }
+}
+/* Phones turned sideways: the map takes the screen height. */
+@media (orientation: landscape) and (max-height: 500px) { .dash-stage { block-size: calc(100svh - 24px); } }

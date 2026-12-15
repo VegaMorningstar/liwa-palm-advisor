@@ -1206,7 +1206,7 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
    Above 1500px the nine links fit in one row with everything else. Between 720 and 1500px
    they get a second header row (a visible nav bar, current page highlighted) instead of
    hiding behind the menu button. Below 720px the menu button takes over. */
-@media (min-width: 720px) and (max-width: 1500px) {
+@media (min-width: 720px) and (max-width: 1500px) and (min-height: 501px) {
   .topbar { flex-wrap: wrap; row-gap: 2px; padding-block-end: 2px; }
   .topbar .menu-btn { display: none; }
   .topbar .sections, [data-theme="night"] .topbar .sections {
@@ -1669,3 +1669,17 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
 [data-theme="night"] .liwa-list li { background: rgba(20,16,30,.55); border-color: #4a3f60; }
 
 .paths-rev { text-align: center; margin: 18px auto 0; max-width: 60ch; }
+
+/* Phones turned sideways (short screens): the header and the section bar scroll away instead of sticking,
+   so pictures, the map and the farmer mission get the whole height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .topbar { position: relative; }
+  .on-page.on-page-bar { position: static; }
+}
+
+/* Touch screens: native radio buttons and checkboxes are 13px by default, too small for a thumb.
+   Make the box itself bigger and give the label row a full 44px tap height. */
+@media (pointer: coarse) {
+  input[type="radio"], input[type="checkbox"] { inline-size: 22px; block-size: 22px; flex: none; margin-block: 0; }
+  label:has(> input[type="radio"]), label:has(> input[type="checkbox"]) { min-block-size: 44px; display: inline-flex; align-items: center; gap: 10px; }
+}

@@ -21,8 +21,10 @@
   // Long pages also have a sticky "On this page" bar under the header: --sub is its height, and
   // hdr() (used to fit things on screen) counts both.
   const topbar = $(".topbar"), subbar = $(".on-page-bar");
-  const barH = () => (topbar ? topbar.getBoundingClientRect().height : 0);
-  const subH = () => (subbar ? subbar.getBoundingClientRect().height : 0);
+  // A bar only counts while it sticks: on phones turned sideways both scroll away (style.css), so they count as 0.
+  const sticks = (e) => e && getComputedStyle(e).position === "sticky";
+  const barH = () => (sticks(topbar) ? topbar.getBoundingClientRect().height : 0);
+  const subH = () => (sticks(subbar) ? subbar.getBoundingClientRect().height : 0);
   const hdr = () => barH() + subH();
   const setHdr = () => {
     document.documentElement.style.setProperty("--hdr", Math.round(barH()) + "px");
