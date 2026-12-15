@@ -132,6 +132,11 @@ def test_b_band_edges_and_priority_13(con, unit):
             code, pct, minutes, litres = P13[ds]
             assert (a["code"], a["pct"], a["minutes"], a["litres_per_palm"] and int(a["litres_per_palm"])) == \
                    (code, pct, minutes, litres), (ds, unit, a)
+            # ... and the farmer reads exactly those numbers
+            if pct:
+                assert f"{pct}% longer" in text and f"{minutes} minutes" in text and f"{litres} litres" in text, text
+            else:
+                assert "minutes" not in text, text
     edges = {}
     for ds in EDGES:
         advice_for(con, typed(ds, unit)); edges[ds] = stored_advice(con)["band"]
