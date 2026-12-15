@@ -52,7 +52,7 @@ PAGES = [
     ("partners", "partners/", "partners"),
     ("status", "status/", None),   # reachable from the footer and the home page; not in the main bar (it is a build log, not a page to sell)
     ("glossary", "glossary/", None),
-    ("citations", "citations/", None),
+    ("citations", "citations/", "citations"),   # in the top menu: reviewers need the sources in one click
 ]
 # Extra scripts per page (ES modules). app.js runs on every page.
 PAGE_SCRIPTS = {

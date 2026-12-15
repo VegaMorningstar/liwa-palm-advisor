@@ -112,7 +112,7 @@ code { background: var(--sand-100); padding: .05em .35em; border-radius: 6px; fo
 .menu-btn { display: none; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--sand-100); cursor: pointer; place-items: center; flex: none; }
 .menu-btn svg { width: 22px; height: 22px; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; fill: none; }
 .menu-btn[aria-expanded="true"] { background: var(--sand-200); }
-@media (max-width: 1320px) {
+@media (max-width: 1500px) {
   .menu-btn { display: grid; order: 3; }
   .sections {
     display: none; position: absolute; top: 100%; inset-inline: 0; flex-direction: column; gap: 0;
@@ -848,7 +848,7 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 [data-theme="night"] .theme-btn .i-sun, [data-theme="night"] .btn-foot .i-sun { display: block; }
 .nav-extra { display: none; }
 .topbar .langs { flex: none; }
-@media (max-width: 1320px) {
+@media (max-width: 1500px) {
   .nav-extra { display: grid; gap: 2px; border-top: 1px solid var(--sand-200); margin-top: 6px; padding-top: 6px; }
   .nav-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 13px 12px; border: 0; border-radius: 12px; background: none; color: var(--ink-soft); font: inherit; font-size: 1.05rem; cursor: pointer; text-align: start; }
   .nav-toggle svg { inline-size: 22px; block-size: 22px; }
@@ -1203,10 +1203,10 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
 .ori-belt { inline-size: 64px; margin-inline-start: -32px; }  /* covers all three belt stars */
 
 /* ---------- header nav bar on laptops and tablets ----------
-   Above 1320px the six doors fit in one row with everything else. Between 720 and 1320px
+   Above 1500px the nine links fit in one row with everything else. Between 720 and 1500px
    they get a second header row (a visible nav bar, current page highlighted) instead of
    hiding behind the menu button. Below 720px the menu button takes over. */
-@media (min-width: 720px) and (max-width: 1320px) {
+@media (min-width: 720px) and (max-width: 1500px) {
   .topbar { flex-wrap: wrap; row-gap: 2px; padding-block-end: 2px; }
   .topbar .menu-btn { display: none; }
   .topbar .sections, [data-theme="night"] .topbar .sections {
@@ -1667,3 +1667,5 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
 .liwa-list li { padding: var(--s3) var(--s4); background: var(--white); border-radius: var(--radius); border: 1px solid var(--sand-200); border-inline-start: 5px solid var(--oasis); }
 .liwa-list b { display: block; font-family: var(--serif); font-size: var(--fs-l); margin-bottom: var(--s1); }
 [data-theme="night"] .liwa-list li { background: rgba(20,16,30,.55); border-color: #4a3f60; }
+
+.paths-rev { text-align: center; margin: 18px auto 0; max-width: 60ch; }

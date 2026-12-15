@@ -509,12 +509,11 @@
     "day3": "Any time"
   },
   "awareness": {
-    "sub_short": "Salt damage is slow and easy to miss. Alongside the advisor, I am preparing a short campaign in four languages so each person knows what they can do.",
+    "sub_short": "Salt damage is slow and easy to miss. Alongside the advisor, a short campaign in four languages is being prepared, so each person knows what they can do.",
     "l_owner": "See what owners do",
     "l_worker": "See what workers do",
     "l_comm": "Read about the wider community",
     "title": "Salt you cannot see is still a problem.",
-    "sub": "Alongside the advisor, I am preparing a simple campaign in Arabic, Hindi, Urdu and English, so that owners, workers and the wider community see irrigation salinity as a real problem, and each person knows what they can do.",
     "do": "What you can do",
     "owners_t": "Farm owners",
     "owners_p": "Salt damage is slow, so it is easy to miss until the harvest drops.",
@@ -712,7 +711,7 @@
       "start": "Start here"
     },
     "partners": {
-      "kicker": "Officers, researchers and partners",
+      "kicker": "Work with the pilot",
       "title": "Officers, researchers and partners",
       "answer": "The pilot needs farms and partners. The methods are open, and no personal data is ever published.",
       "j1": "Get involved",
@@ -932,7 +931,8 @@
       "det": "The sources",
       "s1": "FAO Irrigation and Drainage Paper 29: salt limits for the irrigation water",
       "s2": "FAO Paper 56 and Open-Meteo: weather and how much water the palms use",
-      "s3": "Sentinel-2 satellite pictures: how green the plants are"
+      "s3": "Sentinel-2 satellite pictures: how green the plants are",
+      "cite": "See every citation"
     },
     "a3": {
       "t": "The solution",
@@ -1318,7 +1318,8 @@
     "w": "I hold the meter",
     "o": "I own the farm",
     "j": "I am reviewing the project",
-    "j_p": "The evidence: the farmer mission, the real satellite map and every rule, each with its source."
+    "j_p": "The evidence: the farmer mission, the real satellite map and every rule, each with its source.",
+    "rev": "Reviewing the project? Every source is listed in one place."
   },
   "liwa": {
     "t": "Built for Liwa specifically",
