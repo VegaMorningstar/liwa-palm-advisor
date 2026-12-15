@@ -162,7 +162,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         con.execute("UPDATE users SET farm_id=? WHERE user_id=?", (farm["farm_id"], u["user_id"]))
         if farm["irrigation_method"] and farm["usual_minutes"]:
             db.set_state(con, u["user_id"], "ready")
-            return [text(S["joined"])]
+            return [text(S["joined"]), sticker("meter.webp")]
         db.set_state(con, u["user_id"], "join_method")
         return [_method_list(S)]
     if state == "join_method":
@@ -185,12 +185,12 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         pools = msg.id == "pools_yes" or _is_yes(msg.text, S)
         con.execute("UPDATE farms SET pools=? WHERE farm_id=?", (int(pools), u["farm_id"]))
         db.set_state(con, u["user_id"], "ready")
-        return [text(S["joined"])]
+        return [text(S["joined"]), sticker("meter.webp")]
 
     # ---------- commands ----------
     if cmd == "HELP":
         db.set_state(con, u["user_id"], "ready")
-        return [text(S["help"])]
+        return [sticker("meter.webp"), text(S["help"])]
     if cmd == "MY FARM":
         return [text(_my_farm(con, u, S))]
     if cmd == "LAST":
@@ -295,7 +295,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
                         [("r_yes", S["yes"]), ("r_no", S["no"])])]
     if r.status == "out_of_range":
         return [text(S["out_of_range"])]
-    return [text(S["not_a_number"])]
+    return [text(S["not_a_number"]), sticker("meter.webp")]
 
 
 # ---------- helpers ----------

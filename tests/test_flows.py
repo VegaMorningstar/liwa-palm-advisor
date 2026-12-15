@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -177,3 +178,15 @@ def test_urdu_listen_uses_the_hindi_voice(con, monkeypatch, tmp_path):
     say(con, "hi", "+5"); say(con, "lang_ur", "+5")
     assert "معذرت" in say(con, "listen", "+5")[0]["body"]   # no voice here: polite Urdu fallback
     assert got == ["hi"]
+
+
+def test_how_to_take_a_reading_sticker(con):
+    # The four-step meter sticker (take the meter, dip it, read it, send it) comes after joining, with HELP,
+    # and when a message has no number in it.
+    say(con, "hi"); say(con, "lang_en"); say(con, "consent_yes"); say(con, "LIWA1")
+    say(con, "method_drip"); say(con, "40")
+    out = say_all(con, "pools_no")
+    assert any(m["type"] == "sticker" and m["name"] == "meter.webp" for m in out)
+    assert any(m["type"] == "sticker" and m["name"] == "meter.webp" for m in say_all(con, "help"))
+    assert any(m["type"] == "sticker" and m["name"] == "meter.webp" for m in say_all(con, "the water looks fine"))
+    assert (Path(__file__).resolve().parents[1] / "src/advisor/bot/media/meter.webp").stat().st_size < 500 * 1024
