@@ -15,19 +15,19 @@
     "voice": "ar-AE-FatimaNeural"
   },
   "en/anim": {
-    "hash": "addb7957dab48ade",
-    "secs": 26.3,
-    "voice": "en-IN-NeerjaNeural"
+    "hash": "49e704c292f7afdc",
+    "secs": 23.3,
+    "voice": "en-US-AvaNeural"
   },
   "en/bot": {
-    "hash": "7c1f6d5f6ae03387",
-    "secs": 55.3,
-    "voice": "en-IN-NeerjaNeural"
+    "hash": "41017c1bd9f03712",
+    "secs": 40.4,
+    "voice": "en-US-AvaNeural"
   },
   "en/jr": {
-    "hash": "206dc30ca1c43634",
-    "secs": 80.7,
-    "voice": "en-IN-NeerjaNeural"
+    "hash": "25c5cabbee02f440",
+    "secs": 67.9,
+    "voice": "en-US-AvaNeural"
   },
   "hi/anim": {
     "hash": "f3ab6b2b338cfccf",

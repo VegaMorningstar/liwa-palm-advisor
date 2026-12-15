@@ -33,7 +33,7 @@ AUDIO = SITE / "assets" / "audio"
 MANIFEST = AUDIO / "manifest.json"
 TRACKS = ("jr", "anim", "bot")
 LANGS = ("en", "hi", "ar", "ur")
-VOICES = {"en": "en-IN-NeerjaNeural", "hi": "hi-IN-SwaraNeural", "ar": "ar-AE-FatimaNeural", "ur": "ur-PK-UzmaNeural"}
+VOICES = {"en": "en-US-AvaNeural", "hi": "hi-IN-SwaraNeural", "ar": "ar-AE-FatimaNeural", "ur": "ur-PK-UzmaNeural"}
 RATE = "-6%"  # a little slower than the default, for listeners in a second language
 
 
