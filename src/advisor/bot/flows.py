@@ -30,7 +30,7 @@ I18N = Path(__file__).resolve().parents[1] / "i18n"
 
 # Command words: English always works; plus each language's own word.
 COMMANDS = {
-    "HELP": {"help", "?", "मदद", "مساعدة", "مدد"},
+    "HELP": {"help", "?", "commands", "menu", "options", "मदद", "مساعدة", "مدد"},
     "STOP": {"stop", "बंद", "توقف", "إيقاف", "بند", "روکیں"},
     "MY FARM": {"my farm", "farm", "मेरा खेत", "مزرعتي", "میرا فارم"},
     "LAST": {"last", "last advice", "पिछली सलाह", "آخر نصيحة", "پچھلا مشورہ"},
@@ -38,7 +38,7 @@ COMMANDS = {
     "EVEN": {"even", "drippers", "ड्रिपर", "نقاطات", "ڈرپر"},
     "SOIL": {"soil", "मिट्टी", "تربة", "مٹی"},
     "LISTEN": {"listen", "voice", "🔊", "सुनें", "आवाज़", "استمع", "صوت", "سنیں", "آواز"},
-    "LANGUAGE": {"language", "lang", "भाषा", "लैंग्वेज", "لغة", "اللغة", "زبان"},
+    "LANGUAGE": {"language", "languages", "lang", "change language", "لغات", "भाषाएं", "भाषाएँ", "زبانیں", "भाषा", "लैंग्वेज", "لغة", "اللغة", "زبان"},
     "UNITS": {"units", "unit", "change units", "change unit", "meter unit", "यूनिट", "इकाई", "मीटर यूनिट",
               "وحدة", "الوحدة", "الوحدات", "وحدة القياس", "یونٹ", "اکائی", "میٹر یونٹ"},
     "CANCEL": {"cancel", "back", "exit", "रद्द", "वापस", "कैंसल", "إلغاء", "الغاء", "رجوع", "منسوخ", "واپس", "کینسل"},

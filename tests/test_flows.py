@@ -330,3 +330,10 @@ def test_language_word_later_shows_only_the_question(con):
     join(con)
     body = say(con, "LANGUAGE")[0]["body"]
     assert "Liwa Palm Water Advisor" not in body and "Choose your language" in body
+
+
+def test_plural_and_everyday_command_words(con):
+    # found in user testing: a tester typed "Languages" and got "no number"
+    join(con)
+    assert say(con, "Languages")[0]["type"] == "list"
+    assert "UNITS" in say(con, "options")[0]["body"]

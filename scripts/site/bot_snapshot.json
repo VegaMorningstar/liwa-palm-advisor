@@ -501,7 +501,10 @@
   "commands": {
    "HELP": [
     "?",
+    "commands",
     "help",
+    "menu",
+    "options",
     "مدد",
     "مساعدة",
     "मदद"
@@ -560,12 +563,18 @@
     "🔊"
    ],
    "LANGUAGE": [
+    "change language",
     "lang",
     "language",
+    "languages",
     "اللغة",
     "زبان",
+    "زبانیں",
+    "لغات",
     "لغة",
     "भाषा",
+    "भाषाएँ",
+    "भाषाएं",
     "लैंग्वेज"
    ],
    "UNITS": [
