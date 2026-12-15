@@ -265,7 +265,9 @@ def test_d_languages(con, lang, ask, saved, echo, high):
 
 def test_webhook_security_fails_closed(monkeypatch):
     from fastapi.testclient import TestClient
-    from advisor.bot import app as appmod, whatsapp
+
+    from advisor.bot import app as appmod
+    from advisor.bot import whatsapp
     assert not whatsapp.valid_signature(b"{}", "sha256=" + "0" * 64, "")       # empty secret never validates
     c = TestClient(appmod.app)
     monkeypatch.setenv("WA_VERIFY_TOKEN", "")
