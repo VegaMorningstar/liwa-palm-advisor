@@ -6,6 +6,7 @@ Run:  uvicorn advisor.bot.app:app --port 8000
 """
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 import threading
@@ -32,7 +33,8 @@ app.include_router(dashboard_router)   # read-only data for the farm dashboard
 @app.get("/webhook")
 def verify(request: Request):
     q = request.query_params
-    if q.get("hub.mode") == "subscribe" and q.get("hub.verify_token") == os.environ.get("WA_VERIFY_TOKEN"):
+    want = os.environ.get("WA_VERIFY_TOKEN", "")
+    if want and q.get("hub.mode") == "subscribe" and hmac.compare_digest(q.get("hub.verify_token", ""), want):
         return PlainTextResponse(q.get("hub.challenge", ""))
     raise HTTPException(403)
 
@@ -69,8 +71,11 @@ async def receive(request: Request, bg: BackgroundTasks):
 def _local(request: Request) -> bool:
     """True only for this computer. A public tunnel (cloudflared, ngrok) also connects from
     127.0.0.1 but adds forwarding headers, so those requests are refused."""
-    fwd = any(h in request.headers for h in ("cf-connecting-ip", "x-forwarded-for", "forwarded"))
-    return not fwd and (request.client is None or request.client.host in ("127.0.0.1", "::1", "testclient"))
+    fwd = any(h in request.headers for h in ("cf-connecting-ip", "x-forwarded-for", "x-forwarded-host", "x-forwarded-proto",
+                                             "x-real-ip", "forwarded", "via"))
+    host = request.headers.get("host", "").rsplit(":", 1)[0].strip("[]").lower()
+    local_host = host in ("127.0.0.1", "localhost", "::1", "testserver")   # a tunnel arrives with its public host name
+    return not fwd and local_host and (request.client is None or request.client.host in ("127.0.0.1", "::1", "testclient"))
 
 
 # ---------- localhost simulator (localhost only: every /sim route refuses other addresses) ----------

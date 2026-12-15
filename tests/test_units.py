@@ -261,3 +261,19 @@ def test_d_languages(con, lang, ask, saved, echo, high):
     assert send(con, "5200")[0]["body"] == echo
     send(con, "r_no")
     assert send(con, "52000")[0]["body"].startswith(high)
+
+
+def test_webhook_security_fails_closed(monkeypatch):
+    from fastapi.testclient import TestClient
+    from advisor.bot import app as appmod, whatsapp
+    assert not whatsapp.valid_signature(b"{}", "sha256=" + "0" * 64, "")       # empty secret never validates
+    c = TestClient(appmod.app)
+    monkeypatch.setenv("WA_VERIFY_TOKEN", "")
+    assert c.get("/webhook?hub.mode=subscribe&hub.challenge=1").status_code == 403
+    monkeypatch.setenv("WA_VERIFY_TOKEN", "t0ken")
+    assert c.get("/webhook?hub.mode=subscribe&hub.verify_token=t0ken&hub.challenge=7").text == "7"
+    assert c.get("/webhook?hub.mode=subscribe&hub.verify_token=nope&hub.challenge=7").status_code == 403
+    # the simulator refuses anything that came through a tunnel (public host name or forwarding headers)
+    assert c.get("/sim", headers={"host": "abc.app.lhr.life"}).status_code == 403
+    assert c.get("/sim", headers={"x-forwarded-proto": "https"}).status_code == 403
+    assert c.get("/sim").status_code == 200
