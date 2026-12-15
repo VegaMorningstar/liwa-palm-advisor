@@ -22,7 +22,7 @@ def con(tmp_path, monkeypatch):
 
 
 def say_all(con, msg, phone="+971500000001"):
-    m = Inbound(kind="button", id=msg) if msg.startswith(("lang_", "consent_", "method_", "pools_", "r_", "f_", "listen", "unit_")) else Inbound(text=msg)
+    m = Inbound(kind="button", id=msg) if msg.startswith(("lang_", "consent_", "method_", "pools_", "r_", "f_", "listen", "unit_", "cmd_")) else Inbound(text=msg)
     return handle(con, phone, m, TODAY)
 
 
@@ -276,3 +276,57 @@ def test_unsupported_messages_get_an_answer(con):
     assert "type" in handle(con, "+971500000001", Inbound(kind="other"), TODAY)[0]["body"]
     out = handle(con, "+971500000001", Inbound(kind="photo", text="6.2"), TODAY)
     assert out[-1]["type"] == "buttons"                                 # number in a photo caption is read
+
+
+def test_first_hi_shows_the_project_in_four_languages_then_full_intro(con):
+    first = say(con, "hi")[0]
+    assert first["type"] == "list" and "Liwa Palm Water Advisor" in first["body"]
+    assert "افحص" in first["body"] and "पानी" in first["body"]          # a line in every language before the pick
+    out = say(con, "lang_en")
+    assert "*The problem:*" in out[0]["body"] and out[-1]["buttons"][0][0] == "consent_yes"
+
+
+def test_language_can_be_switched_during_sign_up(con):
+    say(con, "hi"); say(con, "lang_en"); say(con, "consent_yes")
+    out = say(con, "Arabic")                                            # at the join-code step
+    assert con.execute("SELECT language FROM users").fetchone()[0] == "ar"
+    assert out[1]["body"] == strings_("ar")["ask_code"]
+    assert say(con, "language")[0]["type"] == "list"                   # the word LANGUAGE shows the list, step kept
+    say(con, "lang_en"); say(con, "LIWA1"); say(con, "method_drip"); say(con, "40")
+    # "2" at the minutes or unit step is never read as language 2 (Hindi)
+    out = say(con, "pools_no")
+    assert [b[0] for b in out[0]["buttons"]] == ["unit_ds_m", "unit_us_cm", "unit_ppm"]
+    out = say(con, "lang_hi")                                           # switch at the unit step: asked again in Hindi
+    assert out[1]["body"] == strings_("hi")["ask_unit"]
+    say(con, "2")
+    assert tuple(con.execute("SELECT meter_unit, language FROM farms, users").fetchone()) == ("us_cm", "hi")
+
+
+def test_hi_after_joining_shows_language_unit_and_switch_buttons(con):
+    join(con, unit="us_cm")
+    out = say(con, "Hi")[0]
+    assert "English" in out["body"] and "µS/cm" in out["body"]
+    assert [b[0] for b in out["buttons"]] == ["cmd_language", "cmd_units", "cmd_help"]
+    assert say(con, "cmd_units")[0]["buttons"][2][0] == "unit_ppm"
+    assert "ppm" in say(con, "unit_ppm")[0]["body"]
+    assert say(con, "cmd_language")[0]["type"] == "list"
+    assert say(con, "lang_ar")[0]["body"] == strings_("ar")["lang_changed"]
+    out = say(con, "مرحبا")[0]
+    assert "العربية" in out["body"] and "ppm (TDS)" in out["body"]
+    assert "UNITS" in say(con, "cmd_help")[0]["body"]
+    # the loop: number -> checked -> confirmed -> advice, then the next number
+    for typed in ("2600", "3000"):
+        out = say(con, typed)
+        assert "= " in out[0]["body"] and out[0]["buttons"][0][0] == "r_yes"
+        assert say(con, "r_yes")[0]["type"] == "buttons"
+
+
+def strings_(lang):
+    from advisor.bot.flows import strings
+    return strings(lang)
+
+
+def test_language_word_later_shows_only_the_question(con):
+    join(con)
+    body = say(con, "LANGUAGE")[0]["body"]
+    assert "Liwa Palm Water Advisor" not in body and "Choose your language" in body

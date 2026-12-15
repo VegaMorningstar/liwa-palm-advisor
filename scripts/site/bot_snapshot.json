@@ -2,7 +2,7 @@
  {
   "en": {
    "lang_name": "English",
-   "pick_lang": "Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.\nالسلام علیکم! اپنی زبان منتخب کریں۔",
+   "pick_lang": "🌴 *Liwa Palm Water Advisor*\nTest your well water once a week, send me the number, and I tell you how long to water your palms.\nहर हफ़्ते पानी की जाँच करें, नंबर भेजें, और मैं बताऊँगा कि खजूर को कितनी देर पानी दें।\nافحص ماء البئر مرة كل أسبوع وأرسل الرقم، وأخبرك كم تسقي النخيل.\nہر ہفتے کنویں کا پانی چیک کریں، نمبر بھیجیں، اور میں بتاؤں گا کہ کھجور کو کتنی دیر پانی دیں۔\n\nChoose your language. · अपनी भाषा चुनें। · اختر لغتك. · اپنی زبان منتخب کریں۔",
    "pick_lang_btn": "Language",
    "consent": "I help you water your palms with just enough water.\nI keep your water readings, your farm's irrigation details and your language. I never share your name or number. Send STOP at any time to end.\nDo you agree?",
    "yes": "Yes",
@@ -71,7 +71,7 @@
    "listen": "🔊 Listen",
    "voice_off": "Sorry, I can't make a voice message right now. Please read the message above.",
    "flow_fast": "Please check: that is {lph} litres per hour from one dripper, which is very fast for a dripper. Time ONE dripper with a 1 litre bottle and send the litres and seconds, for example: 1 600.",
-   "greet": "Hello! 👋 Send your meter number when you have it.\nSend HELP to see what else I can do.",
+   "greet": "Hello! 👋 Send your meter number when you have it.\nLanguage: {lang} · Meter unit: {unit}\nTap a button to change them, or send HELP.",
    "welcome": "You're welcome! 🌴",
    "lang_changed": "OK, I will write in English now. ✅",
    "cancelled": "OK, test stopped. Send your meter number any time.",
@@ -88,11 +88,14 @@
    "unit_saved": "Saved: {unit}. Send your meter number any time. To change it, send UNITS.",
    "unit_high": "{reading} is very high for well water. Please check the unit on your meter screen and tap it:",
    "unit_low": "{reading} is very low for well water. Please check the unit on your meter screen and tap it:",
-   "reading_zero": "The reading must be more than 0. Please check the meter screen and send the number again."
+   "reading_zero": "The reading must be more than 0. Please check the meter screen and send the number again.",
+   "btn_language": "🌐 Language",
+   "btn_units": "📏 Meter unit",
+   "btn_help": "❓ Help"
   },
   "hi": {
    "lang_name": "हिन्दी",
-   "pick_lang": "Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.\nالسلام علیکم! اپنی زبان منتخب کریں۔",
+   "pick_lang": "🌴 *Liwa Palm Water Advisor*\nTest your well water once a week, send me the number, and I tell you how long to water your palms.\nहर हफ़्ते पानी की जाँच करें, नंबर भेजें, और मैं बताऊँगा कि खजूर को कितनी देर पानी दें।\nافحص ماء البئر مرة كل أسبوع وأرسل الرقم، وأخبرك كم تسقي النخيل.\nہر ہفتے کنویں کا پانی چیک کریں، نمبر بھیجیں، اور میں بتاؤں گا کہ کھجور کو کتنی دیر پانی دیں۔\n\nChoose your language. · अपनी भाषा चुनें। · اختر لغتك. · اپنی زبان منتخب کریں۔",
    "pick_lang_btn": "भाषा",
    "consent": "मैं आपके खजूर के पेड़ों को बस ज़रूरत भर पानी देने में मदद करता हूँ।\nमैं आपकी पानी की रीडिंग, खेत की सिंचाई की जानकारी और आपकी भाषा रखता हूँ। आपका नाम या नंबर किसी को नहीं देता। रोकने के लिए कभी भी STOP भेजें।\nक्या आप सहमत हैं?",
    "yes": "हाँ",
@@ -161,7 +164,7 @@
    "listen": "🔊 सुनें",
    "voice_off": "माफ़ कीजिए, अभी वॉइस मैसेज नहीं बन सकता। कृपया ऊपर का मैसेज पढ़ें।",
    "flow_fast": "कृपया जाँचें: यह एक ड्रिपर से {lph} लीटर प्रति घंटा है, जो ड्रिपर के लिए बहुत तेज़ है। 1 लीटर की बोतल से सिर्फ़ एक ड्रिपर का समय नापें और लीटर और सेकंड भेजें, जैसे: 1 600।",
-   "greet": "नमस्ते! 👋 मीटर की संख्या भेजें।\nऔर क्या कर सकता हूँ, यह देखने के लिए HELP भेजें।",
+   "greet": "नमस्ते! 👋 मीटर का नंबर भेजें।\nभाषा: {lang} · मीटर यूनिट: {unit}\nबदलने के लिए बटन दबाएँ, या HELP भेजें।",
    "welcome": "कोई बात नहीं! 🌴",
    "lang_changed": "ठीक है, अब मैं हिंदी में लिखूँगा। ✅",
    "cancelled": "ठीक है, टेस्ट रोक दिया। मीटर की संख्या कभी भी भेजें।",
@@ -178,11 +181,14 @@
    "unit_saved": "सेव हो गया: {unit}। मीटर की संख्या कभी भी भेजें। बदलने के लिए UNITS भेजें।",
    "unit_high": "{reading} कुएँ के पानी के लिए बहुत ज़्यादा है। मीटर की स्क्रीन पर यूनिट देखें और उसे चुनें:",
    "unit_low": "{reading} कुएँ के पानी के लिए बहुत कम है। मीटर की स्क्रीन पर यूनिट देखें और उसे चुनें:",
-   "reading_zero": "रीडिंग 0 से ज़्यादा होनी चाहिए। मीटर की स्क्रीन देखें और संख्या दोबारा भेजें।"
+   "reading_zero": "रीडिंग 0 से ज़्यादा होनी चाहिए। मीटर की स्क्रीन देखें और संख्या दोबारा भेजें।",
+   "btn_language": "🌐 भाषा",
+   "btn_units": "📏 मीटर यूनिट",
+   "btn_help": "❓ मदद"
   },
   "ar": {
    "lang_name": "العربية",
-   "pick_lang": "Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.\nالسلام علیکم! اپنی زبان منتخب کریں۔",
+   "pick_lang": "🌴 *Liwa Palm Water Advisor*\nTest your well water once a week, send me the number, and I tell you how long to water your palms.\nहर हफ़्ते पानी की जाँच करें, नंबर भेजें, और मैं बताऊँगा कि खजूर को कितनी देर पानी दें।\nافحص ماء البئر مرة كل أسبوع وأرسل الرقم، وأخبرك كم تسقي النخيل.\nہر ہفتے کنویں کا پانی چیک کریں، نمبر بھیجیں، اور میں بتاؤں گا کہ کھجور کو کتنی دیر پانی دیں۔\n\nChoose your language. · अपनी भाषा चुनें। · اختر لغتك. · اپنی زبان منتخب کریں۔",
    "pick_lang_btn": "اللغة",
    "consent": "أساعدك على ري نخيلك بالماء الكافي فقط.\nأحتفظ بقراءات الماء وتفاصيل ري المزرعة ولغتك. لا أشارك اسمك أو رقمك أبداً. أرسل STOP في أي وقت للإيقاف.\nهل توافق؟",
    "yes": "نعم",
@@ -251,7 +257,7 @@
    "listen": "🔊 استمع",
    "voice_off": "عذراً، لا أستطيع إرسال رسالة صوتية الآن. يرجى قراءة الرسالة أعلاه.",
    "flow_fast": "يرجى التأكد: هذا {lph} لتر في الساعة من نقّاط واحد، وهو سريع جداً للنقّاط. قِس وقت نقّاط واحد فقط بزجاجة 1 لتر وأرسل اللترات والثواني، مثلاً: 1 600.",
-   "greet": "أهلاً! 👋 أرسل رقم الجهاز عندما يكون معك.\nأرسل HELP لترى ما يمكنني فعله.",
+   "greet": "أهلاً! 👋 أرسل رقم الجهاز عندما يكون معك.\nاللغة: {lang} · وحدة الجهاز: {unit}\nاضغط زراً لتغييرهما، أو أرسل HELP.",
    "welcome": "العفو! 🌴",
    "lang_changed": "حسناً، سأكتب بالعربية الآن. ✅",
    "cancelled": "حسناً، أوقفت الاختبار. أرسل رقم الجهاز في أي وقت.",
@@ -268,11 +274,14 @@
    "unit_saved": "تم الحفظ: {unit}. أرسل رقم الجهاز في أي وقت. للتغيير أرسل UNITS.",
    "unit_high": "{reading} مرتفع جداً لماء البئر. تحقق من الوحدة على شاشة الجهاز واضغط عليها:",
    "unit_low": "{reading} منخفض جداً لماء البئر. تحقق من الوحدة على شاشة الجهاز واضغط عليها:",
-   "reading_zero": "يجب أن تكون القراءة أكبر من 0. انظر إلى شاشة الجهاز وأرسل الرقم مرة أخرى."
+   "reading_zero": "يجب أن تكون القراءة أكبر من 0. انظر إلى شاشة الجهاز وأرسل الرقم مرة أخرى.",
+   "btn_language": "🌐 اللغة",
+   "btn_units": "📏 وحدة الجهاز",
+   "btn_help": "❓ مساعدة"
   },
   "ur": {
    "lang_name": "اردو",
-   "pick_lang": "Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.\nالسلام علیکم! اپنی زبان منتخب کریں۔",
+   "pick_lang": "🌴 *Liwa Palm Water Advisor*\nTest your well water once a week, send me the number, and I tell you how long to water your palms.\nहर हफ़्ते पानी की जाँच करें, नंबर भेजें, और मैं बताऊँगा कि खजूर को कितनी देर पानी दें।\nافحص ماء البئر مرة كل أسبوع وأرسل الرقم، وأخبرك كم تسقي النخيل.\nہر ہفتے کنویں کا پانی چیک کریں، نمبر بھیجیں، اور میں بتاؤں گا کہ کھجور کو کتنی دیر پانی دیں۔\n\nChoose your language. · अपनी भाषा चुनें। · اختر لغتك. · اپنی زبان منتخب کریں۔",
    "pick_lang_btn": "زبان",
    "consent": "میں آپ کے کھجور کے درختوں کو بس ضرورت کے مطابق پانی دینے میں مدد کرتا ہوں۔\nمیں آپ کی پانی کی ریڈنگ، فارم کی آبپاشی کی تفصیل اور آپ کی زبان محفوظ رکھتا ہوں۔ آپ کا نام یا نمبر کسی کو نہیں دیتا۔ روکنے کے لیے کسی بھی وقت STOP بھیجیں۔\nکیا آپ متفق ہیں؟",
    "yes": "ہاں",
@@ -341,7 +350,7 @@
    "listen": "🔊 سنیں",
    "voice_off": "معذرت، ابھی وائس میسج نہیں بن سکتا۔ براہ کرم اوپر والا میسج پڑھیں۔",
    "flow_fast": "براہ کرم چیک کریں: یہ ایک ڈرپر سے {lph} لیٹر فی گھنٹہ ہے، جو ڈرپر کے لیے بہت تیز ہے۔ 1 لیٹر کی بوتل سے صرف ایک ڈرپر کا وقت ناپیں اور لیٹر اور سیکنڈ بھیجیں، مثلاً: 1 600۔",
-   "greet": "السلام علیکم! 👋 میٹر کا نمبر بھیجیں۔\nمزید دیکھنے کے لیے HELP بھیجیں۔",
+   "greet": "السلام علیکم! 👋 میٹر کا نمبر بھیجیں۔\nزبان: {lang} · میٹر یونٹ: {unit}\nبدلنے کے لیے بٹن دبائیں، یا HELP بھیجیں۔",
    "welcome": "کوئی بات نہیں! 🌴",
    "lang_changed": "ٹھیک ہے، اب میں اردو میں لکھوں گا۔ ✅",
    "cancelled": "ٹھیک ہے، ٹیسٹ روک دیا۔ میٹر کا نمبر کسی بھی وقت بھیجیں۔",
@@ -358,7 +367,10 @@
    "unit_saved": "محفوظ ہو گیا: {unit}۔ میٹر کا نمبر کسی بھی وقت بھیجیں۔ بدلنے کے لیے UNITS بھیجیں۔",
    "unit_high": "{reading} کنویں کے پانی کے لیے بہت زیادہ ہے۔ میٹر کی اسکرین پر یونٹ دیکھیں اور اسے چنیں:",
    "unit_low": "{reading} کنویں کے پانی کے لیے بہت کم ہے۔ میٹر کی اسکرین پر یونٹ دیکھیں اور اسے چنیں:",
-   "reading_zero": "ریڈنگ 0 سے زیادہ ہونی چاہیے۔ میٹر کی اسکرین دیکھیں اور نمبر دوبارہ بھیجیں۔"
+   "reading_zero": "ریڈنگ 0 سے زیادہ ہونی چاہیے۔ میٹر کی اسکرین دیکھیں اور نمبر دوبارہ بھیجیں۔",
+   "btn_language": "🌐 زبان",
+   "btn_units": "📏 میٹر یونٹ",
+   "btn_help": "❓ مدد"
   }
  },
  {

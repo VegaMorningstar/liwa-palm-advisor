@@ -433,7 +433,7 @@
     const text = (body) => ({ type: "text", body });
     const sticker = (name) => ({ type: "sticker", name });
     const buttons = (body, items) => ({ type: "buttons", body, buttons: items });
-    const langList = () => ({ type: "list", body: B.en.pick_lang, button: "Language · भाषा", rows: LANGS.map((l) => ["lang_" + l, B[l].lang_name]) });
+    const langList = (intro = true) => ({ type: "list", body: intro ? B.en.pick_lang : B.en.pick_lang.split("\n\n").pop(), button: "Language · भाषा", rows: LANGS.map((l) => ["lang_" + l, B[l].lang_name]) });
     const consent = () => buttons(T().consent, [["consent_yes", T().agree], ["consent_no", T().disagree]]);
     const unitButtons = (body) => buttons(body, UNITS.map((k) => ["unit_" + k, T().units[k]]));
     function readingReply(typed, checked) {
@@ -469,7 +469,8 @@
     }
     // One incoming message -> the bot's replies. msg: {text} typed, or {id, label} tapped.
     function reply(msg) {
-      const t = msg.text || "", id = msg.id || "", cmd = msg.id ? null : commandOf(t), L = T(), s = st.state;
+      const t = msg.text || "", id = msg.id || "", L = T(), s = st.state;
+      const cmd = msg.id ? ({ cmd_language: "LANGUAGE", cmd_units: "UNITS", cmd_help: "HELP" }[id] || null) : commandOf(t);
       if (cmd === "STOP") { st.state = "stopped"; return [text(L.stopped)]; }
       if (id === "listen" || cmd === "LISTEN") return [text(J.voice_demo || L.voice_off)];
       if (s === "new" || s === "stopped") { st.state = "join_lang"; return [langList()]; }
@@ -484,6 +485,11 @@
         if (!(id === "consent_no" || isNo(t))) return [consent()];
         st.state = "new"; return [text(L.declined)];
       }
+      if (s === "join_code" || s === "join_unit") {     // the farmer can still switch language; the step is asked again
+        if (cmd === "LANGUAGE") return [langList(false)];
+        const l = id.startsWith("lang_") ? id.slice(5) : nums(t).length ? null : langFromText(t);
+        if (LANGS.includes(l)) { st.lang = l; return [text(T().lang_changed), s === "join_code" ? text(T().ask_code) : unitButtons(T().ask_unit)]; }
+      }
       if (s === "join_code") {
         const flat = DIG(t).toUpperCase().replace(/[^A-Z0-9]/g, "");
         if (flat !== K.farm.code && flat.replace(/^CODE/, "") !== K.farm.code) return [text(L.bad_code)];
@@ -494,13 +500,14 @@
         if (!u) return [unitButtons(L.ask_unit)];
         st.unit = u; st.state = "ready"; return [text(fill(L.joined, { unit: L.units[u] })), sticker("meter.webp")];
       }
-      if (cmd === "LANGUAGE") return [langList()];
+      if (cmd === "LANGUAGE") return [langList(false)];
       if (id.startsWith("lang_") && LANGS.includes(id.slice(5))) { st.lang = id.slice(5); return [text(T().lang_changed)]; }
       if (cmd === "CANCEL") { st.state = "ready"; return [text(L.cancelled)]; }
       if (cmd === "UNITS") { st.state = "set_unit"; return [unitButtons(L.ask_unit)]; }
       if (!id && (s === "ready" || s === "confirm") && !nums(t).length) {
         const w = norm(t);
-        if (GREET.has(w) || GREET.has(w.split(" ")[0])) return [sticker("hello.webp"), text(L.greet)];
+        if (GREET.has(w) || GREET.has(w.split(" ")[0])) return [sticker("hello.webp"), buttons(fill(L.greet, { lang: L.lang_name, unit: L.units[st.unit] || "–" }),
+          [["cmd_language", L.btn_language], ["cmd_units", L.btn_units], ["cmd_help", L.btn_help]])];
         if (THANKS.has(w) || (s === "ready" && YES.has(w))) return [sticker(`thanks_${st.lang}.webp`), text(L.welcome)];
       }
       if (cmd === "HELP") { st.state = "ready"; return [sticker("meter.webp"), text(L.help)]; }

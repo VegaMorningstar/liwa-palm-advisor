@@ -1,6 +1,6 @@
 {
   "lang_name": "English",
-  "pick_lang": "Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.\nالسلام علیکم! اپنی زبان منتخب کریں۔",
+  "pick_lang": "🌴 *Liwa Palm Water Advisor*\nTest your well water once a week, send me the number, and I tell you how long to water your palms.\nहर हफ़्ते पानी की जाँच करें, नंबर भेजें, और मैं बताऊँगा कि खजूर को कितनी देर पानी दें।\nافحص ماء البئر مرة كل أسبوع وأرسل الرقم، وأخبرك كم تسقي النخيل.\nہر ہفتے کنویں کا پانی چیک کریں، نمبر بھیجیں، اور میں بتاؤں گا کہ کھجور کو کتنی دیر پانی دیں۔\n\nChoose your language. · अपनी भाषा चुनें। · اختر لغتك. · اپنی زبان منتخب کریں۔",
   "pick_lang_btn": "Language",
   "consent": "I help you water your palms with just enough water.\nI keep your water readings, your farm's irrigation details and your language. I never share your name or number. Send STOP at any time to end.\nDo you agree?",
   "yes": "Yes",
@@ -69,7 +69,7 @@
   "listen": "🔊 Listen",
   "voice_off": "Sorry, I can't make a voice message right now. Please read the message above.",
   "flow_fast": "Please check: that is {lph} litres per hour from one dripper, which is very fast for a dripper. Time ONE dripper with a 1 litre bottle and send the litres and seconds, for example: 1 600.",
-  "greet": "Hello! 👋 Send your meter number when you have it.\nSend HELP to see what else I can do.",
+  "greet": "Hello! 👋 Send your meter number when you have it.\nLanguage: {lang} · Meter unit: {unit}\nTap a button to change them, or send HELP.",
   "welcome": "You're welcome! 🌴",
   "lang_changed": "OK, I will write in English now. ✅",
   "cancelled": "OK, test stopped. Send your meter number any time.",
@@ -86,5 +86,8 @@
   "unit_saved": "Saved: {unit}. Send your meter number any time. To change it, send UNITS.",
   "unit_high": "{reading} is very high for well water. Please check the unit on your meter screen and tap it:",
   "unit_low": "{reading} is very low for well water. Please check the unit on your meter screen and tap it:",
-  "reading_zero": "The reading must be more than 0. Please check the meter screen and send the number again."
+  "reading_zero": "The reading must be more than 0. Please check the meter screen and send the number again.",
+  "btn_language": "🌐 Language",
+  "btn_units": "📏 Meter unit",
+  "btn_help": "❓ Help"
 }

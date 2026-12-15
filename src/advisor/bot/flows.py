@@ -43,6 +43,10 @@ COMMANDS = {
               "وحدة", "الوحدة", "الوحدات", "وحدة القياس", "یونٹ", "اکائی", "میٹر یونٹ"},
     "CANCEL": {"cancel", "back", "exit", "रद्द", "वापस", "कैंसल", "إلغاء", "الغاء", "رجوع", "منسوخ", "واپس", "کینسل"},
 }
+# Buttons under the greeting that do what the command word does.
+CMD_IDS = {"cmd_language": "LANGUAGE", "cmd_units": "UNITS", "cmd_help": "HELP"}
+# Sign-up steps after consent: the farmer can still switch language here, and the step is asked again.
+JOIN_STEPS = ("join_code", "join_method", "join_minutes", "join_pools", "join_unit")
 
 # Everyday replies farmers type instead of tapping a button. Shared across languages: no collisions.
 YES = {"yes", "y", "yeah", "yep", "ya", "ok", "okay", "sure", "correct", "right", "👍", "✅", "✔️", "👌",
@@ -150,7 +154,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
     state, data = u["state"], json.loads(u["state_json"] or "{}")
     lang = u["language"] or "en"
     S = strings(lang)
-    cmd = command_of(msg.text) if msg.kind == "text" else None
+    cmd = command_of(msg.text) if msg.kind == "text" else CMD_IDS.get(msg.id)
 
     if cmd == "STOP":
         db.forget(con, u["user_id"])
@@ -190,6 +194,15 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
             return [buttons(S["consent"], [("consent_yes", S["agree"]), ("consent_no", S["disagree"])])]
         db.forget(con, u["user_id"])
         return [text(S["declined"])]
+    if state in JOIN_STEPS:
+        if cmd == "LANGUAGE":
+            return [_lang_list(S, intro=False)]
+        l = msg.id.removeprefix("lang_") if msg.id.startswith("lang_") else (
+            None if parse.all_numbers(msg.text) else _lang_from_text(msg.text))   # "2" here is a unit or minutes
+        if l in LANGS:
+            con.execute("UPDATE users SET language=? WHERE user_id=?", (l, u["user_id"]))
+            T = strings(l)
+            return [text(T["lang_changed"]), _join_prompt(state, T)]
     if state == "join_code":
         farm = _farm_by_code(con, msg.text)
         if not farm:
@@ -231,7 +244,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
 
     # ---------- any time after joining ----------
     if cmd == "LANGUAGE":
-        return [_lang_list(S)]
+        return [_lang_list(S, intro=False)]
     if msg.id.startswith("lang_") and msg.id[5:] in LANGS:
         con.execute("UPDATE users SET language=? WHERE user_id=?", (msg.id[5:], u["user_id"]))
         return [text(strings(msg.id[5:])["lang_changed"])]
@@ -250,7 +263,9 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
     if msg.kind == "text" and state in ("ready", "confirm") and not parse.all_numbers(msg.text):
         w = norm(msg.text)
         if w in GREET or w.split(" ")[0] in GREET:
-            return [sticker("hello.webp"), text(S["greet"])]
+            f = _farm(con, u) if u["farm_id"] else None
+            unit = f["meter_unit"] if f else None
+            return [sticker("hello.webp"), greet_buttons(S, unit)]
         if w in THANKS or (state == "ready" and w in YES):
             return [thanks_sticker(lang), text(S["welcome"])]
 
@@ -378,6 +393,25 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
 
 
 # ---------- helpers ----------
+def greet_buttons(S: dict, unit: str | None) -> dict:
+    """Hello to a farmer who has joined: their language and meter unit, with buttons to change either."""
+    return buttons(S["greet"].format(lang=S["lang_name"], unit=S["units"].get(unit or "", "–")),
+                   [("cmd_language", S["btn_language"]), ("cmd_units", S["btn_units"]), ("cmd_help", S["btn_help"])])
+
+
+def _join_prompt(state: str, S: dict) -> dict:
+    """The question of a sign-up step, asked again (after a language switch)."""
+    if state == "join_code":
+        return text(S["ask_code"])
+    if state == "join_method":
+        return _method_list(S)
+    if state == "join_minutes":
+        return text(S["ask_minutes"])
+    if state == "join_pools":
+        return buttons(S["ask_pools"], [("pools_yes", S["yes"]), ("pools_no", S["no"])])
+    return unit_buttons(S, S["ask_unit"])
+
+
 def unit_buttons(S: dict, body: str) -> dict:
     """The three meter units (WhatsApp allows three buttons): dS/m or mS/cm, µS/cm, ppm (TDS)."""
     return buttons(body, [(f"unit_{k}", S["units"][k]) for k in parse.UNITS])
@@ -458,8 +492,9 @@ def _is_no(t: str, S: dict) -> bool:
     return w in NO or w == norm(S["no"])
 
 
-def _lang_list(S: dict) -> dict:
-    return {"type": "list", "body": S["pick_lang"], "button": "Language · भाषा",
+def _lang_list(S: dict, intro: bool = True) -> dict:
+    """The language list. The first time it carries a one-line intro in each language; later only the question."""
+    return {"type": "list", "body": S["pick_lang"] if intro else S["pick_lang"].split("\n\n")[-1], "button": "Language · भाषा",
             "rows": [(f"lang_{l}", strings(l)["lang_name"]) for l in LANGS]}
 
 
