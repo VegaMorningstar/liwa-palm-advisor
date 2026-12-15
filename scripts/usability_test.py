@@ -28,15 +28,15 @@ LANGS = {"en": "", "hi": "hi/", "ar": "ar/", "ur": "ur/"}
 # goal: ("visible", selector) | ("lang", code) | ("theme", name)
 TASKS = [
     (1, "Try a reading", ["main .hero .btn-primary"], ("visible", "#try")),
-    (2, "Find the weekly steps for workers", [".door.d-worker", '.on-page a[href="#steps"]'], ("visible", "#steps")),
-    (3, "Find out what a reply means", [".door.d-worker", '.on-page a[href="#replies"]'], ("visible", "#replies")),
+    (2, "Find the weekly steps for workers", [".door.d-worker", '.on-page a[href="#weekly"]'], ("visible", "#weekly")),
+    (3, "Find out what a reply means", [".door.d-worker", '.on-page a[href="#advice"]'], ("visible", "#advice")),
     (4, "Find out how a farm joins", [".door.d-owner", '.on-page a[href="#join"]'], ("visible", "#join")),
     (5, "Find out what data is kept", [".door.d-owner", '.on-page a[href="#privacy"]'], ("visible", "#privacy")),
     (6, "Watch the bot demo", ['#solution .act-go a[href$="how/"]', '.on-page a[href="#bot"]'], ("visible", "#bot")),
     (7, "See the salt under a palm", [".door.d-proof", '.on-page a[href="#journey"]'], ("visible", "#journey")),
     (8, "Find the data sources", ['.foot-nav a[href$="partners/"]', '.on-page a[href="#sources"]'], ("visible", "#sources")),
-    (9, "Look up the word SAVI", ['.foot-nav a[href$="glossary/"]', '.gl-jump a[href="#g-savi"]'], ("visible", "#g-savi")),
-    (10, "Check what works today", ['.foot-nav a[href$="status/"]'], ("visible", "main h1")),
+    (9, "Look up the word SAVI", ['.foot-nav a[href$="sources/#terms"]', '.gl-jump a[href="#g-savi"]'], ("visible", "#g-savi")),
+    (10, "Check what works today", ['.foot-nav a[href$="sources/#status"]'], ("visible", "#status h2")),
     (11, "Switch to Arabic", ['.lang-menu summary', '.lang-menu-list a[hreflang="ar"]'], ("lang", "ar")),
     (12, "Turn on the night theme", [".foot-tools [data-theme-toggle]"], ("theme", "night")),
 ]

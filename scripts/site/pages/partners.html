@@ -6,7 +6,7 @@
   </div>
   {{scene_band}}
 </header>
-<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#involved">{{pg.partners.j1}}</a><a href="#data">{{pg.partners.j2}}</a><a href="#sources">{{pg.partners.j3}}</a><a href="#community">{{pg.partners.j4}}</a></div></nav>
+<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#involved">{{pg.partners.j1}}</a><a href="#data">{{pg.partners.j2}}</a><a href="#sources">{{pg.partners.j3}}</a><a href="#awareness">{{pg.how.j4}}</a><a href="#community">{{pg.partners.j4}}</a></div></nav>
 
 
 <section class="section" id="involved" data-s>
@@ -62,6 +62,26 @@
   </div>
 </section>
 
+<section class="section alt" id="awareness" data-s>
+  <div class="wrap">
+    <h2>{{awareness.title}}</h2>
+    <p class="sub">{{awareness.sub_short}}</p>
+    <ul class="aw-links">
+      <li><a class="more-link" href="{{root}}use/#get">{{awareness.l_owner}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a class="more-link" href="{{root}}use/#weekly">{{awareness.l_worker}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    </ul>
+    <details class="xp xp-block" id="community-aw">
+      <summary>{{awareness.l_comm}}</summary>
+      <p>{{awareness.community_p}}</p>
+      <p class="aw-do"><b>{{awareness.do}}</b>{{awareness.community_do}}</p>
+      <h3>{{awareness.how_t}}</h3>
+      <p>{{awareness.how_p}}</p>
+      <p class="aw-langs"><span lang="ar" dir="rtl">العربية</span><span lang="hi">हिन्दी</span><span lang="ur" dir="rtl">اردو</span><span lang="en">English</span></p>
+    </details>
+    <p class="illus">{{awareness.status_note}}</p>
+  </div>
+</section>
+
 <section class="section" id="community" data-s>
   <div class="wrap">
     <h2>{{community.title}}</h2>
@@ -87,5 +107,5 @@
 <aside class="next-step wrap" aria-labelledby="next-partners">
   <h2 id="next-partners">{{ui.next_step}}</h2>
   <p>{{pg.partners.next_p}}</p>
-  <a class="btn btn-primary" href="{{root}}status/">{{pg.partners.next_a}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  <a class="btn btn-primary" href="{{root}}sources/#status">{{pg.partners.next_a}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
 </aside>

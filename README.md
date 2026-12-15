@@ -80,6 +80,6 @@ There is no personal data in this repo. Farms use anonymised IDs (`farm_01`, `bl
 
 Sentinel-2: Copernicus. Landsat imagery courtesy of the U.S. Geological Survey. Weather from Open-Meteo (CC BY 4.0). FAO Irrigation and Drainage Papers 29 and 56. Soil salinity background layer: Environment Agency – Abu Dhabi. Full list in `site/data.html` (to come).
 
-## Licence
+## Licence and copyright
 
-MIT. See [LICENSE](LICENSE).
+© 2026 Rahul (VegaMorningstar). Open source under the MIT licence; the copyright stays with the author. See [LICENSE](LICENSE).

@@ -42,7 +42,9 @@
     "glossary": "Glossary",
     "dashboard": "Dashboard",
     "citations": "Citations",
-    "start": "Start the bot"
+    "start": "Start the bot",
+    "use": "Use the bot",
+    "sources": "Sources"
   },
   "hero": {
     "eyebrow": "Al Dhafra · Liwa Oasis",
@@ -250,7 +252,7 @@
   },
   "footer": {
     "built": "<b>Liwa Palm Water Advisor</b>, built for Tatweer Edition 2, Track 1: Environment.",
-    "code": "Open source on <a href=\"https://github.com/VegaMorningstar/liwa-palm-advisor\">GitHub</a>.",
+    "code": "© 2026 Rahul (VegaMorningstar). Open source on <a href=\"https://github.com/VegaMorningstar/liwa-palm-advisor\">GitHub</a> under the MIT licence.",
     "translation": ""
   },
   "js": {
@@ -445,7 +447,8 @@
     "short": "Palm Water",
     "install": "Install app",
     "ios": "To install: tap the Share button, then “Add to Home Screen”.",
-    "offline": "Works offline after your first visit."
+    "offline": "Works offline after your first visit.",
+    "other": "Chrome or Edge: open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. Samsung Internet: menu, then “Add page to”, then “Home screen”."
   },
   "bot": {
     "title": "See the bot in action.",
@@ -751,6 +754,14 @@
       "j5": "If something goes wrong",
       "next_p": "Joined? See what to do each week, and try a reading on this site.",
       "next_a": "Your weekly steps"
+    },
+    "use": {
+      "title": "Use the bot",
+      "answer": "Set up once, in about five minutes. Then one message a week: test the water, send the number, and do the one thing the reply says. Owners: what you get, how to join, and what is kept."
+    },
+    "sources": {
+      "title": "Sources",
+      "answer": "Every citation, the plain-word glossary and the build status, on one page."
     }
   },
   "jr": {
@@ -1150,7 +1161,7 @@
     "u_allbed14": "background: salt in the soil and plant greenness measured together from satellite in a date palm region.",
     "u_allbedrs": "background: mapping soil salt in a date palm oasis (Al Hassa) from satellite indicators.",
     "u_allbedrev": "background: what satellites can and cannot show about soil salt in dry lands.",
-    "u_self": "if you use this project's code, maps or methods."
+    "u_self": "if you use or refer to this project (MIT licence; keep the copyright notice)."
   },
   "ms": {
     "title": "Be the farmer: one reading, one decision",
@@ -1237,8 +1248,8 @@
     "replay_note": "Change the reading or the pump setting and run it again.",
     "link_tool": "Try it with your own farm's numbers",
     "link_dash": "See real blocks on the dashboard",
-    "sound_on": "Sound and vibration: on",
-    "sound_off": "Sound and vibration: off",
+    "sound_on": "Music and sound: on",
+    "sound_off": "Music and sound: off",
     "live_out": "Six weeks have passed. Your block: {a}. The neighbour's block: {b}.",
     "live_sent": "Reading sent: {ec}. The advisor has replied.",
     "play": "Run the six weeks",

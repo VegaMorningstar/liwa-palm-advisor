@@ -693,7 +693,7 @@ export async function mount(stage, opts) {
     farm.add(person);
     const cat = buildCat(lite); cat.g.position.set(FARM_X + 6.2, 0, -3.3); cat.g.rotation.y = 0.3; farm.add(cat.g); obstacles.push([FARM_X + 6.2, -3.3, 0.35]);
     // ---- the cold open: two other farmers who water another way (basin, flood), so the reader sees the choice ----
-    const folk = (shirt, px, pz, ry) => { const f = buildFarmer(lite); f.mats.shirt.color.set(shirt); f.g.position.set(px, 0, pz); f.g.rotation.y = ry; farm.add(f.g); return { g: f.g, a2: f.arms, e2: f.elbows }; };
+    const folk = (shirt, px, pz, ry) => { const f = buildFarmer(lite); f.g.userData.ownColour = true; f.mats.shirt.color.set(shirt); f.mats.shirt.userData.robe.color.set(shirt); f.g.position.set(px, 0, pz); f.g.rotation.y = ry; farm.add(f.g); return { g: f.g, a2: f.arms, e2: f.elbows }; };
     const blueM = new MeshBasicMaterial({ color: 0x4aa3d8, transparent: true, opacity: 0.8, depthWrite: false });
     const basinFolk = folk(0xb5651d, 22.5, -17, 2.4), floodFolk = folk(0x6b7280, 4.5, -57.2, -1.2);
     // basin: a ring of standing water round each palm near the first farmer

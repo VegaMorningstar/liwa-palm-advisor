@@ -1,0 +1,271 @@
+<!-- ============ USE THE BOT: first-time setup, the weekly steps, a reading to try, every reply, owners and privacy.
+     Merged on 15 Dec from the old Farm workers, Start the bot and Farm owners pages and the proof page's message list
+     (originals in archive/site/pages-before-merge/). ============ -->
+<header class="page-head d-worker" id="top" data-s>
+  <div class="wrap">
+    <h1>{{pg.use.title}}</h1>
+    <p class="answer">{{pg.use.answer}}</p>
+    <p class="st-cta"><a class="btn btn-primary" href="https://wa.me/15551310511?text=hi" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#i-chat"/></svg>{{start.open_btn}}</a></p>
+    <p class="st-test" role="note">{{start.test_note}}</p>
+  </div>
+  {{scene_band}}
+</header>
+<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#setup">{{pg.start.j2}}</a><a href="#weekly">{{pg.worker.j1}}</a><a href="#try">{{pg.worker.j2}}</a><a href="#advice">{{pg.proof.j3}}</a><a href="#words">{{pg.start.j3}}</a><a href="#get">{{pg.owner.j1}}</a><a href="#join">{{pg.owner.j2}}</a><a href="#privacy">{{pg.owner.j3}}</a><a href="#trouble">{{pg.start.j5}}</a></div></nav>
+
+<section class="section" id="need" data-s>
+  <div class="wrap">
+    <h2>{{start.need_t}}</h2>
+    <ul class="st-need">
+      <li class="card"><svg aria-hidden="true"><use href="#i-phone"/></svg><h3>{{start.need1_t}}</h3><p>{{start.need1_p}}</p></li>
+      <li class="card"><svg aria-hidden="true"><use href="#i-check"/></svg><h3>{{start.need2_t}}</h3><p>{{start.need2_p}}</p></li>
+      <li class="card"><svg aria-hidden="true"><use href="#i-meter"/></svg><h3>{{start.need3_t}}</h3><p>{{start.need3_p}}</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section alt" id="setup" data-s>
+  <div class="wrap">
+    <h2>{{start.steps_t}}</h2>
+    <p class="sub">{{start.steps_sub}}</p>
+    <ol class="st-steps">
+      <li><div class="st-txt"><h3>{{start.s1_t}}</h3><p>{{start.s1_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-me">hi</p><p class="st-bot">{{start.s1_bot}}</p></div></li>
+      <li><div class="st-txt"><h3>{{start.s2_t}}</h3><p>{{start.s2_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-btns"><span>English</span><span lang="hi">हिन्दी</span><span lang="ar" dir="rtl">العربية</span><span lang="ur" dir="rtl">اردو</span></p></div></li>
+      <li><div class="st-txt"><h3>{{start.s3_t}}</h3><p>{{start.s3_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s3_bot}}</p><p class="st-btns"><span>{{start.listen}}</span></p></div></li>
+      <li><div class="st-txt"><h3>{{start.s4_t}}</h3><p>{{start.s4_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s4_bot}}</p><p class="st-btns"><span>{{start.agree}}</span></p></div></li>
+      <li><div class="st-txt"><h3>{{start.s5_t}}</h3><p>{{start.s5_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s5_bot}}</p><p class="st-me">DEMO1</p></div></li>
+      <li><div class="st-txt"><h3>{{start.s6_t}}</h3><p>{{start.s6_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s6_bot}}</p><p class="st-btns"><span>{{start.m_drip}}</span><span>{{start.m_bubbler}}</span><span>{{start.m_basin}}</span><span>{{start.m_flood}}</span></p></div></li>
+      <li><div class="st-txt"><h3>{{start.s7_t}}</h3><p>{{start.s7_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-me">5.2</p><p class="st-bot">{{start.s7_bot}}</p><p class="st-btns"><span>{{start.yes}}</span></p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section alt" id="weekly" data-s>
+  <div class="wrap">
+    <h2>{{use.title}}</h2>
+    <div class="use-grid">
+      <div class="card">
+        <h3>{{use.workers}}</h3>
+        <ol class="isteps">
+          <li><svg aria-hidden="true"><use href="#i-phone"/></svg><p>{{use.w1}}</p></li>
+          <li><svg aria-hidden="true"><use href="#i-drop"/></svg><p>{{use.w2}}</p></li>
+          <li><svg aria-hidden="true"><use href="#i-meter"/></svg><p>{{use.w3}}</p></li>
+          <li><svg aria-hidden="true"><use href="#i-send"/></svg><p>{{use.w4}}</p></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><p>{{use.w5}}</p></li>
+          <li><svg aria-hidden="true"><use href="#i-rinse"/></svg><p>{{use.w6}}</p></li>
+        </ol>
+        <details class="xp"><summary>{{ui.learn_more}}</summary><p>{{use.w_note}}</p></details>
+      </div>
+      <div>
+        <h3>{{how.loop_title}}</h3>
+        <div class="loop" role="tablist" aria-label="{{loop.aria}}">
+          <button role="tab" aria-selected="true"  aria-controls="loop-panel" data-loop="0"><span class="num"><svg aria-hidden="true"><use href="#i-meter"/></svg></span><span class="lt">1 · {{loop.s1}}</span></button>
+          <button role="tab" aria-selected="false" aria-controls="loop-panel" data-loop="1"><span class="num"><svg aria-hidden="true"><use href="#i-send"/></svg></span><span class="lt">2 · {{loop.s2}}</span></button>
+          <button role="tab" aria-selected="false" aria-controls="loop-panel" data-loop="2"><span class="num"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span class="lt">3 · {{loop.s3}}</span></button>
+          <button role="tab" aria-selected="false" aria-controls="loop-panel" data-loop="3"><span class="num"><svg aria-hidden="true"><use href="#i-sprout"/></svg></span><span class="lt">4 · {{loop.s4}}</span></button>
+        </div>
+        <div class="loop-panel" id="loop-panel" role="tabpanel" aria-live="polite">
+          <p id="loop-text">{{js.loop.0}}</p>
+          <div class="loop-progress" aria-hidden="true"><i id="loop-bar"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="try" data-s>
+  <div class="wrap">
+    <h2>{{try.title}}</h2>
+    <p class="sub">{{try.sub}}</p>
+
+    <div class="try-grid">
+      <div class="card calc">
+        <h3>{{calc.title}}</h3>
+        <label for="ec-range" class="lbl">{{calc.label}} <span class="unit">{{calc.unit}}</span></label>
+        <div class="ec-row" dir="ltr">
+          <input type="range" id="ec-range" min="0.1" max="20" step="0.1" value="3.5" aria-describedby="ec-help">
+          <input type="number" id="ec-num" min="0.1" max="20" step="0.1" value="3.5" inputmode="decimal" aria-label="{{calc.num_aria}}">
+        </div>
+        <p id="ec-help" class="help">{{calc.help}}</p>
+        <div dir="ltr">
+          <div class="scale" aria-hidden="true">
+            <div class="seg b0"></div><div class="seg b1"></div><div class="seg b2"></div><div class="seg b3"></div><div class="seg b4"></div>
+            <div class="marker" id="ec-marker"></div>
+          </div>
+          <div class="scale-ticks" aria-hidden="true"><span style="left:13.5%">2.7</span><span style="left:22.5%">4.5</span><span style="left:36.5%">7.3</span><span style="left:60%">12</span></div>
+        </div>
+        <fieldset class="method">
+          <legend class="lbl">{{calc.method}}</legend>
+          <label><input type="radio" name="method" value="drip" checked> {{calc.drip}}</label>
+          <label><input type="radio" name="method" value="bubbler"> {{calc.bubbler}}</label>
+          <label><input type="radio" name="method" value="basin"> {{calc.basin}}</label>
+          <label><input type="radio" name="method" value="flood"> {{calc.flood}}</label>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="pools"> {{calc.pools}}</label>
+        <div class="result" id="calc-result" aria-live="polite"></div>
+        <div class="share-row js-only">
+          <button type="button" class="btn-sm" id="calc-share"><svg aria-hidden="true"><use href="#i-send"/></svg>{{calc.share}}</button>
+          <span class="share-msg" id="calc-share-msg" role="status"></span>
+        </div>
+        <p class="enough-line"><svg aria-hidden="true"><use href="#i-drop"/></svg>{{calc.enough}}</p>
+        <p class="src">{{calc.src}}</p>
+        <details class="xp"><summary>{{ui.details}}</summary><p>{{calc.details}} <span class="tune">{{ui.tune}}</span></p></details>
+      </div>
+
+      <div class="phone" aria-label="{{phone.aria}}" role="region">
+        <div class="phone-top">
+          <div class="avatar" aria-hidden="true"><svg><use href="#palm"/></svg></div>
+          <div><b>{{phone.name}}</b><small>{{phone.status}}</small></div>
+        </div>
+        <div class="chat" id="chat" role="log" aria-live="polite"></div>
+        <div class="quick" id="quick"></div>
+        <form class="composer" id="composer" autocomplete="off">
+          <input id="chat-input" type="text" aria-label="{{phone.msg_aria}}" disabled>
+          <button type="submit" aria-label="{{phone.send}}" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg>
+          </button>
+        </form>
+        <p class="phone-note">{{phone.note}}</p>
+      </div>
+    </div>
+    <noscript><p class="not-box">{{try.noscript}}</p></noscript>
+  </div>
+</section>
+
+<section class="section alt" id="advice" data-s>
+  <div class="wrap">
+    <h2>{{advice.title}}</h2>
+    <p class="sub">{{advice.sub}}</p>
+    <ol class="ladder">
+      <li class="lv-info"><details><summary><span class="pri">1</span><span class="lt"><b>{{advice.m1_t}}</b><em>{{advice.m1_do}}</em></span></summary><p>{{advice.m1_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
+      <li class="lv-alert"><details><summary><span class="pri">2</span><span class="lt"><b>{{advice.m2_t}}</b><em>{{advice.m2_do}}</em></span></summary><p>{{advice.m2_p}}</p></details></li>
+      <li class="lv-warn"><details><summary><span class="pri">3</span><span class="lt"><b>{{advice.m3_t}}</b><em>{{advice.m3_do}}</em></span></summary><p>{{advice.m3_p}}</p></details></li>
+      <li class="lv-warn"><details><summary><span class="pri">4</span><span class="lt"><b>{{advice.m4_t}}</b><em>{{advice.m4_do}}</em></span></summary><p>{{advice.m4_p}}</p></details></li>
+      <li class="lv-drain"><details><summary><span class="pri">5</span><span class="lt"><b>{{advice.m5b_t}}</b><em>{{advice.m5b_do}}</em></span></summary><p>{{advice.m5b_p}}</p></details></li>
+      <li class="lv-water"><details><summary><span class="pri">6</span><span class="lt"><b>{{advice.m5_t}}</b><em>{{advice.m5_do}}</em></span></summary><p>{{advice.m5_p}}</p></details></li>
+      <li class="lv-sun"><details><summary><span class="pri">7</span><span class="lt"><b>{{advice.m6_t}}</b><em>{{advice.m6_do}}</em></span></summary><p>{{advice.m6_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
+      <li class="lv-less"><details><summary><span class="pri">8</span><span class="lt"><b>{{advice.m7_t}}</b><em>{{advice.m7_do}}</em></span></summary><p>{{advice.m7_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
+      <li class="lv-ok"><details><summary><span class="pri">9</span><span class="lt"><b>{{advice.m8_t}}</b><em>{{advice.m8_do}}</em></span></summary><p>{{advice.m8_p}}</p></details></li>
+    </ol>
+    <p class="hot"><svg aria-hidden="true"><use href="#i-sun"/></svg><span>{{advice.hot}} <span class="tune">{{ui.tune}}</span></span></p>
+  </div>
+</section>
+
+<section class="section" id="words" data-s>
+  <div class="wrap">
+    <h2>{{start.words_t}}</h2>
+    <p class="sub">{{start.words_sub}}</p>
+    <table class="st-words">
+      <thead><tr><th scope="col">{{start.w_col1}}</th><th scope="col">{{start.w_col2}}</th></tr></thead>
+      <tbody>
+        <tr><td><code>HELP</code> <span>{{start.w_help_l}}</span></td><td>{{start.w_help}}</td></tr>
+        <tr><td><code>LISTEN</code> <span>{{start.w_listen_l}}</span></td><td>{{start.w_listen}}</td></tr>
+        <tr><td><code>LAST</code> <span>{{start.w_last_l}}</span></td><td>{{start.w_last}}</td></tr>
+        <tr><td><code>MY FARM</code> <span>{{start.w_farm_l}}</span></td><td>{{start.w_farm}}</td></tr>
+        <tr><td><code>FLOW</code> <span>{{start.w_flow_l}}</span></td><td>{{start.w_flow}}</td></tr>
+        <tr><td><code>EVEN</code> <span>{{start.w_even_l}}</span></td><td>{{start.w_even}}</td></tr>
+        <tr><td><code>SOIL</code> <span>{{start.w_soil_l}}</span></td><td>{{start.w_soil}}</td></tr>
+        <tr><td><code>STOP</code> <span>{{start.w_stop_l}}</span></td><td>{{start.w_stop}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="get" data-s>
+  <div class="wrap">
+    <h2>{{pg.owner.get_t}}</h2>
+    <div class="use-grid">
+      <div class="card">
+        <h3>{{use.owners}}</h3>
+        <figure class="owner-img">
+          <svg viewBox="0 0 320 200" role="img" aria-label="{{use.o_img}}" dir="ltr">
+            <rect width="320" height="200" rx="14" fill="#FFFDF9" stroke="#EFD9B5"/>
+            <rect x="0" y="0" width="320" height="30" rx="14" fill="#3E5A35"/><rect y="16" width="320" height="14" fill="#3E5A35"/>
+            <text x="14" y="20" fill="#fff" font-size="12" font-weight="700">farm_01</text>
+            <g transform="translate(280 9)" fill="#F3E6CF"><use href="#palm" width="10" height="16"/></g>
+            <rect x="20" y="138" width="170" height="10" fill="#3E7D4A" opacity=".15"/>
+            <rect x="20" y="108" width="170" height="30" fill="#A7A33A" opacity=".15"/>
+            <rect x="20" y="48" width="170" height="60" fill="#D99A2B" opacity=".13"/>
+            <polyline class="draw" points="28,130 58,124 88,118 118,104 148,96 178,90" fill="none" stroke="#8E2A1E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="#8E2A1E"><circle cx="28" cy="130" r="3.5"/><circle cx="58" cy="124" r="3.5"/><circle cx="88" cy="118" r="3.5"/><circle cx="118" cy="104" r="3.5"/><circle cx="148" cy="96" r="3.5"/><circle cx="178" cy="90" r="3.5"/></g>
+            <path d="M20 158H190" stroke="#C9B9A0"/>
+            <g font-size="10" fill="#5B4636" font-weight="700" text-anchor="middle">
+              <rect x="210" y="48" width="44" height="44" rx="8" fill="#E3EAD6"/><text x="232" y="74">A</text>
+              <rect x="262" y="48" width="44" height="44" rx="8" fill="#E3EAD6"/><text x="284" y="74">B</text>
+              <rect x="210" y="100" width="44" height="44" rx="8" fill="#FBE3DA" stroke="#8E2A1E" stroke-width="2"/><text x="232" y="126">C</text>
+              <rect x="262" y="100" width="44" height="44" rx="8" fill="#E3EAD6"/><text x="284" y="126">D</text>
+            </g>
+            <g transform="translate(212 162)" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 8l4 4 8-9" stroke="#3E7D4A"/><path d="M26 8l4 4 8-9" stroke="#3E7D4A"/><path d="M52 4l8 8M60 4l-8 8" stroke="#8E2A1E"/><path d="M74 8l4 4 8-9" stroke="#3E7D4A"/>
+            </g>
+          </svg>
+          <figcaption class="illus">{{pg.owner.img_note}}</figcaption>
+        </figure>
+        <ul class="steps plain">
+          <li>{{use.o1}}</li>
+          <li>{{use.o2}}</li>
+          <li>{{use.o3}}</li>
+        </ul>
+      </div>
+      <div class="card aw">
+        <div class="ic ic-sat" aria-hidden="true"><svg><use href="#i-sprout"/></svg></div>
+        <h3>{{pg.owner.why_t}}</h3>
+        <p>{{awareness.owners_p}}</p>
+        <p class="aw-do"><b>{{awareness.do}}</b>{{awareness.owners_do}}</p>
+        <details class="xp"><summary>{{ui.learn_more}}</summary>
+          <p>{{problem.p1}}</p>
+          <p><a href="{{root}}#problem">{{pg.owner.problem_link}}</a></p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="join" data-s>
+  <div class="wrap">
+    <div class="join card">
+      <svg class="join-palm" aria-hidden="true"><use href="#palm"/></svg>
+      <div>
+        <h2>{{use.join_t}}</h2>
+        <p>{{use.join_p}}</p>
+        <p class="join-more">{{involved.contact}}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="privacy" data-s>
+  <div class="wrap">
+    <h2>{{pg.owner.privacy_t}}</h2>
+    <ul class="steps plain cols2">
+      <li>{{data.p1}}</li>
+      <li>{{data.p2}}</li>
+      <li>{{data.p3}}</li>
+      <li>{{data.p4}}</li>
+    </ul>
+    <p><a class="more-link" href="{{root}}partners/#data">{{pg.owner.privacy_more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+<section class="section" id="trouble" data-s>
+  <div class="wrap">
+    <h2>{{start.tr_t}}</h2>
+    <details class="xp"><summary>{{start.tr1_q}}</summary><p>{{start.tr1_a}}</p></details>
+    <details class="xp"><summary>{{start.tr2_q}}</summary><p>{{start.tr2_a}}</p></details>
+    <details class="xp"><summary>{{start.tr3_q}}</summary><p>{{start.tr3_a}}</p></details>
+    <details class="xp"><summary>{{start.tr4_q}}</summary><p>{{start.tr4_a}}</p></details>
+    <details class="xp"><summary>{{start.tr5_q}}</summary><p>{{start.tr5_a}}</p></details>
+  </div>
+</section>
+
+<aside class="next-step wrap" aria-labelledby="next-use">
+  <h2 id="next-use">{{ui.next_step}}</h2>
+  <p>{{pg.owner.next_p}}</p>
+  <a class="btn btn-primary" href="{{root}}how/#bot">{{pg.owner.next_a}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</aside>

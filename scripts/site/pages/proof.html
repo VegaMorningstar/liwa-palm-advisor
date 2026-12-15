@@ -6,7 +6,7 @@
   </div>
   {{scene_band}}
 </header>
-<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#journey"><i class="op-start">{{pg.proof.start}}</i>{{pg.proof.j1}}</a><a href="#mission">{{pg.proof.jm}}</a><a href="#map">{{pg.proof.j2}}</a><a href="#advice">{{pg.proof.j3}}</a><a href="#behind">{{pg.proof.j4}}</a></div></nav>
+<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#journey"><i class="op-start">{{pg.proof.start}}</i>{{pg.proof.j1}}</a><a href="#mission">{{pg.proof.jm}}</a><a href="#map">{{pg.proof.j2}}</a></div></nav>
 
 
 <!-- One journey: from space, down to a farm, among the palms, under the ground.
@@ -76,7 +76,7 @@
           <li><i class="sw sw-corn" aria-hidden="true"></i><span>{{jr.cr_corn}}</span> <b dir="ltr">884 t</b></li>
         </ul>
         <p class="src">{{jr.crops_unit}} {{jr.crops_note}}</p>
-        <p class="src">{{jr.crops_src}} <a href="{{root}}citations/#scad">{{nav.citations}}</a></p>
+        <p class="src">{{jr.crops_src}} <a href="{{root}}sources/#scad">{{nav.citations}}</a></p>
         <p class="illus">{{jr.drawing}}</p>
       </div>
     </li>
@@ -168,7 +168,7 @@
     <h2 id="ms-t">{{ms.title}}</h2>
     <p class="sub">{{ms.sub}}</p>
     <div class="ms-app" id="ms-app"></div>
-    <noscript><p class="not-box">{{ms.noscript}} <a href="{{root}}worker/#try">{{ms.noscript_link}}</a></p></noscript>
+    <noscript><p class="not-box">{{ms.noscript}} <a href="{{root}}use/#try">{{ms.noscript_link}}</a></p></noscript>
   </div>
 </section>
 
@@ -235,62 +235,7 @@
   </div>
 </section>
 
-<!-- The advice -->
-<section class="section alt" id="advice" data-s>
-  <div class="wrap">
-    <h2>{{advice.title}}</h2>
-    <p class="sub">{{advice.sub}}</p>
-    <ol class="ladder">
-      <li class="lv-info"><details><summary><span class="pri">1</span><span class="lt"><b>{{advice.m1_t}}</b><em>{{advice.m1_do}}</em></span></summary><p>{{advice.m1_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
-      <li class="lv-alert"><details><summary><span class="pri">2</span><span class="lt"><b>{{advice.m2_t}}</b><em>{{advice.m2_do}}</em></span></summary><p>{{advice.m2_p}}</p></details></li>
-      <li class="lv-warn"><details><summary><span class="pri">3</span><span class="lt"><b>{{advice.m3_t}}</b><em>{{advice.m3_do}}</em></span></summary><p>{{advice.m3_p}}</p></details></li>
-      <li class="lv-warn"><details><summary><span class="pri">4</span><span class="lt"><b>{{advice.m4_t}}</b><em>{{advice.m4_do}}</em></span></summary><p>{{advice.m4_p}}</p></details></li>
-      <li class="lv-drain"><details><summary><span class="pri">5</span><span class="lt"><b>{{advice.m5b_t}}</b><em>{{advice.m5b_do}}</em></span></summary><p>{{advice.m5b_p}}</p></details></li>
-      <li class="lv-water"><details><summary><span class="pri">6</span><span class="lt"><b>{{advice.m5_t}}</b><em>{{advice.m5_do}}</em></span></summary><p>{{advice.m5_p}}</p></details></li>
-      <li class="lv-sun"><details><summary><span class="pri">7</span><span class="lt"><b>{{advice.m6_t}}</b><em>{{advice.m6_do}}</em></span></summary><p>{{advice.m6_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
-      <li class="lv-less"><details><summary><span class="pri">8</span><span class="lt"><b>{{advice.m7_t}}</b><em>{{advice.m7_do}}</em></span></summary><p>{{advice.m7_p}} <span class="tune">{{ui.tune}}</span></p></details></li>
-      <li class="lv-ok"><details><summary><span class="pri">9</span><span class="lt"><b>{{advice.m8_t}}</b><em>{{advice.m8_do}}</em></span></summary><p>{{advice.m8_p}}</p></details></li>
-    </ol>
-    <p class="hot"><svg aria-hidden="true"><use href="#i-sun"/></svg><span>{{advice.hot}} <span class="tune">{{ui.tune}}</span></span></p>
-  </div>
-</section>
 
-<!-- Behind the advice -->
-<section class="section" id="behind" data-s>
-  <div class="wrap">
-    <h2>{{pg.proof.behind_t}}</h2>
-    <div class="use-grid">
-      <div id="bands" data-s>
-        <h3>{{behind.bands_t}}</h3>
-        <p class="help">{{behind.bands_sub}}</p>
-        <table class="bands">
-          <thead><tr><th scope="col">{{behind.th1}}</th><th scope="col">{{behind.th2}}</th></tr></thead>
-          <tbody>
-            <tr><td><i class="sw b0"></i><b>{{behind.n0}}</b> <span class="rng" dir="ltr">{{behind.r0}}</span></td><td>{{behind.b0}}</td></tr>
-            <tr><td><i class="sw b1"></i><b>{{behind.n1}}</b> <span class="rng" dir="ltr">2.7 – 4.5</span></td><td>{{behind.b1}}</td></tr>
-            <tr><td><i class="sw b2"></i><b>{{behind.n2}}</b> <span class="rng" dir="ltr">4.5 – 7.3</span></td><td>{{behind.b2}}</td></tr>
-            <tr><td><i class="sw b3"></i><b>{{behind.n3}}</b> <span class="rng" dir="ltr">7.3 – 12</span></td><td>{{behind.b3}}</td></tr>
-            <tr><td><i class="sw b4"></i><b>{{behind.n4}}</b> <span class="rng" dir="ltr">{{behind.r4}}</span></td><td>{{behind.b4}}</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div id="flag" data-s>
-        <h3>{{behind.sat_t}}</h3>
-        <p class="help">{{behind.sat_sub}}</p>
-        <details class="xp"><summary>{{ui.details}}</summary><p>{{behind.sat_details}} <span class="tune">{{ui.tune}}</span></p></details>
-        <div class="sat">
-          <div class="sat-blocks" id="sat-blocks" aria-live="polite"></div>
-          <label class="sat-slider">
-            <span id="sat-week"></span>
-            <input type="range" id="sat-range" min="1" max="8" value="1" dir="ltr">
-          </label>
-          <p class="illus">{{behind.illus}}</p>
-        </div>
-      </div>
-    </div>
-    <p><a class="more-link" href="{{root}}citations/">{{pg.proof.sources_link}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-  </div>
-</section>
 
 <aside class="next-step wrap" aria-labelledby="next-proof">
   <h2 id="next-proof">{{ui.next_step}}</h2>

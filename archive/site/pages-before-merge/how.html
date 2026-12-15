@@ -1,0 +1,284 @@
+<!-- ============ HOW THE BOT WORKS: the engine, the data sources, the science ============ -->
+<header class="page-head d-how" id="top" data-s>
+  <div class="wrap">
+    <h1>{{pg.how.title}}</h1>
+    <p class="answer">{{pg.how.answer}}</p>
+  </div>
+  {{scene_band}}
+</header>
+<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#how">{{pg.how.j1}}</a><a href="#bot">{{pg.how.j2}}</a><a href="#problem">{{pg.how.j3}}</a><a href="#awareness">{{pg.how.j4}}</a></div></nav>
+
+
+<!-- Built for Liwa specifically: what is local in the advice -->
+<section class="section liwa-only" id="liwa" aria-labelledby="liwa-t" data-s>
+  <div class="wrap">
+    <h2 id="liwa-t">{{liwa.t}}</h2>
+    <p class="sub">{{liwa.sub}}</p>
+    <ul class="liwa-list">
+      <li><b>{{liwa.l1_t}}</b> {{liwa.l1}}</li>
+      <li><b>{{liwa.l2_t}}</b> {{liwa.l2}}</li>
+      <li><b>{{liwa.l3_t}}</b> {{liwa.l3}}</li>
+      <li><b>{{liwa.l4_t}}</b> {{liwa.l4}}</li>
+    </ul>
+  </div>
+</section>
+
+<!-- What the advisor checks -->
+<section class="section" id="how" data-s>
+  <div class="wrap">
+    <h2>{{how.title}}</h2>
+    <p class="sub">{{how.sub}}</p>
+    <div class="inputs">
+      <article class="card input" id="check-water" data-s>
+        <div class="ic ic-water" aria-hidden="true"><svg><use href="#i-drop"/></svg></div>
+        <h3>{{checks.water_t}}</h3>
+        <p>{{checks.water_p}}</p>
+        <p class="src">{{checks.water_src}}</p>
+      </article>
+      <article class="card input" id="check-weather" data-s>
+        <div class="ic ic-sun" aria-hidden="true"><svg><use href="#i-sun"/></svg></div>
+        <h3>{{checks.weather_t}}</h3>
+        <p>{{checks.weather_p}}</p>
+        <p class="src">{{checks.weather_src}}</p>
+      </article>
+      <article class="card input" id="check-palms" data-s>
+        <div class="ic ic-sat" aria-hidden="true"><svg><use href="#i-sat"/></svg></div>
+        <h3>{{checks.palms_t}}</h3>
+        <p>{{checks.palms_p}}</p>
+        <p class="src">{{checks.palms_src}}</p>
+      </article>
+    </div>
+    <div class="funnel" aria-hidden="true"><span></span><span></span><span></span><b><svg><use href="#i-sprout"/></svg></b></div>
+    <aside class="enough" aria-labelledby="enough-t">
+      <div class="enough-ic" aria-hidden="true"><svg><use href="#i-drop"/></svg></div>
+      <div>
+        <h3 id="enough-t">{{how.enough_t}}</h3>
+        <p>{{how.enough_p}}</p>
+      </div>
+    </aside>
+    <div class="not-box">{{checks.not}}</div>
+    <aside class="approx-box" id="approximate" aria-labelledby="approx-t">
+      <h3 id="approx-t">{{how.approx_t}}</h3>
+      <p>{{how.approx_p}}</p>
+    </aside>
+  </div>
+</section>
+
+<!-- The WhatsApp bot walkthrough -->
+<section class="section" id="bot" data-s>
+  <div class="wrap">
+    <h2>{{bot.title}}</h2>
+    <p class="sub">{{bot.sub}}</p>
+    {{ad_bot}}
+
+    <div class="wa-demo" id="wa-demo">
+      <div class="wa-side">
+        <div class="wa-langs js-only" role="group" aria-label="{{bot.lang_label}}">
+          <span class="lbl wa-lbl">{{bot.lang_label}}</span>
+          <button type="button" data-wl="en" lang="en">English</button>
+          <button type="button" data-wl="hi" lang="hi">हिन्दी</button>
+          <button type="button" data-wl="ar" lang="ar" dir="rtl">العربية</button>
+          <button type="button" data-wl="ur" lang="ur" dir="rtl">اردو</button>
+        </div>
+        <ol class="wa-chapters" aria-label="{{bot.chapters_aria}}">
+          <li><button type="button" data-ch="0"><span class="n">1</span><span><b>{{wa.chapters.0.t}}</b><small>{{wa.chapters.0.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="1"><span class="n">2</span><span><b>{{wa.chapters.1.t}}</b><small>{{wa.chapters.1.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="2"><span class="n">3</span><span><b>{{wa.chapters.2.t}}</b><small>{{wa.chapters.2.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="3"><span class="n">4</span><span><b>{{wa.chapters.3.t}}</b><small>{{wa.chapters.3.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="4"><span class="n">5</span><span><b>{{wa.chapters.4.t}}</b><small>{{wa.chapters.4.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="5"><span class="n">6</span><span><b>{{wa.chapters.5.t}}</b><small>{{wa.chapters.5.p}}</small></span><i class="bar"></i></button></li>
+        </ol>
+        <p class="wa-cap" id="wa-cap" aria-hidden="true">{{wa.chapters.0.p}}</p>
+        <div class="wa-ctrl js-only">
+          <button type="button" class="btn btn-ghost" id="wa-play">{{js.anim.pause}}</button>
+          <button type="button" class="btn btn-ghost" id="wa-replay">{{js.anim.replay}}</button>
+        </div>
+        <p class="src">{{bot.note}}</p>
+      </div>
+
+      <div class="phone wa-phone" aria-label="{{phone.aria}}" role="region">
+        <div class="phone-top">
+          <div class="avatar" aria-hidden="true"><svg><use href="#palm"/></svg></div>
+          <div><b>{{phone.name}}</b><small>{{phone.status}}</small></div>
+        </div>
+        <div class="chat wa-chat" id="wa-chat" role="log" aria-live="polite"><noscript>
+          <div class="wa-day">{{wa.day0}}</div><div class="msg me">{{wa.hi}}</div><div class="msg bot">{{wa.consent}}</div><div class="msg me">{{wa.agree}}</div>
+          <div class="msg bot">{{wa.code_ask}}</div><div class="msg me">{{wa.code}}</div><div class="msg bot">{{wa.linked}}</div>
+          <div class="wa-day">{{wa.day1}}</div><div class="msg me">{{wa.reading}}</div><div class="msg bot">{{wa.confirm}}</div><div class="msg me">{{wa.yes}}</div>
+          <div class="msg bot">{{wa.advice}}</div><div class="wa-day">{{wa.day2}}</div><div class="msg bot">{{wa.follow}}</div><div class="msg me">{{wa.fyes}}</div><div class="msg bot">{{wa.thanks}}</div>
+          <div class="wa-day">{{wa.day3}}</div><div class="msg me">{{wa.stop}}</div><div class="msg bot">{{wa.stopped}}</div>
+        </noscript></div>
+        <div class="quick wa-quick" id="wa-quick" aria-hidden="true"></div>
+        <div class="composer wa-composer js-only" aria-hidden="true"><span id="wa-typing"></span><b><svg viewBox="0 0 24 24"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg></b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- The problem -->
+<section class="section alt" id="problem" data-s>
+  <div class="wrap">
+    <h2>{{problem.title}}</h2>
+    <div class="prose cols3">
+      <p>{{problem.p1}}</p>
+      <p>{{problem.p2}}</p>
+      <p>{{problem.p3}}</p>
+    </div>
+
+    {{ad_anim}}
+    <figure class="anim card" id="anim">
+      <div class="anim-head">
+        <div>
+          <h3>{{anim.title}}</h3>
+          <p class="help">{{anim.sub}}</p>
+        </div>
+        <div class="mode js-only" role="group" aria-label="{{anim.title}}">
+          <button type="button" data-mode="without" aria-pressed="true">{{anim.without}}</button>
+          <button type="button" data-mode="with" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sprout"/></svg>{{anim.with}}</button>
+        </div>
+      </div>
+
+      <div class="stage" dir="ltr">
+        <svg viewBox="0 0 800 440" role="img" aria-label="{{anim.aria}}" id="anim-svg">
+          <defs>
+            <linearGradient id="a-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D9B0"/><stop offset="1" stop-color="#FCEFDC"/></linearGradient>
+            <linearGradient id="a-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3B57E"/><stop offset="1" stop-color="#C99060"/></linearGradient>
+          </defs>
+          <rect width="800" height="250" fill="url(#a-sky)"/>
+          <circle cx="700" cy="60" r="26" fill="#FFF3DC"/>
+          <rect y="250" width="800" height="190" fill="url(#a-soil)"/>
+          <path d="M0 250 C120 244 260 254 400 249 S680 244 800 250" fill="none" stroke="#C4824A" stroke-width="3"/>
+          <path d="M0 398 C80 392 160 404 240 398 S400 392 480 398 S640 404 800 396 V440 H0 Z" fill="#7FB0BE"/>
+          <text x="16" y="428" class="a-lbl a-lbl-light">{{anim.gw}}</text>
+          <ellipse cx="470" cy="300" rx="125" ry="54" fill="#B07A4A" fill-opacity=".14" stroke="#8A5A32" stroke-dasharray="5 6" stroke-width="1.5"/>
+          <text x="600" y="300" class="a-lbl">{{anim.roots}}</text>
+          <g fill="none" stroke="#8A6A4A" stroke-width="2.5" stroke-linecap="round">
+            <path d="M466 252 C450 280 420 300 392 318"/><path d="M470 252 C462 290 448 320 440 340"/>
+            <path d="M474 252 C482 290 496 318 506 338"/><path d="M478 252 C500 280 528 298 552 312"/>
+            <path d="M470 254 C470 290 472 320 470 346"/>
+          </g>
+          <g id="salt"></g>
+          <g class="well">
+            <rect x="58" y="212" width="64" height="40" rx="4" fill="#B8784A"/>
+            <path d="M58 224h64M58 238h64M80 212v12M100 224v14M70 238v14M110 238v14" stroke="#9C5B2E" stroke-width="1.5"/>
+            <path d="M64 212V178M116 212V178" stroke="#7A4A2A" stroke-width="4"/>
+            <path d="M54 180 L90 158 L126 180 Z" fill="#8E2A1E"/>
+            <text x="90" y="150" text-anchor="middle" class="a-lbl">{{anim.well}}</text>
+          </g>
+          <path d="M90 414 V242 H446" fill="none" stroke="#8B7B6B" stroke-width="9" stroke-linejoin="round"/>
+          <path id="flow" d="M90 414 V242 H446" fill="none" stroke="#6FC0DC" stroke-width="4" stroke-dasharray="6 12" stroke-linejoin="round"/>
+          <g id="drips" fill="#6FC0DC"><circle cx="452" cy="250" r="3.5"/><circle cx="452" cy="250" r="3.5"/><circle cx="452" cy="250" r="3.5"/></g>
+          <path d="M462 252 C466 200 462 140 468 94 L477 94 C473 140 479 200 479 252 Z" fill="#7A5A3A"/>
+          <path d="M466 230h12M466 205h11M465 180h11M466 155h10M467 130h10M468 108h9" stroke="#5E4128" stroke-width="2"/>
+          <g id="crown" transform="translate(472 94)">
+            <g transform="scale(2.1) translate(-54 -48)">
+              <path class="fr" d="M54 48 C36 38 14 42 0 60 C16 48 34 46 54 52 Z"/>
+              <path class="fr" d="M55 50 C74 44 92 52 98 70 C86 58 72 54 56 54 Z"/>
+              <path class="fr" d="M53 50 C40 52 26 64 20 80 C30 66 42 58 54 54 Z"/>
+              <path class="fr" d="M55 48 C72 32 90 30 100 40 C86 36 72 40 56 52 Z"/>
+              <path class="fr" d="M54 48 C40 28 22 20 8 22 C24 28 38 36 54 50 Z"/>
+              <path class="fr" d="M54 48 C60 26 72 12 84 8 C72 20 62 32 56 50 Z"/>
+              <path class="fr" d="M54 48 C50 28 40 12 30 4 C40 16 48 30 55 48 Z"/>
+              <g id="dates" fill="#8A4A1F"><circle cx="50" cy="58" r="3"/><circle cx="56" cy="60" r="3"/><circle cx="53" cy="64" r="3"/><circle cx="47" cy="63" r="2.6"/><circle cx="59" cy="65" r="2.6"/></g>
+            </g>
+          </g>
+          <g id="a-meter" opacity="0">
+            <rect x="160" y="150" width="46" height="76" rx="8" fill="#24170F"/>
+            <rect x="166" y="158" width="34" height="22" rx="3" fill="#CFE8D6"/>
+            <text x="183" y="174" text-anchor="middle" class="a-num">6.2</text>
+            <path d="M178 226v18M188 226v18" stroke="#24170F" stroke-width="3"/>
+          </g>
+          <g id="a-reply" opacity="0">
+            <rect x="540" y="110" width="118" height="44" rx="12" fill="#DCF8C6" stroke="#9BC58A"/>
+            <path d="M548 154 l-8 12 l20 -12 z" fill="#DCF8C6"/>
+            <text id="a-reply-t" x="599" y="139" text-anchor="middle" class="a-num a-big">+10%</text>
+          </g>
+        </svg>
+        <div class="season" id="season" aria-hidden="true"></div>
+      </div>
+
+      <p class="anim-cap" id="anim-cap" aria-live="polite">{{js.anim.w.0}}</p>
+      <div class="meters">
+        <div class="mtr"><span>{{anim.health}}</span><div class="track"><i id="m-health" class="good"></i></div></div>
+        <div class="mtr"><span>{{anim.salt}}</span><div class="track"><i id="m-salt" class="salt"></i></div></div>
+      </div>
+      <div class="anim-ctrl js-only">
+        <button type="button" class="btn-sm" id="anim-play">{{anim.play}}</button>
+        <div class="steps-dots" id="anim-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <figcaption class="illus">{{anim.illus}}</figcaption>
+    </figure>
+
+    <details class="xp xp-block" id="numbers" data-s>
+      <summary>{{problem.numbers_t}}</summary>
+      <p class="help">{{problem.numbers_sub}}</p>
+      <ul class="num-grid">
+      <li class="num card"><b dir="ltr">{{problem.numbers.0.v}}</b><p>{{problem.numbers.0.t}}</p><a class="num-src" href="https://www.gulftoday.ae/news/2025/08/05/groundwater-meets-71-per-cent-of-abu-dhabis-total-water-needs" rel="noopener">{{ui.source}}: {{problem.numbers.0.src}}</a></li>
+      <li class="num card"><b dir="ltr">{{problem.numbers.1.v}}</b><p>{{problem.numbers.1.t}}</p><a class="num-src" href="https://www.gulftoday.ae/news/2025/08/05/groundwater-meets-71-per-cent-of-abu-dhabis-total-water-needs" rel="noopener">{{ui.source}}: {{problem.numbers.1.src}}</a></li>
+      <li class="num card"><b dir="ltr">{{problem.numbers.2.v}}</b><p>{{problem.numbers.2.t}}</p><a class="num-src" href="https://gulfnews.com/uae/environment/abu-dhabi-turns-to-artificial-intelligence-to-tackle-soil-salinity-crisis-1.500278606" rel="noopener">{{ui.source}}: {{problem.numbers.2.src}}</a></li>
+      <li class="num card"><b dir="ltr">{{problem.numbers.3.v}}</b><p>{{problem.numbers.3.t}}</p><a class="num-src" href="https://fao.org/fileadmin/user_upload/GSP/GSOWA23/GSOWA23_Presentations/DAY_2/Theme2-03-_Bayan_Athamneh-GSOWA23-_Abu_Dhabi_s_Integrated_Approach.pdf" rel="noopener">{{ui.source}}: {{problem.numbers.3.src}}</a></li>
+      </ul>
+      <div class="goal">
+        <b dir="ltr">49%</b>
+        <div>
+          <h4>{{problem.goal_t}}</h4>
+          <p>{{problem.goal_p}}</p>
+          <a class="num-src" href="https://www.wam.ae/en/article/c2rsyii-agricultural-transformation-strategy-drives-more" rel="noopener">{{ui.source}}: {{problem.numbers.4.src}}</a>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- Awareness campaign -->
+<section class="section" id="awareness" data-s>
+  <div class="wrap">
+    <h2>{{awareness.title}}</h2>
+    <p class="sub">{{awareness.sub_short}}</p>
+    <ul class="aw-links">
+      <li><a class="more-link" href="{{root}}owner/">{{awareness.l_owner}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a class="more-link" href="{{root}}worker/">{{awareness.l_worker}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    </ul>
+    <details class="xp xp-block" id="community">
+      <summary>{{awareness.l_comm}}</summary>
+      <p>{{awareness.community_p}}</p>
+      <p class="aw-do"><b>{{awareness.do}}</b>{{awareness.community_do}}</p>
+      <h3>{{awareness.how_t}}</h3>
+      <p>{{awareness.how_p}}</p>
+      <p class="aw-langs"><span lang="ar" dir="rtl">العربية</span><span lang="hi">हिन्दी</span><span lang="ur" dir="rtl">اردو</span><span lang="en">English</span></p>
+    </details>
+    <p class="illus">{{awareness.status_note}}</p>
+  </div>
+</section>
+
+<aside class="next-step wrap" aria-labelledby="next-how">
+  <h2 id="next-how">{{ui.next_step}}</h2>
+  <p>{{pg.how.next_p}}</p>
+  <a class="btn btn-primary" href="{{root}}proof/">{{pg.how.next_a}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</aside>
+
+<!-- Assistant: design preview only. Answers are written in advance; nothing is sent anywhere. -->
+<div class="mc js-only" id="mc">
+  <button type="button" class="mc-launch" id="mc-launch" aria-label="{{mc.launch_aria}}" aria-expanded="false" aria-controls="mc-panel">
+    {{mascot_svg}}<span class="mc-launch-t">{{mc.launch}}</span>
+  </button>
+  <section class="mc-panel" id="mc-panel" aria-labelledby="mc-title" hidden>
+    <header class="mc-head">
+      <span class="mc-avatar">{{mascot_svg}}</span>
+      <div><h2 id="mc-title">{{mc.name}}</h2><p>{{mc.status}}</p></div>
+      <button type="button" class="icon-btn mc-close" id="mc-close" aria-label="{{ui.close}}"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="mc-chat" id="mc-chat" role="log" aria-live="polite">
+      <p class="mc-msg">{{mc.hello}}</p>
+    </div>
+    <div class="mc-qs" role="group" aria-label="{{mc.qs_aria}}">
+      <button type="button" data-q="0">{{mc.faq.0.q}}</button>
+      <button type="button" data-q="1">{{mc.faq.1.q}}</button>
+      <button type="button" data-q="2">{{mc.faq.2.q}}</button>
+      <button type="button" data-q="3">{{mc.faq.3.q}}</button>
+      <button type="button" data-q="4">{{mc.faq.4.q}}</button>
+      <button type="button" data-q="5">{{mc.faq.5.q}}</button>
+    </div>
+    <p class="mc-note">{{mc.note}}</p>
+  </section>
+</div>

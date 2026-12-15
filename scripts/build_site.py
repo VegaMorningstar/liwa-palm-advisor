@@ -43,17 +43,16 @@ LANGS = [
 # page id, folder, nav key (None: not in the top menu)
 PAGES = [
     ("home", "", None),
-    ("worker", "worker/", "worker"),
-    ("owner", "owner/", "owner"),
-    ("start", "start/", "start"),   # first-time WhatsApp setup guide for workers and owners
+    ("use", "use/", "use"),            # first-time setup, weekly steps, try a reading, every reply, owners and privacy
     ("how", "how/", "how"),
     ("proof", "proof/", "proof"),
     ("dashboard", "dashboard/", "dashboard"),
     ("partners", "partners/", "partners"),
-    ("status", "status/", None),   # reachable from the footer and the home page; not in the main bar (it is a build log, not a page to sell)
-    ("glossary", "glossary/", None),
-    ("citations", "citations/", "citations"),   # in the top menu: reviewers need the sources in one click
+    ("sources", "sources/", "sources"),  # citations, glossary and build status on one page
 ]
+# Pages merged on 15 Dec: the old address sends visitors (and the part of the page they asked for) to the new one.
+REDIRECTS = {"worker/": "use/#weekly", "start/": "use/#need", "owner/": "use/#get",
+             "citations/": "sources/#refs", "glossary/": "sources/#terms", "status/": "sources/#status"}
 # Extra scripts per page (ES modules). app.js runs on every page.
 PAGE_SCRIPTS = {
     "home": ["assets/hero/moon.js"],
@@ -61,7 +60,7 @@ PAGE_SCRIPTS = {
     "proof": ["assets/rz/ui.js", "assets/map/map.js", "assets/journey/journey.js", "assets/mission/mission.js"],
 }
 # Extra stylesheets per page (kept out of style.css so other pages do not download them).
-PAGE_STYLES = {"start": ["assets/start/start.css"], "dashboard": ["assets/dash/dash.css"], "proof": ["assets/mission/mission.css"]}
+PAGE_STYLES = {"use": ["assets/start/start.css"], "dashboard": ["assets/dash/dash.css"], "proof": ["assets/mission/mission.css"]}
 OG_LOCALE = {"en": "en_US", "hi": "hi_IN", "ar": "ar_AE", "ur": "ur_PK"}
 
 
@@ -217,7 +216,7 @@ def main() -> int:
         gl_list = "\n".join(
             f'      <div class="g-item" id="g-{t["id"]}" data-s><dt>{t["t"]}</dt><dd>{t["d"]}</dd></div>'
             for t in sorted(d["gl"]["terms"], key=lambda t: t["t"].lower()))
-        gl_jump = (f'<nav class="on-page gl-jump" aria-label="{d["ui"]["on_page"]}">'
+        gl_jump = (f'<nav class="on-page gl-jump" aria-label="{d["pg"]["glossary"]["title"]}">'
                    + "".join(f'<a href="#g-{t["id"]}">{t["t"]}</a>' for t in sorted(d["gl"]["terms"], key=lambda t: t["t"].lower()))
                    + "</nav>")
         for pid, pfolder, navkey in PAGES:
@@ -292,6 +291,18 @@ def main() -> int:
             write_atomic(out, out_html)
             written.append(out)
             index += search_entries(out_html, code, here)
+
+        for old, new in REDIRECTS.items():
+            depth = (1 if lfolder else 0) + 1
+            target = "../" * depth + lfolder + new
+            path_, _, frag = target.partition("#")
+            stub = (f'<!DOCTYPE html><html lang="{code}" dir="{direction}"><head><meta charset="utf-8">'
+                    f'<title>{html.escape(d["meta"]["title"])}</title><meta name="robots" content="noindex">'
+                    f'<link rel="canonical" href="{PUBLIC_URL}{lfolder}{new.split("#")[0]}">'
+                    f'<meta http-equiv="refresh" content="0; url={target}">'
+                    f'<script>location.replace("{path_}" + (location.hash || "#{frag}"));</script></head>'
+                    f'<body><p><a href="{target}">{html.escape(d["meta"]["title"])}</a></p></body></html>\n')
+            write_atomic(SITE / lfolder / old / "index.html", stub)
 
         # PWA manifest for this language. Scope is the whole site so the
         # language switcher stays inside the installed app.

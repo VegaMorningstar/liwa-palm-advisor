@@ -588,7 +588,7 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 
 /* ---------- installed app ---------- */
 @media (display-mode: standalone) {
-  .btn-install, .ios-hint { display: none !important; }
+  .btn-install, .ios-hint, .install-wrap { display: none !important; }
   .footer { padding-bottom: env(safe-area-inset-bottom); }
 }
 
@@ -1683,3 +1683,21 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
   input[type="radio"], input[type="checkbox"] { inline-size: 22px; block-size: 22px; flex: none; margin-block: 0; }
   label:has(> input[type="radio"]), label:has(> input[type="checkbox"]) { min-block-size: 44px; display: inline-flex; align-items: center; gap: 10px; }
 }
+
+/* Install the app: a pill in the top bar, with a small pop-up of instructions where the browser has no install prompt. */
+.install-wrap { position: relative; display: flex; }
+.install-top { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px; border: 0;
+  background: var(--palm); color: #fff; font: 650 .92rem var(--sans); cursor: pointer; white-space: nowrap; box-shadow: 0 4px 12px rgba(47,107,58,.25); }
+.install-top[hidden] { display: none; }
+.install-top svg { inline-size: 20px; block-size: 20px; }
+.install-top:hover { filter: brightness(1.08); }
+.install-pop { position: absolute; inset-block-start: calc(100% + 10px); inset-inline-end: 0; z-index: 60; inline-size: min(320px, 86vw); padding: 14px 16px;
+  border-radius: 14px; background: var(--white, #fff); color: var(--ink); border: 1px solid var(--sand-200); box-shadow: 0 14px 34px rgba(60,35,15,.18); font-size: .92rem; line-height: 1.45; }
+.install-pop[hidden] { display: none; }
+.install-pop p { margin: 0 0 8px; } .install-pop p:last-child { margin: 0; color: var(--ink-soft); font-size: .85rem; }
+.install-pop:not(.is-ios) .install-ios { display: none; } .install-pop.is-ios .install-other { display: none; }
+[data-theme="night"] .install-pop { background: #1B1F2D; border-color: rgba(255,255,255,.12); }
+[data-theme="night"] .install-top { background: #2F6B3A; }
+/* Small screens: icon only (its name stays as the accessible label via the hidden text) */
+@media (max-width: 560px) { .install-top { padding: 0; inline-size: 44px; justify-content: center; } .install-top span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 560px) { .install-pop { position: fixed; inset-inline: 12px; inline-size: auto; inset-block-start: calc(var(--hdr, 64px) + 8px); } }

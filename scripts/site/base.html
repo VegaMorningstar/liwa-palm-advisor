@@ -89,10 +89,18 @@
   <nav class="sections" id="sections" aria-label="{{ui.nav_aria}}">
     {{nav_links}}
     <div class="nav-extra">
-      <a href="{{root}}glossary/">{{nav.glossary}}</a>
+      <a href="{{root}}sources/#terms">{{nav.glossary}}</a>
       <button type="button" class="nav-toggle js-only" data-lite-toggle aria-pressed="false"><svg aria-hidden="true"><use href="#i-feather"/></svg>{{ui.lite}}</button>
     </div>
   </nav>
+  <div class="install-wrap js-only">
+    <button type="button" class="install-top" id="install-btn" aria-expanded="false" aria-controls="ios-hint" hidden><svg aria-hidden="true"><use href="#i-phone"/></svg><span>{{pwa.install}}</span></button>
+    <div class="install-pop" id="ios-hint" role="dialog" aria-label="{{pwa.install}}" hidden>
+      <p class="install-ios">{{pwa.ios}}</p>
+      <p class="install-other">{{pwa.other}}</p>
+      <p class="install-off">{{pwa.offline}}</p>
+    </div>
+  </div>
   <button type="button" class="icon-btn js-only" id="search-btn" aria-haspopup="dialog" aria-label="{{ui.search}}" title="{{ui.search}}"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
   <button type="button" class="icon-btn theme-btn js-only" data-theme-toggle aria-pressed="false" aria-label="{{ui.night}}" title="{{ui.night}}"><svg class="i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
   {{switcher}}
@@ -128,22 +136,19 @@
   <div class="wrap foot">
     <nav class="foot-nav" aria-label="{{ui.foot_nav}}">
       <a href="{{root}}">{{ui.home}}</a>
-      <a href="{{root}}worker/">{{nav.worker}}</a>
-      <a href="{{root}}owner/">{{nav.owner}}</a>
-      <a href="{{root}}start/">{{nav.start}}</a>
+      <a href="{{root}}use/">{{nav.use}}</a>
       <a href="{{root}}how/">{{nav.how}}</a>
       <a href="{{root}}proof/">{{nav.proof}}</a>
+      <a href="{{root}}dashboard/">{{nav.dashboard}}</a>
       <a href="{{root}}partners/">{{nav.partners}}</a>
-      <a href="{{root}}status/">{{nav.status}}</a>
-      <a href="{{root}}glossary/">{{nav.glossary}}</a>
-      <a href="{{root}}citations/">{{nav.citations}}</a>
+      <a href="{{root}}sources/#refs">{{nav.citations}}</a>
+      <a href="{{root}}sources/#terms">{{nav.glossary}}</a>
+      <a href="{{root}}sources/#status">{{nav.status}}</a>
     </nav>
     <div class="foot-tools js-only">
       <button type="button" class="btn-foot" data-theme-toggle aria-pressed="false"><svg class="i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i-sun" aria-hidden="true"><use href="#i-sun"/></svg>{{ui.night}}</button>
       <button type="button" class="btn-foot" data-lite-toggle aria-pressed="false"><svg aria-hidden="true"><use href="#i-feather"/></svg>{{ui.lite}}</button>
-      <button type="button" class="btn-foot btn-install" id="install-btn" hidden><svg aria-hidden="true"><use href="#i-phone"/></svg>{{pwa.install}}</button>
     </div>
-    <p class="ios-hint" id="ios-hint" hidden>{{pwa.ios}}</p>
     <p class="lite-note">{{ui.lite_note}}</p>
     <p>{{footer.built}}</p>
     <p>{{footer.code}}</p>

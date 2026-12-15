@@ -1,0 +1,99 @@
+<!-- ============ HOME: problem -> the mission (hero video card) -> solution -> how it works -> sources ============
+     Round 23 (15 Dec 2026): the numbered act labels, extra door buttons and the footer-duplicate link row were cut.
+     The old markup is kept in archive/site/home-before-round23.html (archived, not deleted). -->
+<section class="hero" id="top" data-s>
+  {{hero_art}}
+  {{orion_svg}}
+  <div class="hero-copy">
+    <p class="eyebrow">{{hero.eyebrow}}</p>
+    <h1>{{hero.title}}</h1>
+    <p class="lede">{{home.lede}}</p>
+    <p class="hero-one">{{hero.one}}</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="{{root}}worker/#try">{{hero.cta1}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+    <p class="hero-scope"><svg aria-hidden="true"><use href="#i-sprout"/></svg>{{hero.scope}} <a href="{{root}}how/#liwa">{{hero.scope_more}}</a></p>
+  </div>
+  <a class="hero-mission" href="{{root}}proof/#mission">
+    <img src="{{base}}assets/journey/mission-preview.jpg" width="960" height="481" alt="" decoding="async" fetchpriority="high">
+    <span class="hm-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="hm-t">{{hero.cta2}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
+    <span class="hm-tag">{{hero.prev_tag}}</span>
+    <span class="sr-only">. {{hero.prev_alt}}</span>
+  </a>
+</section>
+
+<div class="acts" role="group" aria-label="{{acts.aria}}">
+
+<!-- 1. The problem -->
+<section class="act act-1" id="problem" aria-labelledby="act-1-t" data-s>
+  <div class="wrap">
+    <p class="act-k">{{acts.a1.t}}</p>
+    <h2 id="act-1-t">{{acts.a1.h}}</h2>
+    <p class="act-stat"><span class="act-pre">{{acts.a1.pre}}</span> <b>{{act1_n}}</b> <span class="act-unit">{{acts.a1.unit}}</span></p>
+    <p class="act-p">{{acts.a1.p}}</p>
+    <p class="act-note">{{acts.a1.note}}</p>
+    <details class="act-dive">
+      <summary>{{acts.a1.det}}</summary>
+      <p>{{acts.a1.det_p}}</p>
+    </details>
+    <p class="act-go"><a href="{{root}}proof/#map">{{acts.a1.more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+{{ridge}}
+<div class="majlis" aria-hidden="true"></div>
+
+<!-- 2. The solution, and how it works -->
+<section class="act act-3" id="solution" aria-labelledby="act-3-t" data-s>
+  <div class="wrap">
+    <p class="act-k">{{acts.a3.t}}</p>
+    <h2 id="act-3-t">{{acts.a3.h}}</h2>
+    <p class="act-p">{{acts.a3.p}}</p>
+    <div class="ba" role="group" aria-label="{{ba.aria}}">
+      <div class="ba-b"><h3>{{ba.b_t}}</h3><p>{{ba.b_p}}</p></div>
+      <div class="ba-a"><h3>{{ba.a_t}}</h3><p>{{ba.a_p}}</p></div>
+    </div>
+    <div class="facts" role="list" aria-label="{{facts.aria}}">
+      <div class="fact" role="listitem"><svg class="fi" aria-hidden="true"><use href="#i-meter"/></svg><b>{{facts.n1}}</b><span>{{facts.t1}}</span></div>
+      <div class="fact" role="listitem"><svg class="fi" aria-hidden="true"><use href="#i-chat"/></svg><b>{{facts.n2}}</b><span>{{facts.t2}}</span></div>
+      <div class="fact" role="listitem"><svg class="fi" aria-hidden="true"><use href="#i-sprout"/></svg><b>{{facts.n3}}</b><span>{{facts.t3}}</span></div>
+    </div>
+    <p class="act-go"><a href="{{root}}how/">{{pg.how.title}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+{{ridge}}
+<div class="majlis" aria-hidden="true"></div>
+
+<!-- 3. The sources, and what the advisor sees right now (the project's own logged data) -->
+<section class="act act-2" id="sources" aria-labelledby="act-2-t" data-s>
+  <div class="wrap">
+    <p class="act-k">{{acts.a2.t}}</p>
+    <h2 id="act-2-t">{{acts.a2.h}}</h2>
+    <p class="act-p">{{acts.a2.p}}</p>
+    <ul class="act-src"><li>{{acts.a2.s1}}</li><li>{{acts.a2.s2}}</li><li>{{acts.a2.s3}}</li></ul>
+    <p class="act-go"><a class="more-link" href="{{root}}citations/">{{acts.a2.cite}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    <div class="stats" role="list" aria-label="{{stats.aria}}">
+      <div class="stat" role="listitem"><b>{{st_blocks}}</b><span>{{stats.t1}}</span></div>
+      <div class="stat" role="listitem"><b>{{st_flag}}</b><span>{{stats.t2}}</span></div>
+      <div class="stat" role="listitem"><b dir="ltr">{{st_date}}</b><span>{{stats.t3}}</span></div>
+    </div>
+    <p class="stats-src">{{stats.src}} <a class="more-link" href="{{root}}dashboard/#dash">{{stats.more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+</div>
+
+<!-- Three readers, three paths: pick yours (end of the story) -->
+<section class="paths" aria-labelledby="paths-t" data-s>
+  <div class="wrap">
+    <h2 id="paths-t" class="paths-t">{{home.doors_t}}</h2>
+    <ul class="door-grid paths-grid">
+      <li><a class="door d-worker" href="{{root}}worker/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-meter"/></svg></span><span class="door-t">{{paths.w}}</span><span class="door-p">{{doors.worker}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a class="door d-owner" href="{{root}}owner/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-leaf"/></svg></span><span class="door-t">{{paths.o}}</span><span class="door-p">{{doors.owner}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li><a class="door d-proof" href="{{root}}proof/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-sat"/></svg></span><span class="door-t">{{paths.j}}</span><span class="door-p">{{paths.j_p}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    </ul>
+    <p class="paths-rev">{{paths.rev}} <a class="more-link" href="{{root}}citations/">{{acts.a2.cite}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>

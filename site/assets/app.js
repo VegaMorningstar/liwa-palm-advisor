@@ -775,26 +775,31 @@
     if (!btn) return;
     const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
     if (standalone) return;
+    // The button sits in the top bar and is always shown (until the app is installed). Where the browser offers an
+    // install prompt, a tap opens it; elsewhere a tap opens short instructions (iPhone: Share, Add to Home Screen).
     let deferred = null;
-    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; btn.hidden = false; });
-    window.addEventListener("appinstalled", () => { btn.hidden = true; hint.hidden = true; });
-    // iPhone and iPad Safari have no install prompt: show the Share → Add to Home Screen hint instead.
+    btn.hidden = false;
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if (ios) btn.hidden = false;
+    hint.classList.toggle("is-ios", ios);
+    const setPop = (on) => { hint.hidden = !on; btn.setAttribute("aria-expanded", String(on)); };
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; });
+    window.addEventListener("appinstalled", () => { btn.hidden = true; setPop(false); });
     btn.addEventListener("click", async () => {
-      if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; btn.hidden = true; }
-      else hint.hidden = !hint.hidden;
+      if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; return; }
+      setPop(hint.hidden);
     });
+    document.addEventListener("click", (e) => { if (!hint.hidden && !e.target.closest(".install-wrap")) setPop(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !hint.hidden) { setPop(false); btn.focus(); } });
   })();
 
   /* ------------------------------------------------------------------
      Old one-page links (/#try, /#map ...) go to the page that now holds that part.
      ------------------------------------------------------------------ */
   if (S.page === "home" && location.hash) {
-    const moved = { problem: "how/#problem", how: "how/#how", bot: "how/#bot", "wa-demo": "how/#bot", anim: "how/#problem", with: "how/#with",
-      awareness: "how/#awareness", try: "worker/#try", use: "worker/", advice: "proof/#advice", behind: "proof/#behind",
+    const moved = { problem: "#problem", how: "how/#how", bot: "how/#bot", "wa-demo": "how/#bot", anim: "#problem", with: "how/#with",
+      awareness: "partners/#awareness", try: "use/#try", use: "use/", advice: "use/#advice", behind: "how/#behind",
       rootzone: "proof/#j-roots", rz: "proof/#j-roots", map: "proof/#map", lm: "proof/#map", involved: "partners/#involved",
-      data: "partners/#data", community: "partners/#community", status: "status/" }[location.hash.slice(1)];
+      data: "partners/#data", community: "partners/#community", status: "sources/#status" }[location.hash.slice(1)];
     if (moved) location.replace(S.root + moved);
   }
 
@@ -964,7 +969,7 @@
         const pop = document.createElement("span");
         pop.className = "gl-pop"; pop.id = id; pop.hidden = true;
         pop.textContent = term.t + ": " + term.d + " ";
-        const more = document.createElement("a"); more.href = S.root + "glossary/#g-" + term.id; more.textContent = U.gl_more;
+        const more = document.createElement("a"); more.href = S.root + "sources/#g-" + term.id; more.textContent = U.gl_more;
         pop.appendChild(more);
         host.appendChild(pop);
         b.addEventListener("click", () => {

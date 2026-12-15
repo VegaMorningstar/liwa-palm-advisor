@@ -4,8 +4,9 @@
    - The pump is an electric centrifugal pump with a finned motor on a concrete plinth, a gauge, a gate valve, a control
      box and a steel shade roof: the ordinary kit at a drip-irrigated farm. No brand marks anywhere.
    - The pickup is a plain, faded, boxy farm truck of the old kind. No badge, no make.
-   - The farmer is either a farm worker (work shirt, trousers, cap) or the owner (kandura and ghutra), chosen on the
-     first screen of the mission. A drawing of a person at work: nobody in particular.
+   - The farmer is either a farm worker (a long sand-coloured work tunic and a red-and-white checked shemagh wrapped round
+     the head, the everyday dress for farm work in the Gulf) or the owner (white kandura, white ghutra and black agal),
+     chosen on the first screen of the mission. A drawing of a person at work: nobody in particular.
    Walking animation: buildFarmer() returns the legs and arms as pivots at the hip and shoulder. */
 import {
   Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, CapsuleGeometry, TorusGeometry, ConeGeometry,
@@ -20,7 +21,7 @@ const shadow = (g, on) => g.traverse((m) => { if (m.isMesh) { m.castShadow = on;
 /** The farmer. Faces +z. Returns { g, legs: [l, r], knees: [l, r], arms: [l, r], elbows: [l, r], hand, head, setRole("worker" | "owner") }. */
 export function buildFarmer(lite) {
   const g = new Group();
-  const skin = mat(0xa8714a, 0.75), shirt = mat(0x2f6b8f, 0.85), trouser = mat(0x7b6a4f, 0.9), boot = mat(0x2a2420, 0.7);
+  const skin = mat(0xa8714a, 0.75), shirt = mat(0xcdb68c, 0.9), trouser = mat(0x7b6a4f, 0.9), boot = mat(0x2a2420, 0.7);
   const white = mat(0xf3efe6, 0.9), black = mat(0x16130f, 0.8), hair = mat(0x1d1712, 0.9);
   // legs: a pivot at the hip, a thigh, and a shin that bends at the knee (so the walk is a step, not a swing of two poles)
   const knees = [];
@@ -62,26 +63,44 @@ export function buildFarmer(lite) {
   head.add(dome, brim, hairBack); workerG.add(scarf); g.add(workerG);
   // owner: kandura (a long white robe) with a ghutra (white head cloth) held by a black agal (ring)
   const ownerG = new Group();
-  const robe = new Mesh(new CylinderGeometry(0.2, 0.31, 1.18, 14, 1, true), white); robe.material.side = DoubleSide; robe.position.y = 0.72;
-  const robeTop = new Mesh(new CapsuleGeometry(0.19, 0.3, 4, 10), white); robeTop.scale.set(1.18, 1, 0.8); robeTop.position.y = 1.31;
+  const robeM = shirt.clone(); robeM.side = DoubleSide; shirt.userData.robe = robeM;
+  const robe = new Mesh(new CylinderGeometry(0.2, 0.31, 1.18, 14, 1, true), robeM); robe.position.y = 0.72;
+  const robeTop = new Mesh(new CapsuleGeometry(0.19, 0.3, 4, 10), shirt); robeTop.scale.set(1.18, 1, 0.8); robeTop.position.y = 1.31;
   const cloth = new Mesh(new SphereGeometry(0.185, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), white); cloth.position.set(0, 1.79, -0.012); cloth.scale.set(0.97, 1.08, 1.06);
   const drape = new Mesh(new BoxGeometry(0.34, 0.26, 0.05), white); drape.position.set(0, 1.62, -0.15);
   const agal = new Mesh(new TorusGeometry(0.155, 0.014, 6, 18), black); agal.rotation.x = Math.PI / 2; agal.position.set(0, 1.86, -0.005);
   const stache = new Mesh(new BoxGeometry(0.07, 0.014, 0.02), hair); stache.position.set(0, -0.045, 0.148);
   ownerG.add(robe, robeTop); head.add(stache);
+  // worker: a shemagh (red-and-white checked head cloth) wrapped round the head, with a tail down the back
+  const shemaghM = mat(0xf2ece0, 0.95);
+  if (typeof document !== "undefined") {
+    const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
+    x.fillStyle = "#f2ece0"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#b3262a";
+    for (let i = 0; i < 64; i += 16) { x.fillRect(i, 0, 5, 64); x.fillRect(0, i, 64, 5); }
+    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.repeat.set(4, 3); shemaghM.map = t;
+  }
+  const workerHead = new Group();
+  const wrapCloth = new Mesh(new SphereGeometry(0.182, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), shemaghM); wrapCloth.position.set(0, 1.79, -0.01); wrapCloth.scale.set(0.98, 1.05, 1.05);
+  const wrapBand = new Mesh(new TorusGeometry(0.16, 0.035, 8, 20), shemaghM); wrapBand.rotation.x = Math.PI / 2 - 0.12; wrapBand.position.set(0, 1.85, 0);
+  const tail = new Mesh(new BoxGeometry(0.16, 0.3, 0.04), shemaghM); tail.position.set(0.05, 1.63, -0.16); tail.rotation.z = -0.12;
+  workerHead.add(wrapCloth, wrapBand, tail); g.add(workerHead);
   const ownerHead = new Group(); ownerHead.add(cloth, drape, agal); ownerHead.position.y = 0; g.add(ownerG, ownerHead);
   ownerHead.position.y = 0;
   function setRole(r) {
     const owner = r === "owner";
-    ownerG.visible = ownerHead.visible = owner; workerG.visible = dome.visible = brim.visible = hairBack.visible = !owner;
-    stache.visible = owner;
-    torso.visible = !owner; trouser.color.set(owner ? 0xf3efe6 : 0x7b6a4f); shirt.color.set(owner ? 0xf3efe6 : 0x2f6b8f);
-    boot.color.set(owner ? 0x6b4a2c : 0x2a2420);
+    // both wear the long robe; the worker's is a sand work tunic under a shemagh, the owner's a white kandura under a ghutra and agal
+    ownerG.visible = true; ownerHead.visible = owner; workerHead.visible = !owner;
+    workerG.visible = dome.visible = brim.visible = hairBack.visible = false;
+    stache.visible = true; torso.visible = false;
+    if (owner) shirt.color.set(0xf3efe6); else if (!g.userData.ownColour) shirt.color.set(0xcdb68c);
+    robeM.color.copy(shirt.color);
+    trouser.color.set(owner ? 0xf3efe6 : 0xcdb68c);
+    boot.color.set(0x6b4a2c);
   }
   setRole("worker");
   shadow(g, !lite);
   // First person: the camera sits where the eyes are, so the head, cap, scarf and the robe's top are hidden (arms, hands and the phone stay).
-  const fpHide = [head, neck, torso, workerG, ownerG, ownerHead];
+  const fpHide = [head, neck, torso, workerG, ownerG, ownerHead, workerHead];
   function setFirstPerson(on) {
     if (on) { fpHide.forEach((o) => { o.userData.was = o.visible; o.visible = false; }); }
     else fpHide.forEach((o) => { if (o.userData.was !== undefined) { o.visible = o.userData.was; o.userData.was = undefined; } });

@@ -44,8 +44,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 SHOTS = ROOT / "docs" / "screenshots"
 LANGS = {"en": "", "hi": "hi/", "ar": "ar/", "ur": "ur/"}
-PAGES = {"home": "", "worker": "worker/", "owner": "owner/", "how": "how/", "proof": "proof/", "dashboard": "dashboard/",
-         "partners": "partners/", "status": "status/", "glossary": "glossary/", "citations": "citations/"}
+PAGES = {"home": "", "use": "use/", "how": "how/", "proof": "proof/", "dashboard": "dashboard/",
+         "partners": "partners/", "sources": "sources/"}
 THEMES = ["day", "night"]
 VIEWPORTS = ["360x640", "390x844", "768x1024", "1366x768", "1920x1080"]
 SHOT_VIEWPORTS = {"390x844", "1366x768"}
@@ -377,7 +377,7 @@ def check_offline(browser, base: str) -> list[str]:
     ctx.set_offline(True)
     page.on("requestfailed", lambda r: problems.append(f"offline: could not load {r.url.replace(base, '/')}"))
     for lang in LANGS:
-        for pid in ("home", "worker"):
+        for pid in ("home", "use"):
             url = base + LANGS[lang] + PAGES[pid]
             try:
                 res = page.goto(url, wait_until="domcontentloaded")

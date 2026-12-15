@@ -5,13 +5,13 @@
   --ms-ground: #E7CB9E; --ms-ground-yours: #BD9462; --ms-ground-theirs: #D8C3A0;
   --ms-trunk: #7A5A3A; --ms-green: #4F8A3A; --ms-dry: #B9A04F; --ms-dates: #D9892B;
   --ms-wall: #EFE6D6; --ms-roof: #B9773F; --ms-door: #1F6F6A; --ms-tank: #5F87A8; --ms-pipe: #2B2B2B;
-  --ms-salt: #FFFDF6; --ms-wet: #5E9CC0; --ms-truck: #D9D2C3; --ms-shirt: #2F6B8F; --ms-skin: #A66F48; --ms-trousers: #4A4034; }
+  --ms-salt: #FFFDF6; --ms-wet: #5E9CC0; --ms-truck: #D9D2C3; --ms-shirt: #CDB68C; --ms-skin: #A66F48; --ms-trousers: #4A4034; --ms-tunic-seam: #A8915F; --ms-shemagh-red: #B3262A; }
 [data-theme="night"] .ms { --ms-sky1: #0D1230; --ms-sky2: #2A2744; --ms-sun: #FFF1CC;
   --ms-dune-far: #5B3340; --ms-dune-lit: #7A4550; --ms-dune-shade: #3A2230; --ms-dune-near: #8A5558;
   --ms-ground: #5D4B46; --ms-ground-yours: #45362F; --ms-ground-theirs: #55484A;
   --ms-trunk: #4B3A2C; --ms-green: #3F7A4C; --ms-dry: #8A7A45; --ms-dates: #C27A2A;
   --ms-wall: #B5ADA2; --ms-roof: #7C5330; --ms-door: #2A8C86; --ms-tank: #46657F;
-  --ms-salt: #E6E2D8; --ms-wet: #4B7FA0; --ms-truck: #8E897E; --ms-shirt: #5FA0C5; --ms-skin: #C08A62; --ms-trousers: #6A5C4C; }
+  --ms-salt: #E6E2D8; --ms-wet: #4B7FA0; --ms-truck: #8E897E; --ms-shirt: #B9A27A; --ms-skin: #C08A62; --ms-trousers: #6A5C4C; --ms-tunic-seam: #8E7A52; --ms-shemagh-red: #C8474A; }
 
 .ms-app { margin-top: 28px; }
 .ms-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 16px; padding-block: 10px; }
@@ -307,3 +307,27 @@ html.lite .ms-rotate, html.lite .ms-rotate-ic { animation: none; }
   .ms-stage-wrap { position: static; }
 }
 @media print { .ms-rotate { display: none !important; } }
+
+/* Mission controls as soft pills (they are .btn-small without .btn, so they had square corners).
+   Resting: light glass pill. Chosen camera: filled. Walking: red pill with a pulsing dot. More: a chevron. */
+.ms .btn-small { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px; border-radius: 999px;
+  font: 600 .92rem var(--sans); border: 1.5px solid rgba(138,90,50,.35); background: rgba(255,253,249,.92); color: var(--ink);
+  box-shadow: 0 1px 2px rgba(60,35,15,.08), 0 4px 12px rgba(60,35,15,.06); cursor: pointer;
+  transition: background var(--t-fast, .15s), border-color var(--t-fast, .15s), transform var(--t-fast, .15s), box-shadow var(--t-fast, .15s); }
+.ms .btn-small:hover { transform: translateY(-1px); border-color: var(--dune-deep); box-shadow: 0 2px 4px rgba(60,35,15,.1), 0 8px 18px rgba(60,35,15,.1); }
+.ms .btn-small:active { transform: translateY(0); }
+.ms-cams button[aria-pressed="true"] { background: var(--sadu-red); border-color: var(--sadu-red); color: #fff; box-shadow: 0 6px 16px rgba(142,42,30,.3); }
+.ms .ms-walk[aria-pressed="true"] { background: #C2412D; border-color: #C2412D; color: #fff; }
+.ms .ms-walk[aria-pressed="true"]::before { content: ""; inline-size: 9px; block-size: 9px; border-radius: 50%; background: #fff; animation: ms-pulse 1.2s ease-in-out infinite; }
+@keyframes ms-pulse { 50% { opacity: .35; transform: scale(.7); } }
+.ms .ms-morebtn::after { content: ""; inline-size: 7px; block-size: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+.ms .ms-morebtn[aria-expanded="true"]::after { transform: rotate(-135deg) translateY(-2px); }
+.ms-cams .ms-more { border-radius: 18px; padding: 10px; gap: 8px; }
+[data-theme="night"] .ms .btn-small { background: rgba(255,255,255,.07); border-color: rgba(232,182,90,.45); color: #F3E9D6; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+[data-theme="night"] .ms .btn-small:hover { background: rgba(255,255,255,.12); border-color: #E8B65A; }
+[data-theme="night"] .ms-cams button[aria-pressed="true"] { background: #E8B65A; border-color: #E8B65A; color: #1a0a06; box-shadow: 0 6px 16px rgba(232,182,90,.25); }
+[data-theme="night"] .ms .ms-walk[aria-pressed="true"] { background: #E9826C; border-color: #E9826C; color: #1a0a06; }
+[data-theme="night"] .ms .ms-walk[aria-pressed="true"]::before { background: #1a0a06; }
+[data-theme="night"] .ms-cams .ms-more { background: rgba(255,255,255,.04); border-color: rgba(232,182,90,.25); }
+@media (prefers-reduced-motion: reduce) { .ms .ms-walk[aria-pressed="true"]::before { animation: none; } .ms .btn-small:hover { transform: none; } }
+html.lite .ms .ms-walk[aria-pressed="true"]::before { animation: none; }

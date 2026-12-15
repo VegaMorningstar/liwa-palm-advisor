@@ -55,6 +55,48 @@ function init() {
   }
   /* Ambient wind: soft filtered noise with a slow swell. Plays only while sound is on,
      the mission is on screen and the tab is visible; it fades out otherwise. */
+  /* Background music: soft and slow, made in the browser (no audio file to download). A warm pad of two chords that
+     change every 8 s, and now and then a gentle plucked note from a five-note scale (D F G A C), with a soft echo.
+     It follows the wind: only while sound is on, the mission is on screen and the tab is visible. */
+  const mus = { timer: 0, out: null, chord: 0 };
+  const SCALE = [146.83, 174.61, 196.0, 220.0, 261.63, 293.66, 349.23, 392.0];
+  const CHORDS = [[146.83, 220.0, 293.66], [130.81, 196.0, 261.63], [174.61, 220.0, 293.66], [130.81, 174.61, 261.63]];
+  function musicStart() {
+    const now = ac.currentTime;
+    const out = ac.createGain(); out.gain.value = 0.0001; out.gain.exponentialRampToValueAtTime(0.9, now + 3);
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400;
+    const echo = ac.createDelay(1.5), fb = ac.createGain(), wet = ac.createGain();
+    echo.delayTime.value = 0.42; fb.gain.value = 0.32; wet.gain.value = 0.28;
+    out.connect(lp).connect(ac.destination); out.connect(echo); echo.connect(fb).connect(echo); echo.connect(wet).connect(lp);
+    mus.out = out;
+    const pad = (freqs, t) => freqs.forEach((f) => [0, 1.2].forEach((det) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f; o.detune.value = det ? 6 : -6;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.012, t + 2.5); g.gain.setValueAtTime(0.012, t + 6); g.gain.exponentialRampToValueAtTime(0.0001, t + 9.5);
+      o.connect(g).connect(out); o.start(t); o.stop(t + 9.6);
+    }));
+    const pluck = (f, t) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.022, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+      o.connect(g).connect(out); o.start(t); o.stop(t + 2.3);
+    };
+    let next = now + 0.5, nextPad = now;
+    const tick = () => {
+      if (!mus.out) return;
+      const t = ac.currentTime;
+      if (t + 1 >= nextPad) { pad(CHORDS[mus.chord++ % CHORDS.length], nextPad); nextPad += 8; }
+      while (next < t + 1) { if (Math.random() < 0.7) pluck(SCALE[Math.floor(Math.random() * SCALE.length)], next); next += 1.1 + Math.random() * 1.8; }
+      mus.timer = setTimeout(tick, 400);
+    };
+    tick();
+  }
+  function musicStop() {
+    clearTimeout(mus.timer);
+    const out = mus.out; mus.out = null;
+    if (!out) return;
+    const now = ac.currentTime;
+    out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(Math.max(out.gain.value, 0.0001), now); out.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+    setTimeout(() => { try { out.disconnect(); } catch (_) {} }, 12000);
+  }
   const amb = { on: false, g: null, src: null };
   function ambSync() {
     const want = st.sound && seen && !document.hidden;
@@ -70,12 +112,14 @@ function init() {
         for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } // brown noise
         const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
         const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 420; bp.Q.value = 0.5;
-        const g = ac.createGain(); g.gain.value = 0.0001; g.gain.exponentialRampToValueAtTime(0.05, now + 1.5);
+        const g = ac.createGain(); g.gain.value = 0.0001; g.gain.exponentialRampToValueAtTime(0.03, now + 1.5);
         const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.08; lg.gain.value = 0.025;
         lfo.connect(lg).connect(g.gain); lfo.start();
         src.connect(bp).connect(g).connect(ac.destination); src.start();
         amb.src = src; amb.g = g; amb.lfo = lfo;
+        musicStart();
       } else if (amb.src) {
+        musicStop();
         const { src, g, lfo } = amb; amb.src = null;
         g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), now);
         g.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
@@ -130,11 +174,16 @@ function init() {
       <g fill="var(--ms-dates)"><circle cx="47" cy="58" r="3.4"/><circle cx="54" cy="60" r="3.4"/><circle cx="50" cy="65" r="3.4"/></g>
     </symbol>
     <symbol id="ms-person" viewBox="0 0 40 100" overflow="visible">
-      <rect x="11" y="58" width="8" height="42" rx="3" fill="var(--ms-trousers)"/><rect x="21" y="58" width="8" height="42" rx="3" fill="var(--ms-trousers)"/>
-      <rect x="7" y="26" width="26" height="40" rx="9" fill="var(--ms-shirt)"/>
+      <!-- a farm worker in a long work tunic (kandura-style) and a red-and-white checked shemagh wrapped round the head -->
+      <rect x="13" y="88" width="6" height="12" rx="2" fill="var(--ms-skin)"/><rect x="21" y="88" width="6" height="12" rx="2" fill="var(--ms-skin)"/>
+      <path d="M9 30 C9 26 13 24 20 24 C27 24 31 26 31 30 L35 92 L5 92Z" fill="var(--ms-shirt)"/>
+      <path d="M20 26 L20 46" stroke="var(--ms-tunic-seam)" stroke-width="1.2"/>
       <rect x="2" y="30" width="7" height="30" rx="3.5" fill="var(--ms-shirt)"/><rect x="31" y="30" width="7" height="30" rx="3.5" fill="var(--ms-shirt)"/>
-      <circle cx="20" cy="14" r="11" fill="var(--ms-skin)"/>
-      <path class="cap" d="M8 12 C8 2 32 2 32 12 L38 13 L8 14Z" fill="var(--ms-shirt)"/>
+      <circle cx="20" cy="15" r="10.5" fill="var(--ms-skin)"/>
+      <path d="M8 15 C8 3 32 3 32 15 L32 13 C33 21 31 27 27 30 L25 22 L15 22 L13 30 C9 27 7 21 8 13Z" fill="url(#ms-shemagh)"/>
+      <path d="M8.5 11 C13 7 27 7 31.5 11" stroke="var(--ms-shemagh-red)" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <pattern id="ms-shemagh" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#F2ECE0"/><path d="M0 0H5M0 0V5" stroke="var(--ms-shemagh-red)" stroke-width="1.6"/></pattern>
     </symbol>
   </defs>
   <rect width="1200" height="400" fill="url(#ms-sky)"/>
@@ -698,7 +747,7 @@ function init() {
       el("div", { class: "ms-links" },
         nextBtn(S.again, restart, "btn btn-ghost"),
         nextBtn(S.replay, () => go(5), "btn btn-ghost"),
-        el("a", { class: "more-link", href: ST.root + "worker/#try", text: S.link_tool }),
+        el("a", { class: "more-link", href: ST.root + "use/#try", text: S.link_tool }),
         el("a", { class: "more-link", href: ST.root + "dashboard/", text: S.link_dash })));
     card.append(el("h3", { text: S.run_t }), el("p", { text: S.run_p }), el("h4", { text: S.chart_t }), chartBox,
       el("ul", { class: "ms-legend" }, el("li", {}, el("i"), S.yours), el("li", { class: "t" }, el("i"), S.theirs)), msg, doneBox);

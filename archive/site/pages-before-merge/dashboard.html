@@ -1,0 +1,96 @@
+<!-- ============ FARM DASHBOARD: every palm block on one map, a glance first, the numbers one tap away ============ -->
+<header class="page-head d-dashboard" id="top" data-s>
+  <div class="wrap">
+    <h1>{{pg.dashboard.title}}</h1>
+    <p class="answer">{{pg.dashboard.answer}}</p>
+  </div>
+  {{scene_band}}
+</header>
+
+<section class="section dash-sec" id="dash" aria-labelledby="dash-t" data-s>
+  <div class="wrap">
+    <h2 id="dash-t">{{dash.h2}}</h2>
+    <p class="sub">{{dash.sub}}</p>
+
+    <div class="dash" id="dash-app" data-base="{{base}}dash/" data-tiles="{{base}}maps/liwa/" data-mode="map">
+      <div class="dash-bar js-only">
+        <fieldset class="dash-layers">
+          <legend>{{dash.show}}</legend>
+          <div class="dash-lgrid">
+            <div class="dash-lgroup" role="group" aria-labelledby="gl-status"><span class="dash-gl" id="gl-status">{{dash.grp_status}}</span>
+              <label class="dash-lay"><input type="radio" name="dash-layer" value="status" checked aria-describedby="dd-status"><i class="dash-sw sw-status" aria-hidden="true"></i><span>{{dash.l_status}}</span></label>
+            </div>
+            <div class="dash-lgroup" role="group" aria-labelledby="gl-idx"><span class="dash-gl" id="gl-idx">{{dash.grp_idx}}</span>
+              <label class="dash-lay"><input type="radio" name="dash-layer" value="ndvi" aria-describedby="dd-ndvi"><i class="dash-sw sw-ndvi" aria-hidden="true"></i><span>{{dash.l_ndvi}}</span></label>
+              <label class="dash-lay"><input type="radio" name="dash-layer" value="ndmi" aria-describedby="dd-ndmi"><i class="dash-sw sw-ndmi" aria-hidden="true"></i><span>{{dash.l_ndmi}}</span></label>
+              <label class="dash-lay"><input type="radio" name="dash-layer" value="si" aria-describedby="dd-si"><i class="dash-sw sw-si" aria-hidden="true"></i><span>{{dash.l_si}}</span></label>
+              <label class="dash-lay"><input type="radio" name="dash-layer" value="ndre" aria-describedby="dd-ndre"><i class="dash-sw sw-ndre" aria-hidden="true"></i><span>{{dash.l_ndre}} <em class="dash-exp">{{dash.exp}}</em></span></label>
+            </div>
+            <div class="dash-lgroup" role="group" aria-labelledby="gl-ref"><span class="dash-gl" id="gl-ref">{{dash.grp_ref}}</span>
+              <label class="dash-lay"><input type="radio" name="dash-layer" value="chg" aria-describedby="dd-chg"><i class="dash-sw sw-chg" aria-hidden="true"></i><span>{{dash.l_chg}}</span></label>
+              <label class="dash-lay dash-estl"><input type="checkbox" id="dash-est" checked aria-describedby="dd-est"><i class="dash-sw sw-est" aria-hidden="true"></i><span>{{dash.l_est}}</span></label>
+              <label class="dash-lay dash-soil"><input type="checkbox" id="dash-soil" aria-describedby="dd-soil"><i class="dash-sw sw-soil" aria-hidden="true"></i><span>{{dash.l_soil}}</span></label>
+            </div>
+          </div>
+          <p class="dash-ld" id="dash-ld"></p>
+          <span class="sr-only" id="dd-status">{{dash.d_status}}</span><span class="sr-only" id="dd-ndvi">{{dash.d_ndvi}}</span><span class="sr-only" id="dd-ndmi">{{dash.d_ndmi}}</span><span class="sr-only" id="dd-si">{{dash.d_si}}</span><span class="sr-only" id="dd-ndre">{{dash.d_ndre}}</span><span class="sr-only" id="dd-chg">{{dash.d_chg}}</span><span class="sr-only" id="dd-est">{{dash.d_est}}</span><span class="sr-only" id="dd-soil">{{dash.d_soil}}</span>
+        </fieldset>
+        <div class="dash-views" role="group" aria-labelledby="gl-how"><span class="dash-gl" id="gl-how">{{dash.how_grp}}</span>
+          <div class="dash-vrow">
+            <button type="button" class="btn-small" data-view="all">{{dash.v_all}}</button>
+            <button type="button" class="btn-small" data-view="weak">{{dash.v_weak}}</button>
+            <button type="button" class="btn-small" id="dash-3d" aria-pressed="false" hidden>{{dash.v_3d}}</button>
+            <button type="button" class="btn-small" id="dash-img" aria-pressed="false" hidden>{{dash.img_btn}}</button>
+            <button type="button" class="btn-small" id="dash-cmp" aria-pressed="false" hidden>{{dash.cmp_btn}}</button>
+            <button type="button" class="btn-small btn-ghost" id="dash-mode" hidden></button>
+          </div>
+        </div>
+      </div>
+      <div class="dash-cols">
+      <div class="dash-main">
+        <div class="dash-stage" id="dash-stage">
+          <div id="dash-map" role="region" aria-label="{{dash.aria_map}}"></div>
+          <div id="dash-map2" class="dash-map2" aria-hidden="true" hidden></div>
+          <div class="dash-cmp" id="dash-cmpbar" hidden>
+            <span class="dash-cmp-l" aria-hidden="true">{{dash.cmp_then}}</span><span class="dash-cmp-r" aria-hidden="true">{{dash.cmp_now}}</span>
+            <input type="range" id="dash-cmprange" min="0" max="100" value="50" aria-label="{{dash.cmp_aria}}" aria-describedby="dash-cmphint">
+          </div>
+          <p class="dash-caveat" id="dash-caveat" hidden>{{dash.caveat}}</p>
+          <svg id="dash-svg" class="dash-svg" role="img" aria-label="{{dash.aria_map}}" hidden></svg>
+          <div class="dash-haze" aria-hidden="true"></div>
+          <p class="dash-loading" id="dash-loading">{{dash.loading}}</p>
+        </div>
+
+        <div class="dash-time js-only" id="dash-time" hidden>
+          <label for="dash-tmrange">{{dash.tm_t}}</label>
+          <input type="range" id="dash-tmrange" min="0" value="0" step="1">
+          <output id="dash-tmout" for="dash-tmrange"></output>
+          <button type="button" class="btn-small" id="dash-tmlatest">{{dash.tm_latest}}</button>
+        </div>
+        <p class="dash-src" id="dash-cmphint" hidden>{{dash.cmp_hint}}</p>
+        <div class="dash-legend" id="dash-legend"></div>
+      </div>
+
+      <div class="dash-side">
+        <aside class="dash-panel" id="dash-panel" aria-labelledby="dash-pt" tabindex="-1">
+        <h3 id="dash-pt">{{dash.g_t}}</h3>
+        <p class="dash-g" id="dash-glance">{{dash.g_none}}</p>
+        </aside>
+      </div>
+      </div>
+      <section class="dash-an js-only" id="dash-an" aria-labelledby="an-t" hidden>
+      <h3 id="an-t">{{dash.an_t}}</h3>
+      <p class="sub">{{dash.an_sub}}</p>
+      <div class="dash-an-grid" id="dash-an-grid"></div>
+    </section>
+    </div>
+
+    <details class="dash-blocks js-only" id="dash-blocks">
+      <summary>{{dash.blocks_t}}</summary>
+      <p class="help">{{dash.blocks_help}}</p>
+      <ul class="dash-list" id="dash-list"></ul>
+    </details>
+    <p class="sr-only" id="dash-live" aria-live="polite"></p>
+    <noscript><p class="not-box">{{dash.noscript}}</p></noscript>
+  </div>
+</section>
