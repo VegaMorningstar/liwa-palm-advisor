@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS farms(
   farm_id TEXT PRIMARY KEY, join_code TEXT UNIQUE, irrigation_method TEXT, typical_irrigation TEXT,
-  usual_minutes REAL, pools INTEGER, flow_lpm REAL, emitters_per_palm INTEGER,
+  usual_minutes REAL, pools INTEGER, flow_lpm REAL, emitters_per_palm INTEGER, meter_unit TEXT,
   lat REAL, lon REAL, area_id TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS users(
   user_id TEXT PRIMARY KEY, phone_hash TEXT UNIQUE, role TEXT DEFAULT 'worker', farm_id TEXT,
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS contacts(phone_hash TEXT PRIMARY KEY, phone TEXT);
 CREATE TABLE IF NOT EXISTS blocks(block_id TEXT PRIMARY KEY, farm_id TEXT, geom_wkt TEXT);
 CREATE TABLE IF NOT EXISTS readings(
   id INTEGER PRIMARY KEY, farm_id TEXT, user_id TEXT, ec_ms_cm REAL, source TEXT,
-  confirmed INTEGER, taken_at TEXT);
+  confirmed INTEGER, taken_at TEXT, raw_value TEXT, raw_unit TEXT);
 CREATE TABLE IF NOT EXISTS soil_tests(
   id INTEGER PRIMARY KEY, farm_id TEXT, user_id TEXT, depth TEXT, ec_1to1 REAL, confirmed INTEGER, taken_at TEXT);
 CREATE TABLE IF NOT EXISTS field_tests(
@@ -42,6 +42,10 @@ CREATE TABLE IF NOT EXISTS advice(
 CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, farm_id TEXT, text TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS log(id INTEGER PRIMARY KEY, user_id TEXT, direction TEXT, kind TEXT, body TEXT, at TEXT);
 """
+# Columns added after the first databases were made: (table, column, type). connect() adds any that are missing.
+ADDED = [("farms", "meter_unit", "TEXT"),          # ds_m | us_cm | ppm, picked when joining (15 Dec 2026)
+         ("readings", "raw_value", "TEXT"),        # the number as the farmer sent it ...
+         ("readings", "raw_unit", "TEXT")]         # ... and its unit; ec_ms_cm is always the dS/m value
 
 
 def now() -> str:
@@ -53,6 +57,10 @@ def connect(path: str | os.PathLike | None = None) -> sqlite3.Connection:
     con = sqlite3.connect(path, check_same_thread=False)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    for table, col, kind in ADDED:
+        if col not in {r[1] for r in con.execute(f"PRAGMA table_info({table})")}:
+            con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {kind}")
+    con.commit()
     return con
 
 

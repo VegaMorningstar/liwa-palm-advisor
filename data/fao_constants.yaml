@@ -35,6 +35,17 @@ meter:
   unit: mS/cm
   plausible_min: 0.1   # spec section 5.3; meter range, confirm against the manual
   plausible_max: 20.0
+  # The farmer picks the unit their meter shows, once, when joining (UNITS changes it). The bot never guesses the
+  # unit from the size of the number: 3000 could be 3000 µS/cm (0.3 dS/m) or 3000 ppm (6.0 dS/m), a 20x difference.
+  # Factors turn the typed number into dS/m. Strings, so the conversion is exact decimal arithmetic.
+  units:
+    ds_m: "1"        # dS/m and mS/cm are the same unit (1 dS/m = 1 mS/cm)
+    us_cm: "0.001"   # 1000 µS/cm = 1 dS/m
+    ppm: "0.002"     # TDS ppm -> EC: ppm x 2 / 1000, the common 0.5 (NaCl-scale) TDS factor. Meters use 0.5-0.7;
+                     # our own test pen read 89 ppm and 176 µS/cm on the same water (89 / 176 = 0.51).
+  # After converting, a value outside plausible_min..plausible_max is not refused: the bot shows the unit buttons
+  # again and asks the farmer to check, then accepts what they confirm. Zero or negative is refused.
+  max_digits: 6      # 7 or more digits before the decimal point is a typing slip, not a reading
 
 leaching:
   # Leaching requirement equations, checked at the source 2026-12-15:

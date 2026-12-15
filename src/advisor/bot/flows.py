@@ -39,6 +39,8 @@ COMMANDS = {
     "SOIL": {"soil", "मिट्टी", "تربة", "مٹی"},
     "LISTEN": {"listen", "voice", "🔊", "सुनें", "आवाज़", "استمع", "صوت", "سنیں", "آواز"},
     "LANGUAGE": {"language", "lang", "भाषा", "लैंग्वेज", "لغة", "اللغة", "زبان"},
+    "UNITS": {"units", "unit", "change units", "change unit", "meter unit", "यूनिट", "इकाई", "मीटर यूनिट",
+              "وحدة", "الوحدة", "الوحدات", "وحدة القياس", "یونٹ", "اکائی", "میٹر یونٹ"},
     "CANCEL": {"cancel", "back", "exit", "रद्द", "वापस", "कैंसल", "إلغاء", "الغاء", "رجوع", "منسوخ", "واپس", "کینسل"},
 }
 
@@ -194,8 +196,8 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
             return [text(S["bad_code"])]
         con.execute("UPDATE users SET farm_id=? WHERE user_id=?", (farm["farm_id"], u["user_id"]))
         if farm["irrigation_method"] and farm["usual_minutes"]:
-            db.set_state(con, u["user_id"], "ready")
-            return [text(S["joined"]), sticker("meter.webp")]
+            db.set_state(con, u["user_id"], "join_unit")
+            return [unit_buttons(S, S["ask_unit"])]
         db.set_state(con, u["user_id"], "join_method")
         return [_method_list(S)]
     if state == "join_method":
@@ -217,8 +219,15 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
             return [buttons(S["ask_pools"], [("pools_yes", S["yes"]), ("pools_no", S["no"])])]
         pools = msg.id == "pools_yes" or _is_yes(msg.text, S)
         con.execute("UPDATE farms SET pools=? WHERE farm_id=?", (int(pools), u["farm_id"]))
+        db.set_state(con, u["user_id"], "join_unit")
+        return [unit_buttons(S, S["ask_unit"])]
+    if state == "join_unit":
+        unit = _unit_of(msg)
+        if not unit:
+            return [unit_buttons(S, S["ask_unit"])]
+        con.execute("UPDATE farms SET meter_unit=? WHERE farm_id=?", (unit, u["farm_id"]))
         db.set_state(con, u["user_id"], "ready")
-        return [text(S["joined"]), sticker("meter.webp")]
+        return [text(S["joined"].format(unit=S["units"][unit])), sticker("meter.webp")]
 
     # ---------- any time after joining ----------
     if cmd == "LANGUAGE":
@@ -229,6 +238,9 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
     if cmd == "CANCEL":
         db.set_state(con, u["user_id"], "ready")
         return [text(S["cancelled"])]
+    if cmd == "UNITS":
+        db.set_state(con, u["user_id"], "set_unit")
+        return [unit_buttons(S, S["ask_unit"])]
     if msg.kind == "voice" and state == "problem":
         con.execute("INSERT INTO feedback(farm_id, text, created_at) VALUES (?,?,?)", (u["farm_id"], "[voice note]", db.now()))
         db.set_state(con, u["user_id"], "ready")
@@ -263,6 +275,19 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
     if cmd == "SOIL":
         db.set_state(con, u["user_id"], "soil_top")
         return [text(S["soil_start"])]
+
+    # ---------- meter unit (UNITS, or the question after an odd number) ----------
+    if state in ("set_unit", "unit_check") or msg.id.startswith("unit_"):
+        unit = _unit_of(msg, digits=state != "unit_check")   # while a number waits, a typed "2" is a new reading
+        if unit:
+            con.execute("UPDATE farms SET meter_unit=? WHERE farm_id=?", (unit, u["farm_id"]))
+            if state == "unit_check":        # the number that raised the question, read again in the new unit
+                return _reading_reply(con, u, S, data["text"], unit, checked=True)
+            db.set_state(con, u["user_id"], "ready")
+            return [text(S["unit_saved"].format(unit=S["units"][unit]))]
+        if not parse.all_numbers(msg.text) and msg.kind == "text":
+            body = S["ask_unit_first"] if state == "unit_check" else S["ask_unit"]
+            return [unit_buttons(S, body + "\n\n" + S["cancel_hint"])]
 
     # ---------- field tests ----------
     if state == "flow_seconds":
@@ -327,8 +352,9 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
     if state == "confirm":
         ec = data["ec"]
         if msg.id == "r_yes" or _is_yes(msg.text, S):
-            con.execute("INSERT INTO readings(farm_id, user_id, ec_ms_cm, source, confirmed, taken_at) VALUES (?,?,?,?,1,?)",
-                        (u["farm_id"], u["user_id"], ec, data.get("source", "text"), db.now()))
+            con.execute("INSERT INTO readings(farm_id, user_id, ec_ms_cm, source, confirmed, taken_at, raw_value, raw_unit) "
+                        "VALUES (?,?,?,?,1,?,?,?)", (u["farm_id"], u["user_id"], ec, data.get("source", "text"), db.now(),
+                                                     data.get("raw"), data.get("unit")))
             db.set_state(con, u["user_id"], "ready")
             a = weekly_advice(con, u, today)
             return [sticker(ADVICE_STICKER.get(a.code, "water.webp")), advice_message(a, lang, _farm(con, u))]
@@ -340,22 +366,68 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         return [text(S["photo_soon"])]
     if msg.kind == "voice":
         return [text(S["voice_soon"])]
-    r = parse.reading(msg.text)
-    if r.status == "ok":
-        db.set_state(con, u["user_id"], "confirm", {"ec": r.value})
-        return [sticker("check.webp"), buttons(S["confirm"].format(ec=fmt(r.value)), [("r_yes", S["yes"]), ("r_no", S["no"])])]
-    if r.status == "maybe_decimal":
-        db.set_state(con, u["user_id"], "confirm", {"ec": r.suggestion})
-        return [sticker("check.webp"), buttons(S["maybe_decimal"].format(raw=fmt(r.value), ec=fmt(r.suggestion)),
-                        [("r_yes", S["yes"]), ("r_no", S["no"])])]
-    if r.status == "out_of_range":
-        return [text(S["out_of_range"])]
+    if parse.water(msg.text, "ds_m").status != "none":
+        unit = _farm(con, u)["meter_unit"]
+        if not unit:                         # joined before the unit question existed: ask once, keep the number
+            db.set_state(con, u["user_id"], "unit_check", {"text": msg.text})
+            return [unit_buttons(S, S["ask_unit_first"])]
+        return _reading_reply(con, u, S, msg.text, unit)
     if msg.kind == "button":   # a tap on a button from an older message
         return [text(S["old_button"])]
     return [text(S["not_a_number"]), sticker("meter.webp")]
 
 
 # ---------- helpers ----------
+def unit_buttons(S: dict, body: str) -> dict:
+    """The three meter units (WhatsApp allows three buttons): dS/m or mS/cm, µS/cm, ppm (TDS)."""
+    return buttons(body, [(f"unit_{k}", S["units"][k]) for k in parse.UNITS])
+
+
+def _unit_of(msg: Inbound, digits: bool = True) -> str | None:
+    """A tapped unit button, or the unit typed in words ("uS", "ppm", "mS/cm") or (digits=True) as 1, 2, 3."""
+    if msg.id.startswith("unit_") and msg.id[5:] in parse.UNITS:
+        return msg.id[5:]
+    w = norm(parse.normalise(msg.text)).replace(" ", "").replace("μ", "µ")
+    if not digits and w in {"1", "2", "3"}:
+        return None
+    if w in {"1", "ds/m", "dsm", "ds", "ms/cm", "mscm", "ms", "dsmormscm", "ds/mormscm"}:
+        return "ds_m"
+    if w in {"2", "µs/cm", "µscm", "µs", "us/cm", "uscm", "us", "micro", "microsiemens"}:
+        return "us_cm"
+    if w in {"3", "ppm", "tds", "ppm(tds)", "ppmtds"}:
+        return "ppm"
+    return None
+
+
+def reading_echo(raw: str, ec: float, unit: str) -> str:
+    """5.2 dS/m, or 5200 µS/cm = 5.2 dS/m. Units stay in Latin letters, as on the meter. No brackets: in Arabic
+    and Urdu text a bracket at the end of a Latin run is drawn on the wrong side."""
+    shown = fmt(float(raw))
+    return f"{fmt(ec)} dS/m" if unit == "ds_m" else f"{shown} {UNIT_SHORT[unit]} = {fmt(ec)} dS/m"
+
+
+UNIT_SHORT = {"ds_m": "dS/m", "us_cm": "µS/cm", "ppm": "ppm"}
+
+
+def _reading_reply(con, u, S: dict, typed: str, unit: str, checked: bool = False) -> list[dict]:
+    """A number from the farmer, read in the farm's unit. Echo it in both units and ask Yes / No. A value that is
+    implausible once converted shows the unit buttons again (unless the farmer just re-picked the unit for this
+    very number: then it is theirs to confirm)."""
+    w = parse.water(typed, unit)
+    if w.status == "zero":
+        db.set_state(con, u["user_id"], "ready")
+        return [text(S["reading_zero"])]
+    if w.status == "too_long":
+        db.set_state(con, u["user_id"], "ready")
+        return [text(S["out_of_range"])]
+    if w.status in ("high", "low") and not checked:
+        db.set_state(con, u["user_id"], "unit_check", {"text": typed})
+        return [unit_buttons(S, S[f"unit_{w.status}"].format(reading=reading_echo(w.raw, w.ec, unit)))]
+    db.set_state(con, u["user_id"], "confirm", {"ec": w.ec, "raw": w.raw, "unit": unit})
+    return [sticker("check.webp"), buttons(S["confirm"].format(reading=reading_echo(w.raw, w.ec, unit)),
+                                           [("r_yes", S["yes"]), ("r_no", S["no"])])]
+
+
 def _set_lang_and_intro(con, u, l: str) -> list[dict]:
     con.execute("UPDATE users SET language=? WHERE user_id=?", (l, u["user_id"]))
     db.set_state(con, u["user_id"], "join_consent")
@@ -430,8 +502,9 @@ def _my_farm(con, u, S) -> str:
     f = _farm(con, u)
     r = con.execute("SELECT * FROM readings WHERE farm_id=? AND confirmed=1 ORDER BY id DESC LIMIT 1", (u["farm_id"],)).fetchone()
     return S["my_farm"].format(farm=f["farm_id"], method=S["methods"].get(f["irrigation_method"] or "", "?"),
+                               unit=S["units"].get(f["meter_unit"] or "", "?"),
                                minutes=fmt(f["usual_minutes"] or 0),
-                               ec=fmt(r["ec_ms_cm"]) if r else S["no_reading_yet"],
+                               ec=f"{fmt(r['ec_ms_cm'])} dS/m" if r else S["no_reading_yet"],
                                date=r["taken_at"][:10] if r else "–")
 
 
@@ -469,12 +542,15 @@ def advice_message(a: adv.Advice, lang: str, farm) -> dict:
     """The week's action, the test-version note, and a 🔊 Listen button."""
     S = strings(lang)
     return listenable(render_advice(a, S, farm) + "\n\n" + S["test_note"], lang,
-                      lambda T: render_advice(a, T, farm) + "\n" + T["test_note"])
+                      lambda T: render_advice(a, T, farm, spoken=True) + "\n" + T["test_note"])
 
 
-def render_advice(a: adv.Advice, S: dict, farm) -> str:
+def render_advice(a: adv.Advice, S: dict, farm, spoken: bool = False) -> str:
+    """The week's advice. Written, the salt number carries its unit (dS/m), so a farmer who typed µS/cm or ppm
+    sees which number the advice is about; spoken, just the number."""
     ec = a.ec
-    lines = [S["advice"][a.code].format(ec=fmt(ec) if ec is not None else "?", pct=abs(a.pct),
+    shown = "?" if ec is None else fmt(ec) if spoken else f"{fmt(ec)} dS/m"
+    lines = [S["advice"][a.code].format(ec=shown, pct=abs(a.pct),
                                         block=(a.block or "").split("_")[-1])]
     if a.minutes and a.pct:
         lines.append(S["dose"].format(minutes=a.minutes, usual=fmt(farm["usual_minutes"])))

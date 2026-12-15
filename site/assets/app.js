@@ -363,7 +363,8 @@
      The bot, in the browser: a port of src/advisor/bot/flows.py for the two demos on the Use the bot page.
      Every message, word list, band edge and sticker comes from the real bot (S.bot / S.botcfg, written by
      scripts/build_site.py from src/advisor), so the demos say exactly what WhatsApp says. Only the parts a
-     visitor can reach are ported: joining with DEMO1, readings, advice, greetings, thanks, HELP, LANGUAGE, STOP.
+     visitor can reach are ported: joining with DEMO1, the meter unit (UNITS), readings, advice, greetings, thanks,
+     HELP, LANGUAGE, STOP.
      ------------------------------------------------------------------ */
   function makeBot() {
     const B = S.bot, K = S.botcfg;
@@ -383,16 +384,37 @@
     const fmt = (v) => String(+v.toFixed(6));
     const roundEven = (x) => { const f = Math.floor(x), r = x - f; return r > 0.5 || (r === 0.5 && f % 2) ? f + 1 : f; };  // Python round()
     const commandOf = (t) => { const w = norm(t); return Object.keys(K.commands).find((c) => K.commands[c].includes(w)) || null; };
-    function reading(t) {
-      const v = nums(t)[0];
-      if (v === undefined) return { status: "none" };
-      if (v >= K.min && v <= K.max) return { status: "ok", value: v };
-      const micro = /µs|μs|us\/cm|micro|ميكرو|माइक्रो/.test(t.toLowerCase());
-      for (const f of micro ? [1000] : [10, 1000]) {
-        const s = v / f, sure = micro || (Number.isInteger(v) && (f === 10 || v >= 1000));
-        if (v > K.max && s >= K.min && s <= K.max && sure) return { status: "maybe_decimal", value: v, suggestion: +s.toFixed(2) };
-      }
-      return { status: "out_of_range", value: v };
+    // parse.water(): the typed number in the farm's unit, converted to dS/m with exact decimal arithmetic
+    // (digit strings and BigInt, then one rounding to a float), so it equals the Python bot bit for bit.
+    const UNITS = ["ds_m", "us_cm", "ppm"], UNIT_SHORT = { ds_m: "dS/m", us_cm: "µS/cm", ppm: "ppm" };
+    const dec = (str) => { const [i, f = ""] = str.split("."); return [BigInt(i + f), f.length]; };
+    function water(t, unit) {
+      let x = [...t].map((ch) => { const c = ch.charCodeAt(0);
+        if (c >= 0x660 && c <= 0x669) return String(c - 0x660);
+        if (c >= 0x6f0 && c <= 0x6f9) return String(c - 0x6f0);
+        if (c >= 0x966 && c <= 0x96f) return String(c - 0x966);
+        return ch === "٫" ? "." : ch === "٬" ? "" : ch; }).join("");
+      if (unit !== "ds_m") x = x.replace(/(?<=\d),(?=\d{3}(?!\d))/g, "");
+      const hit = /(?<![\d.])([-−–])?(\d+(?:\.\d+)?)/.exec(x.replace(/,/g, "."));
+      if (!hit) return { status: "none" };
+      let raw = hit[2].replace(/^0+/, "") || "0";
+      if (raw.startsWith(".")) raw = "0" + raw;
+      if (raw.split(".")[0].length > K.max_digits) return { status: "too_long", raw };
+      const [rd, rk] = dec(raw), [fd, fk] = dec(K.units[unit]);
+      const p = (rd * fd).toString().padStart(rk + fk + 1, "0"), k = rk + fk;
+      const ec = Number(k ? p.slice(0, -k) + "." + p.slice(-k) : p);
+      if (hit[1] || ec <= 0) return { status: "zero", raw };
+      return { status: ec > K.max ? "high" : ec < K.min ? "low" : "ok", raw, ec };
+    }
+    const echo = (w, unit) => unit === "ds_m" ? `${fmt(w.ec)} dS/m` : `${fmt(+w.raw)} ${UNIT_SHORT[unit]} = ${fmt(w.ec)} dS/m`;
+    function unitOf(msg, digits = true) {
+      if ((msg.id || "").startsWith("unit_") && UNITS.includes(msg.id.slice(5))) return msg.id.slice(5);
+      const w = norm(DIG(msg.text || "")).replace(/ /g, "").replace(/μ/g, "µ");
+      if (!digits && ["1", "2", "3"].includes(w)) return null;
+      if (["1", "ds/m", "dsm", "ds", "ms/cm", "mscm", "ms", "dsmormscm", "ds/mormscm"].includes(w)) return "ds_m";
+      if (["2", "µs/cm", "µscm", "µs", "us/cm", "uscm", "us", "micro", "microsiemens"].includes(w)) return "us_cm";
+      if (["3", "ppm", "tds", "ppm(tds)", "ppmtds"].includes(w)) return "ppm";
+      return null;
     }
     function advice(ec) {
       const band = K.edges.reduce((b, e) => (ec >= e ? b + 1 : b), 0), F = K.farm;
@@ -406,13 +428,25 @@
       const minutes = Math.max(1, roundEven(F.usual * (1 + pct / 100)));
       return { code: "LEACH", ec, pct, minutes, litres: roundEven(F.flow_lpm * F.emitters * minutes) };
     }
-    const st = { state: "new", lang: "en", ec: null };
+    const st = { state: "new", lang: "en", ec: null, unit: null, pending: null };
     const T = () => B[st.lang];
     const text = (body) => ({ type: "text", body });
     const sticker = (name) => ({ type: "sticker", name });
     const buttons = (body, items) => ({ type: "buttons", body, buttons: items });
     const langList = () => ({ type: "list", body: B.en.pick_lang, button: "Language · भाषा", rows: LANGS.map((l) => ["lang_" + l, B[l].lang_name]) });
     const consent = () => buttons(T().consent, [["consent_yes", T().agree], ["consent_no", T().disagree]]);
+    const unitButtons = (body) => buttons(body, UNITS.map((k) => ["unit_" + k, T().units[k]]));
+    function readingReply(typed, checked) {
+      const L = T(), w = water(typed, st.unit);
+      if (w.status === "zero") { st.state = "ready"; return [text(L.reading_zero)]; }
+      if (w.status === "too_long") { st.state = "ready"; return [text(L.out_of_range)]; }
+      if ((w.status === "high" || w.status === "low") && !checked) {
+        st.state = "unit_check"; st.pending = typed;
+        return [unitButtons(fill(L["unit_" + w.status], { reading: echo(w, st.unit) }))];
+      }
+      st.state = "confirm"; st.ec = w.ec;
+      return [sticker("check.webp"), buttons(fill(L.confirm, { reading: echo(w, st.unit) }), [["r_yes", L.yes], ["r_no", L.no]])];
+    }
     const langFromText = (t) => {
       const w = norm(t);
       const named = LANGS.find((l) => norm(B[l].lang_name) === w);
@@ -426,7 +460,7 @@
       return [sticker("welcome.webp"), buttons(T().intro, [["listen", T().listen]]), consent()];
     }
     function renderAdvice(a) {
-      const L = T(), lines = [fill(L.advice[a.code], { ec: fmt(a.ec), pct: Math.abs(a.pct), block: "" })];
+      const L = T(), lines = [fill(L.advice[a.code], { ec: fmt(a.ec) + " dS/m", pct: Math.abs(a.pct), block: "" })];
       if (a.minutes && a.pct) {
         lines.push(fill(L.dose, { minutes: a.minutes, usual: fmt(K.farm.usual) }));
         if (a.litres) lines.push(fill(L.dose_litres, { litres: a.litres }));
@@ -453,11 +487,17 @@
       if (s === "join_code") {
         const flat = DIG(t).toUpperCase().replace(/[^A-Z0-9]/g, "");
         if (flat !== K.farm.code && flat.replace(/^CODE/, "") !== K.farm.code) return [text(L.bad_code)];
-        st.state = "ready"; return [text(L.joined), sticker("meter.webp")];
+        st.state = "join_unit"; return [unitButtons(L.ask_unit)];
+      }
+      if (s === "join_unit") {
+        const u = unitOf(msg);
+        if (!u) return [unitButtons(L.ask_unit)];
+        st.unit = u; st.state = "ready"; return [text(fill(L.joined, { unit: L.units[u] })), sticker("meter.webp")];
       }
       if (cmd === "LANGUAGE") return [langList()];
       if (id.startsWith("lang_") && LANGS.includes(id.slice(5))) { st.lang = id.slice(5); return [text(T().lang_changed)]; }
       if (cmd === "CANCEL") { st.state = "ready"; return [text(L.cancelled)]; }
+      if (cmd === "UNITS") { st.state = "set_unit"; return [unitButtons(L.ask_unit)]; }
       if (!id && (s === "ready" || s === "confirm") && !nums(t).length) {
         const w = norm(t);
         if (GREET.has(w) || GREET.has(w.split(" ")[0])) return [sticker("hello.webp"), text(L.greet)];
@@ -465,9 +505,18 @@
       }
       if (cmd === "HELP") { st.state = "ready"; return [sticker("meter.webp"), text(L.help)]; }
       if (cmd === "MY FARM") return [text(fill(L.my_farm, { farm: "farm_demo", method: L.methods[K.farm.method], minutes: fmt(K.farm.usual),
-        ec: st.last != null ? fmt(st.last) : L.no_reading_yet, date: st.last != null ? new Date().toISOString().slice(0, 10) : "–" }))];
+        unit: L.units[st.unit] || "?", ec: st.last != null ? fmt(st.last) + " dS/m" : L.no_reading_yet, date: st.last != null ? new Date().toISOString().slice(0, 10) : "–" }))];
       if (cmd === "LAST") return st.lastAdvice ? [buttons(renderAdvice(st.lastAdvice), [["listen", L.listen]])] : [text(L.no_advice_yet)];
       if (["FLOW", "EVEN", "SOIL"].includes(cmd)) return [text(J.demo_field_test || L.help)];
+      if (s === "set_unit" || s === "unit_check" || id.startsWith("unit_")) {
+        const u = unitOf(msg, s !== "unit_check");
+        if (u) {
+          st.unit = u;
+          if (s === "unit_check") return readingReply(st.pending, true);
+          st.state = "ready"; return [text(fill(L.unit_saved, { unit: L.units[u] }))];
+        }
+        if (!id && !nums(t).length) return [unitButtons((s === "unit_check" ? L.ask_unit_first : L.ask_unit) + "\n\n" + L.cancel_hint)];
+      }
       if (s === "confirm") {
         if (id === "r_yes" || isYes(t)) {
           st.state = "ready"; st.last = st.ec;
@@ -476,11 +525,10 @@
         }
         if (id === "r_no" || isNo(t)) { st.state = "ready"; return [text(L.ask_again)]; }
       }
-      const r = reading(t);
-      if (r.status === "ok") { st.state = "confirm"; st.ec = r.value; return [sticker("check.webp"), buttons(fill(L.confirm, { ec: fmt(r.value) }), [["r_yes", L.yes], ["r_no", L.no]])]; }
-      if (r.status === "maybe_decimal") { st.state = "confirm"; st.ec = r.suggestion;
-        return [sticker("check.webp"), buttons(fill(L.maybe_decimal, { raw: fmt(r.value), ec: fmt(r.suggestion) }), [["r_yes", L.yes], ["r_no", L.no]])]; }
-      if (r.status === "out_of_range") return [text(L.out_of_range)];
+      if (water(t, "ds_m").status !== "none") {
+        if (!st.unit) { st.state = "unit_check"; st.pending = t; return [unitButtons(L.ask_unit_first)]; }
+        return readingReply(t, false);
+      }
       if (id) return [text(L.old_button)];
       return [text(L.not_a_number), sticker("meter.webp")];
     }
@@ -532,8 +580,11 @@
     function suggest() {
       const s = bot.st.state, l = bot.st.lang;
       const th = { en: "Thanks", hi: "धन्यवाद", ar: "شكراً", ur: "شکریہ" }[l];
+      // Readings in the unit the visitor picked; the last one is typed as if in another unit, to show the check.
+      const ex = { ds_m: ["5.2", "٥٫٢", "2.1", "14", "5200"], us_cm: ["5200", "٥٢٠٠", "2100", "14000", "5.2"],
+        ppm: ["2600", "२६००", "1050", "7000", "5.2"] }[bot.st.unit] || ["5.2", "5200", "2600"];
       const list = s === "new" || s === "stopped" ? ["Hi"] : s === "join_code" ? [S.botcfg.farm.code]
-        : s.startsWith("join_") ? [] : s === "confirm" ? [] : ["6.2", "٦٫٢", "६.२", "2.1", "14", "62", th, "HELP", "STOP"];
+        : s.startsWith("join_") || s === "confirm" || s === "set_unit" || s === "unit_check" ? [] : [...ex, th, "UNITS", "HELP", "STOP"];
       quick.innerHTML = "";
       list.forEach((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => send({ text: t }, t)); quick.appendChild(b); });
     }
@@ -551,7 +602,7 @@
         }
         chat.appendChild(waMessage(m, tap)); scroll();
       }
-      input.placeholder = S.botcfg && bot.st.state === "join_code" ? S.botcfg.farm.code : "6.2";
+      input.placeholder = S.botcfg && bot.st.state === "join_code" ? S.botcfg.farm.code : ({ ds_m: "5.2", us_cm: "5200", ppm: "2600" }[bot.st.unit] || "5200");
       busy = false; suggest();
     }
     function tap(id, label, m, btn) {
@@ -587,8 +638,8 @@
     function script(l) {
       const W = S.wa[l], th = { en: "Thanks", hi: "धन्यवाद", ar: "شكراً", ur: "شکریہ" }[l];
       return [
-        [["day", W.day0], ["type", "Hi"], ["tap", "lang_" + l], ["tap", "consent_yes"], ["type", S.botcfg.farm.code]],
-        [["day", W.day1], ["type", { en: "6.2", hi: "६.२", ar: "٦٫٢", ur: "۶٫۲" }[l]]],
+        [["day", W.day0], ["type", "Hi"], ["tap", "lang_" + l], ["tap", "consent_yes"], ["type", S.botcfg.farm.code], ["tap", "unit_us_cm"]],
+        [["day", W.day1], ["type", { en: "5200", hi: "५२००", ar: "٥٢٠٠", ur: "۵۲۰۰" }[l]]],
         [["tap", "r_yes"]],
         [["type", th]],
         [["type", "HELP"]],

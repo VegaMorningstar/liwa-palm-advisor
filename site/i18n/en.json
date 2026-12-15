@@ -123,7 +123,7 @@
   },
   "checks": {
     "water_t": "Water salt",
-    "water_p": "The worker's meter reading, confirmed in the chat, compared with the FAO salt limits for date palms.",
+    "water_p": "The worker's meter reading, confirmed in the chat, compared with the FAO salt limits for date palms. The meter can show dS/m, mS/cm, µS/cm or ppm: the bot asks once which, when the worker joins, and converts every reading to dS/m itself.",
     "water_src": "FAO Irrigation and Drainage Paper 29",
     "weather_t": "Weather",
     "weather_p": "The 7-day forecast of how much water heat and wind will take from the farm, adjusted for date palms.",
@@ -169,7 +169,7 @@
     "w1": "<b>Join once.</b> Message the advisor on WhatsApp, choose your language, agree to the terms, and send the join code I give you.",
     "w2": "<b>Take a sample</b> where the water leaves the well or tank.",
     "w3": "<b>Dip the meter</b> to the marked line and wait until the number stops changing.",
-    "w4": "<b>Send the number</b> on WhatsApp. Arabic and Hindi digits also work.",
+    "w4": "<b>Send the number</b> on WhatsApp, exactly as the meter shows it. The bot converts the unit for you. Arabic and Hindi digits also work.",
     "w5": "<b>Confirm</b> with one tap, then follow the one action you get back.",
     "w6": "<b>Rinse the probe</b> with clean water.",
     "w_note": "Detailed meter steps, calibration and care will follow Hanna's official <a href=\"https://pages.hannainst.com/hubfs/product-manuals/IST98304N_06_18.pdf\">HI98304</a> manual.",
@@ -215,7 +215,7 @@
   },
   "behind": {
     "bands_t": "Water salt bands",
-    "bands_sub": "From FAO Paper 29, for date palms. The numbers are the meter's salt number (mS/cm, the same as dS/m).",
+    "bands_sub": "From FAO Paper 29, for date palms. The numbers are the water's salt number in dS/m (the same as mS/cm). If your meter shows µS/cm or ppm, you do not need to convert: the bot does it.",
     "th1": "Meter reading",
     "th2": "What it means for palms",
     "r0": "below 2.7",
@@ -287,8 +287,8 @@
     },
     "loop": [
       "Once a week, dip the meter in water from the well or tank. Wait until the number stops changing.",
-      "Send the number on WhatsApp. Any digits work: 6.2, 6,2, ٦٫٢ or ६.२.",
-      "The advisor repeats it back: “You sent 6.2. Correct?” One tap to confirm. Only confirmed readings count.",
+      "Send the number on WhatsApp, as the meter shows it, in the unit you picked when joining. Any digits work: 5200, 5,200, ٥٢٠٠ or ५२००.",
+      "The advisor repeats it back in your unit and in dS/m: “Got it: 5200 µS/cm = 5.2 dS/m. Is that right?” One tap to confirm. Only confirmed readings count.",
       "You get one action for the week, in your language. For example: “Run each irrigation 10% longer this week.” Two days later it asks if you tried it."
     ],
     "sat": {
@@ -463,15 +463,15 @@
     "chapters": [
       {
         "t": "Join once",
-        "p": "Say hi, choose a language, agree, and send the join code."
+        "p": "Say hi, choose a language, agree, send the join code, and pick the meter's unit."
       },
       {
         "t": "Send the reading",
-        "p": "Type the number on the meter. Any digits work."
+        "p": "Type the number as the meter shows it, here 5200 µS/cm. Any digits work."
       },
       {
         "t": "Confirm, get one action",
-        "p": "The bot repeats the number. After “Yes”, it sends one clear action."
+        "p": "The bot repeats the number, converted to dS/m. After “Yes”, it sends one clear action."
       },
       {
         "t": "Chat naturally",
@@ -815,7 +815,7 @@
       },
       {
         "q": "How does the bot work?",
-        "a": "The worker sends the number from a handheld salt meter. The bot repeats it to check, then replies with one action for the week. It uses FAO salt limits, the weather forecast and satellite pictures of the palms."
+        "a": "The worker sends the number from a handheld salt meter, in whatever unit it shows (the bot asks which, once, and converts). The bot repeats it to check, then replies with one action for the week. It uses FAO salt limits, the weather forecast and satellite pictures of the palms."
       },
       {
         "q": "What data do you keep?",
@@ -841,7 +841,7 @@
         "id": "ds",
         "t": "dS/m (or mS/cm)",
         "alt": "dS/m|mS/cm",
-        "d": "The unit the salt meter shows: how well water carries electricity, which rises with the salt in it. 1 dS/m is the same as 1 mS/cm."
+        "d": "The unit the salt meter shows: how well water carries electricity, which rises with the salt in it. 1 dS/m is the same as 1 mS/cm. Some meters show µS/cm (1000 µS/cm = 1 dS/m) or ppm, also called TDS (about 500 ppm = 1 dS/m, with the common 0.5 factor). The bot asks which one yours shows and converts."
       },
       {
         "id": "ecw",
@@ -1370,7 +1370,7 @@
     "need2_t": "Your farm's join code",
     "need2_p": "A short code from the farm owner, like DEMO1. It links you to your farm. For this test, use DEMO1.",
     "need3_t": "A salt meter",
-    "need3_p": "A handheld EC meter for testing the water each week. You do not need it to join, only for the weekly reading.",
+    "need3_p": "A handheld EC or TDS meter for testing the water each week. You do not need it to join, only for the weekly reading. Any unit works: the bot asks once which one your meter shows and converts for you.",
     "steps_t": "Step by step",
     "steps_sub": "This is what you will see the first time. Each step is one message.",
     "s1_t": "1. Say hi",
@@ -1396,9 +1396,9 @@
     "m_bubbler": "Bubbler",
     "m_basin": "Basin",
     "m_flood": "Flood",
-    "s7_t": "7. Send your first reading",
-    "s7_p": "You are joined ✅. Test the water, send the number from the meter, and tap Yes when the bot repeats it. It replies with how long to run the water this week.",
-    "s7_bot": "You sent 5.2. Is that right?",
+    "s7_t": "8. Send your first reading",
+    "s7_p": "You are joined ✅. Test the water and send the number exactly as the meter shows it. The bot repeats it in your unit and in dS/m. Tap Yes if it is right. It replies with how long to run the water this week.",
+    "s7_bot": "Got it: 5200 µS/cm = 5.2 dS/m. Is that right?",
     "yes": "Yes",
     "words_t": "Words you can send",
     "words_sub": "Send any of these at any time. The words in your language work too.",
@@ -1436,6 +1436,14 @@
     "tr4_q": "I answered a farm question wrong",
     "tr4_a": "Ask the project lead to correct it. Your farm's answers are kept for everyone who joins with the same code.",
     "tr5_q": "I don't want to read the messages",
-    "tr5_a": "Tap Listen under the welcome or the weekly advice, or send LISTEN, and the bot sends it as a voice note."
+    "tr5_a": "Tap Listen under the welcome or the weekly advice, or send LISTEN, and the bot sends it as a voice note.",
+    "su_t": "7. Pick your meter's unit",
+    "su_p": "Look at the small letters next to the number on your meter's screen and tap the same: dS/m or mS/cm, µS/cm, or ppm (TDS). The bot asks this once and does the conversion for you. Wrong meter, or a new one? Send UNITS to change it.",
+    "su_bot": "Which unit does your meter show?",
+    "u_ds": "dS/m or mS/cm",
+    "w_units_l": "",
+    "w_units": "Changes your meter's unit (dS/m or mS/cm, µS/cm, ppm).",
+    "tr6_q": "The bot says my number is very high or very low",
+    "tr6_a": "Usually the wrong unit was picked. Check the small letters next to the number on the meter screen and tap the matching unit. The bot reads the same number again in that unit. The new unit is kept for next time."
   }
 }

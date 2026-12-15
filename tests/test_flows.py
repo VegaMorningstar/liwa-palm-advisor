@@ -22,7 +22,7 @@ def con(tmp_path, monkeypatch):
 
 
 def say_all(con, msg, phone="+971500000001"):
-    m = Inbound(kind="button", id=msg) if msg.startswith(("lang_", "consent_", "method_", "pools_", "r_", "f_", "listen")) else Inbound(text=msg)
+    m = Inbound(kind="button", id=msg) if msg.startswith(("lang_", "consent_", "method_", "pools_", "r_", "f_", "listen", "unit_")) else Inbound(text=msg)
     return handle(con, phone, m, TODAY)
 
 
@@ -31,14 +31,16 @@ def say(con, msg, phone="+971500000001"):
     return [m for m in say_all(con, msg, phone) if m["type"] != "sticker"]
 
 
-def join(con, lang="en", phone="+971500000001"):
+def join(con, lang="en", phone="+971500000001", unit="ds_m"):
     assert say(con, "hi", phone)[0]["type"] == "list"
     assert say(con, f"lang_{lang}", phone)[0]["type"] == "buttons"
     say(con, "consent_yes", phone)
     assert say(con, "LIWA1", phone)[0]["type"] == "list"
     say(con, "method_drip", phone)
     say(con, "40", phone)
-    out = say(con, "pools_no", phone)
+    q = say(con, "pools_no", phone)[0]                      # last join step: the meter's unit, three buttons
+    assert [b[0] for b in q["buttons"]] == ["unit_ds_m", "unit_us_cm", "unit_ppm"]
+    out = say(con, f"unit_{unit}", phone)
     return out[0]["body"]
 
 
@@ -60,8 +62,9 @@ def test_reading_in_arabic_digits_and_language(con):
 
 def test_typo_and_no(con):
     join(con)
-    out = say(con, "62")
-    assert "6.2" in out[0]["body"] and "62" in out[0]["body"]
+    out = say(con, "62")                                   # 62 dS/m: never guessed as 6.2, the unit is asked again
+    assert out[0]["buttons"][0][0] == "unit_ds_m" and "62 dS/m" in out[0]["body"]
+    assert "62 dS/m" in say(con, "unit_ds_m")[0]["body"]   # the farmer insists: theirs to confirm
     assert "again" in say(con, "r_no")[0]["body"]
     assert con.execute("SELECT COUNT(*) FROM readings").fetchone()[0] == 0
 
@@ -100,7 +103,7 @@ def test_soil_test(con):
 
 def test_drain_when_pools(con):
     say(con, "hi"); say(con, "lang_en"); say(con, "consent_yes"); say(con, "LIWA1")
-    say(con, "method_flood"); say(con, "40"); say(con, "pools_yes")
+    say(con, "method_flood"); say(con, "40"); say(con, "pools_yes"); say(con, "unit_ds_m")
     say(con, "6.2")
     assert "drainage" in say(con, "r_yes")[0]["body"]
 
@@ -194,8 +197,8 @@ def test_how_to_take_a_reading_sticker(con):
     # The four-step meter sticker (take the meter, dip it, read it, send it) comes after joining, with HELP,
     # and when a message has no number in it.
     say(con, "hi"); say(con, "lang_en"); say(con, "consent_yes"); say(con, "LIWA1")
-    say(con, "method_drip"); say(con, "40")
-    out = say_all(con, "pools_no")
+    say(con, "method_drip"); say(con, "40"); say(con, "pools_no")
+    out = say_all(con, "unit_ds_m")
     assert any(m["type"] == "sticker" and m["name"] == "meter.webp" for m in out)
     assert any(m["type"] == "sticker" and m["name"] == "meter.webp" for m in say_all(con, "help"))
     assert any(m["type"] == "sticker" and m["name"] == "meter.webp" for m in say_all(con, "the water looks fine"))
@@ -222,7 +225,7 @@ def test_everyday_replies_are_understood(con):
     # The things farmers really type, instead of tapping buttons. Each must get a sensible answer, not "no number".
     join(con)
     out = say_all(con, "Hello!")
-    assert any(m.get("name") == "hello.webp" for m in out) and "6.2" in out[-1]["body"]
+    assert any(m.get("name") == "hello.webp" for m in out) and "meter number" in out[-1]["body"]
     out = say_all(con, "شكراً")
     assert any(m.get("name") == "thanks_en.webp" for m in out)          # sticker in the farmer's chosen language
     assert command_of_ok(con, "Help!")
@@ -256,8 +259,8 @@ def test_forgiving_inputs(con):
     assert say(con, "drip")[0]["body"]                                  # method typed, not tapped
     say(con, "1 hour")
     assert con.execute("SELECT usual_minutes FROM farms WHERE join_code='LIWA1'").fetchone()[0] == 60
-    say(con, "pools_no")
-    assert "6.2" in say(con, "6200 µS/cm")[0]["body"]                  # µS/cm meter offered back as 6.2
+    say(con, "pools_no"); say(con, "µS")                                # unit typed, not tapped
+    assert "6200 µS/cm = 6.2 dS/m" in say(con, "6,200")[0]["body"]      # thousands comma in µS/cm
     say(con, "r_no")
     assert "CANCEL" in say(con, "flow")[0]["body"] or True
     assert "CANCEL" in say(con, "not sure")[0]["body"]                  # stuck in a test: told how to leave

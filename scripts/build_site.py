@@ -61,7 +61,7 @@ def bot_for_site() -> tuple[dict, dict]:
            "commands": {c: sorted(w) for c, w in flows.COMMANDS.items()}, "advice_sticker": flows.ADVICE_STICKER,
            "edges": C()["water_bands"]["edges_ecw_ds_m"], "ece_target": k["surface"]["ece_target_ds_m"],
            "max_ece": k["high_frequency"]["max_ece_ds_m"], "cap": d["leach_extra_cap_pct"], "step": d["leach_rounding_pct"],
-           "min": m["plausible_min"], "max": m["plausible_max"],
+           "min": m["plausible_min"], "max": m["plausible_max"], "units": m["units"], "max_digits": m["max_digits"],
            "farm": {"code": "DEMO1", "method": "drip", "usual": 40, "flow_lpm": 8 / 60, "emitters": 4}}
     snap.write_text(json.dumps([texts, cfg], ensure_ascii=False, indent=1) + "\n", "utf-8")
     return texts, cfg

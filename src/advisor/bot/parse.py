@@ -53,6 +53,50 @@ def reading(text: str) -> Reading:
     return Reading(v, "out_of_range")
 
 
+UNITS = ("ds_m", "us_cm", "ppm")        # order of the three buttons
+_DIGITS_ONLY = str.maketrans({**_DIGITS, "٫": ".", "٬": ""})
+_SIGNED = re.compile(r"(?<![\d.])([-−–])?(\d+(?:\.\d+)?)")
+_THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
+
+
+@dataclass(frozen=True)
+class Water:
+    """A water reading in the unit the farmer picked, and the same reading in dS/m.
+    status: ok | none | zero (0 or negative) | too_long (7+ digits) | high / low (outside the plausible
+    range once converted: ask the farmer to check the unit, never refuse or accept silently)."""
+    raw: str | None
+    ec: float | None
+    status: str
+
+
+def water(text: str, unit: str) -> Water:
+    """The farmer's typed number, converted to dS/m with the unit they chose (exact decimal arithmetic:
+    5.2 dS/m, 5200 µS/cm and 2600 ppm all give the same float as typing 5.2)."""
+    from decimal import Decimal
+    m = C()["meter"]
+    t = text.translate(_DIGITS_ONLY)
+    if unit != "ds_m":
+        t = _THOUSANDS.sub("", t)          # 5,200 µS/cm is five thousand two hundred, not 5.2
+    t = t.replace(",", ".")                # 6,2 dS/m is six point two
+    hit = _SIGNED.search(t)
+    if not hit:
+        return Water(None, None, "none")
+    sign, num = hit.groups()
+    raw = num.lstrip("0") or "0"
+    raw = "0" + raw if raw.startswith(".") else raw
+    if len(raw.split(".")[0]) > m["max_digits"]:
+        return Water(raw, None, "too_long")
+    d = Decimal(raw) * Decimal(m["units"][unit])
+    if sign or d <= 0:
+        return Water(("-" if sign else "") + raw, None, "zero")
+    ec = float(d)
+    if ec > m["plausible_max"]:
+        return Water(raw, ec, "high")
+    if ec < m["plausible_min"]:
+        return Water(raw, ec, "low")
+    return Water(raw, ec, "ok")
+
+
 _MICRO = re.compile(r"µs|μs|us/cm|micro|ميكرو|माइक्रो")
 _HOURS = re.compile(r"hour|hr|ساع|घंट|घण्ट|گھنٹ")
 _HALF = re.compile(r"half|نص|نصف|आधा|آدھ")
