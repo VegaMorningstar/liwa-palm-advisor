@@ -1,0 +1,32 @@
+/* Start-the-bot guide (start/ page only). Self-contained: delete this file and the page to remove the feature. */
+.st-cta { margin: 18px 0 6px; }
+.st-test { max-width: 62ch; font-size: .95rem; padding: 10px 14px; border-radius: 12px; background: var(--sand-50); border: 1px dashed rgba(138,90,50,.45); }
+.st-need { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.st-need li svg { width: 32px; height: 32px; color: var(--door, #2F6B3A); }
+.st-need h3 { margin: 8px 0 4px; }
+.st-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.st-steps > li { display: grid; gap: 16px; grid-template-columns: 1fr minmax(240px, 340px); align-items: center;
+  background: var(--card, #fff); border-radius: 16px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.st-txt h3 { margin: 0 0 6px; }
+.st-txt p { margin: 0; }
+.st-chat { background: #ECE5DD; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; font-size: .92rem; }
+.st-chat p { margin: 0; max-width: 85%; padding: 7px 10px; border-radius: 10px; line-height: 1.35; color: #111; }
+.st-bot { background: #fff; align-self: flex-start; }
+.st-me { background: #DCF8C6; align-self: flex-end; }
+.st-btns { background: none !important; padding: 0 !important; max-width: 100% !important; display: flex; flex-wrap: wrap; gap: 6px; }
+.st-btns span { background: #fff; color: #00796B; border-radius: 10px; padding: 6px 10px; font-weight: 600; }
+.st-words { width: 100%; border-collapse: collapse; }
+.st-words th, .st-words td { text-align: start; padding: 10px 12px; border-bottom: 1px solid rgba(0,0,0,.1); vertical-align: top; }
+.st-words code { font-weight: 700; }
+.st-words td span { opacity: .75; margin-inline-start: 6px; }
+.st-own { padding-inline-start: 1.3em; display: grid; gap: 8px; max-width: 70ch; }
+#trouble .xp { max-width: 70ch; margin-bottom: 8px; }
+@media (max-width: 720px) { .st-steps > li { grid-template-columns: 1fr; } }
+[data-theme="night"] .st-test { background: #181B28; border-color: rgba(230,200,160,.35); }
+[data-theme="night"] .st-steps > li { background: #1B1F2D; }
+[data-theme="night"] .st-chat { background: #0B141A; }
+[data-theme="night"] .st-chat p, [data-theme="night"] .st-btns span { color: #E9EDEF; }
+[data-theme="night"] .st-bot, [data-theme="night"] .st-btns span { background: #202C33; }
+[data-theme="night"] .st-btns span { color: #53BDEB; }
+[data-theme="night"] .st-me { background: #005C4B; }
+[data-theme="night"] .st-words th, [data-theme="night"] .st-words td { border-color: rgba(255,255,255,.12); }

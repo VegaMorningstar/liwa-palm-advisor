@@ -45,6 +45,7 @@ PAGES = [
     ("home", "", None),
     ("worker", "worker/", "worker"),
     ("owner", "owner/", "owner"),
+    ("start", "start/", "start"),   # first-time WhatsApp setup guide for workers and owners
     ("how", "how/", "how"),
     ("proof", "proof/", "proof"),
     ("dashboard", "dashboard/", "dashboard"),
@@ -60,7 +61,7 @@ PAGE_SCRIPTS = {
     "proof": ["assets/rz/ui.js", "assets/map/map.js", "assets/journey/journey.js", "assets/mission/mission.js"],
 }
 # Extra stylesheets per page (kept out of style.css so other pages do not download them).
-PAGE_STYLES = {"dashboard": ["assets/dash/dash.css"], "proof": ["assets/mission/mission.css"]}
+PAGE_STYLES = {"start": ["assets/start/start.css"], "dashboard": ["assets/dash/dash.css"], "proof": ["assets/mission/mission.css"]}
 OG_LOCALE = {"en": "en_US", "hi": "hi_IN", "ar": "ar_AE", "ur": "ur_PK"}
 
 
@@ -343,6 +344,7 @@ def precache_list(v):
         # Not cached on purpose: map tiles, the map library, the 3D files and the per-block detail files.
         f"./assets/dash/dash.js?v={v}", f"./assets/dash/dash.css?v={v}", "./dash/blocks.json", "./dash/meta.json", "./dash/region.json",
         f"./assets/hero/moon.js?v={v}", f"./assets/mission/mission.js?v={v}", f"./assets/mission/mission.css?v={v}", "./assets/mission/advise.js",
+        f"./assets/start/start.css?v={v}",
         "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/apple-touch-icon.png",
         "./manifest-en.webmanifest", "./manifest-hi.webmanifest", "./manifest-ar.webmanifest", "./manifest-ur.webmanifest",
     ]
