@@ -141,17 +141,19 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         if l not in LANGS:
             return [{"type": "list", "body": S["pick_lang"], "button": "Language · भाषा",
                      "rows": [(f"lang_{x}", strings(x)["lang_name"]) for x in LANGS]}]
-        con.execute("UPDATE users SET language=? WHERE user_id=?", (l, u["user_id"]))
-        db.set_state(con, u["user_id"], "join_consent")
-        S = strings(l)
-        intro = listenable(S["intro"].format(url=site_url(l)), l, lambda T: T["intro"].format(url=""))
-        return [sticker("welcome.webp"), intro,
-                buttons(S["consent"], [("consent_yes", S["agree"]), ("consent_no", S["disagree"])])]
+        return _set_lang_and_intro(con, u, l)
     if state == "join_consent":
         if msg.id == "consent_yes" or _is_yes(msg.text, S):
             con.execute("UPDATE users SET consent_at=? WHERE user_id=?", (db.now(), u["user_id"]))
             db.set_state(con, u["user_id"], "join_code")
             return [text(S["ask_code"])]
+        # A language picked late (tapping the old list, or typing "English") switches language.
+        l = msg.id.removeprefix("lang_") if msg.id.startswith("lang_") else _lang_from_text(msg.text)
+        if l in LANGS:
+            return _set_lang_and_intro(con, u, l)
+        # Only a clear "No" declines; anything unclear asks again instead of deleting the sign-up.
+        if not (msg.id == "consent_no" or _is_no(msg.text, S)):
+            return [buttons(S["consent"], [("consent_yes", S["agree"]), ("consent_no", S["disagree"])])]
         db.forget(con, u["user_id"])
         return [text(S["declined"])]
     if state == "join_code":
@@ -299,10 +301,20 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
 
 
 # ---------- helpers ----------
+def _set_lang_and_intro(con, u, l: str) -> list[dict]:
+    con.execute("UPDATE users SET language=? WHERE user_id=?", (l, u["user_id"]))
+    db.set_state(con, u["user_id"], "join_consent")
+    S = strings(l)
+    intro = listenable(S["intro"].format(url=site_url(l)), l, lambda T: T["intro"].format(url=""))
+    return [sticker("welcome.webp"), intro,
+            buttons(S["consent"], [("consent_yes", S["agree"]), ("consent_no", S["disagree"])])]
+
+
 def _lang_from_text(t: str) -> str | None:
+    # Names only, never bare codes: "Hi" is a greeting, not a request for Hindi (code "hi").
     t = t.strip().lower()
     for l in LANGS:
-        if t in {l, strings(l)["lang_name"].lower()}:
+        if t == strings(l)["lang_name"].lower():
             return l
     return {"english": "en", "hindi": "hi", "arabic": "ar", "urdu": "ur", "1": "en", "2": "hi", "3": "ar", "4": "ur"}.get(t)
 

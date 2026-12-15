@@ -190,3 +190,19 @@ def test_how_to_take_a_reading_sticker(con):
     assert any(m["type"] == "sticker" and m["name"] == "meter.webp" for m in say_all(con, "help"))
     assert any(m["type"] == "sticker" and m["name"] == "meter.webp" for m in say_all(con, "the water looks fine"))
     assert (Path(__file__).resolve().parents[1] / "src/advisor/bot/media/meter.webp").stat().st_size < 500 * 1024
+
+
+def test_hi_is_a_greeting_and_unclear_consent_asks_again(con):
+    # A farmer typing "Hi" at the language question must not get Hindi ("hi" is Hindi's code).
+    say(con, "hi")
+    assert say_all(con, "Hi")[0]["type"] == "list"
+    # Typing a language name still works, and picking another language at the consent step switches.
+    say(con, "Hindi")
+    out = say_all(con, "English")
+    assert "agree" in out[-1]["body"].lower() or out[-1]["type"] == "buttons"
+    assert con.execute("SELECT language FROM users").fetchone()[0] == "en"
+    # Something unclear at consent asks again instead of deleting the sign-up.
+    assert say_all(con, "what is this?")[-1]["type"] == "buttons"
+    assert con.execute("SELECT count(*) FROM users WHERE consent_at IS NULL").fetchone()[0] == 1
+    say(con, "consent_yes")
+    assert con.execute("SELECT consent_at FROM users").fetchone()[0]
