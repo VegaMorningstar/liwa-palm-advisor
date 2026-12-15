@@ -107,7 +107,9 @@
     "sub": "The farm worker does four quick steps. Behind the scenes, the advisor checks three things and picks the single most important action.",
     "loop_title": "The worker's four steps",
     "enough_t": "Just enough, not more",
-    "enough_p": "Too little water lets salt build up around the roots. Too much wastes groundwater and carries salt back down to the aquifer. The advisor uses each farm's own water reading to suggest just enough extra water to keep salt away from the roots, and none at all where the soil doesn't drain. This protects both the soil and the groundwater."
+    "enough_p": "Too little water lets salt build up around the roots. Too much wastes groundwater and carries salt back down to the aquifer. The advisor uses each farm's own water reading to suggest just enough extra water to keep salt away from the roots, and none at all where the soil doesn't drain. This protects both the soil and the groundwater.",
+    "approx_t": "What is approximate in this demo",
+    "approx_p": "This recommendation uses FAO-56 and FAO-29 irrigation science. For this demo, the safety margins and your farm's baseline watering time are approximate; both get refined with real measurements as farms sign up with us. Today the advisor covers drip, bubbler, basin and flood irrigation. Watering by hose is not covered yet."
   },
   "loop": {
     "aria": "The four weekly steps",
