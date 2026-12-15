@@ -1136,8 +1136,21 @@
     "u_savi": "the plant index (SAVI) used on the Liwa-from-space map.",
     "u_ml": "the interactive maps.",
     "p_t": "Not yet cited",
-    "p_p": "The original papers for the NDVI, NDMI and NDRE indices, and research on satellite signs of salt stress in palms, are not listed. Their author lists have not been checked yet, and nothing goes here until they are.",
-    "u_scad": "the crop mix drawn in the 3D farm (date palms, fodder and vegetables of Al Dhafra, 2019)."
+    "p_p": "The salinity index SI on the dashboard (square root of green × red) is not listed yet. Papers that use it point to different sources, and none checked so far gives this exact formula. Nothing goes here until one does.",
+    "u_scad": "the crop mix drawn in the 3D farm (date palms, fodder and vegetables of Al Dhafra, 2019).",
+    "g5": "Satellite plant and water indices",
+    "g6": "Date palms and salt, seen from space",
+    "g7": "How to cite this project",
+    "u_rouse": "the plant index NDVI (near-infrared and red), the main signal on the dashboard and its weak-area flag.",
+    "u_tucker": "NDVI as well: the standard reference for the near-infrared and red combination.",
+    "u_gao": "the moisture index NDMI: the idea of comparing near-infrared with shortwave infrared to see water in leaves.",
+    "u_wilson": "NDMI with the 1.6 µm shortwave band, the form used here (Sentinel-2 bands 8 and 11).",
+    "u_gitelson": "the red-edge index NDRE, adapted from their 750/705 nm index to Sentinel-2 bands 6 and 5. NDRE is shown as experimental.",
+    "u_alhammadi": "background: satellite greenness (SAVI) used to track date palm health in the UAE.",
+    "u_allbed14": "background: salt in the soil and plant greenness measured together from satellite in a date palm region.",
+    "u_allbedrs": "background: mapping soil salt in a date palm oasis (Al Hassa) from satellite indicators.",
+    "u_allbedrev": "background: what satellites can and cannot show about soil salt in dry lands.",
+    "u_self": "if you use this project's code, maps or methods."
   },
   "ms": {
     "title": "Be the farmer: one reading, one decision",
