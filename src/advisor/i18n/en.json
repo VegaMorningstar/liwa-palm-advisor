@@ -9,7 +9,7 @@
   "disagree": "No",
   "declined": "No problem. Nothing is saved. Send hi if you change your mind.",
   "ask_code": "Please send the join code you were given at the farm.",
-  "bad_code": "I don't know that code. Please check it and send it again.",
+  "bad_code": "I don't know that code. Please check it and send it again. No code? Ask the farm owner.",
   "ask_method": "How is this farm watered?",
   "methods": {
     "drip": "Drip",
@@ -41,7 +41,7 @@
   "dose": "➡️ {minutes} minutes per valve instead of {usual}.",
   "dose_litres": "That is about {litres} litres per palm per run.",
   "hot_day": "☀️ Very hot days: water early morning or evening, not at midday.",
-  "help": "Send your meter number (for example 6.2) any time.\nOther words you can send:\nFLOW – bucket test\nEVEN – check drippers\nSOIL – soil test\nMY FARM – your details\nLAST – last advice\nSTOP – stop messages",
+  "help": "Send your meter number (for example 6.2) any time.\nOther words you can send:\nFLOW – bucket test\nEVEN – check drippers\nSOIL – soil test\nMY FARM – your details\nLAST – last advice\nSTOP – stop messages\nLANGUAGE – change language",
   "stopped": "You will get no more messages. Your number is deleted. Send hi to join again.",
   "my_farm": "Farm {farm}. Watering: {method}, {minutes} min per valve.\nLast reading: {ec} ({date}).",
   "no_reading_yet": "none yet",
@@ -68,5 +68,12 @@
   "test_note": "🧪 Test version: example numbers. Real numbers come after your farm joins the project.",
   "listen": "🔊 Listen",
   "voice_off": "Sorry, I can't make a voice message right now. Please read the message above.",
-  "flow_fast": "Please check: that is {lph} litres per hour from one dripper, which is very fast for a dripper. Time ONE dripper with a 1 litre bottle and send the litres and seconds, for example: 1 600."
+  "flow_fast": "Please check: that is {lph} litres per hour from one dripper, which is very fast for a dripper. Time ONE dripper with a 1 litre bottle and send the litres and seconds, for example: 1 600.",
+  "greet": "Hello! 👋 Send your meter number when you have it, for example 6.2.\nSend HELP to see what else I can do.",
+  "welcome": "You're welcome! 🌴",
+  "lang_changed": "OK, I will write in English now. ✅",
+  "cancelled": "OK, test stopped. Send your meter number any time.",
+  "cancel_hint": "(Send CANCEL to stop this test.)",
+  "old_button": "That button is from an earlier message. Send your meter number, for example 6.2, or send HELP.",
+  "other_kind": "I can only read typed messages. Please type the meter number, for example 6.2."
 }

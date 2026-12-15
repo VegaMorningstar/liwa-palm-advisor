@@ -32,7 +32,7 @@ TASKS = [
     (3, "Find out what a reply means", [".door.d-worker", '.on-page a[href="#advice"]'], ("visible", "#advice")),
     (4, "Find out how a farm joins", [".door.d-owner", '.on-page a[href="#join"]'], ("visible", "#join")),
     (5, "Find out what data is kept", [".door.d-owner", '.on-page a[href="#privacy"]'], ("visible", "#privacy")),
-    (6, "Watch the bot demo", ['#solution .act-go a[href$="how/"]', '.on-page a[href="#bot"]'], ("visible", "#bot")),
+    (6, "Watch the bot demo", [".door.d-worker", '.on-page a[href="#bot"]'], ("visible", "#bot")),
     (7, "See the salt under a palm", [".door.d-proof", '.on-page a[href="#journey"]'], ("visible", "#journey")),
     (8, "Find the data sources", ['.foot-nav a[href$="partners/"]', '.on-page a[href="#sources"]'], ("visible", "#sources")),
     (9, "Look up the word SAVI", ['.foot-nav a[href$="sources/#terms"]', '.gl-jump a[href="#g-savi"]'], ("visible", "#g-savi")),

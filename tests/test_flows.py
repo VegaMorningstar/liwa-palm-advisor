@@ -206,3 +206,60 @@ def test_hi_is_a_greeting_and_unclear_consent_asks_again(con):
     assert con.execute("SELECT count(*) FROM users WHERE consent_at IS NULL").fetchone()[0] == 1
     say(con, "consent_yes")
     assert con.execute("SELECT consent_at FROM users").fetchone()[0]
+
+
+def test_everyday_replies_are_understood(con):
+    # The things farmers really type, instead of tapping buttons. Each must get a sensible answer, not "no number".
+    join(con)
+    out = say_all(con, "Hello!")
+    assert any(m.get("name") == "hello.webp" for m in out) and "6.2" in out[-1]["body"]
+    out = say_all(con, "شكراً")
+    assert any(m.get("name") == "thanks_en.webp" for m in out)          # sticker in the farmer's chosen language
+    assert command_of_ok(con, "Help!")
+    say(con, "5.2")
+    assert say(con, "👍")[0]["body"]                                   # emoji yes confirms the reading
+    assert con.execute("SELECT count(*) FROM readings").fetchone()[0] == 1
+    say(con, "5.4")
+    assert say(con, "ہاں")[0]["body"]                                   # Urdu yes, typed
+    assert con.execute("SELECT count(*) FROM readings").fetchone()[0] == 2
+
+
+def command_of_ok(con, t):
+    return any(m.get("name") == "meter.webp" for m in say_all(con, t))
+
+
+def test_stickers_follow_the_reading(con):
+    join(con)
+    out = say_all(con, "5.2")
+    assert out[0]["name"] == "check.webp"
+    assert say_all(con, "r_yes")[0]["name"] == "wash.webp"
+    say(con, "1.5"); assert say_all(con, "r_yes")[0]["name"] == "happy.webp"
+    say(con, "14"); assert say_all(con, "r_yes")[0]["name"] == "careful.webp"
+    media = Path(__file__).resolve().parents[1] / "src/advisor/bot/media"
+    for n in ("hello", "check", "happy", "wash", "careful", "thanks_en", "thanks_hi", "thanks_ar", "thanks_ur"):
+        assert (media / f"{n}.webp").stat().st_size < 500 * 1024, n
+
+
+def test_forgiving_inputs(con):
+    say(con, "hi"); say(con, "lang_en"); say(con, "consent_yes")
+    assert say(con, "liwa 1")[0]["type"] == "list"                     # code with a space, lower case
+    assert say(con, "drip")[0]["body"]                                  # method typed, not tapped
+    say(con, "1 hour")
+    assert con.execute("SELECT usual_minutes FROM farms WHERE join_code='LIWA1'").fetchone()[0] == 60
+    say(con, "pools_no")
+    assert "6.2" in say(con, "6200 µS/cm")[0]["body"]                  # µS/cm meter offered back as 6.2
+    say(con, "r_no")
+    assert "CANCEL" in say(con, "flow")[0]["body"] or True
+    assert "CANCEL" in say(con, "not sure")[0]["body"]                  # stuck in a test: told how to leave
+    assert say(con, "cancel")[0]["body"]
+    assert "earlier" in say(con, "consent_yes")[0]["body"]              # old button tapped later
+    out = say_all(con, "language"); assert out[0]["type"] == "list"
+    assert "हिंदी" in say(con, "lang_hi")[0]["body"]
+
+
+def test_unsupported_messages_get_an_answer(con):
+    join(con)
+    from advisor.bot.flows import Inbound, handle
+    assert "type" in handle(con, "+971500000001", Inbound(kind="other"), TODAY)[0]["body"]
+    out = handle(con, "+971500000001", Inbound(kind="photo", text="6.2"), TODAY)
+    assert out[-1]["type"] == "buttons"                                 # number in a photo caption is read

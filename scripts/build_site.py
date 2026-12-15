@@ -30,6 +30,41 @@ from site_art import art_defs, hero_art, scene_band, orion, mascot, ridge  # noq
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
+sys.path.insert(0, str(ROOT / "src"))
+
+
+def bot_for_site() -> tuple[dict, dict]:
+    """The real bot's messages and word lists, for the website's chat demos (use page).
+    Read from the bot itself (src/advisor/i18n, flows.py, fao_constants.yaml) so the demos say exactly what the
+    bot says. Its stickers are copied to site/assets/bot/. The demo farm matches join code DEMO1 in demo.db."""
+    import shutil
+    snap = ROOT / "scripts" / "site" / "bot_snapshot.json"
+    try:
+        from advisor.bot import flows
+        from advisor.constants import C
+    except ImportError:
+        # GitHub's deploy builds with plain python3 (no PyYAML): use the snapshot the last local build wrote.
+        texts, cfg = json.loads(snap.read_text("utf-8"))
+        return texts, cfg
+    out = SITE / "assets" / "bot"
+    out.mkdir(parents=True, exist_ok=True)
+    for f in (ROOT / "src/advisor/bot/media").glob("*.webp"):
+        if not (out / f.name).exists() or (out / f.name).read_bytes() != f.read_bytes():
+            shutil.copyfile(f, out / f.name)
+    texts = {}
+    for l in flows.LANGS:
+        t = dict(flows.strings(l))
+        t["intro"] = t["intro"].format(url=flows.site_url(l))
+        texts[l] = t
+    k, m, d = C()["leaching"], C()["meter"], C()["design_parameters"]
+    cfg = {"yes": sorted(flows.YES), "no": sorted(flows.NO), "greet": sorted(flows.GREET), "thanks": sorted(flows.THANKS),
+           "commands": {c: sorted(w) for c, w in flows.COMMANDS.items()}, "advice_sticker": flows.ADVICE_STICKER,
+           "edges": C()["water_bands"]["edges_ecw_ds_m"], "ece_target": k["surface"]["ece_target_ds_m"],
+           "max_ece": k["high_frequency"]["max_ece_ds_m"], "cap": d["leach_extra_cap_pct"], "step": d["leach_rounding_pct"],
+           "min": m["plausible_min"], "max": m["plausible_max"],
+           "farm": {"code": "DEMO1", "method": "drip", "usual": 40, "flow_lpm": 8 / 60, "emitters": 4}}
+    snap.write_text(json.dumps([texts, cfg], ensure_ascii=False, indent=1) + "\n", "utf-8")
+    return texts, cfg
 TPL = ROOT / "scripts" / "site"
 PUBLIC_URL = "https://vegamorningstar.github.io/liwa-palm-advisor/"
 
@@ -195,6 +230,8 @@ def main() -> int:
     page_tpl = {pid: (TPL / "pages" / f"{pid}.html").read_text("utf-8") for pid, *_ in PAGES}
     v = asset_version()
     chat_all = {code: data[code]["chat"] for code, *_ in LANGS}
+    global BOT_TEXTS, BOT_CFG
+    BOT_TEXTS, BOT_CFG = bot_for_site()
     wa_all = {code: data[code]["wa"] for code, *_ in LANGS}
     ad_man = audio_desc.manifest()
     art = {"art_defs": art_defs(), "hero_art": hero_art(), "scene_band": scene_band(), "orion_svg": orion(), "mascot_svg": mascot(), "ridge": ridge()}
@@ -257,6 +294,8 @@ def main() -> int:
                 page_strings["dash"] = d["dash"]       # only this page downloads the dashboard strings
             if pid == "proof":
                 page_strings["ms"] = d["ms"]           # the farmer mission's strings
+            if pid == "use":
+                page_strings["bot"], page_strings["botcfg"] = BOT_TEXTS, BOT_CFG   # the real bot, for both demos
             strings = json.dumps(page_strings, ensure_ascii=False).replace("</", "<\\/")
             scripts = "\n".join(f'<script type="module" src="{base}{s}?v={v}"></script>' for s in PAGE_SCRIPTS.get(pid, []))
             special = {"lang": code, "dir": direction, "base": base, "root": root, "page": pid,

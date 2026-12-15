@@ -1,0 +1,78 @@
+{
+  "en": {
+    "js.voice_demo": null,
+    "js.demo_field_test": null,
+    "wa.chapters.3": {
+      "t": "Follow-up",
+      "p": "Two days later it asks if the advice was tried."
+    },
+    "wa.chapters.4": {
+      "t": "Owner summary",
+      "p": "Every 2–3 weeks the owner gets one picture of the farm."
+    },
+    "bot.sub": "A full week on WhatsApp in under a minute: joining, sending a reading, getting advice, the follow-up, and what the owner receives.",
+    "bot.note": "Scripted demo of the planned bot. Wording may change after the pilot.",
+    "try.title": "See what a reading means.",
+    "try.sub": "Move the slider to see the advice for any reading. Or try the WhatsApp demo.",
+    "phone.note": "Demo only. Nothing is sent anywhere. It uses the salt reading only; the real advisor also uses weather and satellite data.",
+    "pg.worker.j2": "Try a reading",
+    "pg.owner.next_p": "See a full week on WhatsApp, including the picture you get."
+  },
+  "hi": {
+    "js.voice_demo": null,
+    "js.demo_field_test": null,
+    "wa.chapters.3": {
+      "t": "फ़ॉलो-अप",
+      "p": "दो दिन बाद वह पूछता है कि क्या सलाह आज़माई गई।"
+    },
+    "wa.chapters.4": {
+      "t": "मालिक का सारांश",
+      "p": "हर 2–3 हफ़्ते में मालिक को खेत की एक तस्वीर मिलती है।"
+    },
+    "bot.sub": "एक मिनट से कम में WhatsApp पर पूरा एक हफ़्ता: जुड़ना, रीडिंग भेजना, सलाह पाना, फ़ॉलो-अप, और मालिक को क्या मिलता है।",
+    "bot.note": "योजना वाले बॉट का स्क्रिप्टेड डेमो। पायलट के बाद शब्द बदल सकते हैं।",
+    "try.title": "देखें कि रीडिंग का क्या मतलब है।",
+    "try.sub": "किसी भी रीडिंग की सलाह देखने के लिए स्लाइडर खिसकाएँ। या WhatsApp डेमो आज़माएँ।",
+    "phone.note": "सिर्फ़ डेमो। कुछ भी कहीं नहीं भेजा जाता। यह सिर्फ़ नमक की रीडिंग इस्तेमाल करता है; असली सलाहकार मौसम और सैटेलाइट डेटा भी देखता है।",
+    "pg.worker.j2": "रीडिंग आज़माएँ",
+    "pg.owner.next_p": "WhatsApp पर पूरा एक हफ़्ता देखें, आपको मिलने वाली तस्वीर समेत।"
+  },
+  "ar": {
+    "js.voice_demo": null,
+    "js.demo_field_test": null,
+    "wa.chapters.3": {
+      "t": "المتابعة",
+      "p": "بعد يومين يسأل إن كانت النصيحة قد جُرّبت."
+    },
+    "wa.chapters.4": {
+      "t": "ملخص المالك",
+      "p": "كل 2–3 أسابيع يتلقى المالك صورة واحدة للمزرعة."
+    },
+    "bot.sub": "أسبوع كامل على واتساب في أقل من دقيقة: الانضمام، وإرسال القراءة، وتلقي النصيحة، والمتابعة، وما يصل إلى المالك.",
+    "bot.note": "عرض مُعدّ مسبقاً للبوت المخطط له. قد تتغير الصياغة بعد التجربة.",
+    "try.title": "اعرف ماذا تعني القراءة.",
+    "try.sub": "حرّك المؤشر لترى النصيحة لأي قراءة، أو جرّب عرض واتساب.",
+    "phone.note": "عرض تجريبي فقط. لا يُرسل أي شيء. يستخدم قراءة الملوحة فقط؛ أما المستشار الحقيقي فيستخدم أيضاً بيانات الطقس والأقمار الصناعية.",
+    "pg.worker.j2": "جرّب قراءة",
+    "pg.owner.next_p": "شاهد أسبوعاً كاملاً على واتساب، ومعه الصورة التي تصلك."
+  },
+  "ur": {
+    "js.voice_demo": null,
+    "js.demo_field_test": null,
+    "wa.chapters.3": {
+      "t": "فالو اپ",
+      "p": "دو دن بعد وہ پوچھتا ہے کہ کیا ہدایت آزمائی گئی۔"
+    },
+    "wa.chapters.4": {
+      "t": "مالک کا خلاصہ",
+      "p": "ہر 2–3 ہفتے بعد مالک کو فارم کی ایک تصویر ملتی ہے۔"
+    },
+    "bot.sub": "ایک منٹ سے کم میں واٹس ایپ پر پورا ایک ہفتہ: جڑنا، ریڈنگ بھیجنا، ہدایت پانا، فالو اپ، اور مالک کو کیا ملتا ہے۔",
+    "bot.note": "منصوبہ بند بوٹ کا پہلے سے لکھا ہوا ڈیمو۔ پائلٹ کے بعد الفاظ بدل سکتے ہیں۔",
+    "try.title": "دیکھیں کہ ایک ریڈنگ کا کیا مطلب ہے۔",
+    "try.sub": "کسی بھی ریڈنگ کی ہدایت دیکھنے کے لیے سلائیڈر ہلائیں۔ یا واٹس ایپ ڈیمو آزمائیں۔",
+    "phone.note": "صرف ڈیمو۔ کچھ بھی کہیں نہیں بھیجا جاتا۔ یہ صرف نمک کی ریڈنگ استعمال کرتا ہے؛ اصل مشیر موسم اور سیٹلائٹ ڈیٹا بھی استعمال کرتا ہے۔",
+    "pg.worker.j2": "ریڈنگ آزمائیں",
+    "pg.owner.next_p": "واٹس ایپ پر پورا ایک ہفتہ دیکھیں، آپ کو ملنے والی تصویر سمیت۔"
+  }
+}

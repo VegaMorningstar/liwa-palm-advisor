@@ -43,11 +43,28 @@ def reading(text: str) -> Reading:
         return Reading(None, "none")
     if m["plausible_min"] <= v <= m["plausible_max"]:
         return Reading(v, "ok")
-    if v > m["plausible_max"] and float(v).is_integer():
-        s = v / 10
-        if m["plausible_min"] <= s <= m["plausible_max"]:
-            return Reading(v, "maybe_decimal", s)
+    # Some meters show µS/cm (6200 = 6.2 mS/cm): offered back, never accepted silently.
+    micro = _MICRO.search(text.lower())
+    for f in ((1000,) if micro else (10, 1000)):
+        s = v / f
+        sure = micro or (float(v).is_integer() and (f == 10 or v >= 1000))   # 4+ digits can't be mS/cm
+        if v > m["plausible_max"] and m["plausible_min"] <= s <= m["plausible_max"] and sure:
+            return Reading(v, "maybe_decimal", round(s, 2))
     return Reading(v, "out_of_range")
+
+
+_MICRO = re.compile(r"µs|μs|us/cm|micro|ميكرو|माइक्रो")
+_HOURS = re.compile(r"hour|hr|ساع|घंट|घण्ट|گھنٹ")
+_HALF = re.compile(r"half|نص|نصف|आधा|آدھ")
+
+
+def minutes(text: str) -> float | None:
+    """Usual valve time in minutes: "40", "40 min", "1 hour" (60), "1.5 hours" (90), "half an hour" (30)."""
+    t = text.lower()
+    v = first_number(t)
+    if v is None:
+        return 30.0 if _HALF.search(t) and _HOURS.search(t) else None
+    return v * 60 if _HOURS.search(t) and v <= 10 else v
 
 
 def all_numbers(text: str) -> list[float]:

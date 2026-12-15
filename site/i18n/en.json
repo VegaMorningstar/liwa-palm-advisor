@@ -134,8 +134,8 @@
     "not": "<strong>What it does not do:</strong> satellites cannot see salt in the soil. They only show how healthy the palms look. The salt number comes only from the worker's meter."
   },
   "try": {
-    "title": "See what a reading means.",
-    "sub": "Move the slider to see the advice for any reading. Or try the WhatsApp demo.",
+    "title": "Test the bot yourself.",
+    "sub": "Chat with it on the phone below, just like on WhatsApp: start with Hi, and use the join code DEMO1. Or move the slider to see the advice for any reading.",
     "noscript": "The salt check and chat demo need JavaScript. The rest of this page works without it."
   },
   "calc": {
@@ -161,7 +161,7 @@
     "status": "demo · runs in your browser",
     "msg_aria": "Message",
     "send": "Send",
-    "note": "Demo only. Nothing is sent anywhere. It uses the salt reading only; the real advisor also uses weather and satellite data."
+    "note": "Runs in your browser with the same messages and stickers as the real bot, for the test farm DEMO1. Nothing is sent anywhere."
   },
   "use": {
     "title": "About five minutes a week.",
@@ -401,7 +401,9 @@
       "fork_adv": "With the advisor",
       "fork_refer": "Advisor: get expert help"
     },
-    "calc_copied": "Link copied. Anyone who opens it sees this reading and its advice."
+    "calc_copied": "Link copied. Anyone who opens it sees this reading and its advice.",
+    "voice_demo": "On WhatsApp, this button sends the message as a voice note. The demo can't play it.",
+    "demo_field_test": "On WhatsApp, this starts a field test. The demo covers water readings only."
   },
   "chat": {
     "method": "How is your farm irrigated?",
@@ -452,8 +454,8 @@
   },
   "bot": {
     "title": "See the bot in action.",
-    "sub": "A full week on WhatsApp in under a minute: joining, sending a reading, getting advice, the follow-up, and what the owner receives.",
-    "note": "Scripted demo of the planned bot. Wording may change after the pilot.",
+    "sub": "Watch a farm worker join, send a reading, get advice, chat and stop, in under a minute. These are the real bot's messages and stickers.",
+    "note": "Plays the real bot's messages for the test join code DEMO1 (drip, 40 minutes, 4 drippers per palm). Your farm's numbers will differ.",
     "lang_label": "Demo language",
     "chapters_aria": "Chapters of the demo"
   },
@@ -472,12 +474,12 @@
         "p": "The bot repeats the number. After “Yes”, it sends one clear action."
       },
       {
-        "t": "Follow-up",
-        "p": "Two days later it asks if the advice was tried."
+        "t": "Chat naturally",
+        "p": "Say hi or thank you in your own words. The bot answers, with a sticker in your language."
       },
       {
-        "t": "Owner summary",
-        "p": "Every 2–3 weeks the owner gets one picture of the farm."
+        "t": "Ask for help",
+        "p": "Send HELP to see every word the bot knows."
       },
       {
         "t": "Stop any time",
@@ -664,7 +666,7 @@
       "title": "Farm workers",
       "answer": "Once a week: test the water, send the number on WhatsApp, and do the one thing the reply tells you.",
       "j1": "Your steps",
-      "j2": "Try a reading",
+      "j2": "Test the bot",
       "j3": "What replies mean",
       "replies_t": "What the replies mean",
       "all_replies": "See every message and when it is sent",
@@ -684,7 +686,7 @@
       "problem_link": "Read more about the problem",
       "privacy_t": "What I keep, and what I never share",
       "privacy_more": "Full notes on data and privacy",
-      "next_p": "See a full week on WhatsApp, including the picture you get.",
+      "next_p": "Want to know how the bot decides? See what it checks, and why.",
       "next_a": "Watch the bot demo"
     },
     "how": {

@@ -56,6 +56,9 @@ def parse_webhook(payload: dict) -> list[tuple[str, Inbound]]:
                     out.append((sender, Inbound("photo", m["image"].get("caption", ""), m["image"]["id"])))
                 elif t == "audio":
                     out.append((sender, Inbound("voice", "", m["audio"]["id"])))
+                elif t in ("sticker", "video", "document", "location", "contacts"):
+                    # Answered with "please type the number" rather than silence. Reactions stay unanswered.
+                    out.append((sender, Inbound("other", "")))
     return out
 
 

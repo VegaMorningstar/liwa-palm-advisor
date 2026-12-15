@@ -6,6 +6,15 @@
                 1 take the salt meter, 2 dip it in a bucket of the irrigation water, 3 read the number on its
                 screen, 4 type that number in the chat and send it. Sent when the bot asks for the reading.
 
+The mascot, a round baby date palm with a face (no words, so every sticker works in every language):
+  hello.webp    waves hello: sent when a farmer greets the bot ("hi", "salam", "नमस्ते")
+  check.webp    holds the meter up and tilts its head at a "?" bubble: sent with "You sent 5.2. Is that right?"
+  happy.webp    bounces with sparkles: advice is "no change" (water and palms steady)
+  wash.webp     a little cloud rains on it and the salt grains slide off into the sand: advice is "water longer"
+  careful.webp  worried face, a phone and a red "!": advice is "call an adviser" or "fix drainage first"
+  thanks_<lang>.webp  eyes closed, a heart beats above it, "thank you" written in the farmer's language
+                (en, hi, ar, ur): sent after the farmer says thanks and after feedback
+
 WhatsApp sticker rules (Cloud API media docs): WebP, 512x512, animated <= 500 KB.
 Run:  .venv/bin/python scripts/make_stickers.py
 """
@@ -227,6 +236,210 @@ def meter() -> list[Image.Image]:
     return frames
 
 
+# ---------- the mascot ----------
+BODY, BODY_D = (205, 150, 92, 255), (170, 116, 64, 255)
+INK, BLUSH, WHITE = (52, 34, 26, 255), (246, 150, 140, 255), (255, 255, 255, 255)
+HEART, SPARK, SALT = (236, 72, 96, 255), (255, 214, 90, 255), (250, 250, 246, 255)
+CLOUD, CLOUD_D = (236, 244, 250, 255), (196, 214, 228, 255)
+
+
+def _sparkle(d, x, y, r, col=SPARK):
+    d.polygon([(x, y - r), (x + r * 0.28, y - r * 0.28), (x + r, y), (x + r * 0.28, y + r * 0.28),
+               (x, y + r), (x - r * 0.28, y + r * 0.28), (x - r, y), (x - r * 0.28, y - r * 0.28)], fill=col)
+
+
+def _heart(d, x, y, r, col=HEART):
+    d.ellipse([x - r, y - r * 0.8, x, y + r * 0.2], fill=col)
+    d.ellipse([x, y - r * 0.8, x + r, y + r * 0.2], fill=col)
+    d.polygon([(x - r * 0.98, y - r * 0.15), (x + r * 0.98, y - r * 0.15), (x, y + r * 1.05)], fill=col)
+
+
+def _arm(d, x0, y0, ang, length=120):
+    x1, y1 = x0 + math.cos(ang) * length, y0 + math.sin(ang) * length
+    d.line([(x0, y0), (x1, y1)], fill=BODY_D, width=46)
+    d.ellipse([x1 - 30, y1 - 30, x1 + 30, y1 + 30], fill=BODY)
+    return x1, y1
+
+
+def _buddy(d, cx, cy, ph, mood="smile", tilt=0.0, arm_l=None, arm_r=None, squash=0.0):
+    """Round palm buddy. (cx, cy) = body centre. mood: smile | joy (^ ^) | worried | wink.
+    arm_l / arm_r: angles in radians for raised arms (None = resting at the sides). Returns the hand points."""
+    w, h = 210 * (1 + squash * 0.25), 230 * (1 - squash * 0.2)
+    d.ellipse([cx - 300, cy + h - 40, cx + 300, cy + h + 110], fill=SAND)                     # sand mound
+    hands = {}
+    hands["l"] = _arm(d, cx - w + 20, cy + 40, arm_l if arm_l is not None else math.pi * 0.72, 110)
+    hands["r"] = _arm(d, cx + w - 20, cy + 40, arm_r if arm_r is not None else math.pi * 0.28, 110)
+    d.ellipse([cx - w, cy - h, cx + w, cy + h], fill=BODY, outline=BODY_D, width=10)
+    for k in (-1, 0, 1):                                                                        # trunk rings
+        y = cy + 70 + k * 58
+        d.arc([cx - w * 0.8, y - 40, cx + w * 0.8, y + 40], 20, 160, fill=BODY_D, width=8)
+    top = (cx + tilt * 60, cy - h - 6)
+    # Date-palm fronds: long, spreading wide and arching down at the tips (not an upright tuft).
+    for k, a in enumerate([-2.85, -2.42, -1.98, -1.57, -1.16, -0.72, -0.29]):
+        wob = math.sin(ph + k * 0.9) * 0.07
+        droop = 0.0 if abs(a + 1.57) < 0.1 else (-0.85 if a < -1.57 else 0.85)
+        _frond(d, top[0], top[1], a + wob + tilt * 0.2, 270 if abs(a + 1.57) > 0.1 else 190, droop)
+    for dx in (-26, 0, 26):                                                                     # a few dates
+        d.ellipse([top[0] + dx - 15, top[1] + 4, top[0] + dx + 15, top[1] + 40], fill=(150, 70, 34, 255))
+    ex, ey, sp = cx + tilt * 30, cy - 40, 78                                                    # face
+    blink = (ph % (2 * math.pi)) > 5.7
+    for side in (-1, 1):
+        x = ex + side * sp
+        if mood == "joy" or (mood == "wink" and side == 1):
+            d.arc([x - 34, ey - 30, x + 34, ey + 30], 200, 340, fill=INK, width=14)
+        elif blink:
+            d.line([(x - 30, ey), (x + 30, ey)], fill=INK, width=12)
+        else:
+            d.ellipse([x - 30, ey - 38, x + 30, ey + 38], fill=INK)
+            d.ellipse([x - 14, ey - 28, x + 6, ey - 8], fill=WHITE)
+        if mood == "worried":
+            d.line([(x - 34 * side, ey - 74), (x + 30 * side, ey - 56)], fill=INK, width=12)
+        d.ellipse([x + side * 34 - 34, ey + 46, x + side * 34 + 34, ey + 82], fill=BLUSH)
+    if mood == "worried":
+        d.ellipse([ex - 22, ey + 70, ex + 22, ey + 110], fill=INK)
+    else:
+        big = mood in ("joy", "wink")
+        d.chord([ex - (46 if big else 38), ey + 40, ex + (46 if big else 38), ey + (120 if big else 100)], 0, 180,
+                fill=(180, 60, 60, 255) if big else INK)
+        if big:
+            d.chord([ex - 22, ey + 88, ex + 22, ey + 116], 180, 360, fill=(250, 140, 150, 255))
+    return hands
+
+
+def _bubble(d, x, y, r, col=WHITE):
+    d.ellipse([x - r, y - r * 0.8, x + r, y + r * 0.8], fill=col, outline=INK, width=8)
+    d.polygon([(x - r * 0.4, y + r * 0.55), (x - r * 0.75, y + r * 1.15), (x - r * 0.05, y + r * 0.7)], fill=col)
+
+
+def _mini_meter(d, x, y, ang=0.0):
+    """A small salt meter held in a hand at (x, y)."""
+    pts = lambda dx, dy: (x + dx * math.cos(ang) - dy * math.sin(ang), y + dx * math.sin(ang) + dy * math.cos(ang))  # noqa: E731
+    d.polygon([pts(-34, -150), pts(34, -150), pts(34, 60), pts(-34, 60)], fill=METER, outline=METER_D)
+    d.polygon([pts(-24, -134), pts(24, -134), pts(24, -84), pts(-24, -84)], fill=(250, 255, 200, 255))
+    d.polygon([pts(-10, 60), pts(10, 60), pts(10, 120), pts(-10, 120)], fill=STEEL)
+
+
+def hello():
+    frames = []
+    for f in range(FRAMES):
+        ph = 2 * math.pi * f / FRAMES
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        wave = -1.1 + math.sin(ph * 2) * 0.45
+        hands = _buddy(d, 512, 560 - abs(math.sin(ph)) * 24, ph, "smile", tilt=math.sin(ph) * 0.15, arm_r=wave)
+        hx, hy = hands["r"]
+        for k in range(3):                                                   # waving lines
+            a = wave - 0.5 + k * 0.5
+            d.arc([hx - 90, hy - 90, hx + 90, hy + 90], math.degrees(a) - 12, math.degrees(a) + 12, fill=INK, width=10)
+        _sparkle(d, 200, 260, 34 + 10 * math.sin(ph * 2)); _sparkle(d, 860, 640, 24 + 8 * math.cos(ph * 2))
+        frames.append(_shrink(im))
+    return frames
+
+
+def check():
+    frames = []
+    for f in range(FRAMES):
+        ph = 2 * math.pi * f / FRAMES
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        tilt = math.sin(ph) * 0.35
+        hands = _buddy(d, 470, 600, ph, "smile", tilt=tilt, arm_l=-2.1, squash=0.0)
+        _mini_meter(d, hands["l"][0], hands["l"][1] - 20, -0.35)
+        pop = 0.85 + 0.15 * math.sin(ph * 2)
+        _bubble(d, 790, 230, 120 * pop)
+        q = _font(int(150 * pop)); tw = d.textlength("?", font=q)
+        d.text((790 - tw / 2, 230 - 90 * pop), "?", font=q, fill=(0, 168, 132, 255))
+        for k in range(3):                                                    # thinking dots
+            r = 14 + 6 * (math.sin(ph * 2 - k) > 0)
+            d.ellipse([640 - k * 42 - r, 390 + k * 34 - r, 640 - k * 42 + r, 390 + k * 34 + r], fill=WHITE, outline=INK, width=5)
+        frames.append(_shrink(im))
+    return frames
+
+
+def happy():
+    frames = []
+    for f in range(FRAMES):
+        ph = 2 * math.pi * f / FRAMES
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        jump = abs(math.sin(ph)); squash = max(0.0, 0.35 - jump) * 1.6
+        _buddy(d, 512, 600 - jump * 90, ph, "joy", arm_l=-2.4 - jump * 0.3, arm_r=-0.74 + jump * 0.3, squash=squash)
+        for k, (x, y) in enumerate([(170, 300), (860, 260), (820, 600), (210, 640), (512, 120)]):
+            r = 20 + 22 * max(0.0, math.sin(ph * 2 + k * 1.3))
+            _sparkle(d, x, y, r)
+        frames.append(_shrink(im))
+    return frames
+
+
+def wash():
+    frames = []
+    for f in range(FRAMES):
+        ph = 2 * math.pi * f / FRAMES; t = f / FRAMES
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        _buddy(d, 512, 640, ph, "joy", tilt=math.sin(ph) * 0.08, arm_l=-2.5, arm_r=-0.64)
+        for k in range(14):                                                    # salt grains washing off at the sides
+            side = -1 if k % 2 else 1
+            x = 512 + side * (225 + (k * 37) % 70); y = 560 + ((t + k * 0.13) % 1.0) * 300
+            if y < 880:
+                d.rectangle([x - 9, y - 9, x + 9, y + 9], fill=SALT, outline=(200, 200, 196, 255), width=3)
+        for k in range(9):                                                     # rain drops
+            x = 300 + k * 52; y = 230 + ((t * 2 + k * 0.37) % 1.0) * 260
+            d.ellipse([x - 12, y - 6, x + 12, y + 26], fill=WATER); d.polygon([(x, y - 26), (x - 11, y + 4), (x + 11, y + 4)], fill=WATER)
+        cy = 150 + math.sin(ph) * 10                                           # cloud
+        for (dx, dy, r) in [(-150, 30, 90), (-60, -20, 120), (60, -10, 110), (150, 30, 90)]:
+            d.ellipse([512 + dx - r, cy + dy - r, 512 + dx + r, cy + dy + r], fill=CLOUD, outline=CLOUD_D, width=6)
+        d.rectangle([380, cy + 10, 650, cy + 110], fill=CLOUD)
+        for side in (-1, 1):                                                   # the cloud is happy too
+            d.arc([512 + side * 40 - 18, cy + 20, 512 + side * 40 + 18, cy + 56], 200, 340, fill=INK, width=8)
+        frames.append(_shrink(im))
+    return frames
+
+
+def careful():
+    frames = []
+    for f in range(FRAMES):
+        ph = 2 * math.pi * f / FRAMES
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        shake = math.sin(ph * 4) * 10
+        hands = _buddy(d, 470 + shake * 0.4, 600, ph, "worried", arm_r=-0.9)
+        hx, hy = hands["r"]                                                    # phone held up to call an adviser
+        d.rounded_rectangle([hx - 44, hy - 150, hx + 44, hy + 20], radius=18, fill=(30, 30, 34, 255))
+        d.rounded_rectangle([hx - 32, hy - 130, hx + 32, hy - 4], radius=8, fill=(0, 168, 132, 255))
+        for k in range(2):                                                     # ringing
+            r = 60 + k * 36 + 10 * math.sin(ph * 3)
+            d.arc([hx - r, hy - 70 - r, hx + r, hy - 70 + r], -60, 30, fill=(0, 168, 132, 255), width=9)
+        _bubble(d, 250 + shake, 220, 100, (255, 236, 230, 255))
+        e = _font(150); tw = d.textlength("!", font=e)
+        d.text((250 + shake - tw / 2, 130), "!", font=e, fill=(214, 48, 40, 255))
+        frames.append(_shrink(im))
+    return frames
+
+
+TEXT_DIR = Path(__file__).with_name("sticker_text")
+
+
+def thanks(lang: str = "en"):
+    """The mascot hugs a beating heart, with "thank you" in the farmer's language on a bouncing banner.
+    The words are pre-drawn by Chrome (scripts/sticker_text/thanks_<lang>.png) because Pillow here has no
+    text shaping: Arabic, Urdu and Hindi letters would not join. If the wording changes, re-draw them with
+    `node scripts/sticker_text/make_words.mjs scripts/sticker_text` (needs Playwright and Chrome)."""
+    word = Image.open(TEXT_DIR / f"thanks_{lang}.png").convert("RGBA")
+    word = word.crop(word.getbbox())
+    k = min(820 / word.width, 260 / word.height)
+    word = word.resize((int(word.width * k), int(word.height * k)), Image.LANCZOS)
+    frames = []
+    for f in range(FRAMES):
+        ph = 2 * math.pi * f / FRAMES
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        _buddy(d, 512, 500, ph, "joy", tilt=math.sin(ph) * 0.12, arm_l=-0.6, arm_r=-2.55)   # hug pose
+        beat = 1 + 0.18 * max(0.0, math.sin(ph * 2))
+        _heart(d, 512, 110, 90 * beat)
+        for k in range(3):
+            y = 380 - ((f / FRAMES + k / 3) % 1.0) * 260; a = int(255 * (1 - (f / FRAMES + k / 3) % 1.0))
+            _heart(d, 200 + k * 320, y, 34, (HEART[0], HEART[1], HEART[2], a))
+        bob = int(math.sin(ph * 2) * 10)
+        im.alpha_composite(word, (512 - word.width // 2, 1010 - word.height + bob))
+        frames.append(_shrink(im))
+    return frames
+
+
 def save(frames: list[Image.Image], name: str, ms: int) -> Path:
     OUT.mkdir(parents=True, exist_ok=True)
     p = OUT / name
@@ -235,5 +448,11 @@ def save(frames: list[Image.Image], name: str, ms: int) -> Path:
 
 
 if __name__ == "__main__":
-    for p in (save(welcome(), "welcome.webp", 110), save(water(), "water.webp", 90), save(meter(), "meter.webp", 140)):
+    import sys
+    makers = {"welcome": (welcome, 110), "water": (water, 90), "meter": (meter, 140), "hello": (hello, 90),
+              "check": (check, 100), "happy": (happy, 80), "wash": (wash, 90), "careful": (careful, 90),
+              **{f"thanks_{l}": ((lambda l=l: thanks(l)), 100) for l in ("en", "hi", "ar", "ur")}}
+    for name in (sys.argv[1:] or makers):
+        fn, ms = makers[name]
+        p = save(fn(), f"{name}.webp", ms)
         print(p.name, p.stat().st_size // 1024, "KB")

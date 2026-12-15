@@ -12,6 +12,7 @@ The same flows drive the WhatsApp webhook and the local simulator.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from functools import cache
@@ -37,7 +38,23 @@ COMMANDS = {
     "EVEN": {"even", "drippers", "ड्रिपर", "نقاطات", "ڈرپر"},
     "SOIL": {"soil", "मिट्टी", "تربة", "مٹی"},
     "LISTEN": {"listen", "voice", "🔊", "सुनें", "आवाज़", "استمع", "صوت", "سنیں", "آواز"},
+    "LANGUAGE": {"language", "lang", "भाषा", "लैंग्वेज", "لغة", "اللغة", "زبان"},
+    "CANCEL": {"cancel", "back", "exit", "रद्द", "वापस", "कैंसल", "إلغاء", "الغاء", "رجوع", "منسوخ", "واپس", "کینسل"},
 }
+
+# Everyday replies farmers type instead of tapping a button. Shared across languages: no collisions.
+YES = {"yes", "y", "yeah", "yep", "ya", "ok", "okay", "sure", "correct", "right", "👍", "✅", "✔️", "👌",
+       "نعم", "ايوه", "أيوه", "ايوا", "اي", "إي", "اكيد", "أكيد", "صح", "تمام", "صحيح", "موافق",
+       "हाँ", "हां", "हा", "जी", "जी हाँ", "जी हां", "ठीक", "ठीक है", "सही", "haan", "han", "ha", "ji", "theek", "sahi",
+       "ہاں", "جی", "جی ہاں", "ٹھیک", "ٹھیک ہے", "درست"}
+NO = {"no", "n", "nope", "nah", "wrong", "❌", "👎", "لا", "لأ", "كلا", "غلط", "خطأ",
+      "नहीं", "नही", "ना", "गलत", "ग़लत", "nahi", "nahin", "galat", "نہیں", "نہ"}
+GREET = {"hi", "hello", "hey", "hii", "hiii", "helo", "hallo", "salam", "salaam", "assalamualaikum", "good morning",
+         "السلام عليكم", "سلام", "مرحبا", "مرحباً", "اهلا", "أهلا", "هلا", "صباح الخير", "مساء الخير",
+         "नमस्ते", "नमस्कार", "राम राम", "हेलो", "हाय", "السلام علیکم", "ہیلو", "👋"}
+THANKS = {"thanks", "thank you", "thx", "thank u", "ty", "shukran", "shukriya", "dhanyavad", "🙏", "❤️",
+          "شكرا", "شكراً", "مشكور", "يعطيك العافية", "धन्यवाद", "शुक्रिया", "थैंक्यू", "شکریہ", "تھینک یو"}
+_PUNCT = re.compile(r"[.,!?؟।،؛:;\-_*~\"'()]+")
 
 # Public project website shown in the welcome message (GitHub Pages; one folder per language).
 SITE = "https://vegamorningstar.github.io/liwa-palm-advisor/"
@@ -71,6 +88,18 @@ def sticker(name: str) -> dict:
     return {"type": "sticker", "name": name, "body": "[sticker]"}
 
 
+def thanks_sticker(lang: str) -> dict:
+    """The mascot hugging a heart, with "thank you" written in the farmer's own language."""
+    return sticker(f"thanks_{lang if lang in LANGS else 'en'}.webp")
+
+
+# The mascot's mood matches the week's advice (scripts/make_stickers.py draws them).
+ADVICE_STICKER = {"STEADY": "happy.webp", "HEAT_UP": "happy.webp", "HEAT_DOWN": "happy.webp",
+                  "LEACH": "wash.webp", "STRESS_SALT": "wash.webp",
+                  "REFER": "careful.webp", "DRAIN": "careful.webp", "STRESS_CHECK": "careful.webp",
+                  "ASK_READING": "meter.webp"}
+
+
 def listenable(body: str, lang: str, make_spoken) -> dict:
     """Message with a 🔊 Listen button. make_spoken(S) rebuilds the text in a language a voice can read
     (Urdu users hear the Hindi text: voice.voice_lang)."""
@@ -85,8 +114,13 @@ def fmt(v: float) -> str:
     return f"{v:g}"
 
 
+def norm(t: str) -> str:
+    """Lower case, punctuation off, single spaces: "Help!" and "help" are the same word."""
+    return " ".join(_PUNCT.sub(" ", t.strip().lower()).split())
+
+
 def command_of(t: str) -> str | None:
-    w = " ".join(t.strip().lower().split())
+    w = norm(t)
     for cmd, words in COMMANDS.items():
         if w in words:
             return cmd
@@ -134,13 +168,11 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
     # ---------- join ----------
     if state in ("new", "stopped") or not u["consent_at"] and not state.startswith("join_"):
         db.set_state(con, u["user_id"], "join_lang")
-        return [{"type": "list", "body": S["pick_lang"], "button": "Language · भाषा",
-                 "rows": [(f"lang_{l}", strings(l)["lang_name"]) for l in LANGS]}]
+        return [_lang_list(S)]
     if state == "join_lang":
         l = msg.id.removeprefix("lang_") if msg.id.startswith("lang_") else _lang_from_text(msg.text)
         if l not in LANGS:
-            return [{"type": "list", "body": S["pick_lang"], "button": "Language · भाषा",
-                     "rows": [(f"lang_{x}", strings(x)["lang_name"]) for x in LANGS]}]
+            return [_lang_list(S)]
         return _set_lang_and_intro(con, u, l)
     if state == "join_consent":
         if msg.id == "consent_yes" or _is_yes(msg.text, S):
@@ -157,8 +189,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         db.forget(con, u["user_id"])
         return [text(S["declined"])]
     if state == "join_code":
-        code = msg.text.strip().upper()
-        farm = con.execute("SELECT * FROM farms WHERE join_code=?", (code,)).fetchone()
+        farm = _farm_by_code(con, msg.text)
         if not farm:
             return [text(S["bad_code"])]
         con.execute("UPDATE users SET farm_id=? WHERE user_id=?", (farm["farm_id"], u["user_id"]))
@@ -168,14 +199,14 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         db.set_state(con, u["user_id"], "join_method")
         return [_method_list(S)]
     if state == "join_method":
-        m = msg.id.removeprefix("method_")
+        m = msg.id.removeprefix("method_") if msg.id else _method_from_text(msg.text)
         if m not in S["methods"]:
             return [_method_list(S)]
         con.execute("UPDATE farms SET irrigation_method=? WHERE farm_id=?", (m, u["farm_id"]))
         db.set_state(con, u["user_id"], "join_minutes")
         return [text(S["ask_minutes"])]
     if state == "join_minutes":
-        v = parse.first_number(msg.text)
+        v = parse.minutes(msg.text)
         if not v or not 1 <= v <= 600:
             return [text(S["bad_minutes"])]
         con.execute("UPDATE farms SET usual_minutes=? WHERE farm_id=?", (v, u["farm_id"]))
@@ -188,6 +219,28 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         con.execute("UPDATE farms SET pools=? WHERE farm_id=?", (int(pools), u["farm_id"]))
         db.set_state(con, u["user_id"], "ready")
         return [text(S["joined"]), sticker("meter.webp")]
+
+    # ---------- any time after joining ----------
+    if cmd == "LANGUAGE":
+        return [_lang_list(S)]
+    if msg.id.startswith("lang_") and msg.id[5:] in LANGS:
+        con.execute("UPDATE users SET language=? WHERE user_id=?", (msg.id[5:], u["user_id"]))
+        return [text(strings(msg.id[5:])["lang_changed"])]
+    if cmd == "CANCEL":
+        db.set_state(con, u["user_id"], "ready")
+        return [text(S["cancelled"])]
+    if msg.kind == "voice" and state == "problem":
+        con.execute("INSERT INTO feedback(farm_id, text, created_at) VALUES (?,?,?)", (u["farm_id"], "[voice note]", db.now()))
+        db.set_state(con, u["user_id"], "ready")
+        return [thanks_sticker(lang), text(S["thanks"])]
+    if msg.kind == "other":
+        return [text(S["other_kind"])]
+    if msg.kind == "text" and state in ("ready", "confirm") and not parse.all_numbers(msg.text):
+        w = norm(msg.text)
+        if w in GREET or w.split(" ")[0] in GREET:
+            return [sticker("hello.webp"), text(S["greet"])]
+        if w in THANKS or (state == "ready" and w in YES):
+            return [thanks_sticker(lang), text(S["welcome"])]
 
     # ---------- commands ----------
     if cmd == "HELP":
@@ -215,7 +268,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
     if state == "flow_seconds":
         nums = [x for x in parse.all_numbers(msg.text) if x > 0]
         if not nums or len(nums) > 2:
-            return [text(S["flow_start"])]
+            return [text(S["flow_start"] + "\n\n" + S["cancel_hint"])]
         # "litres seconds", or just seconds for a 10 litre bucket.
         litres, s = (nums[0], nums[1]) if len(nums) == 2 else (10.0, nums[0])
         flow = field_tests.flow_l_per_min(litres, s)
@@ -229,14 +282,14 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
     if state == "flow_emitters":
         n = parse.first_number(msg.text)
         if not n or not 1 <= n <= 50:
-            return [text(S["flow_done"].format(flow=f"{_farm(con, u)['flow_lpm']:.2g}"))]
+            return [text(S["flow_done"].format(flow=f"{_farm(con, u)['flow_lpm']:.2g}") + "\n\n" + S["cancel_hint"])]
         con.execute("UPDATE farms SET emitters_per_palm=? WHERE farm_id=?", (int(n), u["farm_id"]))
         db.set_state(con, u["user_id"], "ready")
         return [text(S["flow_saved"])]
     if state == "even_seconds":
         secs = [s for s in parse.all_numbers(msg.text) if s > 0]
         if len(secs) < 4:
-            return [text(S["even_start"])]
+            return [text(S["even_start"] + "\n\n" + S["cancel_hint"])]
         # Same cup each time, so flow is proportional to 1/seconds.
         res = field_tests.uniformity([1 / s for s in secs])
         _save_test(con, u["farm_id"], "uniformity", {"seconds": secs}, {"du": res.du, "rating": res.rating})
@@ -246,7 +299,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
     if state in ("soil_top", "soil_deep"):
         r = parse.reading(msg.text)
         if r.status != "ok":
-            return [text(S["out_of_range"] if r.value is not None else S["not_a_number"])]
+            return [text((S["out_of_range"] if r.value is not None else S["not_a_number"]) + "\n\n" + S["cancel_hint"])]
         depth = "0-30" if state == "soil_top" else "30-60"
         con.execute("INSERT INTO soil_tests(farm_id, user_id, depth, ec_1to1, confirmed, taken_at) VALUES (?,?,?,?,1,?)",
                     (u["farm_id"], u["user_id"], depth, r.value, db.now()))
@@ -264,11 +317,11 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         if msg.id == "f_prob":
             db.set_state(con, u["user_id"], "problem")
             return [text(S["problem_ask"])]
-        return [text(S["thanks"])]
+        return [thanks_sticker(lang), text(S["thanks"])]
     if state == "problem" and msg.kind == "text":
         con.execute("INSERT INTO feedback(farm_id, text, created_at) VALUES (?,?,?)", (u["farm_id"], msg.text[:500], db.now()))
         db.set_state(con, u["user_id"], "ready")
-        return [text(S["thanks"])]
+        return [thanks_sticker(lang), text(S["thanks"])]
 
     # ---------- reading ----------
     if state == "confirm":
@@ -278,25 +331,27 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
                         (u["farm_id"], u["user_id"], ec, data.get("source", "text"), db.now()))
             db.set_state(con, u["user_id"], "ready")
             a = weekly_advice(con, u, today)
-            return [sticker("water.webp"), advice_message(a, u["language"] or "en", _farm(con, u))]
+            return [sticker(ADVICE_STICKER.get(a.code, "water.webp")), advice_message(a, lang, _farm(con, u))]
         if msg.id == "r_no" or _is_no(msg.text, S):
             db.set_state(con, u["user_id"], "ready")
             return [text(S["ask_again"])]
         # A new number while confirming replaces the old one.
-    if msg.kind == "photo":
+    if msg.kind == "photo" and parse.first_number(msg.text) is None:
         return [text(S["photo_soon"])]
     if msg.kind == "voice":
         return [text(S["voice_soon"])]
     r = parse.reading(msg.text)
     if r.status == "ok":
         db.set_state(con, u["user_id"], "confirm", {"ec": r.value})
-        return [buttons(S["confirm"].format(ec=fmt(r.value)), [("r_yes", S["yes"]), ("r_no", S["no"])])]
+        return [sticker("check.webp"), buttons(S["confirm"].format(ec=fmt(r.value)), [("r_yes", S["yes"]), ("r_no", S["no"])])]
     if r.status == "maybe_decimal":
         db.set_state(con, u["user_id"], "confirm", {"ec": r.suggestion})
-        return [buttons(S["maybe_decimal"].format(raw=fmt(r.value), ec=fmt(r.suggestion)),
+        return [sticker("check.webp"), buttons(S["maybe_decimal"].format(raw=fmt(r.value), ec=fmt(r.suggestion)),
                         [("r_yes", S["yes"]), ("r_no", S["no"])])]
     if r.status == "out_of_range":
         return [text(S["out_of_range"])]
+    if msg.kind == "button":   # a tap on a button from an older message
+        return [text(S["old_button"])]
     return [text(S["not_a_number"]), sticker("meter.webp")]
 
 
@@ -312,19 +367,49 @@ def _set_lang_and_intro(con, u, l: str) -> list[dict]:
 
 def _lang_from_text(t: str) -> str | None:
     # Names only, never bare codes: "Hi" is a greeting, not a request for Hindi (code "hi").
-    t = t.strip().lower()
+    t = norm(t)
     for l in LANGS:
-        if t == strings(l)["lang_name"].lower():
+        if t == norm(strings(l)["lang_name"]):
             return l
-    return {"english": "en", "hindi": "hi", "arabic": "ar", "urdu": "ur", "1": "en", "2": "hi", "3": "ar", "4": "ur"}.get(t)
+    return {"english": "en", "hindi": "hi", "arabic": "ar", "urdu": "ur", "1": "en", "2": "hi", "3": "ar", "4": "ur",
+            "انجليزي": "en", "إنجليزي": "en", "عربي": "ar", "العربية": "ar", "اردو": "ur", "أردو": "ur",
+            "हिंदी": "hi", "हिन्दी": "hi", "इंग्लिश": "en", "angrezi": "en", "انگریزی": "en"}.get(t)
 
 
 def _is_yes(t: str, S: dict) -> bool:
-    return t.strip().lower() in {"yes", "y", "ok", S["yes"].lower(), S["agree"].lower()}
+    w = norm(t)
+    return w in YES or w in {norm(S["yes"]), norm(S["agree"])}
 
 
 def _is_no(t: str, S: dict) -> bool:
-    return t.strip().lower() in {"no", "n", S["no"].lower()}
+    w = norm(t)
+    return w in NO or w == norm(S["no"])
+
+
+def _lang_list(S: dict) -> dict:
+    return {"type": "list", "body": S["pick_lang"], "button": "Language · भाषा",
+            "rows": [(f"lang_{l}", strings(l)["lang_name"]) for l in LANGS]}
+
+
+def _farm_by_code(con, t: str):
+    """Forgiving: "demo1", "DEMO 1", "code: DEMO-1" and local digits all find DEMO1."""
+    flat = re.sub(r"[^A-Z0-9]", "", parse.normalise(t).upper())
+    for row in con.execute("SELECT * FROM farms WHERE join_code IS NOT NULL"):
+        if row["join_code"].upper() in (flat, flat.removeprefix("CODE")):
+            return row
+    return None
+
+
+def _method_from_text(t: str) -> str | None:
+    w = norm(t)
+    keys = list(strings("en")["methods"])
+    if w in {"1", "2", "3", "4"}:
+        return keys[int(w) - 1]
+    for l in LANGS:
+        for k, name in strings(l)["methods"].items():
+            if w in {k, norm(name)} or w in norm(name).split(" "):
+                return k
+    return None
 
 
 def _method_list(S: dict) -> dict:

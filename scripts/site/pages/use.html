@@ -10,7 +10,7 @@
   </div>
   {{scene_band}}
 </header>
-<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#setup">{{pg.start.j2}}</a><a href="#weekly">{{pg.worker.j1}}</a><a href="#try">{{pg.worker.j2}}</a><a href="#advice">{{pg.proof.j3}}</a><a href="#words">{{pg.start.j3}}</a><a href="#get">{{pg.owner.j1}}</a><a href="#join">{{pg.owner.j2}}</a><a href="#privacy">{{pg.owner.j3}}</a><a href="#trouble">{{pg.start.j5}}</a></div></nav>
+<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#bot">{{pg.how.j2}}</a><a href="#try">{{pg.worker.j2}}</a><a href="#setup">{{pg.start.j2}}</a><a href="#weekly">{{pg.worker.j1}}</a><a href="#advice">{{pg.proof.j3}}</a><a href="#words">{{pg.start.j3}}</a><a href="#get">{{pg.owner.j1}}</a><a href="#join">{{pg.owner.j2}}</a><a href="#privacy">{{pg.owner.j3}}</a><a href="#trouble">{{pg.start.j5}}</a></div></nav>
 
 <section class="section" id="need" data-s>
   <div class="wrap">
@@ -23,63 +23,53 @@
   </div>
 </section>
 
-<section class="section alt" id="setup" data-s>
+<section class="section" id="bot" data-s>
+  <!-- Moved here from how.html on 15 Dec, so everything about using the bot is on one page. -->
   <div class="wrap">
-    <h2>{{start.steps_t}}</h2>
-    <p class="sub">{{start.steps_sub}}</p>
-    <ol class="st-steps">
-      <li><div class="st-txt"><h3>{{start.s1_t}}</h3><p>{{start.s1_p}}</p></div>
-        <div class="st-chat" aria-hidden="true"><p class="st-me">hi</p><p class="st-bot">{{start.s1_bot}}</p></div></li>
-      <li><div class="st-txt"><h3>{{start.s2_t}}</h3><p>{{start.s2_p}}</p></div>
-        <div class="st-chat" aria-hidden="true"><p class="st-btns"><span>English</span><span lang="hi">हिन्दी</span><span lang="ar" dir="rtl">العربية</span><span lang="ur" dir="rtl">اردو</span></p></div></li>
-      <li><div class="st-txt"><h3>{{start.s3_t}}</h3><p>{{start.s3_p}}</p></div>
-        <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s3_bot}}</p><p class="st-btns"><span>{{start.listen}}</span></p></div></li>
-      <li><div class="st-txt"><h3>{{start.s4_t}}</h3><p>{{start.s4_p}}</p></div>
-        <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s4_bot}}</p><p class="st-btns"><span>{{start.agree}}</span></p></div></li>
-      <li><div class="st-txt"><h3>{{start.s5_t}}</h3><p>{{start.s5_p}}</p></div>
-        <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s5_bot}}</p><p class="st-me">DEMO1</p></div></li>
-      <li><div class="st-txt"><h3>{{start.s6_t}}</h3><p>{{start.s6_p}}</p></div>
-        <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s6_bot}}</p><p class="st-btns"><span>{{start.m_drip}}</span><span>{{start.m_bubbler}}</span><span>{{start.m_basin}}</span><span>{{start.m_flood}}</span></p></div></li>
-      <li><div class="st-txt"><h3>{{start.s7_t}}</h3><p>{{start.s7_p}}</p></div>
-        <div class="st-chat" aria-hidden="true"><p class="st-me">5.2</p><p class="st-bot">{{start.s7_bot}}</p><p class="st-btns"><span>{{start.yes}}</span></p></div></li>
-    </ol>
-  </div>
-</section>
+    <h2>{{bot.title}}</h2>
+    <p class="sub">{{bot.sub}}</p>
+    {{ad_bot}}
 
-<section class="section alt" id="weekly" data-s>
-  <div class="wrap">
-    <h2>{{use.title}}</h2>
-    <div class="use-grid">
-      <div class="card">
-        <h3>{{use.workers}}</h3>
-        <ol class="isteps">
-          <li><svg aria-hidden="true"><use href="#i-phone"/></svg><p>{{use.w1}}</p></li>
-          <li><svg aria-hidden="true"><use href="#i-drop"/></svg><p>{{use.w2}}</p></li>
-          <li><svg aria-hidden="true"><use href="#i-meter"/></svg><p>{{use.w3}}</p></li>
-          <li><svg aria-hidden="true"><use href="#i-send"/></svg><p>{{use.w4}}</p></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><p>{{use.w5}}</p></li>
-          <li><svg aria-hidden="true"><use href="#i-rinse"/></svg><p>{{use.w6}}</p></li>
+    <div class="wa-demo" id="wa-demo">
+      <div class="wa-side">
+        <div class="wa-langs js-only" role="group" aria-label="{{bot.lang_label}}">
+          <span class="lbl wa-lbl">{{bot.lang_label}}</span>
+          <button type="button" data-wl="en" lang="en">English</button>
+          <button type="button" data-wl="hi" lang="hi">हिन्दी</button>
+          <button type="button" data-wl="ar" lang="ar" dir="rtl">العربية</button>
+          <button type="button" data-wl="ur" lang="ur" dir="rtl">اردو</button>
+        </div>
+        <ol class="wa-chapters" aria-label="{{bot.chapters_aria}}">
+          <li><button type="button" data-ch="0"><span class="n">1</span><span><b>{{wa.chapters.0.t}}</b><small>{{wa.chapters.0.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="1"><span class="n">2</span><span><b>{{wa.chapters.1.t}}</b><small>{{wa.chapters.1.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="2"><span class="n">3</span><span><b>{{wa.chapters.2.t}}</b><small>{{wa.chapters.2.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="3"><span class="n">4</span><span><b>{{wa.chapters.3.t}}</b><small>{{wa.chapters.3.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="4"><span class="n">5</span><span><b>{{wa.chapters.4.t}}</b><small>{{wa.chapters.4.p}}</small></span><i class="bar"></i></button></li>
+          <li><button type="button" data-ch="5"><span class="n">6</span><span><b>{{wa.chapters.5.t}}</b><small>{{wa.chapters.5.p}}</small></span><i class="bar"></i></button></li>
         </ol>
-        <details class="xp"><summary>{{ui.learn_more}}</summary><p>{{use.w_note}}</p></details>
+        <p class="wa-cap" id="wa-cap" aria-hidden="true">{{wa.chapters.0.p}}</p>
+        <div class="wa-ctrl js-only">
+          <button type="button" class="btn btn-ghost" id="wa-play">{{js.anim.pause}}</button>
+          <button type="button" class="btn btn-ghost" id="wa-replay">{{js.anim.replay}}</button>
+        </div>
+        <p class="src">{{bot.note}}</p>
       </div>
-      <div>
-        <h3>{{how.loop_title}}</h3>
-        <div class="loop" role="tablist" aria-label="{{loop.aria}}">
-          <button role="tab" aria-selected="true"  aria-controls="loop-panel" data-loop="0"><span class="num"><svg aria-hidden="true"><use href="#i-meter"/></svg></span><span class="lt">1 · {{loop.s1}}</span></button>
-          <button role="tab" aria-selected="false" aria-controls="loop-panel" data-loop="1"><span class="num"><svg aria-hidden="true"><use href="#i-send"/></svg></span><span class="lt">2 · {{loop.s2}}</span></button>
-          <button role="tab" aria-selected="false" aria-controls="loop-panel" data-loop="2"><span class="num"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span class="lt">3 · {{loop.s3}}</span></button>
-          <button role="tab" aria-selected="false" aria-controls="loop-panel" data-loop="3"><span class="num"><svg aria-hidden="true"><use href="#i-sprout"/></svg></span><span class="lt">4 · {{loop.s4}}</span></button>
+
+      <div class="phone wa-phone" aria-label="{{bot.title}}" role="region">
+        <div class="phone-top">
+          <div class="avatar" aria-hidden="true"><svg><use href="#palm"/></svg></div>
+          <div><b>{{phone.name}}</b><small>{{phone.status}}</small></div>
         </div>
-        <div class="loop-panel" id="loop-panel" role="tabpanel" aria-live="polite">
-          <p id="loop-text">{{js.loop.0}}</p>
-          <div class="loop-progress" aria-hidden="true"><i id="loop-bar"></i></div>
-        </div>
+        <div class="chat wa-chat" id="wa-chat" role="log" aria-live="polite"><noscript><p class="msg bot">{{try.noscript}}</p></noscript></div>
+        <div class="quick wa-quick" id="wa-quick" aria-hidden="true"></div>
+        <div class="composer wa-composer js-only" aria-hidden="true"><span id="wa-typing"></span><b><svg viewBox="0 0 24 24"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg></b></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section" id="try" data-s>
+<section class="section alt" id="try" data-s>
+  <!-- Right after the demo: watch it, then try it (15 Dec). -->
   <div class="wrap">
     <h2>{{try.title}}</h2>
     <p class="sub">{{try.sub}}</p>
@@ -135,6 +125,62 @@
       </div>
     </div>
     <noscript><p class="not-box">{{try.noscript}}</p></noscript>
+  </div>
+</section>
+
+<section class="section" id="setup" data-s>
+  <div class="wrap">
+    <h2>{{start.steps_t}}</h2>
+    <p class="sub">{{start.steps_sub}}</p>
+    <ol class="st-steps">
+      <li><div class="st-txt"><h3>{{start.s1_t}}</h3><p>{{start.s1_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-me">hi</p><p class="st-bot">{{start.s1_bot}}</p></div></li>
+      <li><div class="st-txt"><h3>{{start.s2_t}}</h3><p>{{start.s2_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-btns"><span>English</span><span lang="hi">हिन्दी</span><span lang="ar" dir="rtl">العربية</span><span lang="ur" dir="rtl">اردو</span></p></div></li>
+      <li><div class="st-txt"><h3>{{start.s3_t}}</h3><p>{{start.s3_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s3_bot}}</p><p class="st-btns"><span>{{start.listen}}</span></p></div></li>
+      <li><div class="st-txt"><h3>{{start.s4_t}}</h3><p>{{start.s4_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s4_bot}}</p><p class="st-btns"><span>{{start.agree}}</span></p></div></li>
+      <li><div class="st-txt"><h3>{{start.s5_t}}</h3><p>{{start.s5_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s5_bot}}</p><p class="st-me">DEMO1</p></div></li>
+      <li><div class="st-txt"><h3>{{start.s6_t}}</h3><p>{{start.s6_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s6_bot}}</p><p class="st-btns"><span>{{start.m_drip}}</span><span>{{start.m_bubbler}}</span><span>{{start.m_basin}}</span><span>{{start.m_flood}}</span></p></div></li>
+      <li><div class="st-txt"><h3>{{start.s7_t}}</h3><p>{{start.s7_p}}</p></div>
+        <div class="st-chat" aria-hidden="true"><p class="st-me">5.2</p><p class="st-bot">{{start.s7_bot}}</p><p class="st-btns"><span>{{start.yes}}</span></p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section alt" id="weekly" data-s>
+  <div class="wrap">
+    <h2>{{use.title}}</h2>
+    <div class="use-grid">
+      <div class="card">
+        <h3>{{use.workers}}</h3>
+        <ol class="isteps">
+          <li><svg aria-hidden="true"><use href="#i-phone"/></svg><p>{{use.w1}}</p></li>
+          <li><svg aria-hidden="true"><use href="#i-drop"/></svg><p>{{use.w2}}</p></li>
+          <li><svg aria-hidden="true"><use href="#i-meter"/></svg><p>{{use.w3}}</p></li>
+          <li><svg aria-hidden="true"><use href="#i-send"/></svg><p>{{use.w4}}</p></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><p>{{use.w5}}</p></li>
+          <li><svg aria-hidden="true"><use href="#i-rinse"/></svg><p>{{use.w6}}</p></li>
+        </ol>
+        <details class="xp"><summary>{{ui.learn_more}}</summary><p>{{use.w_note}}</p></details>
+      </div>
+      <div>
+        <h3>{{how.loop_title}}</h3>
+        <div class="loop" role="tablist" aria-label="{{loop.aria}}">
+          <button role="tab" aria-selected="true"  aria-controls="loop-panel" data-loop="0"><span class="num"><svg aria-hidden="true"><use href="#i-meter"/></svg></span><span class="lt">1 · {{loop.s1}}</span></button>
+          <button role="tab" aria-selected="false" aria-controls="loop-panel" data-loop="1"><span class="num"><svg aria-hidden="true"><use href="#i-send"/></svg></span><span class="lt">2 · {{loop.s2}}</span></button>
+          <button role="tab" aria-selected="false" aria-controls="loop-panel" data-loop="2"><span class="num"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span class="lt">3 · {{loop.s3}}</span></button>
+          <button role="tab" aria-selected="false" aria-controls="loop-panel" data-loop="3"><span class="num"><svg aria-hidden="true"><use href="#i-sprout"/></svg></span><span class="lt">4 · {{loop.s4}}</span></button>
+        </div>
+        <div class="loop-panel" id="loop-panel" role="tabpanel" aria-live="polite">
+          <p id="loop-text">{{js.loop.0}}</p>
+          <div class="loop-progress" aria-hidden="true"><i id="loop-bar"></i></div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -267,5 +313,5 @@
 <aside class="next-step wrap" aria-labelledby="next-use">
   <h2 id="next-use">{{ui.next_step}}</h2>
   <p>{{pg.owner.next_p}}</p>
-  <a class="btn btn-primary" href="{{root}}how/#bot">{{pg.owner.next_a}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  <a class="btn btn-primary" href="{{root}}how/">{{pg.how.title}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
 </aside>

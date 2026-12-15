@@ -360,143 +360,243 @@
   })();
 
   /* ------------------------------------------------------------------
-     Chat demo. Hindi and Arabic are drafts awaiting native-speaker review.
+     The bot, in the browser: a port of src/advisor/bot/flows.py for the two demos on the Use the bot page.
+     Every message, word list, band edge and sticker comes from the real bot (S.bot / S.botcfg, written by
+     scripts/build_site.py from src/advisor), so the demos say exactly what WhatsApp says. Only the parts a
+     visitor can reach are ported: joining with DEMO1, readings, advice, greetings, thanks, HELP, LANGUAGE, STOP.
      ------------------------------------------------------------------ */
+  function makeBot() {
+    const B = S.bot, K = S.botcfg;
+    if (!B || !K) return null;
+    const PUNCT = /[.,!?؟।،؛:;\-_*~"'()]+/g;
+    const norm = (t) => t.trim().toLowerCase().replace(PUNCT, " ").split(/\s+/).filter(Boolean).join(" ");
+    const YES = new Set(K.yes), NO = new Set(K.no), GREET = new Set(K.greet), THANKS = new Set(K.thanks);
+    const DIG = (t) => [...t].map((ch) => {
+      const c = ch.charCodeAt(0);
+      if (c >= 0x660 && c <= 0x669) return String(c - 0x660);
+      if (c >= 0x6f0 && c <= 0x6f9) return String(c - 0x6f0);
+      if (c >= 0x966 && c <= 0x96f) return String(c - 0x966);
+      if (ch === "٫" || ch === ",") return ".";
+      return ch === "٬" ? "" : ch;
+    }).join("");
+    const nums = (t) => (DIG(t).match(/\d+(?:\.\d+)?/g) || []).map(Number);
+    const fmt = (v) => String(+v.toFixed(6));
+    const roundEven = (x) => { const f = Math.floor(x), r = x - f; return r > 0.5 || (r === 0.5 && f % 2) ? f + 1 : f; };  // Python round()
+    const commandOf = (t) => { const w = norm(t); return Object.keys(K.commands).find((c) => K.commands[c].includes(w)) || null; };
+    function reading(t) {
+      const v = nums(t)[0];
+      if (v === undefined) return { status: "none" };
+      if (v >= K.min && v <= K.max) return { status: "ok", value: v };
+      const micro = /µs|μs|us\/cm|micro|ميكرو|माइक्रो/.test(t.toLowerCase());
+      for (const f of micro ? [1000] : [10, 1000]) {
+        const s = v / f, sure = micro || (Number.isInteger(v) && (f === 10 || v >= 1000));
+        if (v > K.max && s >= K.min && s <= K.max && sure) return { status: "maybe_decimal", value: v, suggestion: +s.toFixed(2) };
+      }
+      return { status: "out_of_range", value: v };
+    }
+    function advice(ec) {
+      const band = K.edges.reduce((b, e) => (ec >= e ? b + 1 : b), 0), F = K.farm;
+      if (band >= 4) return { code: "REFER", ec, pct: 0 };
+      if (band === 0) return { code: "STEADY", ec, pct: 0 };   // the live bot today: no weather change to report
+      const hf = F.method === "drip" || F.method === "bubbler";
+      const lr = hf ? ec / (2 * K.max_ece) : ec / (5 * K.ece_target - ec);
+      const raw = lr < 1 ? (1 / (1 - lr) - 1) * 100 : Infinity;
+      const rounded = raw === Infinity ? K.cap + K.step : Math.max(K.step, roundEven(raw / K.step) * K.step);
+      const pct = Math.min(rounded, K.cap);
+      const minutes = Math.max(1, roundEven(F.usual * (1 + pct / 100)));
+      return { code: "LEACH", ec, pct, minutes, litres: roundEven(F.flow_lpm * F.emitters * minutes) };
+    }
+    const st = { state: "new", lang: "en", ec: null };
+    const T = () => B[st.lang];
+    const text = (body) => ({ type: "text", body });
+    const sticker = (name) => ({ type: "sticker", name });
+    const buttons = (body, items) => ({ type: "buttons", body, buttons: items });
+    const langList = () => ({ type: "list", body: B.en.pick_lang, button: "Language · भाषा", rows: LANGS.map((l) => ["lang_" + l, B[l].lang_name]) });
+    const consent = () => buttons(T().consent, [["consent_yes", T().agree], ["consent_no", T().disagree]]);
+    const langFromText = (t) => {
+      const w = norm(t);
+      const named = LANGS.find((l) => norm(B[l].lang_name) === w);
+      return named || { english: "en", hindi: "hi", arabic: "ar", urdu: "ur", 1: "en", 2: "hi", 3: "ar", 4: "ur", "انجليزي": "en", "إنجليزي": "en",
+        "عربي": "ar", "العربية": "ar", "اردو": "ur", "أردو": "ur", "हिंदी": "hi", "हिन्दी": "hi", "इंग्लिश": "en", angrezi: "en", "انگریزی": "en" }[w] || null;
+    };
+    const isYes = (t) => { const w = norm(t); return YES.has(w) || w === norm(T().yes) || w === norm(T().agree); };
+    const isNo = (t) => { const w = norm(t); return NO.has(w) || w === norm(T().no); };
+    function setLang(l) {
+      st.lang = l; st.state = "join_consent";
+      return [sticker("welcome.webp"), buttons(T().intro, [["listen", T().listen]]), consent()];
+    }
+    function renderAdvice(a) {
+      const L = T(), lines = [fill(L.advice[a.code], { ec: fmt(a.ec), pct: Math.abs(a.pct), block: "" })];
+      if (a.minutes && a.pct) {
+        lines.push(fill(L.dose, { minutes: a.minutes, usual: fmt(K.farm.usual) }));
+        if (a.litres) lines.push(fill(L.dose_litres, { litres: a.litres }));
+      }
+      return lines.join("\n") + "\n\n" + L.test_note;
+    }
+    // One incoming message -> the bot's replies. msg: {text} typed, or {id, label} tapped.
+    function reply(msg) {
+      const t = msg.text || "", id = msg.id || "", cmd = msg.id ? null : commandOf(t), L = T(), s = st.state;
+      if (cmd === "STOP") { st.state = "stopped"; return [text(L.stopped)]; }
+      if (id === "listen" || cmd === "LISTEN") return [text(J.voice_demo || L.voice_off)];
+      if (s === "new" || s === "stopped") { st.state = "join_lang"; return [langList()]; }
+      if (s === "join_lang") {
+        const l = id.startsWith("lang_") ? id.slice(5) : langFromText(t);
+        return LANGS.includes(l) ? setLang(l) : [langList()];
+      }
+      if (s === "join_consent") {
+        if (id === "consent_yes" || isYes(t)) { st.state = "join_code"; return [text(L.ask_code)]; }
+        const l = id.startsWith("lang_") ? id.slice(5) : langFromText(t);
+        if (LANGS.includes(l)) return setLang(l);
+        if (!(id === "consent_no" || isNo(t))) return [consent()];
+        st.state = "new"; return [text(L.declined)];
+      }
+      if (s === "join_code") {
+        const flat = DIG(t).toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (flat !== K.farm.code && flat.replace(/^CODE/, "") !== K.farm.code) return [text(L.bad_code)];
+        st.state = "ready"; return [text(L.joined), sticker("meter.webp")];
+      }
+      if (cmd === "LANGUAGE") return [langList()];
+      if (id.startsWith("lang_") && LANGS.includes(id.slice(5))) { st.lang = id.slice(5); return [text(T().lang_changed)]; }
+      if (cmd === "CANCEL") { st.state = "ready"; return [text(L.cancelled)]; }
+      if (!id && (s === "ready" || s === "confirm") && !nums(t).length) {
+        const w = norm(t);
+        if (GREET.has(w) || GREET.has(w.split(" ")[0])) return [sticker("hello.webp"), text(L.greet)];
+        if (THANKS.has(w) || (s === "ready" && YES.has(w))) return [sticker(`thanks_${st.lang}.webp`), text(L.welcome)];
+      }
+      if (cmd === "HELP") { st.state = "ready"; return [sticker("meter.webp"), text(L.help)]; }
+      if (cmd === "MY FARM") return [text(fill(L.my_farm, { farm: "farm_demo", method: L.methods[K.farm.method], minutes: fmt(K.farm.usual),
+        ec: st.last != null ? fmt(st.last) : L.no_reading_yet, date: st.last != null ? new Date().toISOString().slice(0, 10) : "–" }))];
+      if (cmd === "LAST") return st.lastAdvice ? [buttons(renderAdvice(st.lastAdvice), [["listen", L.listen]])] : [text(L.no_advice_yet)];
+      if (["FLOW", "EVEN", "SOIL"].includes(cmd)) return [text(J.demo_field_test || L.help)];
+      if (s === "confirm") {
+        if (id === "r_yes" || isYes(t)) {
+          st.state = "ready"; st.last = st.ec;
+          const a = st.lastAdvice = advice(st.ec);
+          return [sticker(K.advice_sticker[a.code] || "water.webp"), buttons(renderAdvice(a), [["listen", L.listen]])];
+        }
+        if (id === "r_no" || isNo(t)) { st.state = "ready"; return [text(L.ask_again)]; }
+      }
+      const r = reading(t);
+      if (r.status === "ok") { st.state = "confirm"; st.ec = r.value; return [sticker("check.webp"), buttons(fill(L.confirm, { ec: fmt(r.value) }), [["r_yes", L.yes], ["r_no", L.no]])]; }
+      if (r.status === "maybe_decimal") { st.state = "confirm"; st.ec = r.suggestion;
+        return [sticker("check.webp"), buttons(fill(L.maybe_decimal, { raw: fmt(r.value), ec: fmt(r.suggestion) }), [["r_yes", L.yes], ["r_no", L.no]])]; }
+      if (r.status === "out_of_range") return [text(L.out_of_range)];
+      if (id) return [text(L.old_button)];
+      return [text(L.not_a_number), sticker("meter.webp")];
+    }
+    return { reply, st, langList };
+  }
+
+  // Draw one bot message the way WhatsApp shows it. *bold* as in WhatsApp; reply buttons under the bubble.
+  function waMessage(m, onTap) {
+    if (m.type === "sticker") {
+      const img = document.createElement("img");
+      img.className = "msg-sticker"; img.alt = ""; img.width = 150; img.height = 150; img.decoding = "async";
+      img.src = S.base + "assets/bot/" + m.name;
+      return img;
+    }
+    const d = document.createElement("div");
+    d.className = "msg bot";
+    m.body.split(/(\*[^*\n]+\*)/).forEach((part) => {
+      if (/^\*[^*]+\*$/.test(part)) { const b = document.createElement("b"); b.textContent = part.slice(1, -1); d.appendChild(b); }
+      else d.appendChild(document.createTextNode(part));
+    });
+    const items = m.type === "buttons" ? m.buttons : m.type === "list" ? [["__list", "☰ " + m.button]] : [];
+    if (items.length) {
+      const row = document.createElement("div"); row.className = "wa-btns";
+      items.forEach(([id, label]) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.dataset.id = id;
+        if (onTap) b.addEventListener("click", () => onTap(id, label, m, b)); else b.tabIndex = -1;
+        row.appendChild(b);
+      });
+      d.appendChild(row);
+    }
+    return d;
+  }
+
+  /* Try it: the visitor chats with the ported bot. */
   (function chatDemo() {
     const chat = $("#chat"), quick = $("#quick"), form = $("#composer");
     if (!form) return;
     const input = $("#chat-input"), sendBtn = $("button", form);
-    const T = S.chat;
-    const st = { lang: S.lang, method: null, step: "lang", pending: null };
-    // Message times in the chat's own language and digits, 24-hour clock (no "AM/PM" in English).
-    const now = () => new Date().toLocaleTimeString(st.lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-
-    // Accept Western, Arabic-Indic (٠-٩), Extended Arabic-Indic (۰-۹) and Devanagari (०-९) digits,
-    // and comma or Arabic decimal separator (٫) as the decimal point. BUILD_SPEC.md 5.3.
-    function parseReading(text) {
-      const norm = [...text].map((ch) => {
-        const c = ch.charCodeAt(0);
-        if (c >= 0x660 && c <= 0x669) return String(c - 0x660);
-        if (c >= 0x6f0 && c <= 0x6f9) return String(c - 0x6f0);
-        if (c >= 0x966 && c <= 0x96f) return String(c - 0x966);
-        if (ch === "٫" || ch === ",") return ".";
-        return ch;
-      }).join("");
-      const m = norm.match(/\d+(?:\.\d+)?/);
-      return m ? parseFloat(m[0]) : null;
+    let bot = makeBot();
+    if (!bot) return;
+    const now = () => new Date().toLocaleTimeString(bot.st.lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    const scroll = () => { chat.scrollTop = chat.scrollHeight; };
+    function mine(t) {
+      const d = document.createElement("div"); d.className = "msg me"; d.textContent = t;
+      const s = document.createElement("span"); s.className = "t"; s.textContent = now() + " ✓✓"; d.appendChild(s);
+      chat.appendChild(d); scroll();
     }
-    function bubble(text, who) {
-      const d = document.createElement("div");
-      d.className = "msg " + who;
-      d.textContent = text;
-      const t = document.createElement("span"); t.className = "t"; t.textContent = now() + (who === "me" ? " ✓✓" : "");
-      d.appendChild(t);
-      chat.appendChild(d);
-      chat.scrollTop = chat.scrollHeight;
-    }
-    async function bot(text) {
-      if (!reduceMotion) {
-        const ty = document.createElement("div");
-        ty.className = "typing"; ty.innerHTML = "<i></i><i></i><i></i>";
-        chat.appendChild(ty); chat.scrollTop = chat.scrollHeight;
-        await new Promise((r) => setTimeout(r, 650));
-        ty.remove();
-      }
-      bubble(text, "bot");
-    }
-    function chips(list) {
+    // Suggestions under the chat, for each step (the real bot shows none; they only save typing here).
+    function suggest() {
+      const s = bot.st.state, l = bot.st.lang;
+      const th = { en: "Thanks", hi: "धन्यवाद", ar: "شكراً", ur: "شکریہ" }[l];
+      const list = s === "new" || s === "stopped" ? ["Hi"] : s === "join_code" ? [S.botcfg.farm.code]
+        : s.startsWith("join_") ? [] : s === "confirm" ? [] : ["6.2", "٦٫٢", "६.२", "2.1", "14", "62", th, "HELP", "STOP"];
       quick.innerHTML = "";
-      list.forEach(([label, fn]) => {
-        const b = document.createElement("button"); b.type = "button"; b.textContent = label;
-        b.addEventListener("click", fn); quick.appendChild(b);
-      });
+      list.forEach((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => send({ text: t }, t)); quick.appendChild(b); });
     }
-    function enableInput(on) {
-      input.disabled = !on; sendBtn.disabled = !on;
-      input.placeholder = T[st.lang].ph;
-      if (on) input.focus({ preventScroll: true });
+    let busy = false;
+    async function send(msg, shown) {
+      if (busy) return;
+      busy = true; input.value = ""; quick.innerHTML = "";
+      mine(shown);
+      const out = bot.reply(msg);
+      chat.setAttribute("lang", bot.st.lang); chat.dir = RTL.has(bot.st.lang) ? "rtl" : "ltr";
+      for (const m of out) {
+        if (!reduceMotion) {
+          const ty = document.createElement("div"); ty.className = "typing"; ty.innerHTML = "<i></i><i></i><i></i>";
+          chat.appendChild(ty); scroll(); await new Promise((r) => setTimeout(r, m.type === "sticker" ? 350 : 600)); ty.remove();
+        }
+        chat.appendChild(waMessage(m, tap)); scroll();
+      }
+      input.placeholder = S.botcfg && bot.st.state === "join_code" ? S.botcfg.farm.code : "6.2";
+      busy = false; suggest();
     }
-    async function start() {
-      chat.innerHTML = ""; st.step = "lang"; enableInput(false);
-      await bot(HELLO_ALL);
-      const order = [S.lang, ...LANGS.filter((l) => l !== S.lang)];
-      chips(order.map((l) => [LANG_NAMES[l], () => pickLang(l)]));
+    function tap(id, label, m, btn) {
+      if (id === "__list") {          // WhatsApp opens the list as a sheet; here its rows appear as chips
+        quick.innerHTML = "";
+        m.rows.forEach(([rid, rl]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = rl; b.addEventListener("click", () => send({ id: rid }, rl)); quick.appendChild(b); });
+        return;
+      }
+      btn.classList.add("hit");
+      send({ id }, label);
     }
-    async function pickLang(l) {
-      st.lang = l; chips([]);
-      bubble(LANG_NAMES[l], "me");
-      await bot(T[l].method);
-      chips(Object.entries(T[l].methods).map(([k, label]) => [label, () => pickMethod(k, label)]));
+    function start() {
+      chat.innerHTML = ""; bot = makeBot();
+      input.disabled = false; sendBtn.disabled = false; input.placeholder = "Hi";
+      suggest();
     }
-    async function pickMethod(k, label) {
-      st.method = k; chips([]); bubble(label, "me");
-      st.step = "reading";
-      await bot(T[st.lang].ask);
-      enableInput(true);
-      chips([["6.2", () => send("6.2")], ["٦٫٢", () => send("٦٫٢")], ["६.२", () => send("६.२")], ["2.1", () => send("2.1")], ["62", () => send("62")]]);
-    }
-    async function send(text) {
-      if (st.step !== "reading" || !text.trim()) return;
-      chips([]); input.value = ""; enableInput(false);
-      bubble(text, "me");
-      const L = T[st.lang], n = parseReading(text);
-      if (n === null) { await bot(L.nonum); return askAgain(); }
-      if (n < 0.1 || n > 20) { await bot(fill(L.range, { n })); return askAgain(); }
-      st.pending = n; st.step = "confirm";
-      await bot(fill(L.confirm, { ec: n }));
-      chips([[L.yes, confirmYes], [L.no, confirmNo]]);
-    }
-    function askAgain() {
-      st.step = "reading"; enableInput(true);
-      chips([["6.2", () => send("6.2")], ["2.1", () => send("2.1")], ["14", () => send("14")]]);
-    }
-    async function confirmNo() {
-      const L = T[st.lang]; chips([]); bubble(L.no, "me");
-      await bot(L.again); askAgain();
-    }
-    async function confirmYes() {
-      const L = T[st.lang]; chips([]); bubble(L.yes, "me");
-      st.step = "done";
-      const a = advise(st.pending, st.method, false);
-      await bot(fill(L[a.code], { ec: st.pending, pct: a.pct }));
-      await bot(L.next);
-      chips([[L.restart, start]]);
-    }
-    form.addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
+    form.addEventListener("submit", (e) => { e.preventDefault(); if (input.value.trim()) send({ text: input.value }, input.value); });
     onView(chat, start, 0.3);
   })();
 
   /* ------------------------------------------------------------------
-     WhatsApp bot walkthrough: a scripted, auto-playing week on WhatsApp.
-     Follows the flows in BUILD_SPEC.md section 5 (join, reading, confirm,
-     advice, feedback, owner summary, STOP). Scripted, not a live bot.
+     Watch it: the same ported bot, fed a scripted week (join, reading, advice, thanks, HELP, STOP).
+     Each chapter is a list of what the worker does; the bot's replies are computed, never typed in here.
      ------------------------------------------------------------------ */
   (function waDemo() {
     const root = $("#wa-demo");
-    if (!root) return;
+    if (!root || !makeBot()) return;
     const chat = $("#wa-chat"), quick = $("#wa-quick"), typingEl = $("#wa-typing");
     const playBtn = $("#wa-play"), chBtns = $$("[data-ch]", root), langBtns = $$("[data-wl]", root);
-    let lang = S.lang, run = 0, playing = false, chapter = 0, started = false;
+    let lang = S.lang, run = 0, playing = false, chapter = 0, started = false, bot = null;
 
-    // One chapter = a list of steps. day: date chip. bot/me: bubbles.
-    // tap: show reply buttons, then "tap" one (it becomes the worker's message).
-    // type: the worker types text into the composer, then sends it. card: owner summary picture.
+    // day: date chip. type: the worker types and sends. tap: the worker taps the reply button with this id.
     function script(l) {
-      const W = S.wa[l], C = S.chat[l];
+      const W = S.wa[l], th = { en: "Thanks", hi: "धन्यवाद", ar: "شكراً", ur: "شکریہ" }[l];
       return [
-        [["day", W.day0], ["type", W.hi], ["bot", HELLO_ALL], ["tap", LANGS.map((x) => LANG_NAMES[x]), LANG_NAMES[l]],
-         ["bot", W.consent], ["tap", [W.agree, W.disagree], W.agree], ["bot", W.code_ask], ["type", W.code],
-         ["bot", C.method], ["tap", Object.values(C.methods), C.methods.drip], ["bot", W.linked]],
-        [["day", W.day1], ["type", W.reading]],
-        [["bot", W.confirm], ["tap", [W.yes, W.no], W.yes], ["bot", W.advice], ["bot", W.tip]],
-        [["day", W.day2], ["bot", W.follow], ["tap", [W.fyes, W.fno, W.fprob], W.fyes], ["bot", W.thanks]],
-        [["day", W.owner_chip], ["card", W.owner_cap]],
-        [["day", W.day3], ["type", W.stop], ["bot", W.stopped]],
+        [["day", W.day0], ["type", "Hi"], ["tap", "lang_" + l], ["tap", "consent_yes"], ["type", S.botcfg.farm.code]],
+        [["day", W.day1], ["type", { en: "6.2", hi: "६.२", ar: "٦٫٢", ur: "۶٫۲" }[l]]],
+        [["tap", "r_yes"]],
+        [["type", th]],
+        [["type", "HELP"]],
+        [["day", W.day3], ["type", "STOP"]],
       ];
     }
 
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    // Waits that respect pause and cancel (a new run bumps the token).
     async function wait(ms, token) {
       let left = ms;
       while (left > 0) {
@@ -508,77 +608,71 @@
     }
     const scroll = () => { chat.scrollTop = chat.scrollHeight; };
     function add(el) { chat.appendChild(el); scroll(); return el; }
-    function bubble(text, who) {
-      const d = document.createElement("div");
-      d.className = "msg " + who; d.textContent = text;
-      const t = document.createElement("span"); t.className = "t"; t.textContent = who === "me" ? "✓✓" : "";
-      if (who === "me") d.appendChild(t);
+    function mine(text) {
+      const d = document.createElement("div"); d.className = "msg me"; d.textContent = text;
+      const t = document.createElement("span"); t.className = "t"; t.textContent = "✓✓"; d.appendChild(t);
       return add(d);
     }
     function day(text) { const d = document.createElement("div"); d.className = "wa-day"; d.textContent = text; add(d); }
-    function card(text) {
-      const [head, ...rows] = text.split("\n");
-      const d = document.createElement("div"); d.className = "msg bot wa-card";
-      const h = document.createElement("div"); h.className = "wa-card-h"; h.textContent = head; d.appendChild(h);
-      const dots = ["var(--b2)", "var(--b3)", "var(--b0)"];
-      rows.forEach((r, i) => {
-        const p = document.createElement("p"); const dot = document.createElement("i");
-        dot.style.background = dots[i % dots.length]; p.append(dot, r); d.appendChild(p);
-      });
-      add(d);
+    let last = [];   // the bot's latest messages, to find the button a "tap" presses
+    function labelFor(id) {
+      for (const m of last) {
+        const hit = (m.buttons || m.rows || []).find(([i]) => i === id);
+        if (hit) return hit[1];
+      }
+      return id;
     }
-    function buttons(list) {
-      quick.innerHTML = "";
-      return list.map((label) => { const b = document.createElement("span"); b.textContent = label; quick.appendChild(b); return b; });
+    function botSays(out, instant) {
+      last = out;
+      const els = [];
+      for (const m of out) els.push(add(waMessage(m, null)));
+      return els;
     }
-
-    // Instant render (for jumping to a chapter, and for reduced motion).
     function renderInstant(steps) {
-      for (const [k, a, b] of steps) {
+      for (const [k, a] of steps) {
         if (k === "day") day(a);
-        else if (k === "bot") bubble(a, "bot");
-        else if (k === "type") bubble(a, "me");
-        else if (k === "tap") bubble(b, "me");
-        else if (k === "card") card(a);
+        else if (k === "type") { mine(a); botSays(bot.reply({ text: a })); }
+        else if (k === "tap") { mine(labelFor(a)); botSays(bot.reply({ id: a })); }
       }
     }
-    async function animate(step, token) {
-      const [k, a, b] = step;
+    async function animate([k, a], token) {
       if (k === "day") { day(a); return wait(500, token); }
-      if (k === "bot") {
-        const ty = add(Object.assign(document.createElement("div"), { className: "typing", innerHTML: "<i></i><i></i><i></i>" }));
-        await wait(550, token); ty.remove();
-        bubble(a, "bot");
-        return wait(700 + Math.min(1900, a.length * 15), token);
-      }
-      if (k === "card") {
-        const ty = add(Object.assign(document.createElement("div"), { className: "typing", innerHTML: "<i></i><i></i><i></i>" }));
-        await wait(600, token); ty.remove(); card(a); return wait(3400, token);
-      }
+      let msg, shown;
       if (k === "tap") {
-        const bs = buttons(a); await wait(900, token);
-        const hit = bs[a.indexOf(b)]; if (hit) hit.classList.add("hit");
-        await wait(450, token); quick.innerHTML = "";
-        bubble(b, "me"); return wait(600, token);
-      }
-      if (k === "type") {
+        const lst = last.find((m) => m.type === "list");
+        if (lst && (lst.rows || []).some(([i]) => i === a)) {        // open the list, then pick a row
+          const rows = lst.rows.map(([i, l]) => { const b = document.createElement("span"); b.textContent = l; quick.appendChild(b); return [i, b]; });
+          await wait(900, token);
+          rows.find(([i]) => i === a)[1].classList.add("hit"); await wait(450, token); quick.innerHTML = "";
+        } else {
+          const btn = [...chat.querySelectorAll(".wa-btns button")].reverse().find((b) => b.dataset.id === a);
+          await wait(700, token); if (btn) btn.classList.add("hit"); await wait(450, token);
+        }
+        msg = { id: a }; shown = labelFor(a);
+      } else {
         typingEl.classList.add("on");
         for (const ch of [...a]) { typingEl.textContent += ch; await wait(95, token); }
         await wait(350, token);
         typingEl.textContent = ""; typingEl.classList.remove("on");
-        bubble(a, "me"); return wait(600, token);
+        msg = { text: a }; shown = a;
+      }
+      mine(shown); await wait(500, token);
+      const out = bot.reply(msg); last = out;
+      for (const m of out) {
+        const ty = add(Object.assign(document.createElement("div"), { className: "typing", innerHTML: "<i></i><i></i><i></i>" }));
+        await wait(m.type === "sticker" ? 400 : 650, token); ty.remove();
+        add(waMessage(m, null));
+        await wait(m.type === "sticker" ? 1300 : 700 + Math.min(2600, (m.body || "").length * 14), token);
       }
     }
 
     const cap = $("#wa-cap"), strip = $(".wa-chapters", root), phone = $(".wa-phone", root);
-    // Fade the edges of the sideways chapter strip where more chapters are hidden.
     function edges() {
       const max = strip.scrollWidth - strip.clientWidth, x = Math.abs(strip.scrollLeft);
       strip.classList.toggle("more-start", max > 2 && x > 2);
       strip.classList.toggle("more-end", max > 2 && x < max - 2);
     }
     strip.addEventListener("scroll", edges, { passive: true });
-    // Arrow keys move between chapter buttons.
     strip.addEventListener("keydown", (e) => {
       const k = chBtns.indexOf(document.activeElement);
       if (k < 0) return;
@@ -588,7 +682,6 @@
       e.preventDefault();
       chBtns[(k + step + chBtns.length) % chBtns.length].focus();
     });
-    // Fit the whole demo on one screen: the phone gets the height that is left.
     function fit() {
       phone.style.height = "";
       const avail = window.innerHeight - hdr() - 16;
@@ -605,8 +698,6 @@
     window.addEventListener("resize", fit);
     if (document.fonts) document.fonts.ready.then(fit);
     function mark(i, done) {
-      // Phone layout: the chapters are a sideways strip; keep the current one in view
-      // and show its description under the strip.
       const cur = chBtns[Math.min(i, chBtns.length - 1)];
       if (cap) cap.textContent = $("small", cur).textContent;
       if (strip.scrollWidth > strip.clientWidth) {
@@ -625,20 +716,17 @@
       playBtn.textContent = p ? J.anim.pause : J.anim.play;
       root.classList.toggle("paused", !p);
     }
-
     async function playFrom(i) {
       const token = ++run, chs = script(lang);
+      bot = makeBot(); last = [];
       chat.innerHTML = ""; quick.innerHTML = ""; typingEl.textContent = ""; typingEl.classList.remove("on");
       chs.slice(0, i).forEach(renderInstant);
-      if (reduceMotion) {
-        renderInstant(chs[i]); chapter = i; mark(i, true); setPlaying(false); return;
-      }
+      if (reduceMotion) { renderInstant(chs[i]); chapter = i; mark(i, true); setPlaying(false); return; }
       setPlaying(true);
       try {
         for (let c = i; c < chs.length; c++) {
           chapter = c; mark(c, false);
-          const bar = $(".bar", chBtns[c]);
-          const steps = chs[c];
+          const bar = $(".bar", chBtns[c]), steps = chs[c];
           for (let s = 0; s < steps.length; s++) {
             bar.style.transform = `scaleX(${s / steps.length})`;
             await animate(steps[s], token);
@@ -650,7 +738,6 @@
       } catch (_) { /* cancelled by a newer run */ }
     }
     function resetBars() { $$(".bar", root).forEach((b) => (b.style.transform = "")); }
-
     chBtns.forEach((btn) => btn.addEventListener("click", () => { resetBars(); playFrom(+btn.dataset.ch); }));
     playBtn.addEventListener("click", () => {
       bringIntoView(root);
@@ -795,8 +882,10 @@
   /* ------------------------------------------------------------------
      Old one-page links (/#try, /#map ...) go to the page that now holds that part.
      ------------------------------------------------------------------ */
+  // The bot demo moved from How it works to Use the bot (15 Dec).
+  if (S.page === "how" && (location.hash === "#bot" || location.hash === "#wa-demo")) location.replace(S.root + "use/#bot");
   if (S.page === "home" && location.hash) {
-    const moved = { problem: "#problem", how: "how/#how", bot: "how/#bot", "wa-demo": "how/#bot", anim: "#problem", with: "how/#with",
+    const moved = { problem: "#problem", how: "how/#how", bot: "use/#bot", "wa-demo": "use/#bot", anim: "#problem", with: "how/#with",
       awareness: "partners/#awareness", try: "use/#try", use: "use/", advice: "use/#advice", behind: "how/#behind",
       rootzone: "proof/#j-roots", rz: "proof/#j-roots", map: "proof/#map", lm: "proof/#map", involved: "partners/#involved",
       data: "partners/#data", community: "partners/#community", status: "sources/#status" }[location.hash.slice(1)];
