@@ -1,0 +1,33 @@
+{
+  "_note": "Archived 15 Dec 2026 (Round 23), not deleted: strings for the removed Act I/II/III labels and the homepage link row. See home-before-round23.html.",
+  "strings": {
+    "en": {
+      "aria": "The project in three acts",
+      "a1.k": "Act I",
+      "a2.k": "Act II",
+      "a3.k": "Act III",
+      "a3.more_t": "More about the project"
+    },
+    "hi": {
+      "aria": "तीन अंकों में परियोजना",
+      "a1.k": "पहला अंक",
+      "a2.k": "दूसरा अंक",
+      "a3.k": "तीसरा अंक",
+      "a3.more_t": "परियोजना के बारे में और"
+    },
+    "ar": {
+      "aria": "المشروع في ثلاثة فصول",
+      "a1.k": "الفصل الأول",
+      "a2.k": "الفصل الثاني",
+      "a3.k": "الفصل الثالث",
+      "a3.more_t": "المزيد عن المشروع"
+    },
+    "ur": {
+      "aria": "منصوبہ تین حصوں میں",
+      "a1.k": "پہلا حصہ",
+      "a2.k": "دوسرا حصہ",
+      "a3.k": "تیسرا حصہ",
+      "a3.more_t": "منصوبے کے بارے میں مزید"
+    }
+  }
+}

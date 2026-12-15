@@ -898,9 +898,8 @@
     "bot_intro": "This demo plays a WhatsApp chat with the bot, in six steps."
   },
   "acts": {
-    "aria": "The project in three acts",
+    "aria": "The problem, the solution and the sources",
     "a1": {
-      "k": "Act I",
       "t": "The problem",
       "h": "Salt you cannot see.",
       "pre": "About",
@@ -912,7 +911,6 @@
       "det_p": "Compares Sentinel-2 satellite pictures from November and early December, {{act1_year0}} and {{act1_year}}, in 80 m squares. Rounded to the nearest 5 km²."
     },
     "a2": {
-      "k": "Act II",
       "t": "The research",
       "h": "Every rule has a source.",
       "p": "Water salt limits follow FAO guidance for date palms. Weather and satellite pictures come from open sources. Each step is written down, with where it came from.",
@@ -922,11 +920,9 @@
       "s3": "Sentinel-2 satellite pictures: how green the plants are"
     },
     "a3": {
-      "k": "Act III",
       "t": "The solution",
       "h": "One clear action each week.",
-      "p": "Test the water, send the number on WhatsApp, and do what comes back.",
-      "more_t": "More about the project"
+      "p": "Test the water, send the number on WhatsApp, and do what comes back."
     }
   },
   "dash": {

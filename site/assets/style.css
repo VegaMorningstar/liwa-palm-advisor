@@ -1439,7 +1439,7 @@ input[type="range"]:focus-visible { outline: 3px solid var(--oasis); outline-off
 [data-theme="night"] .ad audio { color-scheme: dark; }
 
 /* ---------- three acts (home): problem, research, solution ----------
-   Motifs: sabkha salt crust only in Act I (where salt wins); a dune-ridge horizon between acts.
+   Motifs: sabkha salt crust only in the problem section (where salt wins); a dune-ridge horizon between sections.
    All static: nothing here animates, so reduced motion and Lite mode need no fallback. */
 .acts { --act-ink: var(--ink); }
 section.act { padding-block: clamp(40px, 8vw, 84px); }
@@ -1471,10 +1471,11 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
 /* Ridge: sits on the colour of the act above; its near layer is the colour of the act below. */
 .act-1 + .ridge { background: #EBE0CC; }
 .act-1 + .ridge .r-far { fill: var(--sand-200); }
-.act-1 + .ridge .r-near { fill: var(--sand-100); }
-.act-2 + .ridge { background: var(--sand-100); }
-.act-2 + .ridge .r-far { fill: var(--sand-200); }
-.act-2 + .ridge .r-near { fill: var(--sand-50); }
+.act-1 + .ridge .r-near { fill: var(--sand-50); }
+/* Round 23 order is problem (act-1) -> solution (act-3) -> sources (act-2): each ridge melts into the next section's colour */
+.act-3 + .ridge { background: var(--sand-50); }
+.act-3 + .ridge .r-far { fill: var(--sand-200); }
+.act-3 + .ridge .r-near { fill: var(--sand-100); }
 .act-2 { background: var(--sand-100); }
 .act-3 { background: var(--sand-50); }
 [data-theme="night"] .act-1 { background-color: #232532; background-image: none; }
@@ -1486,10 +1487,10 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
 [data-theme="night"] .act-k span { background: #363441; }
 [data-theme="night"] .act-1 + .ridge { background: #232532; }
 [data-theme="night"] .act-1 + .ridge .r-far { fill: #1F2230; }
-[data-theme="night"] .act-1 + .ridge .r-near { fill: #1B1F2D; }
-[data-theme="night"] .act-2 + .ridge { background: #1B1F2D; }
-[data-theme="night"] .act-2 + .ridge .r-far { fill: #181B28; }
-[data-theme="night"] .act-2 + .ridge .r-near { fill: #121521; }
+[data-theme="night"] .act-1 + .ridge .r-near { fill: #121521; }
+[data-theme="night"] .act-3 + .ridge { background: #121521; }
+[data-theme="night"] .act-3 + .ridge .r-far { fill: #181B28; }
+[data-theme="night"] .act-3 + .ridge .r-near { fill: #1B1F2D; }
 @media print { .act-1 { background: none; } .ridge { display: none; } }
 
 /* ---------- Round 4: nothing cut off ---------- */
