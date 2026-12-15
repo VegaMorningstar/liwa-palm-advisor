@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, PlainTextResponse
 
 from advisor import db
@@ -35,17 +37,32 @@ def verify(request: Request):
     raise HTTPException(403)
 
 
-@app.post("/webhook")
-async def receive(request: Request):
-    raw = await request.body()
-    if not whatsapp.valid_signature(raw, request.headers.get("X-Hub-Signature-256"), os.environ.get("WA_APP_SECRET", "")):
-        raise HTTPException(401)
-    for sender, msg in whatsapp.parse_webhook(await request.json()):
-        for out in handle(con, sender, msg):
+# One message at a time: the database connection is shared, and a farmer's messages must be answered in order.
+_turn = threading.Lock()
+
+
+def _handle(sender: str, msg: Inbound) -> list[dict]:
+    with _turn:
+        return handle(con, sender, msg)
+
+
+def _answer(items: list) -> None:
+    """Runs in a worker thread after WhatsApp has its 200: a voice note can take several seconds to make."""
+    for sender, msg in items:
+        for out in _handle(sender, msg):
             try:
                 whatsapp.send(sender, out)
             except Exception as e:  # log and carry on; never crash the webhook
                 log.error("send failed: %s", e)
+
+
+@app.post("/webhook")
+async def receive(request: Request, bg: BackgroundTasks):
+    raw = await request.body()
+    if not whatsapp.valid_signature(raw, request.headers.get("X-Hub-Signature-256"), os.environ.get("WA_APP_SECRET", "")):
+        raise HTTPException(401)
+    # Answer WhatsApp at once (it re-sends a message it thinks went unanswered), then reply in the background.
+    bg.add_task(_answer, whatsapp.parse_webhook(await request.json()))
     return {"ok": True}
 
 
@@ -70,7 +87,7 @@ async def sim_send(request: Request):
         raise HTTPException(403)
     b = await request.json()
     msg = Inbound(kind=b.get("kind", "text"), text=b.get("text", ""), id=b.get("id", ""))
-    replies = handle(con, "sim:" + b.get("who", "1"), msg)
+    replies = await run_in_threadpool(_handle, "sim:" + b.get("who", "1"), msg)
     for m in replies:   # the page plays media through /sim/media, never by file path
         if m["type"] in ("audio", "sticker"):
             m["src"] = f"/sim/media/{m['type']}/{whatsapp.media_path(m).name}"

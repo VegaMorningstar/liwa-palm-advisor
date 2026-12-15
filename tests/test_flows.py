@@ -171,13 +171,23 @@ def test_listen_returns_a_voice_note_and_keeps_state(con, monkeypatch, tmp_path)
     assert con.execute("SELECT consent_at FROM users").fetchone()[0] is not None
 
 
-def test_urdu_listen_uses_the_hindi_voice(con, monkeypatch, tmp_path):
+def test_urdu_listen_voice(con, monkeypatch, tmp_path):
+    # With the natural (neural) voices, Urdu is read in Urdu. Offline, only Hindi exists, so Urdu users hear the Hindi text.
     from advisor.bot import voice
-    got = []
-    monkeypatch.setattr(voice, "speak", lambda t, l: got.append(l) or None)
-    say(con, "hi", "+5"); say(con, "lang_ur", "+5")
-    assert "معذرت" in say(con, "listen", "+5")[0]["body"]   # no voice here: polite Urdu fallback
-    assert got == ["hi"]
+    for neural, want in ((True, "ur"), (False, "hi")):
+        got = []
+        monkeypatch.setattr(voice, "neural_available", lambda n=neural: n)
+        monkeypatch.setattr(voice, "speak", lambda t, l: got.append(l) or None)
+        phone = f"+5{int(neural)}"
+        say(con, "hi", phone); say(con, "lang_ur", phone)
+        assert "معذرت" in say(con, "listen", phone)[0]["body"]   # no voice made here: polite Urdu fallback
+        assert got == [want]
+
+
+def test_spoken_text_pauses_between_lines():
+    from advisor.bot import voice
+    assert voice._sentences("آپ کے پانی میں نمک: 5.2\nہر والو 44 منٹ", "ur") == "آپ کے پانی میں نمک: 5.2۔ ہر والو 44 منٹ۔"
+    assert voice._sentences("Salt: 5.2.\nRun 44 minutes", "en") == "Salt: 5.2. Run 44 minutes."
 
 
 def test_how_to_take_a_reading_sticker(con):

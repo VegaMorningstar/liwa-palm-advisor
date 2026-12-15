@@ -1,10 +1,11 @@
 """Read a bot message aloud: text -> OGG/Opus voice note that WhatsApp plays inline.
 
-Engine: the macOS `say` voices installed on the machine running the bot, then ffmpeg to Opus.
-  en -> Samantha, hi -> Lekha, ar -> Majed.
-  ur -> there is no Urdu voice, so the Hindi text is read by Lekha. Spoken Urdu and Hindi are
-        largely the same everyday language; the written scripts differ. Flagged for native review.
-On a server without `say`, speak() returns None and the bot says voice is not available.
+Engine 1 (natural, human-sounding): Microsoft neural voices through the edge-tts package (online, no key).
+  en -> Neerja (Indian English, expressive), ar -> Fatima (Emirati Arabic), hi -> Swara, ur -> Uzma (Urdu).
+  Only the bot's own message text is sent (no name, no phone number). Read a little slower than default.
+Engine 2 (fallback, offline): the macOS `say` voices, robotic but always there.
+  en -> Samantha, hi -> Lekha, ar -> Majed. No Urdu voice: Urdu users then hear the Hindi text.
+Then ffmpeg to Opus. With neither engine, speak() returns None and the bot says voice is not available.
 Files are cached by a hash of (voice, text), so the same message is made once.
 WhatsApp Cloud API audio: audio/ogg with the Opus codec, mono (media docs).
 """
@@ -19,13 +20,24 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 CACHE = ROOT / ".cache" / "voice"
+NEURAL = {"en": "en-IN-NeerjaExpressiveNeural", "ar": "ar-AE-FatimaNeural", "hi": "hi-IN-SwaraNeural", "ur": "ur-PK-UzmaNeural"}
+NEURAL_RATE = "-8%"                          # a touch slower than normal speech, for clarity on a farm
 VOICES = {"en": "Samantha", "hi": "Lekha", "ar": "Majed"}
 RATE = {"en": 165, "hi": 160, "ar": 150}     # words per minute: a little slower than default, for clarity
+STOP = {"hi": "।", "ur": "۔", "ar": ".", "en": "."}
+
+
+def neural_available() -> bool:
+    try:
+        import edge_tts  # noqa: F401
+    except ImportError:
+        return False
+    return bool(shutil.which("ffmpeg"))
 
 
 def voice_lang(lang: str) -> str:
-    """Language whose text is spoken for this user (Urdu users hear the Hindi text)."""
-    return "hi" if lang == "ur" else lang
+    """Language whose text is spoken for this user. Urdu has a neural voice; offline, Urdu users hear Hindi."""
+    return "hi" if lang == "ur" and not neural_available() else lang
 
 
 def clean(text: str) -> str:
@@ -37,31 +49,71 @@ def clean(text: str) -> str:
     return "\n".join(line.strip() for line in text.splitlines() if line.strip())
 
 
+def _sentences(words: str, lang: str) -> str:
+    """End every line with a full stop so the voice pauses between lines like a person reading."""
+    out = []
+    for line in words.splitlines():
+        line = line.strip(" :")
+        if line and line[-1] not in ".!?؟।۔":
+            line += STOP.get(lang, ".")
+        out.append(line)
+    return " ".join(out)
+
+
+def _neural(text: str, lang: str, mp3: Path) -> bool:
+    import asyncio
+    import edge_tts
+    try:
+        asyncio.run(asyncio.wait_for(edge_tts.Communicate(text, NEURAL[lang], rate=NEURAL_RATE).save(str(mp3)), 45))
+        return mp3.exists() and mp3.stat().st_size > 1000
+    except Exception:   # offline, service change, timeout: fall back to the macOS voice
+        return False
+
+
 def available() -> bool:
     return bool(shutil.which("say") and shutil.which("ffmpeg"))
 
 
 def speak(text: str, lang: str) -> Path | None:
     """Return the path of an .ogg voice note for text, or None if it cannot be made here."""
-    lang = voice_lang(lang)
-    if lang not in VOICES or not available():
-        return None
     words = clean(text)
     if not words:
+        return None
+    CACHE.mkdir(parents=True, exist_ok=True)
+    if lang in NEURAL and neural_available():
+        spoken = _sentences(words, lang)
+        key = hashlib.sha256(f"{NEURAL[lang]}|{NEURAL_RATE}|{spoken}".encode()).hexdigest()[:20]
+        out = CACHE / f"{key}.ogg"
+        if out.exists():
+            return out
+        mp3 = CACHE / f"{key}.mp3"
+        try:
+            if _neural(spoken, lang, mp3) and _to_opus(mp3, out):
+                return out
+        finally:
+            mp3.unlink(missing_ok=True)
+    lang = "hi" if lang == "ur" else lang      # offline fallback has no Urdu voice
+    if lang not in VOICES or not available():
         return None
     key = hashlib.sha256(f"{VOICES[lang]}|{RATE[lang]}|{words}".encode()).hexdigest()[:20]
     out = CACHE / f"{key}.ogg"
     if out.exists():
         return out
-    CACHE.mkdir(parents=True, exist_ok=True)
     aiff = CACHE / f"{key}.aiff"
     try:
         subprocess.run(["say", "-v", VOICES[lang], "-r", str(RATE[lang]), "-o", str(aiff), words],
                        check=True, timeout=60, capture_output=True)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(aiff), "-ac", "1", "-ar", "48000",
-                        "-c:a", "libopus", "-b:a", "32k", str(out)], check=True, timeout=60, capture_output=True)
+        return out if _to_opus(aiff, out) else None
     except (subprocess.SubprocessError, OSError):
         return None
     finally:
         aiff.unlink(missing_ok=True)
-    return out
+
+
+def _to_opus(src: Path, out: Path) -> bool:
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-ac", "1", "-ar", "48000",
+                        "-c:a", "libopus", "-b:a", "32k", str(out)], check=True, timeout=60, capture_output=True)
+        return True
+    except (subprocess.SubprocessError, OSError):
+        return False

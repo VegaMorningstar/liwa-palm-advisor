@@ -20,6 +20,7 @@ dependencies = [
   "matplotlib",
   "pyyaml",
   "python-dotenv",
+  "edge-tts",          # natural voice notes (bot/voice.py); falls back to macOS say without it
 ]
 
 [project.optional-dependencies]
