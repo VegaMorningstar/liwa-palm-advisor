@@ -35,6 +35,6 @@ docs/COVERAGE.md
 STATUS.md
 DECISIONS.md
 
-# map build cache and generated tiles (rebuild with scripts/maps/build_liwa_map.py)
+# map build cache (rebuild with scripts/maps/build_liwa_map.py). The generated tiles in site/maps/ are
+# committed: GitHub Pages serves the repo as built, so the live map, stills and 3D terrain need them.
 .cache/
-site/maps/

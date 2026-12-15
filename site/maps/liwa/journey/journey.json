@@ -1,0 +1,28 @@
+{
+ "grid": [
+  256,
+  157
+ ],
+ "tex": [
+  2048,
+  1259
+ ],
+ "bbox": [
+  53.25,
+  22.8,
+  54.4,
+  23.45
+ ],
+ "h_min": 80.1,
+ "h_max": 218.7,
+ "width_km": 117.73,
+ "height_km": 71.87,
+ "focus_uv": [
+  0.3732,
+  0.4769
+ ],
+ "sources": {
+  "sentinel2": "Contains modified Copernicus Sentinel data 2019 and 2026.",
+  "dem": "Produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved."
+ }
+}

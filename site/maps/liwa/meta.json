@@ -1,0 +1,144 @@
+{
+ "built": "2026-12-11",
+ "bbox": [
+  53.25,
+  22.8,
+  54.4,
+  23.45
+ ],
+ "zoom": [
+  8,
+  13
+ ],
+ "dem_maxzoom": 11,
+ "now": {
+  "dates": [
+   "2026-11-01",
+   "2026-11-06",
+   "2026-12-06"
+  ],
+  "mgrs_tiles": [
+   "39QYF",
+   "39QYG",
+   "39QZF",
+   "39QZG",
+   "40QBL",
+   "40QBM"
+  ],
+  "day_green_km2_80m": {
+   "2026-11-01": 146.8,
+   "2026-11-06": 172.9,
+   "2026-11-08": 52.3,
+   "2026-12-06": 169.8
+  },
+  "dropped_days": [
+   "2026-11-08"
+  ],
+  "items": [
+   "S2B_39QYF_20261101_0_L2A",
+   "S2B_39QZF_20261101_0_L2A",
+   "S2B_40QBL_20261101_0_L2A",
+   "S2B_39QYG_20261101_0_L2A",
+   "S2B_39QZG_20261101_0_L2A",
+   "S2B_40QBM_20261101_0_L2A",
+   "S2C_39QYF_20261106_0_L2A",
+   "S2C_39QZF_20261106_0_L2A",
+   "S2C_40QBL_20261106_0_L2A",
+   "S2C_39QYG_20261106_0_L2A",
+   "S2C_39QZG_20261106_0_L2A",
+   "S2C_40QBM_20261106_0_L2A",
+   "S2C_39QYF_20261206_0_L2A",
+   "S2C_39QZF_20261206_0_L2A",
+   "S2C_40QBL_20261206_0_L2A",
+   "S2C_39QYG_20261206_0_L2A",
+   "S2C_39QZG_20261206_0_L2A",
+   "S2C_40QBM_20261206_0_L2A"
+  ],
+  "processing_baselines": [
+   "05.13"
+  ],
+  "min_looks": 0
+ },
+ "then": {
+  "dates": [
+   "2019-11-13",
+   "2019-11-23",
+   "2019-11-28",
+   "2019-12-03"
+  ],
+  "mgrs_tiles": [
+   "39QYF",
+   "39QYG",
+   "39QZF",
+   "39QZG",
+   "40QBL",
+   "40QBM"
+  ],
+  "day_green_km2_80m": {
+   "2019-11-08": 167.7,
+   "2019-11-13": 192.1,
+   "2019-11-23": 236.7,
+   "2019-11-28": 195.1,
+   "2019-12-03": 188.6
+  },
+  "dropped_days": [],
+  "items": [
+   "S2A_39QYF_20191113_1_L2A",
+   "S2A_39QZF_20191113_1_L2A",
+   "S2A_40QBL_20191113_1_L2A",
+   "S2A_39QYG_20191113_1_L2A",
+   "S2A_39QZG_20191113_1_L2A",
+   "S2A_40QBM_20191113_1_L2A",
+   "S2A_39QYF_20191123_1_L2A",
+   "S2A_39QZF_20191123_1_L2A",
+   "S2A_40QBL_20191123_1_L2A",
+   "S2A_39QYG_20191123_1_L2A",
+   "S2A_39QZG_20191123_1_L2A",
+   "S2A_40QBM_20191123_1_L2A",
+   "S2B_39QYF_20191128_1_L2A",
+   "S2B_39QZF_20191128_1_L2A",
+   "S2B_40QBL_20191128_1_L2A",
+   "S2B_39QYG_20191128_1_L2A",
+   "S2B_39QZG_20191128_1_L2A",
+   "S2B_40QBM_20191128_1_L2A",
+   "S2A_39QYF_20191203_1_L2A",
+   "S2A_39QZF_20191203_1_L2A",
+   "S2A_40QBL_20191203_1_L2A",
+   "S2A_39QYG_20191203_1_L2A",
+   "S2A_39QZG_20191203_1_L2A",
+   "S2A_40QBM_20191203_1_L2A"
+  ],
+  "processing_baselines": [
+   "05.00"
+  ],
+  "min_looks": 0
+ },
+ "veg_min_savi": 0.15,
+ "change_min_savi": 0.08,
+ "totals": {
+  "pixel_km2": 0.000308839587943484,
+  "vegetated_km2_now": 164.68623955415927,
+  "vegetated_km2_then": 194.45775815273527,
+  "loss_km2": 49.324461750865886,
+  "gain_km2": 16.51890304033313
+ },
+ "focus": {
+  "lon": 53.6792,
+  "lat": 23.1404,
+  "vegetated_share": 0.327
+ },
+ "dem": {
+  "min_m": 76.4,
+  "max_m": 254.1
+ },
+ "method": "Sentinel-2 L2A (Earth Search, AWS). Reflectance from each item's scale/offset. SAVI (L=0.5) per date, median of the clearest full-coverage dates per period. Same season (Nov-Dec) in both years. Shows vegetation, not soil salt.",
+ "credits": {
+  "sentinel2": "Contains modified Copernicus Sentinel data 2019 and 2026.",
+  "dem": "Produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved."
+ },
+ "change_enhanced": {
+  "grow_px": "1 (z12-13), 2 (lower)",
+  "colour": "saturation x1.6, contrast x1.15",
+  "note": "legibility only: same pixels, same direction"
+ }
+}
