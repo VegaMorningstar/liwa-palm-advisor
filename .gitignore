@@ -38,3 +38,6 @@ DECISIONS.md
 # map build cache (rebuild with scripts/maps/build_liwa_map.py). The generated tiles in site/maps/ are
 # committed: GitHub Pages serves the repo as built, so the live map, stills and 3D terrain need them.
 .cache/
+
+# Milestone 3 test footage: testers' voices, faces and phone screens are personal data. Never commit.
+milestone3_proof/
