@@ -15,7 +15,8 @@
   header button { background:#fff2; color:#fff; border:1px solid #fff6; border-radius:8px; min-height:44px; padding:0 12px; font:inherit; cursor:pointer; }
   #log { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:6px; }
   .m { max-width:85%; padding:8px 10px; border-radius:10px; white-space:pre-wrap; unicode-bidi:plaintext; box-shadow:0 1px 1px #0001; }
-  .bot { background:var(--bot); align-self:flex-start; } .me { background:var(--me); align-self:flex-end; }
+  .bot { background:var(--bot); align-self:flex-start; }
+  .stk, audio.bot { align-self:flex-start; } audio.bot { max-width:85%; } .me { background:var(--me); align-self:flex-end; }
   .acts { display:flex; flex-wrap:wrap; gap:6px; align-self:flex-start; max-width:85%; }
   .acts button { min-height:44px; padding:0 14px; border-radius:22px; border:1px solid #b8c4c0; background:#fff; color:var(--brand); font:600 .95rem system-ui; cursor:pointer; }
   form { display:flex; gap:8px; padding:8px; background:#f0f2f5; }
@@ -43,6 +44,8 @@ async function send(body, shown) {
   add("me", shown);
   const r = await fetch("/sim/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ who, ...body }) });
   for (const m of (await r.json()).replies) {
+    if (m.type === "sticker") { const i = document.createElement("img"); i.src = m.src; i.alt = ""; i.width = 140; i.height = 140; i.className = "stk"; log.append(i); continue; }
+    if (m.type === "audio") { const a = document.createElement("audio"); a.controls = true; a.src = m.src; a.className = "bot"; log.append(a); a.play().catch(() => {}); log.scrollTop = log.scrollHeight; continue; }
     add("bot", m.body);
     const items = m.buttons || m.rows;
     if (items) {

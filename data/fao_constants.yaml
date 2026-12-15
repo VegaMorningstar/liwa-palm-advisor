@@ -37,7 +37,14 @@ meter:
   plausible_max: 20.0
 
 leaching:
-  # FAO Irrigation and Drainage Paper 29, leaching requirement equations.
+  # Leaching requirement equations, checked at the source 2026-12-15:
+  #   surface: FAO-29 Rev.1 (1985) equation (9), image on fao.org/4/t0234e/T0234E03.htm
+  #   high frequency: original FAO-29 (Ayers & Westcot 1976), drip / near-daily sprinkler, step 2c
+  #     ("The factor 2 is obtained from (ECsw = 2ECe)"); Rev.1 does not repeat it.
+  #   applied water: FAO-29 Rev.1 equation (7), AW = ET / (1 - LR)
+  # Note: FAO recommends the ECe for a 10% yield loss (6.8 for date palm) in the surface formula;
+  # values for less loss "can be used if experience shows near optimum yields can be obtained".
+  # We use the 100% yield ECe (4.0), which is stricter and asks for more water. Owner decision pending.
   surface:   # flood / basin:  LR = ECw / (5*ECe - ECw)
     ece_target_ds_m: 4.0      # 100% yield threshold (FAO-29 Table 4)
   high_frequency:   # drip / bubbler:  LR = ECw / (2*max_ECe)
@@ -70,6 +77,10 @@ field_tests:
   uniformity_poor: 0.70
   min_emitters: 4                  # need at least 4 timed emitters for a quarter
   bucket_litres_default: 10        # flow test volume, spec (master prompt 4.2)
+  # DESIGN PARAMETER (not literature): on a drip farm, a single-dripper flow above this asks the worker
+  # to re-time ONE dripper with a 1 L bottle. Set well above common dripper sizes, to catch a bucket
+  # timed under a hose or a whole line, not to judge the dripper.
+  drip_check_max_lph: 30
 
 concentration_factors:
   # FAO Irrigation and Drainage Paper 29 Rev.1, Table 3 (checked at the source 2026-12-11,

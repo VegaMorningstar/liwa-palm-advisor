@@ -7,12 +7,16 @@ Checked against Meta's docs on 2026-12-11 (developers.facebook.com/docs/whatsapp
   list:      max 10 rows in total, row title <= 24, button label <= 20, section title <= 24
   signature: X-Hub-Signature-256 = "sha256=" + HMAC-SHA256(app secret, raw body)
   window:    free-form replies only within 24 h of the user's last message; templates outside it.
+  media:     POST /{phone_number_id}/media (multipart: file, type, messaging_product) -> {"id"};
+             send {"type": "audio"|"sticker", ...: {"id"}}. Audio: audio/ogg (Opus, mono).
+             Stickers: image/webp 512x512, animated <= 500 KB. Media ids last 30 days; cached per run.
 """
 from __future__ import annotations
 
 import hashlib
 import hmac
 import os
+from pathlib import Path
 
 import httpx
 
@@ -59,8 +63,30 @@ def _cut(s: str, n: int) -> str:
     return s if len(s) <= n else s[: n - 1] + "…"
 
 
-def to_payload(to: str, msg: dict) -> dict:
+MEDIA_DIR = Path(__file__).with_name("media")
+_media_ids: dict[str, str] = {}
+
+
+def media_path(msg: dict) -> Path:
+    return MEDIA_DIR / msg["name"] if msg["type"] == "sticker" else Path(msg["path"])
+
+
+def upload(path: Path, mime: str) -> str:
+    key = f"{path}|{path.stat().st_mtime_ns}"
+    if key not in _media_ids:
+        r = httpx.post(graph_url(f"{os.environ['WA_PHONE_NUMBER_ID']}/media"),
+                       headers={"Authorization": f"Bearer {os.environ['WA_TOKEN']}"},
+                       data={"messaging_product": "whatsapp", "type": mime},
+                       files={"file": (path.name, path.read_bytes(), mime)}, timeout=60)
+        r.raise_for_status()
+        _media_ids[key] = r.json()["id"]
+    return _media_ids[key]
+
+
+def to_payload(to: str, msg: dict, media_id: str | None = None) -> dict:
     base = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": to}
+    if msg["type"] in ("audio", "sticker"):
+        return {**base, "type": msg["type"], msg["type"]: {"id": media_id}}
     if msg["type"] == "text":
         return {**base, "type": "text", "text": {"body": _cut(msg["body"], 4096)}}
     if msg["type"] == "buttons":
@@ -78,8 +104,11 @@ def to_payload(to: str, msg: dict) -> dict:
 
 
 def send(to: str, msg: dict) -> httpx.Response:
+    media_id = None
+    if msg["type"] in ("audio", "sticker"):
+        media_id = upload(media_path(msg), "audio/ogg" if msg["type"] == "audio" else "image/webp")
     r = httpx.post(graph_url(f"{os.environ['WA_PHONE_NUMBER_ID']}/messages"),
                    headers={"Authorization": f"Bearer {os.environ['WA_TOKEN']}"},
-                   json=to_payload(to, msg), timeout=20)
+                   json=to_payload(to, msg, media_id), timeout=20)
     r.raise_for_status()
     return r

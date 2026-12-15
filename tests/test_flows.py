@@ -20,9 +20,14 @@ def con(tmp_path, monkeypatch):
     return c
 
 
-def say(con, msg, phone="+971500000001"):
-    m = Inbound(kind="button", id=msg) if msg.startswith(("lang_", "consent_", "method_", "pools_", "r_", "f_")) else Inbound(text=msg)
+def say_all(con, msg, phone="+971500000001"):
+    m = Inbound(kind="button", id=msg) if msg.startswith(("lang_", "consent_", "method_", "pools_", "r_", "f_", "listen")) else Inbound(text=msg)
     return handle(con, phone, m, TODAY)
+
+
+def say(con, msg, phone="+971500000001"):
+    """Replies without the decorative stickers."""
+    return [m for m in say_all(con, msg, phone) if m["type"] != "sticker"]
 
 
 def join(con, lang="en", phone="+971500000001"):
@@ -67,13 +72,14 @@ def test_bad_code_and_consent_declined(con):
     assert "Nothing is saved" in say(con, "consent_no", "+2")[0]["body"]
 
 
-def test_flow_test_gives_litres(con):
+def test_flow_test_too_fast_for_a_dripper(con):
+    # 10 L bucket in 150 s = 4 L/min = 240 L/h from "one dripper" on a drip farm: ask to re-time.
     join(con)
     say(con, "FLOW")
-    assert "4 litres" in say(con, "150")[0]["body"]
-    say(con, "4")
-    say(con, "6.2")
-    assert "704 litres" in say(con, "r_yes")[0]["body"]
+    out = say(con, "150")[0]["body"]
+    assert "240 litres per hour" in out
+    assert con.execute("SELECT flow_lpm FROM farms").fetchone()[0] is None
+    assert "0.1 litres" in say(con, "1 600")[0]["body"]      # still in the flow test: a proper retry works
 
 
 def test_uniformity(con):
@@ -125,3 +131,49 @@ def test_flow_test_with_bottle(con):
     say(con, "8")
     say(con, "6.2")
     assert "35 litres" in say(con, "r_yes")[0]["body"]    # 0.1 * 8 * 44
+
+
+def test_welcome_has_sticker_intro_link_and_test_note(con):
+    say(con, "hi")
+    out = say_all(con, "lang_en")
+    assert [m["type"] for m in out] == ["sticker", "buttons", "buttons"]
+    intro = out[1]
+    assert "vegamorningstar.github.io/liwa-palm-advisor/" in intro["body"]
+    assert "test version" in intro["body"] and intro["buttons"][0][0] == "listen"
+    assert "http" not in intro["speak"]["text"]                 # the voice does not read the link
+    assert "Do you agree" in out[2]["body"]
+
+
+def test_link_goes_to_the_users_language(con):
+    say(con, "hi", "+9")
+    assert "/liwa-palm-advisor/ar/" in say(con, "lang_ar", "+9")[0]["body"]
+
+
+def test_advice_has_test_note_listen_and_sticker(con):
+    join(con)
+    say(con, "6.2")
+    out = say_all(con, "r_yes")
+    assert out[0]["type"] == "sticker"
+    assert "Test version" in out[1]["body"] and out[1]["buttons"][0][0] == "listen"
+
+
+def test_listen_returns_a_voice_note_and_keeps_state(con, monkeypatch, tmp_path):
+    from advisor.bot import voice
+    spoken = []
+    def fake_speak(text, lang):
+        spoken.append((text, lang)); p = tmp_path / "v.ogg"; p.write_bytes(b"x"); return p
+    monkeypatch.setattr(voice, "speak", fake_speak)
+    say(con, "hi"); say(con, "lang_en")
+    out = say(con, "listen")                     # tapping Listen during consent must not decline it
+    assert out[0]["type"] == "audio" and "salt" in spoken[0][0]
+    assert "join code" in say(con, "consent_yes")[0]["body"]
+    assert con.execute("SELECT consent_at FROM users").fetchone()[0] is not None
+
+
+def test_urdu_listen_uses_the_hindi_voice(con, monkeypatch, tmp_path):
+    from advisor.bot import voice
+    got = []
+    monkeypatch.setattr(voice, "speak", lambda t, l: got.append(l) or None)
+    say(con, "hi", "+5"); say(con, "lang_ur", "+5")
+    assert "معذرت" in say(con, "listen", "+5")[0]["body"]   # no voice here: polite Urdu fallback
+    assert got == ["hi"]

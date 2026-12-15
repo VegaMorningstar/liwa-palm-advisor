@@ -4,6 +4,9 @@ handle(con, phone, Inbound) -> list of outgoing messages:
   {"type": "text", "body": str}
   {"type": "buttons", "body": str, "buttons": [(id, title), ...]}      # WhatsApp: max 3, title <= 20
   {"type": "list", "body": str, "button": str, "rows": [(id, title)]}  # WhatsApp: max 10, title <= 24
+  {"type": "sticker", "name": "welcome.webp", "body": "[sticker]"}     # animated decoration (media/)
+  {"type": "audio", "path": "/…/x.ogg", "body": "[voice]"}             # voice note (voice.py)
+A message may also carry "speak": the plain text the 🔊 Listen button reads aloud.
 The same flows drive the WhatsApp webhook and the local simulator.
 """
 from __future__ import annotations
@@ -15,7 +18,8 @@ from functools import cache
 from pathlib import Path
 
 from advisor import db
-from advisor.bot import parse
+from advisor.bot import parse, voice
+from advisor.constants import C
 from advisor.engine import advice as adv
 from advisor.engine import field_tests
 from advisor.engine.water_need import etc_week
@@ -32,7 +36,15 @@ COMMANDS = {
     "FLOW": {"flow", "bucket", "बाल्टी", "دلو", "بالٹی"},
     "EVEN": {"even", "drippers", "ड्रिपर", "نقاطات", "ڈرپر"},
     "SOIL": {"soil", "मिट्टी", "تربة", "مٹی"},
+    "LISTEN": {"listen", "voice", "🔊", "सुनें", "आवाज़", "استمع", "صوت", "سنیں", "آواز"},
 }
+
+# Public project website shown in the welcome message (GitHub Pages; one folder per language).
+SITE = "https://vegamorningstar.github.io/liwa-palm-advisor/"
+
+
+def site_url(lang: str) -> str:
+    return SITE if lang == "en" else f"{SITE}{lang}/"
 
 
 @cache
@@ -53,6 +65,20 @@ def text(body: str) -> dict:
 
 def buttons(body: str, items: list[tuple[str, str]]) -> dict:
     return {"type": "buttons", "body": body, "buttons": items}
+
+
+def sticker(name: str) -> dict:
+    return {"type": "sticker", "name": name, "body": "[sticker]"}
+
+
+def listenable(body: str, lang: str, make_spoken) -> dict:
+    """Message with a 🔊 Listen button. make_spoken(S) rebuilds the text in a language a voice can read
+    (Urdu users hear the Hindi text: voice.voice_lang)."""
+    S = strings(lang)
+    m = buttons(body, [("listen", S["listen"])])
+    vl = voice.voice_lang(lang)
+    m["speak"] = {"text": make_spoken(strings(vl)), "lang": vl}
+    return m
 
 
 def fmt(v: float) -> str:
@@ -77,6 +103,9 @@ def handle(con, phone: str, msg: Inbound, today: date | None = None) -> list[dic
     for m in out:
         con.execute("INSERT INTO log(user_id, direction, kind, body, at) VALUES (?,?,?,?,?)",
                     (u["user_id"], "out", m["type"], m["body"], db.now()))
+        if m.get("speak"):   # what 🔊 Listen reads for this user next
+            con.execute("INSERT INTO log(user_id, direction, kind, body, at) VALUES (?,?,?,?,?)",
+                        (u["user_id"], "out", "speak", json.dumps(m["speak"], ensure_ascii=False), db.now()))
     con.commit()
     return out
 
@@ -91,6 +120,17 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         db.forget(con, u["user_id"])
         return [text(S["stopped"])]
 
+    # 🔊 Listen works at any step and never changes the conversation state.
+    if msg.id == "listen" or cmd == "LISTEN":
+        row = con.execute("SELECT body FROM log WHERE user_id=? AND kind='speak' ORDER BY id DESC LIMIT 1",
+                          (u["user_id"],)).fetchone()
+        if row:
+            sp = json.loads(row["body"])
+            path = voice.speak(sp["text"], sp["lang"])
+            if path:
+                return [{"type": "audio", "path": str(path), "body": "[voice]"}]
+        return [text(S["voice_off"])]
+
     # ---------- join ----------
     if state in ("new", "stopped") or not u["consent_at"] and not state.startswith("join_"):
         db.set_state(con, u["user_id"], "join_lang")
@@ -104,7 +144,9 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         con.execute("UPDATE users SET language=? WHERE user_id=?", (l, u["user_id"]))
         db.set_state(con, u["user_id"], "join_consent")
         S = strings(l)
-        return [buttons(S["consent"], [("consent_yes", S["agree"]), ("consent_no", S["disagree"])])]
+        intro = listenable(S["intro"].format(url=site_url(l)), l, lambda T: T["intro"].format(url=""))
+        return [sticker("welcome.webp"), intro,
+                buttons(S["consent"], [("consent_yes", S["agree"]), ("consent_no", S["disagree"])])]
     if state == "join_consent":
         if msg.id == "consent_yes" or _is_yes(msg.text, S):
             con.execute("UPDATE users SET consent_at=? WHERE user_id=?", (db.now(), u["user_id"]))
@@ -155,7 +197,8 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         row = con.execute("SELECT * FROM advice WHERE farm_id=? ORDER BY id DESC LIMIT 1", (u["farm_id"],)).fetchone()
         if not row:
             return [text(S["no_advice_yet"])]
-        return [text(render_advice(adv.Advice(**json.loads(row["params_json"])), S, _farm(con, u)))]
+        a = adv.Advice(**json.loads(row["params_json"]))
+        return [advice_message(a, u["language"] or "en", _farm(con, u))]
     if cmd == "FLOW":
         db.set_state(con, u["user_id"], "flow_seconds")
         return [text(S["flow_start"])]
@@ -174,6 +217,9 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         # "litres seconds", or just seconds for a 10 litre bucket.
         litres, s = (nums[0], nums[1]) if len(nums) == 2 else (10.0, nums[0])
         flow = field_tests.flow_l_per_min(litres, s)
+        f = _farm(con, u)
+        if f["irrigation_method"] == "drip" and flow * 60 > C()["field_tests"]["drip_check_max_lph"]:
+            return [text(S["flow_fast"].format(lph=fmt(round(flow * 60))))]
         con.execute("UPDATE farms SET flow_lpm=? WHERE farm_id=?", (flow, u["farm_id"]))
         _save_test(con, u["farm_id"], "flow", {"litres": litres, "seconds": s}, {"flow_lpm": flow})
         db.set_state(con, u["user_id"], "flow_emitters")
@@ -229,7 +275,8 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
             con.execute("INSERT INTO readings(farm_id, user_id, ec_ms_cm, source, confirmed, taken_at) VALUES (?,?,?,?,1,?)",
                         (u["farm_id"], u["user_id"], ec, data.get("source", "text"), db.now()))
             db.set_state(con, u["user_id"], "ready")
-            return [text(weekly_advice(con, u, today, S))]
+            a = weekly_advice(con, u, today)
+            return [sticker("water.webp"), advice_message(a, u["language"] or "en", _farm(con, u))]
         if msg.id == "r_no" or _is_no(msg.text, S):
             db.set_state(con, u["user_id"], "ready")
             return [text(S["ask_again"])]
@@ -312,13 +359,20 @@ def farm_week(con, farm_id: str, today: date) -> adv.FarmWeek:
         usual_minutes=f["usual_minutes"], flow_lpm=f["flow_lpm"], emitters_per_palm=f["emitters_per_palm"])
 
 
-def weekly_advice(con, u, today: date, S: dict) -> str:
+def weekly_advice(con, u, today: date) -> adv.Advice:
     fw = farm_week(con, u["farm_id"], today)
     a = adv.pick(fw)
     con.execute("INSERT INTO advice(farm_id, user_id, week, action_code, params_json, sent_at) VALUES (?,?,?,?,?,?)",
                 (u["farm_id"], u["user_id"], f"{today.isocalendar()[0]}-W{today.isocalendar()[1]:02d}", a.code,
                  json.dumps(a.__dict__), datetime.now(UTC).isoformat(timespec="seconds")))
-    return render_advice(a, S, _farm(con, u))
+    return a
+
+
+def advice_message(a: adv.Advice, lang: str, farm) -> dict:
+    """The week's action, the test-version note, and a 🔊 Listen button."""
+    S = strings(lang)
+    return listenable(render_advice(a, S, farm) + "\n\n" + S["test_note"], lang,
+                      lambda T: render_advice(a, T, farm) + "\n" + T["test_note"])
 
 
 def render_advice(a: adv.Advice, S: dict, farm) -> str:

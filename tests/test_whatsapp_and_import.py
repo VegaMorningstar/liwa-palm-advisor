@@ -54,3 +54,25 @@ def test_csv_import(tmp_path):
                  "farm_09,water,2026-12-12,4,,\n", encoding="utf-8")
     ok, bad = imp.load(f, con)
     assert ok == 2 and len(bad) == 2
+
+
+def test_media_payloads():
+    from advisor.bot import whatsapp
+    p = whatsapp.to_payload("1", {"type": "audio", "path": "/x.ogg", "body": ""}, "MID")
+    assert p["type"] == "audio" and p["audio"] == {"id": "MID"}
+    p = whatsapp.to_payload("1", {"type": "sticker", "name": "water.webp", "body": ""}, "S1")
+    assert p["sticker"] == {"id": "S1"}
+    for n in ("welcome.webp", "water.webp"):   # WhatsApp: animated stickers 512x512, <= 500 KB
+        f = whatsapp.MEDIA_DIR / n
+        assert f.stat().st_size <= 500 * 1024
+        from PIL import Image
+        assert Image.open(f).size == (512, 512)
+
+
+def test_simulator_refuses_tunnel_traffic():
+    from fastapi.testclient import TestClient
+    from advisor.bot.app import app
+    c = TestClient(app)
+    assert c.get("/sim").status_code == 200
+    assert c.get("/sim", headers={"cf-connecting-ip": "1.2.3.4"}).status_code == 403
+    assert c.post("/sim/send", json={"text": "hi"}, headers={"x-forwarded-for": "1.2.3.4"}).status_code == 403

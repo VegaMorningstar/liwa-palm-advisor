@@ -15,7 +15,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, PlainTextResponse
 
 from advisor import db
-from advisor.bot import whatsapp
+from advisor.bot import voice, whatsapp
 from advisor.bot.flows import Inbound, handle
 from advisor.dashboard_api import router as dashboard_router
 
@@ -49,16 +49,41 @@ async def receive(request: Request):
     return {"ok": True}
 
 
-# ---------- localhost simulator (never exposed: bind to 127.0.0.1) ----------
+def _local(request: Request) -> bool:
+    """True only for this computer. A public tunnel (cloudflared, ngrok) also connects from
+    127.0.0.1 but adds forwarding headers, so those requests are refused."""
+    fwd = any(h in request.headers for h in ("cf-connecting-ip", "x-forwarded-for", "forwarded"))
+    return not fwd and (request.client is None or request.client.host in ("127.0.0.1", "::1", "testclient"))
+
+
+# ---------- localhost simulator (localhost only: every /sim route refuses other addresses) ----------
 @app.get("/sim")
-def sim_page():
+def sim_page(request: Request):
+    if not _local(request):
+        raise HTTPException(403)
     return FileResponse(Path(__file__).with_name("sim.html"))
 
 
 @app.post("/sim/send")
 async def sim_send(request: Request):
-    if request.client and request.client.host not in ("127.0.0.1", "::1", "testclient"):
+    if not _local(request):
         raise HTTPException(403)
     b = await request.json()
     msg = Inbound(kind=b.get("kind", "text"), text=b.get("text", ""), id=b.get("id", ""))
-    return {"replies": handle(con, "sim:" + b.get("who", "1"), msg)}
+    replies = handle(con, "sim:" + b.get("who", "1"), msg)
+    for m in replies:   # the page plays media through /sim/media, never by file path
+        if m["type"] in ("audio", "sticker"):
+            m["src"] = f"/sim/media/{m['type']}/{whatsapp.media_path(m).name}"
+            m.pop("path", None)
+    return {"replies": replies}
+
+
+@app.get("/sim/media/{kind}/{name}")
+def sim_media(kind: str, name: str, request: Request):
+    if not _local(request):
+        raise HTTPException(403)
+    base = whatsapp.MEDIA_DIR if kind == "sticker" else voice.CACHE if kind == "audio" else None
+    p = (base / name).resolve() if base else None
+    if not p or p.parent != base.resolve() or not p.is_file():
+        raise HTTPException(404)
+    return FileResponse(p, media_type="image/webp" if kind == "sticker" else "audio/ogg")

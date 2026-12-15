@@ -63,5 +63,10 @@
   "thanks": "Thank you! 🙏",
   "problem_ask": "Sorry to hear that. Tell me the problem in a short message or voice note.",
   "photo_soon": "Thanks for the photo. Please also type the number on the screen, for example 6.2.",
-  "voice_soon": "Thanks for the voice note. Please also type the number, for example 6.2."
+  "voice_soon": "Thanks for the voice note. Please also type the number, for example 6.2.",
+  "intro": "🌴 *Liwa Palm Water Advisor*\n\n*The problem:* salt in well water builds up around palm roots, where no one can see it. Often the first sign is yellow leaves, and by then the palm is already hurt.\n\n*What I do:* once a week, test your water with a salt meter and send me the number. I send back one clear action: how long to run the water this week.\n\n🌐 More about the project: {url}\n\n🧪 *This is a test version.* The numbers are examples. Accurate numbers for your farm come after your farm signs up and is set up with the project.",
+  "test_note": "🧪 Test version: example numbers. Real numbers come after your farm joins the project.",
+  "listen": "🔊 Listen",
+  "voice_off": "Sorry, I can't make a voice message right now. Please read the message above.",
+  "flow_fast": "Please check: that is {lph} litres per hour from one dripper, which is very fast for a dripper. Time ONE dripper with a 1 litre bottle and send the litres and seconds, for example: 1 600."
 }

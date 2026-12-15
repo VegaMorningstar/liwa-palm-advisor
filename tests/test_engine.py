@@ -28,6 +28,27 @@ def test_leaching_surface_formula_and_cap():
     assert lea.pct == 30 and lea.capped
 
 
+def test_lr_matches_fao29_worked_examples():
+    # FAO-29 Rev.1 equation (9), FAO's own worked example under the equation: ECe 2.5,
+    # canal water ECw 0.23 -> LR 0.02, well water ECw 3.6 -> LR 0.40 (printed to 2 decimals).
+    assert round(salinity.lr_surface(0.23, 2.5), 2) == 0.02
+    assert round(salinity.lr_surface(3.6, 2.5), 2) == 0.40
+    # FAO-29 (1976) high-frequency form: LR = ECw / (2 max ECe); date palm max ECe 32 (Table 4)
+    assert salinity.lr_high_frequency(6.4, 32) == pytest.approx(0.1)
+    # FAO-29 Rev.1 equation (7): AW = ET / (1 - LR)
+    assert salinity.applied_water_factor(0.2) == pytest.approx(1.25)
+
+
+def test_bot_example_5_2_drip_end_to_end():
+    # The worked example shown to the owner: 5.2 on drip, usual 40 min, 4 drippers at 8 L/h.
+    lea = salinity.leaching(5.2, "drip")
+    assert lea.lr == pytest.approx(5.2 / 64)                  # 0.08125
+    assert lea.raw_pct == pytest.approx(8.84, abs=0.01)       # 1/(1-0.08125) - 1
+    assert lea.pct == 10                                       # rounded to the 5% step
+    d = field_tests.dose(40, lea.pct, 8 / 60, 4)
+    assert d.minutes == 44 and d.litres_per_palm == 23         # 0.1333 * 4 * 44 = 23.5 -> 23
+
+
 def test_leaching_minimum_step():
     assert salinity.leaching(0.5, "drip").pct == 5
 
