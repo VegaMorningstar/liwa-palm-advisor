@@ -9,7 +9,7 @@ Working name: **Liwa Palm Water Advisor** (rename freely).
 ## 0. Ground rules (read first)
 
 **Hackathon rules (Tatweer Edition 2, Track 1)**
-- Every commit must come from the registered team member's GitHub account: `VegaMorningstar`. Claude Code must not commit or push from any other identity.
+- Every commit must come from the project owner's GitHub account: `VegaMorningstar`. Claude Code must not commit or push from any other identity.
 
 **GitHub identity and commit rules (mandatory)**
 - Create the repo under the `VegaMorningstar` account, using that account's existing credentials (authenticated `gh` CLI or the configured Git credential helper). Do not create tokens, accounts or SSH keys.
@@ -19,7 +19,7 @@ Working name: **Liwa Palm Water Advisor** (rename freely).
 - AI use is still disclosed openly where the hackathon requires it: in `AI_TOOLS.md`, which lists every AI tool used and for what.
 - Everything is open-sourced. **No personal data in the repo**: no names, phone numbers, or exact farm coordinates. Use anonymised IDs (`farm_01`, `block_01a`).
 - Keep a running `AI_TOOLS.md` listing every AI tool used and for what. It is a required submission item.
-- Keep a `WHAT_EXISTS.md` describing which existing tools, datasets and libraries we build on, and what is new.
+- Keep a `WHAT_EXISTS.md` describing which existing tools, datasets and libraries the project builds on, and what is new.
 
 **Data honesty rules**
 - Never invent data, thresholds or results. Every constant in the advice engine must cite its source in a code comment (sources are listed in section 9).
@@ -177,7 +177,7 @@ Store a salted hash of phone numbers, never raw numbers in exports. The raw numb
 ```
 ETc_week = Kc * sum(ET0_daily over next 7 days)          # FAO-56
 ```
-Compare `ETc_week` with the previous 7 days' ETc to get a **relative** change. We do not know each farm's exact water volume, so advice is expressed as a % change from the farm's usual practice, never as absolute litres.
+Compare `ETc_week` with the previous 7 days' ETc to get a **relative** change. Each farm's exact water volume is not known, so advice is expressed as a % change from the farm's usual practice, never as absolute litres.
 
 ### 4.5 Salinity and leaching (`engine/salinity.py`)
 - Band the confirmed water reading `ECw`:
@@ -222,7 +222,7 @@ Unit tests: one test per row, plus edge cases (missing weather, no satellite dat
 ## 5. Phase 3 — WhatsApp bot (target: 12 Dec)
 
 ### 5.1 Setup
-- Meta developer account → app → WhatsApp → API Setup. This gives a **test business number** that can message **up to 5 verified recipient numbers**. Add the team plus 2–3 farm workers.
+- Meta developer account → app → WhatsApp → API Setup. This gives a **test business number** that can message **up to 5 verified recipient numbers**. Add the project lead's phone plus 2–3 farm workers.
 - Replace the dashboard's temporary token (expires quickly) with a **system-user permanent token**. Store it in `.env` only.
 - Webhook: FastAPI `GET /webhook` (verify token handshake) and `POST /webhook` (messages). Validate the `X-Hub-Signature-256` header with the app secret.
 - Hosting for the demo: run the service on a machine with a public HTTPS URL. Options include a free-tier host or a tunnel such as Cloudflare Tunnel. Check current free-tier limits before choosing.
@@ -234,7 +234,7 @@ WhatsApp allows free-form replies only within **24 hours of the user's last mess
 - Confirm the current rules in Meta's docs when building.
 
 ### 5.3 Conversation flows (`bot/flows.py`)
-1. **Join:** user sends "hi" → language picker (buttons: English / हिन्दी / العربية) → consent message (what we collect, why, how to stop) → `YES` button → link to farm (team pre-registers farm IDs; user sends a short join code given in person).
+1. **Join:** user sends "hi" → language picker (buttons: English / हिन्दी / العربية) → consent message (what is collected, why, how to stop) → `YES` button → link to farm (the project lead pre-registers farm IDs; user sends a short join code given in person).
 2. **Reading:** user sends a number, a photo of the meter screen, or a voice note.
    - Text: extract the first number; accept `6.2`, `6,2`, Arabic-Indic digits (`٦٫٢`) and Devanagari digits (`६.२`).
    - Plausibility: 0.1–20 mS/cm (meter range). Outside the range → ask again.
@@ -281,7 +281,7 @@ Accessibility: large text, high contrast, alt text on every image, works without
 **Backtest** (`notebooks/02_backtest.ipynb`):
 - Annual median SAVI 2010–2026 from Landsat over Liwa farm areas.
 - Identify farm areas with a sustained decline. Produce 2–3 before/after maps and a chart for the deck.
-- State clearly that a decline has many possible causes; we show it as the kind of change the tool aims to catch early.
+- State clearly that a decline has many possible causes; the dashboard shows it as the kind of change the tool aims to catch early.
 
 ---
 
@@ -321,7 +321,7 @@ Accessibility: large text, high contrast, alt text on every image, works without
 - [ ] Repo, licence (MIT or Apache-2.0), `.gitignore` (farms.geojson, .env, *.db), `AI_TOOLS.md`, `WHAT_EXISTS.md`
 - [ ] Phase 1: `check_sources.py` all PASS, `docs/source_check.md` written
 - [ ] Phase 2: DB, constants file, engine + unit tests green
-- [ ] Phase 3: webhook live, join → reading → confirm → advice working in en/hi/ar with team phones
+- [ ] Phase 3: webhook live, join → reading → confirm → advice working in en/hi/ar with the project lead's phone
 - [ ] Template for weekly reminder submitted to Meta
 - [ ] Phase 4: site live on GitHub Pages in 3 languages, translations reviewed by native speakers
 - [ ] Phase 5: owner summary PNG, backtest maps

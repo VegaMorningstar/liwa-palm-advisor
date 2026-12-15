@@ -418,7 +418,7 @@ if (app) {
   }
 
   // A global satellite basemap sits under the Liwa tiles, so zooming out always shows real geography (the Gulf coast, the
-  // desert around the oasis) instead of an empty edge. Sentinel-2 cloudless by EOX; our own, newer tiles draw over it in the study area.
+  // desert around the oasis) instead of an empty edge. Sentinel-2 cloudless by EOX; the project's own, newer tiles draw over it in the study area.
   const BASEMAP = { tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg"], tileSize: 256, minzoom: 0, maxzoom: 13,
     attribution: "Sentinel-2 cloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2023)" };
   // What the eye looks at: Esri World Imagery (Maxar and others, finer than Sentinel-2's 10 m). What the numbers use stays Sentinel-2:

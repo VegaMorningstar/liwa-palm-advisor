@@ -44,7 +44,7 @@ leaching:
   #   applied water: FAO-29 Rev.1 equation (7), AW = ET / (1 - LR)
   # Note: FAO recommends the ECe for a 10% yield loss (6.8 for date palm) in the surface formula;
   # values for less loss "can be used if experience shows near optimum yields can be obtained".
-  # We use the 100% yield ECe (4.0), which is stricter and asks for more water. Owner decision pending.
+  # The bot uses the 100% yield ECe (4.0), which is stricter and asks for more water. Owner decision pending.
   surface:   # flood / basin:  LR = ECw / (5*ECe - ECw)
     ece_target_ds_m: 4.0      # 100% yield threshold (FAO-29 Table 4)
   high_frequency:   # drip / bubbler:  LR = ECw / (2*max_ECe)

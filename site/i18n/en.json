@@ -110,7 +110,7 @@
     "enough_t": "Just enough, not more",
     "enough_p": "Too little water lets salt build up around the roots. Too much wastes groundwater and carries salt back down to the aquifer. The advisor uses each farm's own water reading to suggest just enough extra water to keep salt away from the roots, and none at all where the soil doesn't drain. This protects both the soil and the groundwater.",
     "approx_t": "What is approximate in this demo",
-    "approx_p": "This recommendation uses FAO-56 and FAO-29 irrigation science. For this demo, the safety margins and your farm's baseline watering time are approximate; both get refined with real measurements as farms sign up with us. Today the advisor covers drip, bubbler, basin and flood irrigation. Watering by hose is not covered yet."
+    "approx_p": "This recommendation uses FAO-56 and FAO-29 irrigation science. For this demo, the safety margins and your farm's baseline watering time are approximate; both get refined with real measurements as farms sign up. Today the advisor covers drip, bubbler, basin and flood irrigation. Watering by hose is not covered yet."
   },
   "loop": {
     "aria": "The four weekly steps",
@@ -632,7 +632,7 @@
     "o_change": "Less green / greener since 2019",
     "o_change_unit": "km²",
     "summary_static": "The live map needs JavaScript. How it was made, and the sources, are under Details.",
-    "method": "Sentinel-2 level-2A pictures from November and December of each year, a few clear days each. For every spot we take the middle value across the days, which removes clouds and odd days. Green is measured with SAVI, a plant index made for bright desert soil.",
+    "method": "Sentinel-2 level-2A pictures from November and December of each year, a few clear days each. For every spot the map takes the middle value across the days, which removes clouds and odd days. Green is measured with SAVI, a plant index made for bright desert soil.",
     "not_salt": "This map shows plants, not salt. A satellite cannot see salt under the ground. A farm can turn less green for many reasons: salt, too little water, old palms taken out, a farm left empty, or a new crop. Only a reading on the farm tells which.",
     "limits": "One pixel is about 18 m across, so it shows a row of palms, not one palm. Green starts at SAVI 0.15 and change at 0.08: starting settings, to be checked against farm visits. In 3D the height is raised 3 times so the dunes are easy to see.",
     "credit_s2": "Contains modified Copernicus Sentinel data 2019 and 2026.",
@@ -1010,7 +1010,7 @@
     "soil_t": "Soil survey (reference only)",
     "soil_note": "A past field survey of the top 50 cm. It does not show this season.",
     "method": "How this is worked out",
-    "method_p": "For each block we average the satellite numbers over its clear pixels (at least 70% clear). Usual is the median of the same weeks in 2023, 2024 and 2025. A block is flagged after two pictures in a row that are well below usual. NDRE is experimental. The spread is never taken below a small minimum (0.03 for vigour and moisture, 0.02 for soil brightness and chlorophyll), so a block whose earlier years were almost identical does not give an absurd score from a small change. An average outside the possible range of its index is a calculation error, not a plant measurement, so it is left out; a block with no usable number is shown as \"not enough data\".",
+    "method_p": "For each block, the satellite numbers are averaged over its clear pixels (at least 70% clear). Usual is the median of the same weeks in 2023, 2024 and 2025. A block is flagged after two pictures in a row that are well below usual. NDRE is experimental. The spread is never taken below a small minimum (0.03 for vigour and moisture, 0.02 for soil brightness and chlorophyll), so a block whose earlier years were almost identical does not give an absurd score from a small change. An average outside the possible range of its index is a calculation error, not a plant measurement, so it is left out; a block with no usable number is shown as \"not enough data\".",
     "sim_btn": "Preview a farm that sends weekly readings",
     "sim_t": "Example farm",
     "sim_banner": "SIMULATED: made-up numbers that show what a farm sending weekly readings would see. Not a real farm.",
@@ -1119,7 +1119,7 @@
     "n_same": "green cover about the same as in {then}"
   },
   "cit": {
-    "intro": "References follow APA 7th edition. Titles stay in their original language. Each entry says what we use it for.",
+    "intro": "References follow APA 7th edition. Titles stay in their original language. Each entry says what it is used for.",
     "g1": "Government and agency data",
     "g2": "Satellite and weather data",
     "g3": "Scientific guidance and literature",
@@ -1335,7 +1335,7 @@
   },
   "start": {
     "open_btn": "Open the chat on WhatsApp",
-    "test_note": "🧪 Test version. The bot's test number is <bdi dir=\"ltr\">+1 555 131 0511</bdi>. During the test, the project team must add your WhatsApp number first, or the bot cannot reply. The numbers it sends are examples.",
+    "test_note": "🧪 Test version. The bot's test number is <bdi dir=\"ltr\">+1 555 131 0511</bdi>. During the test, the project lead must add your WhatsApp number first, or the bot cannot reply. The numbers it sends are examples.",
     "need_t": "What you need",
     "need1_t": "A phone with WhatsApp",
     "need1_p": "Any phone that has WhatsApp. The bot works in English, Hindi, Arabic and Urdu.",
@@ -1393,20 +1393,20 @@
     "w_stop_l": "",
     "w_stop": "Stops all messages and deletes your number. Send hi to join again.",
     "own_t": "For farm owners",
-    "own1": "Sign up your farm with the project. We give you a join code for that farm.",
+    "own1": "Sign up your farm with the project lead. You get a join code for that farm.",
     "own2": "Give the code to the worker who tests the water. More than one person can join with the same code.",
     "own3": "The first person to join answers the three farm questions (step 6). Check their answers with MY FARM.",
     "own4": "Every 2–3 weeks you get one picture on WhatsApp with the salt trend for your farm.",
     "own_privacy": "What the bot keeps, and what it never shares",
     "tr_t": "If something goes wrong",
     "tr1_q": "The bot does not reply",
-    "tr1_a": "During the test, the bot only replies to numbers the project team has added. Ask the team to add yours. The test bot also runs only at set times.",
+    "tr1_a": "During the test, the bot only replies to numbers the project lead has added. Ask the project lead to add yours. The test bot also runs only at set times.",
     "tr2_q": "It says it does not know my code",
     "tr2_a": "Check the letters and numbers and send it again. If it still fails, ask the farm owner for the code.",
     "tr3_q": "I sent the wrong number",
     "tr3_a": "The bot always repeats your number and asks if it is right. Tap No and send the right number.",
     "tr4_q": "I answered a farm question wrong",
-    "tr4_a": "Ask the project team to correct it. Your farm's answers are kept for everyone who joins with the same code.",
+    "tr4_a": "Ask the project lead to correct it. Your farm's answers are kept for everyone who joins with the same code.",
     "tr5_q": "I don't want to read the messages",
     "tr5_a": "Tap Listen under the welcome or the weekly advice, or send LISTEN, and the bot sends it as a voice note."
   }
