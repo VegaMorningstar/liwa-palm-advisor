@@ -13,7 +13,7 @@ The mascot, a round baby date palm with a face (no words, so every sticker works
   wash.webp     a little cloud rains on it and the salt grains slide off into the sand: advice is "water longer"
   careful.webp  worried face, a phone and a red "!": advice is "call an adviser" or "fix drainage first"
   thanks_<lang>.webp  eyes closed, a heart beats above it, "thank you" written in the farmer's language
-                (en, hi, ar, ur): sent after the farmer says thanks and after feedback
+                (one per bot language): sent after the farmer says thanks and after feedback
 
 WhatsApp sticker rules (Cloud API media docs): WebP, 512x512, animated <= 500 KB.
 Run:  .venv/bin/python scripts/make_stickers.py
@@ -419,7 +419,7 @@ def thanks(lang: str = "en"):
     """The mascot hugs a beating heart, with "thank you" in the farmer's language on a bouncing banner.
     The words are pre-drawn by Chrome (scripts/sticker_text/thanks_<lang>.png) because Pillow here has no
     text shaping: Arabic, Urdu and Hindi letters would not join. If the wording changes, re-draw them with
-    `node scripts/sticker_text/make_words.mjs scripts/sticker_text` (needs Playwright and Chrome)."""
+    `node scripts/sticker_text/make_words.mjs scripts/sticker_text [lang ...]` (needs Playwright and Chrome)."""
     word = Image.open(TEXT_DIR / f"thanks_{lang}.png").convert("RGBA")
     word = word.crop(word.getbbox())
     k = min(820 / word.width, 260 / word.height)
@@ -443,7 +443,10 @@ def thanks(lang: str = "en"):
 def save(frames: list[Image.Image], name: str, ms: int) -> Path:
     OUT.mkdir(parents=True, exist_ok=True)
     p = OUT / name
-    frames[0].save(p, format="WEBP", save_all=True, append_images=frames[1:], duration=ms, loop=0, quality=80, method=6)
+    for quality in (80, 70, 60, 50):      # WhatsApp refuses animated stickers over 500 KB
+        frames[0].save(p, format="WEBP", save_all=True, append_images=frames[1:], duration=ms, loop=0, quality=quality, method=6)
+        if p.stat().st_size < 490_000:
+            break
     return p
 
 
@@ -451,7 +454,7 @@ if __name__ == "__main__":
     import sys
     makers = {"welcome": (welcome, 110), "water": (water, 90), "meter": (meter, 140), "hello": (hello, 90),
               "check": (check, 100), "happy": (happy, 80), "wash": (wash, 90), "careful": (careful, 90),
-              **{f"thanks_{l}": ((lambda l=l: thanks(l)), 100) for l in ("en", "hi", "ar", "ur")}}
+              **{f"thanks_{l}": ((lambda l=l: thanks(l)), 100) for l in ("en", "hi", "ar", "ur", "bn", "ml", "ps", "fil", "ta", "te", "ne")}}
     for name in (sys.argv[1:] or makers):
         fn, ms = makers[name]
         p = save(fn(), f"{name}.webp", ms)

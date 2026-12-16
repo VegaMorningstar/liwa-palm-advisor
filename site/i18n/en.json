@@ -66,7 +66,7 @@
     "n2": "1 number",
     "t2": "sent on WhatsApp",
     "n3": "1 action",
-    "t3": "back, in English, Hindi, Arabic or Urdu"
+    "t3": "back, in any of 11 languages"
   },
   "problem": {
     "title": "Salt builds up slowly, and the palms pay for it.",
@@ -135,7 +135,7 @@
   },
   "try": {
     "title": "Test the bot yourself.",
-    "sub": "Chat with it on the phone below, just like on WhatsApp: start with Hi, and use the join code DEMO1. Or move the slider to see the advice for any reading.",
+    "sub": "Chat with it on this phone, just like on WhatsApp: start with Hi, and use the join code DEMO1.",
     "noscript": "The salt check and chat demo need JavaScript. The rest of this page works without it."
   },
   "calc": {
@@ -153,7 +153,8 @@
     "src": "Salt bands from FAO Paper 29 (date palms). The extra water is the amount that washes salt below the roots.",
     "enough": "Just enough water: protects the palms, the soil and the groundwater.",
     "details": "FAO leaching formula (leaching: extra water that washes salt below the roots), rounded to the nearest 5% and capped at +30%. These are guidelines: newer research questions the exact limits.",
-    "share": "Share this reading"
+    "share": "Share this reading",
+    "sub": "Move the slider to see the advice for any reading."
   },
   "phone": {
     "aria": "Demo WhatsApp chat with the advisor",
@@ -372,7 +373,7 @@
       "night_off": "Night theme off.",
       "lite_on": "Lite mode on: no moving pictures or 3D.",
       "lite_off": "Lite mode off.",
-      "gl_more": "Glossary",
+      "gl_more": "Open in the glossary",
       "moon": "Moon tonight over Liwa: {phase}, {pct}% lit.",
       "moon_names": [
         "new moon",
@@ -383,7 +384,8 @@
         "waning gibbous",
         "last quarter",
         "waning crescent"
-      ]
+      ],
+      "gl_close": "Close"
     },
     "jr": {
       "to_3d": "Explore in 3D",
@@ -553,7 +555,7 @@
     "works": [
       "This website in four languages, installable and usable offline (checked in desktop Chrome; phones still to be checked).",
       "The advice engine: FAO salt bands and extra water, the weekly water need from the weather forecast, and weak-area flags, checked by automated tests.",
-      "The WhatsApp conversation (join, send a reading, confirm, advice, STOP) in four languages, on a test simulator. Not yet on real phones.",
+      "The WhatsApp conversation (join, send a reading, confirm, advice, STOP) in 11 languages, on a test simulator. Not yet on real phones.",
       "Real satellite maps of Liwa from 2019 and 2026, and the 3D root-zone model."
     ],
     "next_t": "Next",
@@ -561,7 +563,7 @@
       "The live WhatsApp bot on real phones.",
       "Weekly palm-health checks for each pilot farm.",
       "The owner summary picture and the satellite backtest.",
-      "Native-speaker review of the Hindi, Arabic and Urdu text.",
+      "Native-speaker review of every language except English.",
       "A pilot with at least two Liwa farms.",
       "A final check of every data source and credit."
     ],
@@ -831,89 +833,474 @@
       },
       {
         "q": "Which languages?",
-        "a": "English, Hindi, Arabic and Urdu. Arabic, Hindi and Urdu digits all work when you send a reading."
+        "a": "English, Hindi, Arabic, Urdu, Bengali, Pashto, Malayalam, Nepali, Tamil, Telugu and Tagalog. You can also type your reading in your own digits."
       }
     ]
   },
   "gl": {
+    "groups": {
+      "salt": "Salt and meter units",
+      "water": "Water and irrigation",
+      "farm": "Farm and palms",
+      "sat": "Satellite pictures and numbers",
+      "map": "Maps and areas",
+      "org": "Organisations, sources and licences"
+    },
     "terms": [
       {
         "id": "ds",
+        "g": "salt",
         "t": "dS/m (or mS/cm)",
-        "alt": "dS/m|mS/cm",
+        "alt": "mS/cm|dS/m",
         "d": "The unit the salt meter shows: how well water carries electricity, which rises with the salt in it. 1 dS/m is the same as 1 mS/cm. Some meters show µS/cm (1000 µS/cm = 1 dS/m) or ppm, also called TDS (about 500 ppm = 1 dS/m, with the common 0.5 factor). The bot asks which one yours shows and converts."
       },
       {
+        "id": "us",
+        "g": "salt",
+        "t": "µS/cm",
+        "alt": "µS/cm",
+        "d": "A smaller unit for the same salt reading. 1000 µS/cm = 1 dS/m, so 5200 µS/cm is 5.2 dS/m."
+      },
+      {
+        "id": "ppm",
+        "g": "salt",
+        "t": "ppm (TDS)",
+        "alt": "ppm|TDS",
+        "d": "Parts per million: how many parts of dissolved salts are in a million parts of water. TDS means total dissolved solids. About 500 ppm = 1 dS/m on meters that use the common 0.5 factor."
+      },
+      {
+        "id": "ec",
+        "g": "salt",
+        "t": "Electrical conductivity (EC)",
+        "alt": "electrical conductivity|EC",
+        "d": "How well water carries electricity. Salty water carries it better, so a meter can turn this into a salt number."
+      },
+      {
+        "id": "sal",
+        "g": "salt",
+        "t": "Salinity",
+        "alt": "salinity|saline",
+        "d": "How much salt is in water or soil. Saline means salty."
+      },
+      {
         "id": "ecw",
+        "g": "salt",
         "t": "Water salt number (ECw)",
-        "alt": "ECw|salt number",
+        "alt": "salt number|ECw",
         "d": "The meter's reading for the irrigation water. FAO uses it to judge how salty water is for a crop."
       },
       {
         "id": "ece",
+        "g": "salt",
         "t": "Soil salt number (ECe)",
-        "alt": "ECe|soil salt",
+        "alt": "soil salt|ECe",
         "d": "The salt in the soil around the roots, measured on a soaked soil sample. Roots feel this number, not the water's."
       },
       {
+        "id": "band",
+        "g": "salt",
+        "t": "Salt band",
+        "alt": "salt band",
+        "d": "A range of water salt numbers that gets the same advice. FAO Paper 29 gives the limits for date palms."
+      },
+      {
+        "id": "meter",
+        "g": "salt",
+        "t": "Salt meter (HI98304)",
+        "alt": "handheld meter|salt meter|HI98304",
+        "d": "A pocket tester made by Hanna Instruments. Dip it in water and it shows the salt number."
+      },
+      {
+        "id": "probe",
+        "g": "salt",
+        "t": "Probe",
+        "alt": "probe",
+        "d": "The tip of the meter that goes into the water. Rinse it with clean water after each test."
+      },
+      {
+        "id": "calib",
+        "g": "salt",
+        "t": "Calibration",
+        "alt": "calibration",
+        "d": "Checking the meter in a liquid with a known salt number, and adjusting it so its readings stay correct."
+      },
+      {
         "id": "leach",
+        "g": "water",
         "t": "Leaching",
-        "alt": "leaching|wash salt below the roots",
+        "alt": "washes salt below the roots|wash salt below the roots|leaching|leach",
         "d": "Giving a little extra water so that some drains below the roots and carries salt away with it."
       },
       {
         "id": "lr",
+        "g": "water",
         "t": "Leaching requirement",
         "alt": "leaching requirement|leaching formula",
         "d": "How much extra water leaching needs, worked out with FAO's formula from the water's salt number."
       },
       {
         "id": "rootzone",
+        "g": "water",
         "t": "Root zone",
-        "alt": "root zone",
+        "alt": "root zone|root-zone",
         "d": "The soil where the palm's roots take up water, from the surface down to its deepest roots."
       },
       {
+        "id": "drain",
+        "g": "water",
+        "t": "Drainage",
+        "alt": "drainage",
+        "d": "How easily water moves down through the soil. If water stays on the surface, drainage is poor and extra water cannot carry the salt away."
+      },
+      {
+        "id": "drip",
+        "g": "water",
+        "t": "Drip irrigation",
+        "alt": "drip irrigation|drip line|drip",
+        "d": "Thin pipes that release water slowly, drop by drop, next to each palm."
+      },
+      {
+        "id": "dripper",
+        "g": "water",
+        "t": "Dripper",
+        "alt": "dripper",
+        "d": "The small outlet on a drip pipe where the water comes out. Salt and dirt can block it."
+      },
+      {
+        "id": "bubbler",
+        "g": "water",
+        "t": "Bubbler",
+        "alt": "bubbler",
+        "d": "An outlet that lets water flow out gently in a small stream or fountain at each palm, faster than a dripper."
+      },
+      {
+        "id": "basin",
+        "g": "water",
+        "t": "Basin irrigation",
+        "alt": "basin irrigation|basin",
+        "d": "A low ring of soil around the palm is filled with water, which then soaks in."
+      },
+      {
+        "id": "flood",
+        "g": "water",
+        "t": "Flood irrigation",
+        "alt": "flood irrigation|flood",
+        "d": "Water is let run over a whole strip of ground. It uses the most water."
+      },
+      {
+        "id": "valve",
+        "g": "water",
+        "t": "Valve",
+        "alt": "valve",
+        "d": "The tap that opens and closes the water for one part of the farm."
+      },
+      {
+        "id": "gw",
+        "g": "water",
+        "t": "Groundwater",
+        "alt": "groundwater",
+        "d": "Water stored under the ground. Farms in Liwa pump it up from wells."
+      },
+      {
+        "id": "aquifer",
+        "g": "water",
+        "t": "Aquifer",
+        "alt": "aquifer",
+        "d": "A layer of sand or rock under the ground that holds water. Wells draw from it."
+      },
+      {
+        "id": "et",
+        "g": "water",
+        "t": "Evapotranspiration (ET, ET0)",
+        "alt": "evapotranspiration|ET0|ET",
+        "d": "Water lost from soil and leaves to heat, sun and wind. ET0 is this loss for a standard grass field, worked out from the weather with FAO Paper 56. It is then adjusted for date palms."
+      },
+      {
+        "id": "mm",
+        "g": "water",
+        "t": "Millimetres of water (mm)",
+        "alt": "mm",
+        "d": "A depth of water over the ground. 1 mm is 1 litre on every square metre."
+      },
+      {
+        "id": "yield",
+        "g": "farm",
+        "t": "Yield",
+        "alt": "yield",
+        "d": "The size of the harvest. “10% yield loss” means about a tenth less fruit."
+      },
+      {
+        "id": "ext",
+        "g": "farm",
+        "t": "Extension officer",
+        "alt": "government farm adviser|agricultural extension|extension services|extension officer|extension service|agronomist",
+        "d": "A government farm adviser who visits farms and helps with problems such as very salty water. An agronomist is an expert in crops and soil."
+      },
+      {
+        "id": "fodder",
+        "g": "farm",
+        "t": "Fodder",
+        "alt": "alfalfa|fodder",
+        "d": "Plants grown to feed animals, such as grass and alfalfa."
+      },
+      {
+        "id": "windbreak",
+        "g": "farm",
+        "t": "Windbreak",
+        "alt": "windbreak",
+        "d": "A row of trees, such as ghaf, planted to slow the wind and stop blowing sand."
+      },
+      {
+        "id": "vigour",
+        "g": "sat",
+        "t": "Plant vigour",
+        "alt": "plant vigour|vigour",
+        "d": "How green, dense and healthy plants look. On this site it is measured from satellite pictures with NDVI."
+      },
+      {
+        "id": "index",
+        "g": "sat",
+        "t": "Plant index",
+        "alt": "plant indices|water indices|plant index",
+        "d": "A number worked out from the colours in a satellite picture. It turns a photo into something that can be measured and compared."
+      },
+      {
+        "id": "ndvi",
+        "g": "sat",
+        "t": "NDVI",
+        "alt": "NDVI",
+        "d": "Normalised Difference Vegetation Index: a plant index that compares red light with invisible near-infrared light. Higher means greener, denser plants."
+      },
+      {
+        "id": "ndmi",
+        "g": "sat",
+        "t": "NDMI",
+        "alt": "NDMI",
+        "d": "Normalised Difference Moisture Index: shows how much water the leaves hold. Low values can mean the plants are short of water."
+      },
+      {
+        "id": "ndre",
+        "g": "sat",
+        "t": "NDRE",
+        "alt": "NDRE",
+        "d": "Normalised Difference Red Edge index: shows how much chlorophyll the leaves have. It is experimental here and has not been tested on date palms."
+      },
+      {
+        "id": "si",
+        "g": "sat",
+        "t": "Soil brightness (SI)",
+        "alt": "soil brightness|salinity index|SI",
+        "d": "Salinity index: shows how bright and bare the ground looks. Salt crust is bright, but so is dry sand, so this is only a hint."
+      },
+      {
         "id": "savi",
+        "g": "sat",
         "t": "SAVI",
         "alt": "SAVI",
         "d": "Soil-Adjusted Vegetation Index: a number from satellite pictures that shows how green and dense plants are, corrected for bright soil."
       },
       {
+        "id": "chl",
+        "g": "sat",
+        "t": "Chlorophyll",
+        "alt": "chlorophyll",
+        "d": "The green substance in leaves that turns sunlight into food. Weak plants often have less of it."
+      },
+      {
+        "id": "nir",
+        "g": "sat",
+        "t": "Near-infrared, shortwave infrared and red edge",
+        "alt": "shortwave-infrared|shortwave infrared|shortwave band|near-infrared|red-edge|infrared",
+        "d": "Kinds of light just beyond the red that our eyes can see. Healthy, moist leaves reflect them differently from dry or sick ones, so satellites measure them."
+      },
+      {
         "id": "s2",
+        "g": "sat",
         "t": "Sentinel-2",
         "alt": "Sentinel-2",
         "d": "European satellites (Copernicus programme) that photograph all land on Earth every few days, with 10 to 20 m detail."
       },
       {
+        "id": "cop",
+        "g": "sat",
+        "t": "Copernicus",
+        "alt": "Copernicus",
+        "d": "The European Union's Earth observation programme. Its satellite data is free for anyone to use."
+      },
+      {
+        "id": "landsat",
+        "g": "sat",
+        "t": "Landsat",
+        "alt": "Landsat",
+        "d": "American satellites that have photographed the Earth since 1972, run by NASA and the U.S. Geological Survey."
+      },
+      {
+        "id": "l2a",
+        "g": "sat",
+        "t": "Level-2A (L2A)",
+        "alt": "level-2A|L2A",
+        "d": "Satellite pictures already corrected for haze and light in the air, so different dates can be compared fairly."
+      },
+      {
+        "id": "pixel",
+        "g": "sat",
+        "t": "Pixel",
+        "alt": "pixel",
+        "d": "One small square of a satellite picture. Here it covers about 10 to 20 m on the ground."
+      },
+      {
+        "id": "truecol",
+        "g": "sat",
+        "t": "True colour",
+        "alt": "true colour",
+        "d": "A satellite picture shown in the colours your eyes would see."
+      },
+      {
+        "id": "flag",
+        "g": "sat",
+        "t": "Flag",
+        "alt": "flagged|flag",
+        "d": "A mark on a part of the farm that has looked much weaker than usual in two satellite pictures in a row. It means “go and look”, not “something is certainly wrong”."
+      },
+      {
+        "id": "score",
+        "g": "sat",
+        "t": "Score (z) and spread",
+        "alt": "spreads below usual|normal spread|latest score|alert level|score (z)|score",
+        "d": "How far a block is from its own usual for the season, counted in units of its normal ups and downs (its spread). A score of −1.5 or lower is the alert level."
+      },
+      {
+        "id": "median",
+        "g": "sat",
+        "t": "Median (middle value)",
+        "alt": "middle value|median",
+        "d": "The value in the middle when numbers are put in order. Unlike an average, one odd day does not move it."
+      },
+      {
+        "id": "backtest",
+        "g": "sat",
+        "t": "Backtest",
+        "alt": "backtest",
+        "d": "Running a rule on past years to see whether it would have given the right warnings."
+      },
+      {
         "id": "dem",
+        "g": "map",
         "t": "Height data (DEM)",
-        "alt": "DEM|WorldDEM-30",
+        "alt": "WorldDEM-30|height data|DEM",
         "d": "A digital elevation model: a map of ground height. The 3D views use Copernicus WorldDEM-30."
       },
       {
+        "id": "poly",
+        "g": "map",
+        "t": "Polygon",
+        "alt": "polygon",
+        "d": "A closed shape drawn on a map, here the outline of a palm block."
+      },
+      {
+        "id": "wgs",
+        "g": "map",
+        "t": "WGS 84",
+        "alt": "WGS 84",
+        "d": "The worldwide system for latitude and longitude, the same one GPS uses."
+      },
+      {
+        "id": "utm",
+        "g": "map",
+        "t": "UTM zone 40N",
+        "alt": "UTM zone 40N|UTM",
+        "d": "A flat map grid measured in metres, used here to work out areas. Zone 40N covers most of the UAE."
+      },
+      {
+        "id": "merc",
+        "g": "map",
+        "t": "Web Mercator",
+        "alt": "Web Mercator",
+        "d": "The flat map style that most online maps use. It stretches sizes away from the equator, so areas must be corrected."
+      },
+      {
+        "id": "resamp",
+        "g": "map",
+        "t": "Resampled",
+        "alt": "resampled",
+        "d": "Changed to a different pixel size, so that two pictures line up."
+      },
+      {
+        "id": "km2",
+        "g": "map",
+        "t": "Square kilometre (km²)",
+        "alt": "square kilometre|km²",
+        "d": "An area 1 km long and 1 km wide: 100 hectares."
+      },
+      {
+        "id": "fao",
+        "g": "org",
+        "t": "FAO",
+        "alt": "FAO",
+        "d": "The Food and Agriculture Organization of the United Nations. Its guides are used by farm advisers around the world."
+      },
+      {
         "id": "fao29",
+        "g": "org",
         "t": "FAO Paper 29",
-        "alt": "FAO Paper 29|FAO-29|FAO Irrigation and Drainage Paper 29",
+        "alt": "FAO Irrigation and Drainage Paper 29|FAO Paper 29|FAO-29",
         "d": "“Water quality for agriculture”, from the UN Food and Agriculture Organization: the salt limits and leaching formulas used here."
       },
       {
-        "id": "et",
-        "t": "Evapotranspiration (ET)",
-        "alt": "evapotranspiration",
-        "d": "Water lost from soil and leaves to heat, sun and wind. The weather check estimates it with FAO Paper 56."
+        "id": "fao56",
+        "g": "org",
+        "t": "FAO Paper 56",
+        "alt": "FAO Irrigation and Drainage Paper 56|FAO Paper 56|FAO-56",
+        "d": "“Crop evapotranspiration”, from the UN Food and Agriculture Organization: how to work out the water a crop needs from the weather."
       },
       {
-        "id": "ext",
-        "t": "Extension officer",
-        "alt": "extension officer|extension services",
-        "d": "A government farm adviser who visits farms and helps with problems such as very salty water."
+        "id": "ead",
+        "g": "org",
+        "t": "EAD",
+        "alt": "Environment Agency – Abu Dhabi|Environment Agency Abu Dhabi|EAD",
+        "d": "Environment Agency – Abu Dhabi: the government body that looks after groundwater, soil and nature in the emirate."
       },
       {
-        "id": "yield",
-        "t": "Yield",
-        "alt": "yield",
-        "d": "The size of the harvest. “10% yield loss” means about a tenth less fruit."
+        "id": "moccae",
+        "g": "org",
+        "t": "MOCCAE",
+        "alt": "UAE Ministry of Climate Change and Environment|MOCCAE",
+        "d": "The UAE Ministry of Climate Change and Environment. Its palm map gives the block outlines used here."
+      },
+      {
+        "id": "gsowa",
+        "g": "org",
+        "t": "GSOWA23",
+        "alt": "GSOWA23",
+        "d": "A 2023 online discussion by FAO on the world's land and water. The Environment Agency – Abu Dhabi presented its soil figures there."
+      },
+      {
+        "id": "meteo",
+        "g": "org",
+        "t": "Open-Meteo",
+        "alt": "Open-Meteo",
+        "d": "A free weather service. The advisor takes its forecasts and weather history from it."
+      },
+      {
+        "id": "anon",
+        "g": "org",
+        "t": "Anonymised",
+        "alt": "anonymised",
+        "d": "With names, phone numbers and exact places taken out, so nobody can tell whose data it is."
+      },
+      {
+        "id": "lic",
+        "g": "org",
+        "t": "Open licence (MIT, CC BY)",
+        "alt": "Open Font License|MIT licence|BSD licence|CC BY 4.0",
+        "d": "Terms that let anyone use and share the work for free, if they keep the credit."
+      },
+      {
+        "id": "apa",
+        "g": "org",
+        "t": "APA style",
+        "alt": "APA 7th edition|APA 7",
+        "d": "A standard way to write a list of sources, from the American Psychological Association."
       }
     ]
   },
@@ -1359,14 +1746,14 @@
     "l3_t": "The map",
     "l3": "The satellite map covers the palm blocks around Liwa only: MOCCAE plantation boundaries and Copernicus Sentinel-2.",
     "l4_t": "The people",
-    "l4": "Replies come in English, Hindi, Arabic and Urdu, the languages of the people who do the weekly test."
+    "l4": "Replies come in 11 languages, from Arabic, Hindi and Urdu to Bengali, Pashto and Malayalam, for the people who do the weekly test."
   },
   "start": {
     "open_btn": "Open the chat on WhatsApp",
     "test_note": "🧪 Test version. The bot's test number is <bdi dir=\"ltr\">+1 555 131 0511</bdi>. During the test, the project lead must add your WhatsApp number first, or the bot cannot reply. The numbers it sends are examples.",
     "need_t": "What you need",
     "need1_t": "A phone with WhatsApp",
-    "need1_p": "Any phone that has WhatsApp. The bot works in English, Hindi, Arabic and Urdu.",
+    "need1_p": "Any phone that has WhatsApp. The bot works in 11 languages: English, Hindi, Arabic, Urdu, Bengali, Pashto, Malayalam, Nepali, Tamil, Telugu and Tagalog.",
     "need2_t": "Your farm's join code",
     "need2_p": "A short code from the farm owner, like DEMO1. It links you to your farm. For this test, use DEMO1.",
     "need3_t": "A salt meter",

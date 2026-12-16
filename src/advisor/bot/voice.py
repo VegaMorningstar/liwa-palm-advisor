@@ -1,10 +1,13 @@
 """Read a bot message aloud: text -> OGG/Opus voice note that WhatsApp plays inline.
 
 Engine 1 (natural, human-sounding): Microsoft neural voices through the edge-tts package (online, no key).
-  en -> Ava (American English), ar -> Fatima (Emirati Arabic), hi -> Swara, ur -> Uzma (Urdu).
+  en -> Ava (American English), ar -> Fatima (Emirati Arabic), hi -> Swara, ur -> Uzma (Urdu),
+  bn -> Nabanita (Bangladesh), ml -> Sobhana, ps -> Latifa (Afghanistan), fil -> Blessica (Tagalog),
+  ta -> Pallavi, te -> Shruti, ne -> Hemkala.
   Only the bot's own message text is sent (no name, no phone number). Read a little slower than default.
 Engine 2 (fallback, offline): the macOS `say` voices, robotic but always there.
   en -> Samantha, hi -> Lekha, ar -> Majed. No Urdu voice: Urdu users then hear the Hindi text.
+  No voice for the other languages: those users are told voice is not available.
 Then ffmpeg to Opus. With neither engine, speak() returns None and the bot says voice is not available.
 Files are cached by a hash of (voice, text), so the same message is made once.
 WhatsApp Cloud API audio: audio/ogg with the Opus codec, mono (media docs).
@@ -20,11 +23,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 CACHE = ROOT / ".cache" / "voice"
-NEURAL = {"en": "en-US-AvaNeural", "ar": "ar-AE-FatimaNeural", "hi": "hi-IN-SwaraNeural", "ur": "ur-PK-UzmaNeural"}
+NEURAL = {"en": "en-US-AvaNeural", "ar": "ar-AE-FatimaNeural", "hi": "hi-IN-SwaraNeural", "ur": "ur-PK-UzmaNeural",
+          "bn": "bn-BD-NabanitaNeural", "ml": "ml-IN-SobhanaNeural", "ps": "ps-AF-LatifaNeural",
+          "fil": "fil-PH-BlessicaNeural",
+          "ta": "ta-IN-PallaviNeural", "te": "te-IN-ShrutiNeural", "ne": "ne-NP-HemkalaNeural"}
 NEURAL_RATE = "-8%"                          # a touch slower than normal speech, for clarity on a farm
 VOICES = {"en": "Samantha", "hi": "Lekha", "ar": "Majed"}
 RATE = {"en": 165, "hi": 160, "ar": 150}     # words per minute: a little slower than default, for clarity
-STOP = {"hi": "।", "ur": "۔", "ar": ".", "en": "."}
+STOP = {"hi": "।", "bn": "।", "ne": "।", "ur": "۔", "ar": ".", "en": "."}
 
 
 def neural_available() -> bool:

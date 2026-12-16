@@ -1,7 +1,7 @@
 """Pull a meter reading out of a worker's message.
 
-Accepts 6.2, 6,2, Arabic-Indic (٦٫٢), Extended Arabic-Indic used in Urdu (۶٫۲)
-and Devanagari (६.२) digits. Plausible range comes from the meter (constants).
+Accepts 6.2, 6,2, Arabic-Indic (٦٫٢), Extended Arabic-Indic used in Urdu and Pashto
+(۶٫۲), Devanagari (६.२), Bengali (৬.২) Malayalam, Tamil and Telugu digits. Plausible range comes from the meter (constants).
 A likely missed decimal point (62 for 6.2) is offered back as a suggestion,
 never accepted silently.
 """
@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from advisor.constants import C
 
 _DIGITS = {}
-for zero in ("٠", "۰", "०"):  # Arabic-Indic, Extended Arabic-Indic, Devanagari
+for zero in ("٠", "۰", "०", "০", "൦", "௦", "౦"):  # Arabic-Indic, its Urdu/Pashto form, Devanagari, Bengali, Malayalam, Tamil, Telugu
     for i in range(10):
         _DIGITS[chr(ord(zero) + i)] = str(i)
 _TRANS = str.maketrans({**_DIGITS, "٫": ".", "٬": "", ",": "."})
@@ -97,9 +97,9 @@ def water(text: str, unit: str) -> Water:
     return Water(raw, ec, "ok")
 
 
-_MICRO = re.compile(r"µs|μs|us/cm|micro|ميكرو|माइक्रो")
-_HOURS = re.compile(r"hour|hr|ساع|घंट|घण्ट|گھنٹ")
-_HALF = re.compile(r"half|نص|نصف|आधा|آدھ")
+_MICRO = re.compile(r"µs|μs|us/cm|micro|ميكرو|माइक्रो|মাইক্রো|മൈക്രോ|مایکرو")
+_HOURS = re.compile(r"hour|hr|ساع|घंट|घण्ट|گھنٹ|ঘণ্ট|ঘন্ট|മണിക്കൂ|மணி|గంట")
+_HALF = re.compile(r"half|نص|نصف|आधा|آدھ|আধ|অর্ধ|അര|نیم|அரை|అర")
 
 
 def minutes(text: str) -> float | None:

@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from advisor import db
-from advisor.bot.flows import Inbound, handle
+from advisor.bot.flows import LANGS, Inbound, handle, strings
 
 TODAY = date(2026, 12, 11)
 
@@ -249,7 +249,7 @@ def test_stickers_follow_the_reading(con):
     say(con, "1.5"); assert say_all(con, "r_yes")[0]["name"] == "happy.webp"
     say(con, "14"); assert say_all(con, "r_yes")[0]["name"] == "careful.webp"
     media = Path(__file__).resolve().parents[1] / "src/advisor/bot/media"
-    for n in ("hello", "check", "happy", "wash", "careful", "thanks_en", "thanks_hi", "thanks_ar", "thanks_ur"):
+    for n in ("hello", "check", "happy", "wash", "careful", *(f"thanks_{l}" for l in LANGS)):
         assert (media / f"{n}.webp").stat().st_size < 500 * 1024, n
 
 
@@ -278,10 +278,10 @@ def test_unsupported_messages_get_an_answer(con):
     assert out[-1]["type"] == "buttons"                                 # number in a photo caption is read
 
 
-def test_first_hi_shows_the_project_in_four_languages_then_full_intro(con):
+def test_first_hi_asks_in_every_language_then_full_intro(con):
     first = say(con, "hi")[0]
     assert first["type"] == "list" and "Liwa Palm Water Advisor" in first["body"]
-    assert "افحص" in first["body"] and "पानी" in first["body"]          # a line in every language before the pick
+    assert "اختر لغتك" in first["body"] and "भाषा" in first["body"]     # a line in every language before the pick
     out = say(con, "lang_en")
     assert "*The problem:*" in out[0]["body"] and out[-1]["buttons"][0][0] == "consent_yes"
 

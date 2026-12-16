@@ -370,17 +370,35 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 .result .act { margin-top: 8px; font-weight: 600; }
 
 /* phone */
-.phone { background: #ECE5DD; border-radius: 34px; border: 10px solid var(--sadu-black); box-shadow: 0 20px 50px rgba(40,20,10,.25); overflow: hidden; max-width: 400px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; }
-.phone-top { display: flex; align-items: center; gap: 10px; background: #075E54; color: #fff; padding: 12px 14px; }
-.phone-top small { display: block; opacity: .8; font-size: .75rem; }
-.avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--sand-100); display: grid; place-items: center; }
-.avatar svg { width: 22px; height: 34px; fill: var(--palm); }
+/* Both phones on "Use the bot": a tall, narrow frame with the shape of a real phone (about 9 by 19). */
+.phone { --bezel: 9px; position: relative; box-sizing: border-box; width: min(296px, 100%); height: 620px; margin: 0 auto; padding: var(--bezel);
+  background: #15110F; border-radius: 50px; box-shadow: inset 0 0 0 2px #6E655E, inset 0 0 0 3px #15110F, 0 22px 50px rgba(40,20,10,.28); }
+.phone::before, .phone::after { content: ""; position: absolute; width: 3px; border-radius: 2px; background: #4A433E; }
+.phone::before { left: -3px; top: 118px; height: 44px; box-shadow: 0 56px 0 #4A433E, 0 -44px 0 -8px #4A433E; }
+.phone::after { right: -3px; top: 146px; height: 72px; }
+.ph-screen { height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 41px; background: #ECE5DD; }
+.ph-status { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 40px; padding: 4px 20px 0 24px; background: #075E54; color: #fff; font: 600 .82rem/1 var(--sans); }
+.ph-island { width: 80px; height: 22px; border-radius: 999px; background: #0B0908; }
+.ph-sys { justify-self: end; display: flex; gap: 4px; align-items: center; }
+.ph-sys svg { height: 10px; width: auto; fill: currentColor; }
+.ph-home { flex: none; height: 18px; background: #ECE5DD; display: grid; place-items: center; }
+.ph-home::after { content: ""; width: 104px; height: 4px; border-radius: 4px; background: #1B1B1B; }
+.ph-who { flex: 1; min-width: 0; }
+.ph-who b { display: block; font-size: .86rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph-back { flex: none; width: 10px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .ph-back { transform: scaleX(-1); }
+.ph-act { flex: none; width: 21px; height: 18px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; }
+.ph-call { width: 17px; }
+.phone-top { display: flex; align-items: center; gap: 8px; background: #075E54; color: #fff; padding: 4px 12px 8px; flex: none; }
+.phone-top small { display: block; white-space: nowrap; opacity: .85; font-size: .69rem; line-height: 1.3; }
+.avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--sand-100); display: grid; place-items: center; }
+.avatar svg { width: 19px; height: 30px; fill: var(--palm); }
 .chat {
-  height: 360px; overflow-y: auto; padding: 14px 10px; display: flex; flex-direction: column; gap: 8px;
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px 9px; display: flex; flex-direction: column; gap: 8px;
   background-color: #ECE5DD;
   background-image: radial-gradient(rgba(156,91,46,.08) 1px, transparent 1px); background-size: 14px 14px;
 }
-.msg { color: #1B1B1B; max-width: 82%; padding: 8px 11px 6px; border-radius: 10px; font-size: .95rem; line-height: 1.45; box-shadow: 0 1px 1px rgba(0,0,0,.08); animation: pop .2s ease-out; white-space: pre-line; unicode-bidi: plaintext; text-align: start; }
+.msg { color: #1B1B1B; max-width: 86%; padding: 6px 9px 5px; border-radius: 9px; font-size: .84rem; line-height: 1.42; box-shadow: 0 1px 1px rgba(0,0,0,.08); animation: pop .2s ease-out; white-space: pre-line; unicode-bidi: plaintext; text-align: start; }
 .msg.bot { background: #fff; align-self: flex-start; }
 .msg.me { background: #DCF8C6; align-self: flex-end; }
 .msg .t { display: block; text-align: end; font-size: .68rem; color: #5f6a66; margin-top: 2px; }
@@ -392,13 +410,33 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 .quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px 0; background: #ECE5DD; justify-content: center; }
 .quick button { background: #fff; color: #075E54; border: 1px solid #cfd8d4; border-radius: 999px; min-height: 44px; padding: 7px 14px; font: 600 .88rem var(--sans); cursor: pointer; }
 .quick button:hover { background: #F0FAF7; }
-.composer { display: flex; gap: 8px; padding: 10px; background: #ECE5DD; }
+.quick { flex: none; }
+.quick:empty { padding: 0; }
+/* suggestions: one row that scrolls sideways; a list of choices (languages) wraps and scrolls */
+.quick:not(.rows):not(.wa-quick) { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; scrollbar-width: none; }
+.quick:not(.rows) button { flex: none; }
+.quick.rows { max-height: 178px; overflow-y: auto; }
+.composer { flex: none; display: flex; gap: 6px; padding: 8px 9px 2px; background: #ECE5DD; }
 .composer input { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 11px 16px; font: 1rem var(--sans); background: #fff; }
 .composer button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #128C7E; display: grid; place-items: center; cursor: pointer; flex: none; }
 [dir="rtl"] .composer button svg { transform: scaleX(-1); }
 .composer button:disabled, .composer input:disabled { opacity: .5; cursor: not-allowed; }
 .composer svg { width: 20px; height: 20px; fill: #fff; }
-.phone-note { font-size: .74rem; color: #5e5e5e; padding: 0 14px 12px; margin: 0; background: #ECE5DD; }
+.phone-note { font-size: .78rem; line-height: 1.45; color: var(--ink-soft); max-width: 296px; margin: 12px auto 0; text-align: center; }
+
+/* "Use the bot" page head: the words on one side, the phone to try on the other, on screen at once */
+.try-hero { display: grid; gap: 0 40px; justify-items: start; }
+.try-hero .try-phone { width: 100%; padding-block: 8px 20px; }
+.page-head .try-hero h2 { margin: 10px 0 2px; font-size: clamp(1.35rem, 2.6vw, 1.8rem); }
+.page-head .try-hero .sub { margin: 0 0 8px; }
+.page-head .try-hero .answer { font-size: clamp(1rem, 1.6vw, 1.15rem); }
+@media (min-width: 820px) {
+  .try-hero { grid-template-columns: 1fr 320px; grid-template-rows: auto 1fr; }
+  .try-hero .try-intro { grid-area: 1 / 1; }
+  .try-hero .try-cta { grid-area: 2 / 1; }
+  .try-hero .try-phone { grid-area: 1 / 2 / 3 / 3; padding-block-end: 14px; }
+  .try-hero .phone { height: clamp(500px, calc(100svh - var(--top) - 70px), 620px); }
+}
 
 /* ---------- use ---------- */
 .use-grid { display: grid; gap: 22px; margin-top: 22px; }
@@ -465,7 +503,7 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 /* ---------- WhatsApp bot walkthrough ---------- */
 #bot { background: linear-gradient(180deg, #F1F5EC 0%, var(--sand-50) 100%); }
 .wa-demo { display: grid; gap: 28px; margin-top: 28px; align-items: start; }
-@media (min-width: 960px) { .wa-demo { grid-template-columns: 1fr minmax(340px, 400px); gap: 48px; } }
+@media (min-width: 960px) { .wa-demo { grid-template-columns: 1fr 320px; gap: 48px; } }
 .wa-langs { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin-bottom: 16px; }
 .wa-langs .lbl { margin: 0 4px 0 0; font-weight: 700; font-size: .85rem; color: var(--ink-soft); }
 .wa-langs button { border: 1.5px solid var(--dune-deep); background: var(--white); color: var(--ink); border-radius: 999px; min-height: 44px; white-space: nowrap; padding: 6px 14px; font: 600 .9rem var(--sans); cursor: pointer; }
@@ -490,16 +528,16 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 .wa-ctrl .btn { padding: 9px 20px; font-size: .92rem; min-height: 44px; }
 /* The phone height is set by the script so the whole demo fits on one screen; the chat scrolls inside it. */
 .wa-phone { height: min(640px, calc(100svh - var(--top) - 40px)); }
-.wa-chat { flex: 1 1 auto; height: auto; min-height: 0; scroll-behavior: smooth; }
+.wa-chat { scroll-behavior: smooth; }
 .wa-chat > * { flex-shrink: 0; }
 .wa-day { align-self: center; background: #E1F2FB; color: #3b5563; font-size: .74rem; font-weight: 600; padding: 4px 10px; border-radius: 8px; box-shadow: 0 1px 1px rgba(0,0,0,.06); margin: 4px 0; unicode-bidi: plaintext; }
 .wa-quick { min-height: 44px; padding-bottom: 6px; pointer-events: none; }
 .wa-quick span { background: #fff; color: #075E54; border: 1px solid #cfd8d4; border-radius: 999px; padding: 7px 14px; font: 600 .88rem var(--sans); animation: pop .2s ease-out; transition: background .2s, transform .2s; }
 .wa-quick span.hit { background: #DCF8C6; transform: scale(.94); }
 /* The real bot's stickers and reply buttons, in both chat demos (use page). */
-.msg-sticker { align-self: flex-start; width: 150px; height: 150px; object-fit: contain; animation: pop .25s ease-out; filter: drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
-.wa-btns { display: flex; flex-direction: column; margin: 8px -11px -6px; border-top: 1px solid #e6e6e6; }
-.wa-btns button { background: none; border: 0; border-top: 1px solid #eee; color: #027EB5; font: 600 .9rem var(--sans); min-height: 40px; padding: 8px; cursor: pointer; transition: background .2s, transform .2s; }
+.msg-sticker { flex: none; align-self: flex-start; width: 104px; height: 104px; object-fit: contain; animation: pop .25s ease-out; filter: drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
+.wa-btns { display: flex; flex-direction: column; margin: 7px -9px -5px; border-top: 1px solid #e6e6e6; }
+.wa-btns button { background: none; border: 0; border-top: 1px solid #eee; color: #027EB5; font: 600 .84rem var(--sans); min-height: 44px; padding: 6px; cursor: pointer; transition: background .2s, transform .2s; }
 .wa-btns button:first-child { border-top: 0; }
 .wa-btns button:hover, .wa-btns button.hit { background: #EAF6F1; }
 .wa-btns button.hit { transform: scale(.97); }
@@ -540,8 +578,6 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
   .wa-chapters.more-end { -webkit-mask-image: linear-gradient(var(--fwd), #000 calc(100% - 40px), transparent); mask-image: linear-gradient(var(--fwd), #000 calc(100% - 40px), transparent); }
   .wa-chapters.more-start { -webkit-mask-image: linear-gradient(var(--fwd), transparent, #000 40px); mask-image: linear-gradient(var(--fwd), transparent, #000 40px); }
   .wa-chapters.more-start.more-end { -webkit-mask-image: linear-gradient(var(--fwd), transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(var(--fwd), transparent, #000 40px, #000 calc(100% - 40px), transparent); }
-  .wa-phone .phone-top { padding: 6px 12px; line-height: 1.4; }
-  .wa-phone .avatar { width: 32px; height: 32px; }
   .wa-phone .wa-composer { padding: 6px 8px; }
   .wa-ctrl .btn { flex: 1 1 0; }
 }
@@ -584,8 +620,6 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
   .loop .num svg { width: 24px; height: 24px; }
   .loop::before { top: 25px; }
   .loop .lt { font-size: .78rem; }
-  .phone { border-width: 6px; border-radius: 26px; }
-  .chat { height: 330px; }
   .isteps li { grid-template-columns: 40px 1fr; }
   .isteps svg { width: 40px; height: 40px; padding: 8px; }
   .ladder details p { padding-inline: 16px; }
@@ -957,12 +991,24 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 .g-item:target { outline: 3px solid var(--oasis); outline-offset: 2px; }
 .g-item dt { font: 600 1.15rem var(--serif); color: var(--sadu-black); }
 .g-item dd { margin: 4px 0 0; color: var(--ink-soft); }
-.gl-term { all: unset; cursor: help; color: inherit; border-bottom: 2px dotted var(--oasis); text-decoration: none; }
+.gl-term { all: unset; cursor: pointer; color: inherit; text-decoration: underline dotted var(--oasis) 2px; text-underline-offset: 3px; }
+.gl-term:hover { background: rgba(31,111,106,.12); }
 .gl-term:focus-visible { outline: 3px solid var(--oasis); outline-offset: 2px; border-radius: 3px; }
 .gl-term[aria-expanded="true"] { background: rgba(31,111,106,.1); }
-.gl-pop { display: block; margin: 6px 0 8px; padding: 10px 14px; border-radius: 12px; background: var(--white); border: 1px solid var(--oasis); border-inline-start-width: 5px; font-size: .92rem; color: var(--ink); line-height: 1.55; box-shadow: var(--shadow); max-inline-size: 36em; }
-.gl-pop[hidden] { display: none; }
-.gl-pop a { font-weight: 700; margin-inline-start: 6px; }
+.gl-pop { all: initial; position: fixed; inset: auto; z-index: 999; box-sizing: border-box; display: block; width: min(320px, calc(100vw - 20px)); padding: 12px 14px 8px; overflow: visible; border-radius: 14px;
+  background: var(--white); border: 1.5px solid var(--oasis); color: var(--ink); font: 400 .94rem/1.5 var(--sans); box-shadow: 0 12px 34px rgba(40,20,10,.24); text-align: start; }
+.gl-pop[dir="rtl"] { direction: rtl; }
+:lang(ur) .gl-pop { line-height: 2; }
+.gl-pop::before { content: ""; position: absolute; left: var(--ax, 50%); top: -8px; width: 13px; height: 13px; margin-left: -7px; background: inherit; border: solid var(--oasis); border-width: 1.5px 0 0 1.5px; transform: rotate(45deg); }
+.gl-pop.above::before { top: auto; bottom: -8px; transform: rotate(225deg); }
+.gl-pop b { display: block; padding-inline-end: 34px; font: 600 1.05rem/1.4 var(--serif); color: var(--sadu-black); }
+.gl-pop .gl-d { display: block; margin-top: 3px; }
+.gl-pop.gl-pop a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--oasis); text-decoration: underline; cursor: pointer; }
+.gl-pop .gl-x { position: absolute; inset-block-start: 0; inset-inline-end: 0; width: 44px; height: 44px; border: 0; background: none; color: var(--ink-soft); font: 400 1.5rem/1 var(--sans); cursor: pointer; }
+.gl-pop :focus-visible { outline: 3px solid var(--oasis); outline-offset: -3px; border-radius: 10px; }
+@media print { .gl-pop { display: none; } .gl-term { text-decoration: none; } }
+.g-group { margin-block: 30px 12px; }
+.g-group:first-child { margin-block-start: 0; }
 
 /* footer tools */
 .footer .band-art { block-size: clamp(60px, 8vw, 110px); background: var(--sand-50); }
@@ -1517,21 +1563,19 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
 .on-page-bar .wrap { padding-inline-end: var(--fade); }
 
 /* Try a reading: the card and the chat should sit on one laptop screen. */
-#try.section { padding-block-start: 24px; padding-block-end: 40px; }
-#try h2 { margin-block-end: 2px; }
-#try .sub { margin-block-end: 0; }
-#try .try-grid { margin-top: 14px; gap: 22px; }
-#try .card.calc { padding: 18px 22px; }
-#try .calc h3 { margin-block: 0 2px; }
-#try .calc .lbl { margin-block: 8px 4px; }
-#try .scale { margin-top: 12px; }
-#try .method { margin-top: 2px; }
-#try .check { margin-top: 0; }
-#try .result { margin-top: 8px; padding: 10px 16px; }
-#try .result .act { margin-top: 4px; }
-#try .share-row { margin-top: 8px; }
-#try .enough-line { margin-block: 8px 4px; }
-@media (min-width: 960px) { #try .phone { max-block-size: calc(100svh - var(--top) - 150px); min-block-size: 440px; } #try .phone .chat { min-block-size: 0; flex: 1 1 auto; overflow-y: auto; } }
+#check.section { padding-block-start: 24px; padding-block-end: 40px; }
+#check h2 { margin-block-end: 2px; }
+#check .sub { margin-block-end: 0; }
+#check .card.calc { margin-top: 14px; max-width: 760px; padding: 18px 22px; }
+#check .calc h3 { margin-block: 0 2px; }
+#check .calc .lbl { margin-block: 8px 4px; }
+#check .scale { margin-top: 12px; }
+#check .method { margin-top: 2px; }
+#check .check { margin-top: 0; }
+#check .result { margin-top: 8px; padding: 10px 16px; }
+#check .result .act { margin-top: 4px; }
+#check .share-row { margin-top: 8px; }
+#check .enough-line { margin-block: 8px 4px; }
 
 /* Ask Jamal: inset from the edge; after scrolling only the round mascot stays, smaller. */
 .mc { inset-inline-end: max(20px, env(safe-area-inset-right)); inset-block-end: max(20px, env(safe-area-inset-bottom)); }

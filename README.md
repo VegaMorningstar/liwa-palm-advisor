@@ -1,6 +1,6 @@
 # Liwa Palm Water Advisor
 
-A WhatsApp advisor for date palm farms in Liwa, Abu Dhabi. Each week a farm worker tests the irrigation water with a handheld EC meter and sends the number to the bot. The bot replies with **one** action in English, Hindi, Arabic or Urdu: water longer, water less, or check a block that looks weak.
+A WhatsApp advisor for date palm farms in Liwa, Abu Dhabi. Each week a farm worker tests the irrigation water with a handheld EC meter and sends the number to the bot. The bot replies with **one** action in the worker's language: water longer, water less, or check a block that looks weak.
 
 The advice combines three inputs:
 - the confirmed water salinity reading, banded with FAO Paper 29 date palm tolerances
@@ -13,7 +13,14 @@ Built for Tatweer Edition 2, Track 1. The full brief is in [BUILD_SPEC.md](BUILD
 
 ## Status
 
-Setup only. See the build order checklist in [BUILD_SPEC.md](BUILD_SPEC.md#10-build-order-checklist).
+Working test version:
+
+- WhatsApp bot: join, consent, a unit-aware water reading and one action, with voice notes, in 11 languages (English, Hindi, Arabic, Urdu, Bengali, Pashto, Malayalam, Nepali, Tamil, Telugu, Tagalog). Translations are drafts until native speakers check them.
+- Website and farm dashboard: 132 mapped palm blocks, each compared with its own past.
+
+- Satellite alerts: a farm linked to dashboard blocks (`scripts/add_farm.py --blocks`) is told when one looks weaker than usual. `python -m advisor.jobs.alerts` previews; `--send` sends.
+
+Not done yet: the alert job is not scheduled, the alert has not been sent over live WhatsApp, and there is no long-history backtest.
 
 ## Setup
 
@@ -24,13 +31,6 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env        # then fill in values
-```
-
-Earth Engine (non-commercial Google Cloud project):
-
-```bash
-earthengine authenticate
-# then set EE_PROJECT in .env
 ```
 
 ## Website
@@ -46,9 +46,11 @@ python3 -m http.server -d site 8765  # preview at http://127.0.0.1:8765
 
 The Pages workflow also runs the build on every push.
 
+A local build also writes `review/` (git-ignored): one page per language with every bot and website sentence beside the English, to send to a native speaker for checking.
+
 Link-preview images (Open Graph / Twitter, `site/assets/og/og-*.png`) are made from the same JSON text. To regenerate them after changing the title or tagline, serve the site as above, install Playwright anywhere (`npm i playwright`), and run `NODE_PATH=<that folder>/node_modules node scripts/make_og_images.cjs`.
 
-The site has a light theme (the default) and a night theme, switched with the moon button; Lite mode turns off moving pictures and 3D. Search (the magnifier, or `/`) covers all four languages. Words with a dotted line open a short definition; all of them are on the glossary page.
+The site has a light theme (the default) and a night theme, switched with the moon button; Lite mode turns off moving pictures and 3D. Search (the magnifier, or `/`) covers all four languages. Technical words, units and short forms have a dotted line: tapping one opens its meaning beside it, with a link to the glossary. The terms live in `gl.terms` in `site/i18n/*.json`, and `tests/test_glossary.py` fails if a short form or unit has no entry.
 
 The proof page has a scroll-driven 3D journey (three.js r187, loaded only when needed): real Sentinel-2 pictures on real Copernicus heights, then a drawn farm, then a cut through the soil under one palm (the FAO-29 root-zone model). Scroll, the 1–4 buttons, the arrow keys or dragging move it. Without WebGL, in Lite mode, with reduced motion or on request it shows still pictures instead, and the root-zone controls still work. Rebuild the 3D bundle with `scripts/3d/build.sh` (needs esbuild and three.js from npm, outside the repo); the real-data files come from `scripts/maps/build_journey.py`.
 

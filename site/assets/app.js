@@ -13,8 +13,12 @@
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   // Languages the bot speaks; the language picker message is in all of them.
-  const LANGS = ["en", "hi", "ar", "ur"];
-  const RTL = new Set(["ar", "ur"]);
+  const LANGS = S.bot ? Object.keys(S.bot) : ["en", "hi", "ar", "ur"];
+  const RTL = new Set(["ar", "ur", "ps"]);
+  const THANK_YOU = { en: "Thanks", hi: "धन्यवाद", ar: "شكراً", ur: "شکریہ", bn: "ধন্যবাদ", ps: "مننه", ml: "നന്ദി", ne: "धन्यवाद", ta: "நன்றி", te: "ధన్యవాదాలు", fil: "Salamat" };
+  // The first digit (0) of each script the bot reads: Arabic, Urdu and Pashto, Hindi and Nepali, Bengali, Malayalam, Tamil, Telugu.
+  const ZEROS = [0x660, 0x6f0, 0x966, 0x9e6, 0xd66, 0xbe6, 0xc66];
+  const digit = (ch) => { const c = ch.charCodeAt(0), z = ZEROS.find((b) => c >= b && c <= b + 9); return z === undefined ? null : String(c - z); };
   const LANG_NAMES = { en: "English", hi: "हिन्दी", ar: "العربية", ur: "اردو" };
   const HELLO_ALL = "Hello! 👋 Choose your language.\nनमस्ते! अपनी भाषा चुनें।\nمرحباً! اختر لغتك.\nالسلام علیکم! اپنی زبان منتخب کریں۔";
   // Sticky header height, kept in --hdr for scroll-margin-top and the fit-to-screen code.
@@ -37,6 +41,11 @@
     const r = el.getBoundingClientRect(), top = hdr() + 8;
     if (r.top >= top - 2 && r.bottom <= window.innerHeight + 2) return;
     window.scrollTo({ top: window.scrollY + r.top - top, behavior: reduceMotion ? "auto" : "smooth" });
+  }
+  // Slide the tab row sideways until this tab shows. Never scrolls the page itself.
+  function tabInView(a) {
+    const row = a.closest(".wrap") || a.parentElement, r = row.getBoundingClientRect(), t = a.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 12; else if (t.right > r.right) row.scrollLeft += t.right - r.right + 12;
   }
   const onView = (el, fn, threshold = 0.35) => {
     if (!el) return;
@@ -284,17 +293,20 @@
       });
       out.classList.remove("flash"); void out.offsetWidth; out.classList.add("flash");
     }
-    // A shared link (worker/?ec=6.2&m=drip&pools=1#try) opens with that reading filled in.
+    // A shared link (use/?ec=6.2&m=drip&pools=1#check) opens with that reading filled in.
     const qs = new URLSearchParams(location.search);
     const qEc = parseFloat(qs.get("ec"));
-    if (isFinite(qEc)) { num.value = range.value = clamp(qEc, 0.1, 20); }
+    if (isFinite(qEc)) {
+      num.value = range.value = clamp(qEc, 0.1, 20);
+      if (location.hash === "#try") location.replace("#check");   // links shared before 16 Dec, when the slider was under #try
+    }
     const qM = qs.get("m"), qR = qM && $(`input[name=method][value="${CSS.escape(qM)}"]`);
     if (qR) qR.checked = true;
     if (qs.get("pools") === "1") pools.checked = true;
     const shareBtn = $("#calc-share"), shareMsg = $("#calc-share-msg");
     if (shareBtn) shareBtn.addEventListener("click", async () => {
       const u = new URL(location.href);
-      u.search = ""; u.hash = "try";
+      u.search = ""; u.hash = "check";
       u.searchParams.set("ec", String(clamp(parseFloat(num.value) || 0, 0.1, 20)));
       u.searchParams.set("m", $("input[name=method]:checked").value);
       if (pools.checked) u.searchParams.set("pools", "1");
@@ -373,10 +385,8 @@
     const norm = (t) => t.trim().toLowerCase().replace(PUNCT, " ").split(/\s+/).filter(Boolean).join(" ");
     const YES = new Set(K.yes), NO = new Set(K.no), GREET = new Set(K.greet), THANKS = new Set(K.thanks);
     const DIG = (t) => [...t].map((ch) => {
-      const c = ch.charCodeAt(0);
-      if (c >= 0x660 && c <= 0x669) return String(c - 0x660);
-      if (c >= 0x6f0 && c <= 0x6f9) return String(c - 0x6f0);
-      if (c >= 0x966 && c <= 0x96f) return String(c - 0x966);
+      const dg = digit(ch);
+      if (dg !== null) return dg;
       if (ch === "٫" || ch === ",") return ".";
       return ch === "٬" ? "" : ch;
     }).join("");
@@ -389,11 +399,8 @@
     const UNITS = ["ds_m", "us_cm", "ppm"], UNIT_SHORT = { ds_m: "dS/m", us_cm: "µS/cm", ppm: "ppm" };
     const dec = (str) => { const [i, f = ""] = str.split("."); return [BigInt(i + f), f.length]; };
     function water(t, unit) {
-      let x = [...t].map((ch) => { const c = ch.charCodeAt(0);
-        if (c >= 0x660 && c <= 0x669) return String(c - 0x660);
-        if (c >= 0x6f0 && c <= 0x6f9) return String(c - 0x6f0);
-        if (c >= 0x966 && c <= 0x96f) return String(c - 0x966);
-        return ch === "٫" ? "." : ch === "٬" ? "" : ch; }).join("");
+      let x = [...t].map((ch) => { const dg = digit(ch);
+        return dg !== null ? dg : ch === "٫" ? "." : ch === "٬" ? "" : ch; }).join("");
       if (unit !== "ds_m") x = x.replace(/(?<=\d),(?=\d{3}(?!\d))/g, "");
       const hit = /(?<![\d.])([-−–])?(\d+(?:\.\d+)?)/.exec(x.replace(/,/g, "."));
       if (!hit) return { status: "none" };
@@ -449,8 +456,10 @@
     }
     const langFromText = (t) => {
       const w = norm(t);
+      if (st.state !== "join_lang" && w === norm(T().no)) return null;   // "hindi" is Tagalog for "no"
       const named = LANGS.find((l) => norm(B[l].lang_name) === w);
-      return named || { english: "en", hindi: "hi", arabic: "ar", urdu: "ur", 1: "en", 2: "hi", 3: "ar", 4: "ur", "انجليزي": "en", "إنجليزي": "en",
+      return named || { english: "en", hindi: "hi", arabic: "ar", urdu: "ur", bengali: "bn", bangla: "bn", pashto: "ps", pushto: "ps", malayalam: "ml", nepali: "ne", tamil: "ta", telugu: "te", tagalog: "fil", filipino: "fil",
+        ...Object.fromEntries(LANGS.map((l, i) => [String(i + 1), l])), "انجليزي": "en", "إنجليزي": "en",
         "عربي": "ar", "العربية": "ar", "اردو": "ur", "أردو": "ur", "हिंदी": "hi", "हिन्दी": "hi", "इंग्लिश": "en", angrezi: "en", "انگریزی": "en" }[w] || null;
     };
     const isYes = (t) => { const w = norm(t); return YES.has(w) || w === norm(T().yes) || w === norm(T().agree); };
@@ -569,6 +578,13 @@
     return d;
   }
 
+  /* The phones' status bars show the visitor's own time. */
+  (function phoneClock() {
+    const els = $$(".ph-time");
+    const tick = () => els.forEach((e) => { e.textContent = new Date().toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }); });
+    if (els.length) { tick(); setInterval(tick, 20000); }
+  })();
+
   /* Try it: the visitor chats with the ported bot. */
   (function chatDemo() {
     const chat = $("#chat"), quick = $("#quick"), form = $("#composer");
@@ -586,14 +602,18 @@
     // Suggestions under the chat, for each step (the real bot shows none; they only save typing here).
     function suggest() {
       const s = bot.st.state, l = bot.st.lang;
-      const th = { en: "Thanks", hi: "धन्यवाद", ar: "شكراً", ur: "شکریہ" }[l];
+      const th = THANK_YOU[l];
+      // The same number in the digits of the chosen language (English and Tagalog: Arabic digits, to show that they work).
+      const zero = { hi: 0x966, ne: 0x966, ur: 0x6f0, ps: 0x6f0, bn: 0x9e6, ml: 0xd66, ta: 0xbe6, te: 0xc66 }[l] || 0x660;
+      const local = (n) => n.replace(/\d/g, (c) => String.fromCharCode(zero + +c)).replace(".", zero === 0x660 || zero === 0x6f0 ? "٫" : ".");
       // Readings in the unit the visitor picked; the last one is typed as if in another unit, to show the check.
-      const ex = { ds_m: ["5.2", "٥٫٢", "2.1", "14", "5200"], us_cm: ["5200", "٥٢٠٠", "2100", "14000", "5.2"],
-        ppm: ["2600", "२६००", "1050", "7000", "5.2"] }[bot.st.unit] || ["5.2", "5200", "2600"];
+      const ex = { ds_m: ["5.2", local("5.2"), "2.1", "14", "5200"], us_cm: ["5200", local("5200"), "2100", "14000", "5.2"],
+        ppm: ["2600", local("2600"), "1050", "7000", "5.2"] }[bot.st.unit] || ["5.2", "5200", "2600"];
       const list = s === "new" || s === "stopped" ? ["Hi"] : s === "join_code" ? [S.botcfg.farm.code]
         : s.startsWith("join_") || s === "confirm" || s === "set_unit" || s === "unit_check" ? [] : [...ex, th, "UNITS", "HELP", "STOP"];
-      quick.innerHTML = "";
+      quick.innerHTML = ""; quick.classList.remove("rows");
       list.forEach((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => send({ text: t }, t)); quick.appendChild(b); });
+      scroll();
     }
     let busy = false;
     async function send(msg, shown) {
@@ -614,8 +634,9 @@
     }
     function tap(id, label, m, btn) {
       if (id === "__list") {          // WhatsApp opens the list as a sheet; here its rows appear as chips
-        quick.innerHTML = "";
+        quick.innerHTML = ""; quick.classList.add("rows");
         m.rows.forEach(([rid, rl]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = rl; b.addEventListener("click", () => send({ id: rid }, rl)); quick.appendChild(b); });
+        scroll();
         return;
       }
       btn.classList.add("hit");
@@ -643,7 +664,7 @@
 
     // day: date chip. type: the worker types and sends. tap: the worker taps the reply button with this id.
     function script(l) {
-      const W = S.wa[l], th = { en: "Thanks", hi: "धन्यवाद", ar: "شكراً", ur: "شکریہ" }[l];
+      const W = S.wa[l], th = THANK_YOU[l];
       return [
         [["day", W.day0], ["type", "Hi"], ["tap", "lang_" + l], ["tap", "consent_yes"], ["type", S.botcfg.farm.code], ["tap", "unit_us_cm"]],
         [["day", W.day1], ["type", { en: "5200", hi: "५२००", ar: "٥٢٠٠", ur: "۵۲۰۰" }[l]]],
@@ -887,7 +908,7 @@
       links.forEach((a, k) => (k === i ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
       const a = links[i];
       if (a && subbar.firstElementChild.scrollWidth > subbar.firstElementChild.clientWidth) {
-        a.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        tabInView(a);
       }
     };
     let raf = 0;
@@ -1076,61 +1097,116 @@
   })();
 
   /* ------------------------------------------------------------------
-     Glossary: the first use of each technical word on a page gets a dotted
-     line; tapping it shows a plain-language meaning under the paragraph.
+     Glossary: every technical word, unit and short form (site/i18n/*.json, "gl") gets a dotted line, once per
+     paragraph. Tapping it opens a small box beside the word: what it means, and a link to the glossary.
+     Text that scripts write later (the dashboard, the salt check, the mission) is covered too.
      ------------------------------------------------------------------ */
   (function glossary() {
-    if (S.page === "glossary" || !S.gl) return;
     const main = $("#main");
-    const SKIP = "a, button, summary, h1, h2, h3, h4, label, legend, script, style, svg, code, output, input, select, textarea, .phone, .chat, .wa-demo, .gl-pop, .mc, .search, .jr-ui, .lm-credits, .on-page, .crumbs, .door, .num-src, .review-note, noscript";
-    const latin = /^[\x00-\x7F]+$/;
-    const isWord = (c) => !!c && /[\p{L}\p{N}]/u.test(c);
-    let n = 0;
-    S.gl.forEach((term) => {
-      const forms = term.alt.split("|").filter(Boolean);
-      const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
-        acceptNode: (node) => {
-          const el = node.parentElement;
-          if (!el || el.closest(SKIP) || !el.closest("p, li, td, dd")) return NodeFilter.FILTER_REJECT;
-          return NodeFilter.FILTER_ACCEPT;
-        },
-      });
-      let node;
-      while ((node = walker.nextNode())) {
-        const text = node.nodeValue, low = text.toLowerCase();
-        let at = -1, len = 0;
-        for (const f of forms) {
-          const fl = f.toLowerCase();
-          let i = low.indexOf(fl);
-          while (i >= 0 && latin.test(f) && (isWord(text[i - 1]) || isWord(text[i + f.length]))) i = low.indexOf(fl, i + 1);
-          if (i >= 0 && (at < 0 || i < at)) { at = i; len = f.length; }
-        }
-        if (at < 0) continue;
-        const id = "glp-" + term.id + "-" + (n++);
-        const after = node.splitText(at); after.splitText(len);
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "gl-term"; b.textContent = after.nodeValue;
-        b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", id);
-        after.replaceWith(b);
-        const host = b.closest("p, li, td, dd");
-        const pop = document.createElement("span");
-        pop.className = "gl-pop"; pop.id = id; pop.hidden = true;
-        pop.textContent = term.t + ": " + term.d + " ";
-        const more = document.createElement("a"); more.href = S.root + "sources/#g-" + term.id; more.textContent = U.gl_more;
-        pop.appendChild(more);
-        host.appendChild(pop);
-        b.addEventListener("click", () => {
-          const open = b.getAttribute("aria-expanded") !== "true";
-          b.setAttribute("aria-expanded", String(open)); pop.hidden = !open;
-        });
-        break; // first use on the page only
+    if (!main || !S.gl || !S.gl.length) return;
+    const SKIP = "a, button, summary, h1, h2, h3, h4, label:not(.lbl), script, style, svg, code, output, input, select, textarea, noscript, [aria-hidden='true'], .sr-only, .phone, .st-chat, .on-page, .gloss, .cit-ref [lang='en'], .gl-term, .gl-pop";
+    const BLOCK = "p, li, td, th, dd, dt, figcaption, legend, label, div";
+    const byForm = new Map();
+    S.gl.forEach((t) => t.alt.split("|").forEach((f) => f && !byForm.has(f.toLowerCase()) && byForm.set(f.toLowerCase(), { t, f })));
+    const esc = (f) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const forms = [...byForm.keys()].sort((a, b) => b.length - a.length);
+    // Whole words only, longest first ("leaching requirement" before "leaching"). English words may end in s;
+    // Arabic words may carry a joined "and", "with", "for" or "the".
+    const pre = S.lang === "ar" ? "[وفبلك]{0,2}(?:ال)?" : "";
+    const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(?:${pre})(${forms.map(esc).join("|")})(?:(?<=[a-z])s)?(?![\\p{L}\\p{M}\\p{N}])`, "giu");
+    // Short forms written in capitals (SI, EC, ET) only count in capitals.
+    const exact = (f) => f === f.toUpperCase() && f !== f.toLowerCase();
+
+    function mark(node) {
+      const el = node.parentElement, text = node.nodeValue;
+      if (!el || text.length < 2 || el.closest(SKIP)) return;
+      const block = el.closest(BLOCK);
+      if (!block || !main.contains(block)) return;
+      const hits = [];
+      for (const m of text.matchAll(re)) {
+        const { t, f } = byForm.get(m[1].toLowerCase()) || {};
+        if (!t || (exact(f) && m[1] !== f)) continue;
+        if (hits.some((h) => h.t === t) || block.querySelector(`.gl-term[data-g="${t.id}"]`)) continue;
+        hits.push({ t, at: m.index, len: m[0].length });
       }
+      if (!hits.length) return;
+      const frag = document.createDocumentFragment();
+      let pos = 0;
+      hits.forEach(({ t, at, len }) => {
+        frag.append(text.slice(pos, at));
+        const b = document.createElement("span");
+        b.className = "gl-term"; b.dataset.g = t.id; b.tabIndex = 0; b.textContent = text.slice(at, at + len);
+        b.setAttribute("role", "button"); b.setAttribute("aria-expanded", "false");
+        frag.append(b); pos = at + len;
+      });
+      frag.append(text.slice(pos));
+      if (/flex|grid/.test(getComputedStyle(el).display)) {   // keep the sentence one item in a flex row
+        const one = document.createElement("span"); one.append(frag); node.replaceWith(one);
+      } else node.replaceWith(frag);
+    }
+    function scan(root) {
+      const el = root.nodeType === 3 ? root.parentElement : root;
+      if (!el || !el.isConnected || el.nodeType !== 1 || el.closest(SKIP)) return;
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+      if (root.nodeType === 3) nodes.push(root);
+      while (w.nextNode()) nodes.push(w.currentNode);
+      nodes.forEach(mark);
+    }
+    scan(main);
+    new MutationObserver((recs) => recs.forEach((r) => {
+      if (r.type === "characterData") scan(r.target); else r.addedNodes.forEach(scan);
+    })).observe(main, { childList: true, characterData: true, subtree: true });
+
+    // One box, moved to the word that was tapped. It is drawn above everything else (popover), so no card cuts it off.
+    const pop = document.createElement("span"), top = typeof pop.showPopover === "function";
+    pop.className = "gl-pop"; pop.id = "gl-pop"; pop.dir = document.documentElement.dir || "ltr"; pop.setAttribute("role", "note");
+    if (top) pop.setAttribute("popover", "manual");
+    let cur = null;
+    function place() {
+      if (!cur) return;
+      if (!cur.isConnected) { close(); return; }
+      const r = cur.getClientRects()[0], vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      if (!r || r.bottom < hdr() || r.top > vh) { close(); return; }
+      const w = pop.offsetWidth, h = pop.offsetHeight, mid = r.left + r.width / 2;
+      const x = clamp(mid - w / 2, 10, Math.max(10, vw - w - 10));
+      const above = r.bottom + h + 14 > vh && r.top - h - 14 > hdr();
+      pop.classList.toggle("above", above);
+      pop.style.left = x + "px"; pop.style.top = (above ? r.top - h - 10 : r.bottom + 10) + "px";
+      pop.style.setProperty("--ax", clamp(mid - x, 18, w - 18) + "px");
+    }
+    function close(focus) {
+      if (!cur) return;
+      const b = cur; cur = null;
+      b.setAttribute("aria-expanded", "false"); b.removeAttribute("aria-describedby");
+      pop.remove();
+      if (focus && b.isConnected) b.focus();
+    }
+    function open(b) {
+      const t = S.gl.find((x) => x.id === b.dataset.g);
+      close(); cur = b;
+      const name = document.createElement("b"); name.textContent = t.t;
+      const x = document.createElement("button"); x.type = "button"; x.className = "gl-x"; x.setAttribute("aria-label", U.gl_close); x.textContent = "×";
+      x.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); close(true); });
+      const d = document.createElement("span"); d.className = "gl-d"; d.textContent = t.d;
+      const a = document.createElement("a"); a.href = S.root + "sources/#g-" + t.id; a.textContent = U.gl_more;
+      pop.replaceChildren(name, x, d, a);
+      b.after(pop);
+      if (top) pop.showPopover();
+      b.setAttribute("aria-expanded", "true"); b.setAttribute("aria-describedby", "gl-pop");
+      place();
+    }
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest(".gl-term");
+      if (b) { e.preventDefault(); if (b === cur) close(); else open(b); }
+      else if (cur && !pop.contains(e.target)) close();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      const b = document.activeElement && document.activeElement.closest && document.activeElement.closest(".gl-term[aria-expanded='true']");
-      if (b) { b.click(); }
+      const b = e.target.closest && e.target.closest(".gl-term");
+      if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (b === cur) close(); else open(b); }
+      else if (e.key === "Escape" && cur) close(true);
     });
+    window.addEventListener("scroll", place, { passive: true, capture: true });
+    window.addEventListener("resize", place);
   })();
 
   /* ------------------------------------------------------------------
@@ -1145,7 +1221,7 @@
       bar.classList.toggle("fade-start", max > 2 && pos > 2);
     };
     row.addEventListener("scroll", upd, { passive: true }); window.addEventListener("resize", upd); upd();
-    const cur = row.querySelector('[aria-current="location"]'); if (cur) cur.scrollIntoView({ inline: "nearest", block: "nearest" });
+    const cur = row.querySelector('[aria-current="location"]'); if (cur) tabInView(cur);
   })();
 
   /* ------------------------------------------------------------------

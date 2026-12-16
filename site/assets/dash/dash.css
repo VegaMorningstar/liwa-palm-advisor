@@ -324,3 +324,5 @@ html.lite .dash-haze { display: none; }
 }
 /* Phones turned sideways: the map takes the screen height. */
 @media (orientation: landscape) and (max-height: 500px) { .dash-stage { block-size: calc(100svh - 24px); } }
+/* Method notes under the legend: light text on the dark panel. */
+.dash .xp p { color: var(--i-soft); }

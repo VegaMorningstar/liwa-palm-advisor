@@ -106,6 +106,21 @@ def to_payload(to: str, msg: dict, media_id: str | None = None) -> dict:
     raise ValueError(msg["type"])
 
 
+def template_payload(to: str, name: str, lang: str, params: list[str]) -> dict:
+    """A pre-approved template: the only message allowed outside the 24 h window."""
+    return {"messaging_product": "whatsapp", "recipient_type": "individual", "to": to, "type": "template",
+            "template": {"name": name, "language": {"code": lang}, "components": [
+                {"type": "body", "parameters": [{"type": "text", "text": p} for p in params]}]}}
+
+
+def send_template(to: str, name: str, lang: str, params: list[str]) -> httpx.Response:
+    r = httpx.post(graph_url(f"{os.environ['WA_PHONE_NUMBER_ID']}/messages"),
+                   headers={"Authorization": f"Bearer {os.environ['WA_TOKEN']}"},
+                   json=template_payload(to, name, lang, params), timeout=20)
+    r.raise_for_status()
+    return r
+
+
 def send(to: str, msg: dict) -> httpx.Response:
     media_id = None
     if msg["type"] in ("audio", "sticker"):

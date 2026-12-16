@@ -36,6 +36,8 @@ CREATE TABLE IF NOT EXISTS weather(farm_id TEXT, date TEXT, et0_mm REAL, tmax_c 
 CREATE TABLE IF NOT EXISTS sat_obs(block_id TEXT, date TEXT, savi REAL, n_pixels INTEGER, cloud_free_pct REAL,
   PRIMARY KEY(block_id, date));
 CREATE TABLE IF NOT EXISTS stress(block_id TEXT PRIMARY KEY, flagged INTEGER, reason_json TEXT, updated_at TEXT);
+CREATE TABLE IF NOT EXISTS alerts(user_id TEXT, block_id TEXT, episode TEXT, sent_at TEXT,
+  PRIMARY KEY(user_id, block_id, episode));
 CREATE TABLE IF NOT EXISTS advice(
   id INTEGER PRIMARY KEY, farm_id TEXT, user_id TEXT, week TEXT, action_code TEXT, params_json TEXT,
   sent_at TEXT, followed TEXT);

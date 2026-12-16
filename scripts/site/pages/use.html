@@ -1,16 +1,87 @@
 <!-- ============ USE THE BOT: first-time setup, the weekly steps, a reading to try, every reply, owners and privacy.
      Merged on 15 Dec from the old Farm workers, Start the bot and Farm owners pages and the proof page's message list
      (originals in archive/site/pages-before-merge/). ============ -->
+<!-- The bot to try comes first: the phone sits in the page head, so it is on screen before any scrolling (16 Dec). -->
 <header class="page-head d-worker" id="top" data-s>
-  <div class="wrap">
-    <h1>{{pg.use.title}}</h1>
-    <p class="answer">{{pg.use.answer}}</p>
-    <p class="st-cta"><a class="btn btn-primary" href="https://wa.me/15551310511?text=hi" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#i-chat"/></svg>{{start.open_btn}}</a></p>
-    <p class="st-test" role="note">{{start.test_note}}</p>
+  <div class="wrap try-hero" id="try">
+      <div class="try-intro">
+        <h1>{{pg.use.title}}</h1>
+        <p class="answer">{{pg.use.answer}}</p>
+        <h2>{{try.title}}</h2>
+        <p class="sub">{{try.sub}}</p>
+      </div>
+      <div class="try-phone">
+        <div class="phone" aria-label="{{phone.aria}}" role="region">
+          <div class="ph-screen">
+          <div class="ph-status" dir="ltr" aria-hidden="true"><span class="ph-time">9:41</span><i class="ph-island"></i><span class="ph-sys"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 17 12"><path d="M8.5 2.3c2.3 0 4.4.9 6 2.4l1.2-1.3A10.5 10.5 0 0 0 8.5.5C5.7.5 3.2 1.6 1.3 3.4l1.2 1.3a8.7 8.7 0 0 1 6-2.4Zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.3a6.8 6.8 0 0 0-9.4 0l1.3 1.3c.9-.8 2.1-1.3 3.4-1.3Zm0 3.5L6.4 9.900l2.1 2.1 2.1-2.1a3 3 0 0 0-4.2 0Z"/></svg><svg viewBox="0 0 27 12" class="ph-bat"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2"/><path d="M24 4v4c.9-.3 1.5-1.1 1.5-2S24.900 4.3 24 4Z" opacity=".6"/></svg></span></div>
+          <div class="phone-top">
+            <svg class="ph-back" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>
+            <div class="avatar" aria-hidden="true"><svg><use href="#palm"/></svg></div>
+            <div class="ph-who"><b>{{phone.name}}</b><small>{{phone.status}}</small></div>
+            <svg class="ph-act" viewBox="0 0 24 16" aria-hidden="true"><rect x="1" y="1.5" width="14" height="13" rx="3.5"/><path d="m16 7 6-4v10l-6-4Z"/></svg>
+            <svg class="ph-act ph-call" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2 8 6.5 6.3 8.3a11 11 0 0 0 5.400 5.400L13.5 12 18 14.5c-.3 2-1.6 3.5-3.5 3.5C8 17.5 2.5 12 2 5.5 2 3.6 3.5 2.3 5.5 2Z"/></svg>
+          </div>
+          <div class="chat" id="chat" role="log" aria-live="polite"></div>
+          <div class="quick" id="quick"></div>
+          <form class="composer" id="composer" autocomplete="off">
+            <input id="chat-input" type="text" aria-label="{{phone.msg_aria}}" disabled>
+            <button type="submit" aria-label="{{phone.send}}" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg>
+            </button>
+          </form>
+          <i class="ph-home" aria-hidden="true"></i>
+          </div>
+        </div>
+        <p class="phone-note">{{phone.note}}</p>
+      </div>
+      <div class="try-cta">
+        <p class="st-cta"><a class="btn btn-primary" href="https://wa.me/15551310511?text=hi" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#i-chat"/></svg>{{start.open_btn}}</a></p>
+        <p class="st-test" role="note">{{start.test_note}}</p>
+        <noscript><p class="not-box">{{try.noscript}}</p></noscript>
+      </div>
   </div>
   {{scene_band}}
 </header>
-<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#bot">{{pg.how.j2}}</a><a href="#try">{{pg.worker.j2}}</a><a href="#setup">{{pg.start.j2}}</a><a href="#weekly">{{pg.worker.j1}}</a><a href="#advice">{{pg.proof.j3}}</a><a href="#words">{{pg.start.j3}}</a><a href="#get">{{pg.owner.j1}}</a><a href="#join">{{pg.owner.j2}}</a><a href="#privacy">{{pg.owner.j3}}</a><a href="#trouble">{{pg.start.j5}}</a></div></nav>
+<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#try">{{pg.worker.j2}}</a><a href="#check">{{calc.title}}</a><a href="#bot">{{pg.how.j2}}</a><a href="#setup">{{pg.start.j2}}</a><a href="#weekly">{{pg.worker.j1}}</a><a href="#advice">{{pg.proof.j3}}</a><a href="#words">{{pg.start.j3}}</a><a href="#get">{{pg.owner.j1}}</a><a href="#join">{{pg.owner.j2}}</a><a href="#privacy">{{pg.owner.j3}}</a><a href="#trouble">{{pg.start.j5}}</a></div></nav>
+
+<section class="section alt" id="check" data-s>
+  <div class="wrap">
+    <h2>{{calc.title}}</h2>
+    <p class="sub">{{calc.sub}}</p>
+      <div class="card calc">
+        <label for="ec-range" class="lbl">{{calc.label}} <span class="unit">{{calc.unit}}</span></label>
+        <div class="ec-row" dir="ltr">
+          <input type="range" id="ec-range" min="0.1" max="20" step="0.1" value="3.5" aria-describedby="ec-help">
+          <input type="number" id="ec-num" min="0.1" max="20" step="0.1" value="3.5" inputmode="decimal" aria-label="{{calc.num_aria}}">
+        </div>
+        <p id="ec-help" class="help">{{calc.help}}</p>
+        <div dir="ltr">
+          <div class="scale" aria-hidden="true">
+            <div class="seg b0"></div><div class="seg b1"></div><div class="seg b2"></div><div class="seg b3"></div><div class="seg b4"></div>
+            <div class="marker" id="ec-marker"></div>
+          </div>
+          <div class="scale-ticks" aria-hidden="true"><span style="left:13.5%">2.7</span><span style="left:22.5%">4.5</span><span style="left:36.5%">7.3</span><span style="left:60%">12</span></div>
+        </div>
+        <fieldset class="method">
+          <legend class="lbl">{{calc.method}}</legend>
+          <label><input type="radio" name="method" value="drip" checked> {{calc.drip}}</label>
+          <label><input type="radio" name="method" value="bubbler"> {{calc.bubbler}}</label>
+          <label><input type="radio" name="method" value="basin"> {{calc.basin}}</label>
+          <label><input type="radio" name="method" value="flood"> {{calc.flood}}</label>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="pools"> {{calc.pools}}</label>
+        <div class="result" id="calc-result" aria-live="polite"></div>
+        <div class="share-row js-only">
+          <button type="button" class="btn-sm" id="calc-share"><svg aria-hidden="true"><use href="#i-send"/></svg>{{calc.share}}</button>
+          <span class="share-msg" id="calc-share-msg" role="status"></span>
+        </div>
+        <p class="enough-line"><svg aria-hidden="true"><use href="#i-drop"/></svg>{{calc.enough}}</p>
+        <p class="src">{{calc.src}}</p>
+        <details class="xp"><summary>{{ui.details}}</summary><p>{{calc.details}} <span class="tune">{{ui.tune}}</span></p></details>
+      </div>
+
+  </div>
+</section>
 
 <section class="section" id="need" data-s>
   <div class="wrap">
@@ -56,75 +127,22 @@
       </div>
 
       <div class="phone wa-phone" aria-label="{{bot.title}}" role="region">
+        <div class="ph-screen">
+        <div class="ph-status" dir="ltr" aria-hidden="true"><span class="ph-time">9:41</span><i class="ph-island"></i><span class="ph-sys"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 17 12"><path d="M8.5 2.3c2.3 0 4.4.9 6 2.4l1.2-1.3A10.5 10.5 0 0 0 8.5.5C5.7.5 3.2 1.6 1.3 3.4l1.2 1.3a8.7 8.7 0 0 1 6-2.4Zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.3a6.8 6.8 0 0 0-9.4 0l1.3 1.3c.9-.8 2.1-1.3 3.4-1.3Zm0 3.5L6.4 9.900l2.1 2.1 2.1-2.1a3 3 0 0 0-4.2 0Z"/></svg><svg viewBox="0 0 27 12" class="ph-bat"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2"/><path d="M24 4v4c.9-.3 1.5-1.1 1.5-2S24.900 4.3 24 4Z" opacity=".6"/></svg></span></div>
         <div class="phone-top">
-          <div class="avatar" aria-hidden="true"><svg><use href="#palm"/></svg></div>
-          <div><b>{{phone.name}}</b><small>{{phone.status}}</small></div>
-        </div>
+            <svg class="ph-back" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>
+            <div class="avatar" aria-hidden="true"><svg><use href="#palm"/></svg></div>
+            <div class="ph-who"><b>{{phone.name}}</b><small>{{phone.status}}</small></div>
+            <svg class="ph-act" viewBox="0 0 24 16" aria-hidden="true"><rect x="1" y="1.5" width="14" height="13" rx="3.5"/><path d="m16 7 6-4v10l-6-4Z"/></svg>
+            <svg class="ph-act ph-call" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2 8 6.5 6.3 8.3a11 11 0 0 0 5.400 5.400L13.5 12 18 14.5c-.3 2-1.6 3.5-3.5 3.5C8 17.5 2.5 12 2 5.5 2 3.6 3.5 2.3 5.5 2Z"/></svg>
+          </div>
         <div class="chat wa-chat" id="wa-chat" role="log" aria-live="polite"><noscript><p class="msg bot">{{try.noscript}}</p></noscript></div>
         <div class="quick wa-quick" id="wa-quick" aria-hidden="true"></div>
         <div class="composer wa-composer js-only" aria-hidden="true"><span id="wa-typing"></span><b><svg viewBox="0 0 24 24"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg></b></div>
+        <i class="ph-home" aria-hidden="true"></i>
+        </div>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="section alt" id="try" data-s>
-  <!-- Right after the demo: watch it, then try it (15 Dec). -->
-  <div class="wrap">
-    <h2>{{try.title}}</h2>
-    <p class="sub">{{try.sub}}</p>
-
-    <div class="try-grid">
-      <div class="card calc">
-        <h3>{{calc.title}}</h3>
-        <label for="ec-range" class="lbl">{{calc.label}} <span class="unit">{{calc.unit}}</span></label>
-        <div class="ec-row" dir="ltr">
-          <input type="range" id="ec-range" min="0.1" max="20" step="0.1" value="3.5" aria-describedby="ec-help">
-          <input type="number" id="ec-num" min="0.1" max="20" step="0.1" value="3.5" inputmode="decimal" aria-label="{{calc.num_aria}}">
-        </div>
-        <p id="ec-help" class="help">{{calc.help}}</p>
-        <div dir="ltr">
-          <div class="scale" aria-hidden="true">
-            <div class="seg b0"></div><div class="seg b1"></div><div class="seg b2"></div><div class="seg b3"></div><div class="seg b4"></div>
-            <div class="marker" id="ec-marker"></div>
-          </div>
-          <div class="scale-ticks" aria-hidden="true"><span style="left:13.5%">2.7</span><span style="left:22.5%">4.5</span><span style="left:36.5%">7.3</span><span style="left:60%">12</span></div>
-        </div>
-        <fieldset class="method">
-          <legend class="lbl">{{calc.method}}</legend>
-          <label><input type="radio" name="method" value="drip" checked> {{calc.drip}}</label>
-          <label><input type="radio" name="method" value="bubbler"> {{calc.bubbler}}</label>
-          <label><input type="radio" name="method" value="basin"> {{calc.basin}}</label>
-          <label><input type="radio" name="method" value="flood"> {{calc.flood}}</label>
-        </fieldset>
-        <label class="check"><input type="checkbox" id="pools"> {{calc.pools}}</label>
-        <div class="result" id="calc-result" aria-live="polite"></div>
-        <div class="share-row js-only">
-          <button type="button" class="btn-sm" id="calc-share"><svg aria-hidden="true"><use href="#i-send"/></svg>{{calc.share}}</button>
-          <span class="share-msg" id="calc-share-msg" role="status"></span>
-        </div>
-        <p class="enough-line"><svg aria-hidden="true"><use href="#i-drop"/></svg>{{calc.enough}}</p>
-        <p class="src">{{calc.src}}</p>
-        <details class="xp"><summary>{{ui.details}}</summary><p>{{calc.details}} <span class="tune">{{ui.tune}}</span></p></details>
-      </div>
-
-      <div class="phone" aria-label="{{phone.aria}}" role="region">
-        <div class="phone-top">
-          <div class="avatar" aria-hidden="true"><svg><use href="#palm"/></svg></div>
-          <div><b>{{phone.name}}</b><small>{{phone.status}}</small></div>
-        </div>
-        <div class="chat" id="chat" role="log" aria-live="polite"></div>
-        <div class="quick" id="quick"></div>
-        <form class="composer" id="composer" autocomplete="off">
-          <input id="chat-input" type="text" aria-label="{{phone.msg_aria}}" disabled>
-          <button type="submit" aria-label="{{phone.send}}" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg>
-          </button>
-        </form>
-        <p class="phone-note">{{phone.note}}</p>
-      </div>
-    </div>
-    <noscript><p class="not-box">{{try.noscript}}</p></noscript>
   </div>
 </section>
 
@@ -136,7 +154,7 @@
       <li><div class="st-txt"><h3>{{start.s1_t}}</h3><p>{{start.s1_p}}</p></div>
         <div class="st-chat" aria-hidden="true"><p class="st-me">hi</p><p class="st-bot">{{start.s1_bot}}</p></div></li>
       <li><div class="st-txt"><h3>{{start.s2_t}}</h3><p>{{start.s2_p}}</p></div>
-        <div class="st-chat" aria-hidden="true"><p class="st-btns"><span>English</span><span lang="hi">हिन्दी</span><span lang="ar" dir="rtl">العربية</span><span lang="ur" dir="rtl">اردو</span></p></div></li>
+        <div class="st-chat" aria-hidden="true"><p class="st-btns"><span>English</span><span lang="hi">हिन्दी</span><span lang="ar" dir="rtl">العربية</span><span lang="ur" dir="rtl">اردو</span><span dir="ltr">+7</span></p></div></li>
       <li><div class="st-txt"><h3>{{start.s3_t}}</h3><p>{{start.s3_p}}</p></div>
         <div class="st-chat" aria-hidden="true"><p class="st-bot">{{start.s3_bot}}</p><p class="st-btns"><span>{{start.listen}}</span></p></div></li>
       <li><div class="st-txt"><h3>{{start.s4_t}}</h3><p>{{start.s4_p}}</p></div>

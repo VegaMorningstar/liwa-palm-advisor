@@ -41,3 +41,6 @@ DECISIONS.md
 
 # Milestone 3 test footage: testers' voices, faces and phone screens are personal data. Never commit.
 milestone3_proof/
+
+# Translation review pages for native speakers (local; rebuilt by scripts/build_site.py)
+review/

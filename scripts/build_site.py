@@ -250,12 +250,14 @@ def main() -> int:
         d = data[code]
         d["status"]["updated"] = d["status"]["updated"].replace("{date}", build_date(code))
         glossary = [{"id": t["id"], "t": t["t"], "alt": t["alt"], "d": t["d"]} for t in d["gl"]["terms"]]
-        gl_list = "\n".join(
-            f'      <div class="g-item" id="g-{t["id"]}" data-s><dt>{t["t"]}</dt><dd>{t["d"]}</dd></div>'
-            for t in sorted(d["gl"]["terms"], key=lambda t: t["t"].lower()))
-        gl_jump = (f'<nav class="on-page gl-jump" aria-label="{d["pg"]["glossary"]["title"]}">'
-                   + "".join(f'<a href="#g-{t["id"]}">{t["t"]}</a>' for t in sorted(d["gl"]["terms"], key=lambda t: t["t"].lower()))
-                   + "</nav>")
+        gl_list, gl_links = [], []
+        for gid, gname in d["gl"]["groups"].items():
+            gl_links.append(f'<a href="#gg-{gid}">{gname}</a>')
+            items = "\n".join(f'      <div class="g-item" id="g-{t["id"]}" data-s><dt>{t["t"]}</dt><dd>{t["d"]}</dd></div>'
+                              for t in sorted(d["gl"]["terms"], key=lambda t: t["t"].lower()) if t["g"] == gid)
+            gl_list.append(f'    <h3 class="g-group" id="gg-{gid}">{gname}</h3>\n    <dl class="gloss">\n{items}\n    </dl>')
+        gl_list = "\n".join(gl_list)
+        gl_jump = f'<nav class="on-page gl-jump" aria-label="{d["pg"]["glossary"]["title"]}">{"".join(gl_links)}</nav>'
         for pid, pfolder, navkey in PAGES:
             depth = (1 if lfolder else 0) + (1 if pfolder else 0)
             base = "../" * depth                      # to the site root
@@ -368,6 +370,11 @@ def main() -> int:
     write_atomic(SITE / "search-index.json", json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     print(f"wrote {len(written)} pages, search index with {len(index)} entries")
     write_service_worker(v)
+    try:   # local review pages for native speakers; skipped on GitHub's deploy, which has no bot packages
+        import make_review
+        make_review.main()
+    except ImportError:
+        pass
     return 0
 
 

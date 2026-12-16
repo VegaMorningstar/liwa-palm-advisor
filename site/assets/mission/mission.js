@@ -747,7 +747,7 @@ function init() {
       el("div", { class: "ms-links" },
         nextBtn(S.again, restart, "btn btn-ghost"),
         nextBtn(S.replay, () => go(5), "btn btn-ghost"),
-        el("a", { class: "more-link", href: ST.root + "use/#try", text: S.link_tool }),
+        el("a", { class: "more-link", href: ST.root + "use/#check", text: S.link_tool }),
         el("a", { class: "more-link", href: ST.root + "dashboard/", text: S.link_dash })));
     card.append(el("h3", { text: S.run_t }), el("p", { text: S.run_p }), el("h4", { text: S.chart_t }), chartBox,
       el("ul", { class: "ms-legend" }, el("li", {}, el("i"), S.yours), el("li", { class: "t" }, el("i"), S.theirs)), msg, doneBox);

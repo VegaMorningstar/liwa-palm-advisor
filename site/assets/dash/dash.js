@@ -121,7 +121,7 @@ if (app) {
   }
 
   // the one-line plain-English description of the chosen layer (the same words are read out with each choice)
-  function layerNote() { $("#dash-ld").textContent = S["d_" + layer] + (showSoil ? " " + S.d_soil : "") + (showEst ? " " + S.d_est : ""); }
+  function layerNote() { $("#dash-ld").textContent = (["ndvi", "ndmi", "si", "ndre"].includes(layer) ? S["l_" + layer] + ": " : "") + S["d_" + layer] + (showSoil ? " " + S.d_soil : "") + (showEst ? " " + S.d_est : ""); }
   function wireControls() {
     $$("input[name='dash-layer']").forEach((r) => r.addEventListener("change", () => r.checked && setLayer(r.value)));
     $("#dash-soil").addEventListener("change", (e) => setSoil(e.target.checked));

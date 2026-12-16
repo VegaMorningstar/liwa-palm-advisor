@@ -25,23 +25,30 @@ from advisor.engine import advice as adv
 from advisor.engine import field_tests
 from advisor.engine.water_need import etc_week
 
-LANGS = ["en", "hi", "ar", "ur"]
+LANGS = ["en", "hi", "ar", "ur", "bn", "ps", "ml", "ne", "ta", "te", "fil"]   # order of the language list
+LIST_LANGS = 9                            # WhatsApp lists hold 10 rows: 9 languages and a row that opens the rest
+SITE_LANGS = {"en", "hi", "ar", "ur"}     # languages the website is published in; others get the English page
 I18N = Path(__file__).resolve().parents[1] / "i18n"
 
 # Command words: English always works; plus each language's own word.
 COMMANDS = {
-    "HELP": {"help", "?", "commands", "menu", "options", "मदद", "مساعدة", "مدد"},
-    "STOP": {"stop", "बंद", "توقف", "إيقاف", "بند", "روکیں"},
-    "MY FARM": {"my farm", "farm", "मेरा खेत", "مزرعتي", "میرا فارم"},
-    "LAST": {"last", "last advice", "पिछली सलाह", "آخر نصيحة", "پچھلا مشورہ"},
-    "FLOW": {"flow", "bucket", "बाल्टी", "دلو", "بالٹی"},
-    "EVEN": {"even", "drippers", "ड्रिपर", "نقاطات", "ڈرپر"},
-    "SOIL": {"soil", "मिट्टी", "تربة", "مٹی"},
-    "LISTEN": {"listen", "voice", "🔊", "सुनें", "आवाज़", "استمع", "صوت", "سنیں", "آواز"},
-    "LANGUAGE": {"language", "languages", "lang", "change language", "لغات", "भाषाएं", "भाषाएँ", "زبانیں", "भाषा", "लैंग्वेज", "لغة", "اللغة", "زبان"},
+    "HELP": {"help", "?", "commands", "menu", "options", "मदद", "مساعدة", "مدد", "সাহায্য", "സഹായം", "مرسته", "tulong",
+             "मद्दत", "உதவி", "సహాయం"},
+    "STOP": {"stop", "बंद", "توقف", "إيقاف", "بند", "روکیں", "বন্ধ", "থামুন", "നിർത്തുക", "ودروئ", "بند کړئ", "itigil", "tigil",
+             "बन्द", "நிறுத்து", "நிறுத்துங்கள்", "ఆపు", "ఆపండి"},
+    "MY FARM": {"my farm", "farm", "मेरा खेत", "مزرعتي", "میرا فارم", "আমার খামার", "എന്റെ ഫാം", "زما فارم", "farm ko",
+                "मेरो फार्म", "என் பண்ணை", "నా పొలం"},
+    "LAST": {"last", "last advice", "पिछली सलाह", "آخر نصيحة", "پچھلا مشورہ", "শেষ পরামর্শ", "അവസാന ഉപദേശം", "وروستۍ سلا", "وروستۍ مشوره", "huling payo",
+             "अन्तिम सल्लाह", "கடைசி ஆலோசனை", "చివరి సలహా", "അവസാന നിർദേശം"},
+    "FLOW": {"flow", "bucket", "बाल्टी", "دلو", "بالٹی", "বালতি", "ബക്കറ്റ്", "سطل", "balde", "बाल्टिन", "வாளி", "బకెట్"},
+    "EVEN": {"even", "drippers", "ड्रिपर", "نقاطات", "ڈرپر", "ড্রিপার", "ഡ്രിപ്പർ", "ډرپر", "டிரிப்பர்", "డ్రిప్పర్"},
+    "SOIL": {"soil", "मिट्टी", "تربة", "مٹی", "মাটি", "മണ്ണ്", "خاوره", "lupa", "माटो", "மண்", "మట్టి"},
+    "LISTEN": {"listen", "voice", "🔊", "सुनें", "आवाज़", "استمع", "صوت", "سنیں", "آواز", "শুনুন", "കേൾക്കുക", "واورئ", "pakinggan",
+               "सुन्नुहोस्", "கேளுங்கள்", "వినండి"},
+    "LANGUAGE": {"language", "languages", "lang", "change language", "لغات", "भाषाएं", "भाषाएँ", "زبانیں", "भाषा", "लैंग्वेज", "لغة", "اللغة", "زبان", "ভাষা", "ഭാഷ", "ژبه", "wika", "மொழி", "భాష"},
     "UNITS": {"units", "unit", "change units", "change unit", "meter unit", "यूनिट", "इकाई", "मीटर यूनिट",
-              "وحدة", "الوحدة", "الوحدات", "وحدة القياس", "یونٹ", "اکائی", "میٹر یونٹ"},
-    "CANCEL": {"cancel", "back", "exit", "रद्द", "वापस", "कैंसल", "إلغاء", "الغاء", "رجوع", "منسوخ", "واپس", "کینسل"},
+              "وحدة", "الوحدة", "الوحدات", "وحدة القياس", "یونٹ", "اکائی", "میٹر یونٹ", "ইউনিট", "യൂണിറ്റ്", "واحد", "युनिट", "யூனிட்", "యూనిట్"},
+    "CANCEL": {"cancel", "back", "exit", "रद्द", "वापस", "कैंसल", "إلغاء", "الغاء", "رجوع", "منسوخ", "واپس", "کینسل", "বাতিল", "റദ്ദാക്കുക", "لغوه", "kanselahin", "ரத்து", "రద్దు"},
 }
 # Buttons under the greeting that do what the command word does.
 CMD_IDS = {"cmd_language": "LANGUAGE", "cmd_units": "UNITS", "cmd_help": "HELP"}
@@ -52,14 +59,21 @@ JOIN_STEPS = ("join_code", "join_method", "join_minutes", "join_pools", "join_un
 YES = {"yes", "y", "yeah", "yep", "ya", "ok", "okay", "sure", "correct", "right", "👍", "✅", "✔️", "👌",
        "نعم", "ايوه", "أيوه", "ايوا", "اي", "إي", "اكيد", "أكيد", "صح", "تمام", "صحيح", "موافق",
        "हाँ", "हां", "हा", "जी", "जी हाँ", "जी हां", "ठीक", "ठीक है", "सही", "haan", "han", "ha", "ji", "theek", "sahi",
-       "ہاں", "جی", "جی ہاں", "ٹھیک", "ٹھیک ہے", "درست"}
+       "ہاں", "جی", "جی ہاں", "ٹھیک", "ٹھیک ہے", "درست",
+       "হ্যাঁ", "হাঁ", "জি", "জ্বি", "ঠিক", "ঠিক আছে",
+       "അതെ", "ശരി", "ശരിയാണ്", "athe", "sheri", "هو", "سمه ده", "سم دی", "oo", "opo", "tama", "sige",
+       "हो", "हजुर", "हुन्छ", "ठीक छ", "hunchha", "ஆம்", "ஆமா", "சரி", "aam", "seri", "అవును", "సరే", "avunu", "sare"}
 NO = {"no", "n", "nope", "nah", "wrong", "❌", "👎", "لا", "لأ", "كلا", "غلط", "خطأ",
-      "नहीं", "नही", "ना", "गलत", "ग़लत", "nahi", "nahin", "galat", "نہیں", "نہ"}
+      "नहीं", "नही", "ना", "गलत", "ग़लत", "nahi", "nahin", "galat", "نہیں", "نہ", "না", "ভুল", "അല്ല", "ഇല്ല", "വേണ്ട", "തെറ്റ്", "alla", "illa", "نه", "غلطه", "mali",
+      "होइन", "छैन", "hoina", "இல்லை", "வேண்டாம்", "தவறு", "illai", "కాదు", "లేదు", "వద్దు", "తప్పు", "kadu", "ledu"}   # not "hindi" (Tagalog "no"): it is also a language name, see _lang_from_text
 GREET = {"hi", "hello", "hey", "hii", "hiii", "helo", "hallo", "salam", "salaam", "assalamualaikum", "good morning",
          "السلام عليكم", "سلام", "مرحبا", "مرحباً", "اهلا", "أهلا", "هلا", "صباح الخير", "مساء الخير",
-         "नमस्ते", "नमस्कार", "राम राम", "हेलो", "हाय", "السلام علیکم", "ہیلو", "👋"}
+         "नमस्ते", "नमस्कार", "राम राम", "हेलो", "हाय", "السلام علیکم", "ہیلو", "👋",
+         "হাই", "হ্যালো", "সালাম", "আসসালামু আলাইকুম", "নমস্কার", "ഹായ്", "ഹലോ", "നമസ്കാരം", "سلامونه", "kumusta", "kamusta", "magandang umaga", "magandang hapon",
+         "namaste", "வணக்கம்", "vanakkam", "నమస్తే", "నమస్కారం", "హాయ్"}
 THANKS = {"thanks", "thank you", "thx", "thank u", "ty", "shukran", "shukriya", "dhanyavad", "🙏", "❤️",
-          "شكرا", "شكراً", "مشكور", "يعطيك العافية", "धन्यवाद", "शुक्रिया", "थैंक्यू", "شکریہ", "تھینک یو"}
+          "شكرا", "شكراً", "مشكور", "يعطيك العافية", "धन्यवाद", "शुक्रिया", "थैंक्यू", "شکریہ", "تھینک یو",
+          "ধন্যবাদ", "dhonnobad", "നന്ദി", "nanni", "مننه", "manana", "salamat", "salamat po", "நன்றி", "nandri", "ధన్యవాదాలు", "థాంక్స్"}
 _PUNCT = re.compile(r"[.,!?؟।،؛:;\-_*~\"'()]+")
 
 # Public project website shown in the welcome message (GitHub Pages; one folder per language).
@@ -67,7 +81,7 @@ SITE = "https://vegamorningstar.github.io/liwa-palm-advisor/"
 
 
 def site_url(lang: str) -> str:
-    return SITE if lang == "en" else f"{SITE}{lang}/"
+    return f"{SITE}{lang}/" if lang in SITE_LANGS - {"en"} else SITE
 
 
 @cache
@@ -171,6 +185,9 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
                 return [{"type": "audio", "path": str(path), "body": "[voice]"}]
         return [text(S["voice_off"])]
 
+    if msg.id == "lang_more":       # second page of the language list
+        return [buttons(S["pick_lang"].split("\n\n")[-1], [(f"lang_{l}", strings(l)["lang_name"]) for l in LANGS[LIST_LANGS:]])]
+
     # ---------- join ----------
     if state in ("new", "stopped") or not u["consent_at"] and not state.startswith("join_"):
         db.set_state(con, u["user_id"], "join_lang")
@@ -186,7 +203,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
             db.set_state(con, u["user_id"], "join_code")
             return [text(S["ask_code"])]
         # A language picked late (tapping the old list, or typing "English") switches language.
-        l = msg.id.removeprefix("lang_") if msg.id.startswith("lang_") else _lang_from_text(msg.text)
+        l = msg.id.removeprefix("lang_") if msg.id.startswith("lang_") else _lang_from_text(msg.text, S)
         if l in LANGS:
             return _set_lang_and_intro(con, u, l)
         # Only a clear "No" declines; anything unclear asks again instead of deleting the sign-up.
@@ -198,7 +215,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         if cmd == "LANGUAGE":
             return [_lang_list(S, intro=False)]
         l = msg.id.removeprefix("lang_") if msg.id.startswith("lang_") else (
-            None if parse.all_numbers(msg.text) else _lang_from_text(msg.text))   # "2" here is a unit or minutes
+            None if parse.all_numbers(msg.text) else _lang_from_text(msg.text, S))   # "2" here is a unit or minutes
         if l in LANGS:
             con.execute("UPDATE users SET language=? WHERE user_id=?", (l, u["user_id"]))
             T = strings(l)
@@ -471,13 +488,19 @@ def _set_lang_and_intro(con, u, l: str) -> list[dict]:
             buttons(S["consent"], [("consent_yes", S["agree"]), ("consent_no", S["disagree"])])]
 
 
-def _lang_from_text(t: str) -> str | None:
+def _lang_from_text(t: str, S: dict | None = None) -> str | None:
+    """A language named in words. S: the strings of the language in use; its own word for "no" is an answer,
+    not a language ("hindi" is Tagalog for "no")."""
     # Names only, never bare codes: "Hi" is a greeting, not a request for Hindi (code "hi").
     t = norm(t)
+    if S and t == norm(S["no"]):
+        return None
     for l in LANGS:
         if t == norm(strings(l)["lang_name"]):
             return l
-    return {"english": "en", "hindi": "hi", "arabic": "ar", "urdu": "ur", "1": "en", "2": "hi", "3": "ar", "4": "ur",
+    return {"english": "en", "hindi": "hi", "arabic": "ar", "urdu": "ur", **{str(i): l for i, l in enumerate(LANGS, 1)},
+            "bengali": "bn", "bangla": "bn", "malayalam": "ml", "pashto": "ps", "pushto": "ps",
+            "tagalog": "fil", "filipino": "fil", "pilipino": "fil", "nepali": "ne", "tamil": "ta", "telugu": "te",
             "انجليزي": "en", "إنجليزي": "en", "عربي": "ar", "العربية": "ar", "اردو": "ur", "أردو": "ur",
             "हिंदी": "hi", "हिन्दी": "hi", "इंग्लिश": "en", "angrezi": "en", "انگریزی": "en"}.get(t)
 
@@ -495,7 +518,8 @@ def _is_no(t: str, S: dict) -> bool:
 def _lang_list(S: dict, intro: bool = True) -> dict:
     """The language list. The first time it carries a one-line intro in each language; later only the question."""
     return {"type": "list", "body": S["pick_lang"] if intro else S["pick_lang"].split("\n\n")[-1], "button": "Language · भाषा",
-            "rows": [(f"lang_{l}", strings(l)["lang_name"]) for l in LANGS]}
+            "rows": [(f"lang_{l}", strings(l)["lang_name"]) for l in LANGS[:LIST_LANGS]]
+            + [("lang_more", " · ".join(strings(l)["lang_name"] for l in LANGS[LIST_LANGS:]))]}
 
 
 def _farm_by_code(con, t: str):
