@@ -1798,6 +1798,18 @@ bdi[dir="ltr"] { white-space: nowrap; }
   .lang-menu summary { padding: 0 8px; gap: 4px; }
   .install-top { min-inline-size: 44px; }
 }
+/* Folded phones (280 to 300 px, such as a Galaxy Fold's outer screen): the bar still fits on one line, menu button included */
+@media (max-width: 300px) {
+  .topbar { gap: 2px; padding-inline: 6px; }
+  .lang-menu summary { padding: 0 4px; gap: 2px; }
+}
+/* Root-zone controls on phones: the label sits beside the − and + buttons only when it has room, otherwise above them */
+@media (max-width: 899px) {
+  .rz-ctl, .jr.jr-3d #j-roots .rz-ctl { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 4px; }
+  .rz-ctl > label, .rz-ctl > .lbl { flex: 1 1 8rem; }
+  .rz-ctl > .rz-step { flex: none; }
+  .rz-ctl > input[type="range"] { flex: 1 1 100%; }
+}
 /* Large monitors: the hero lines up with the column under it, and its picture grows */
 @media (min-width: 1100px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); }

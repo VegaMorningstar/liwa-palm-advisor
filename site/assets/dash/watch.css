@@ -13,7 +13,7 @@
 .fw-layers button[aria-checked="true"] { background: var(--acc); color: #1a1205; }
 .fw-find { position: absolute; inset-block-start: 74px; inset-inline-start: 12px; display: flex; align-items: center; gap: 8px; padding-inline-start: 12px; border-radius: 12px; background: var(--pan); border: 1px solid var(--line); }
 .fw-find svg { inline-size: 18px; block-size: 18px; color: var(--dim); }
-.fw-find input { inline-size: 170px; min-block-size: 44px; border: 0; background: none; color: var(--tx); font-size: .92rem; }
+.fw-find input { inline-size: 185px; min-block-size: 44px; border: 0; background: none; color: var(--tx); font-size: 1rem; }   /* 16px: iPhone and iPad Safari zoom the page into any text box under 16px; the box is widened in step so it shows as much as before */
 .fw-find input::placeholder { color: var(--dim); opacity: 1; }
 .fw-tools { position: absolute; inset-block-start: 130px; inset-inline-start: 12px; display: grid; gap: 6px; }
 .fw-tools button { min-block-size: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--pan); color: var(--tx); font-weight: 600; font-size: .86rem; cursor: pointer; text-align: start; }
@@ -138,7 +138,7 @@ figcaption > b { font: 650 1rem/1.35 var(--sans); } figcaption > span { font-siz
   .fw .fw-map { position: relative; inset: auto; block-size: 62svh; }
   .fw-load { inset-block-start: 28svh; }
   .fw-layers { inset-inline: 8px; inset-block-start: 8px; max-inline-size: none; }
-  .fw-find { inset-block-start: 68px; inset-inline-start: 8px; } .fw-find input { inline-size: 150px; }
+  .fw-find { inset-block-start: 68px; inset-inline-start: 8px; } .fw-find input { inline-size: 163px; }
   .fw-tools { inset-block-start: 68px; inset-inline: auto 8px; justify-items: end; } .fw-tools button { font-size: .8rem; padding: 0 10px; }
   .fw-legend { position: static; inline-size: auto; border-radius: 0; border-inline: 0; }
   .fw-year { position: static; max-inline-size: none; border-radius: 0; border-inline: 0; }
@@ -210,7 +210,9 @@ figcaption > b { font: 650 1rem/1.35 var(--sans); } figcaption > span { font-siz
 @media (min-width: 700px) and (max-width: 959px) { #fw-table :is(th, td):nth-child(7) { display: none; } #fw-table :is(th, td) { padding-inline: 9px; } #fw-table { font-size: .88rem; } }
 @media (max-width: 699px) { #fw-table th[scope="row"] { align-items: flex-start; } #fw-table td:last-child::before { content: none; } }
 .fw .maplibregl-ctrl-scale { direction: ltr; }
-@media (max-width: 380px) { .fw-find input { inline-size: 96px; } .fw-tools button { padding: 0 8px; } }
+@media (max-width: 300px) { .fw-find input { inline-size: 96px; } }
+@media (max-width: 380px) and (min-width: 300.02px) { .fw-find input { inline-size: 104px; } }
+@media (max-width: 380px) { .fw-tools button { padding: 0 8px; } }
 .fw-tools button { min-inline-size: 44px; }
 /* as many status boxes in a row as really fit, whatever the language or text size */
 .fw-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.4rem), 1fr)); } .fw-stats button:nth-child(n):nth-child(n):nth-child(n) { grid-column: auto; }

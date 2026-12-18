@@ -105,6 +105,11 @@
   .ms-go { min-block-size: 48px; padding: 0 22px; font-size: 1.05rem !important; } .ms-acts { min-block-size: 48px; } .ms-dial button { inline-size: 56px; block-size: 56px; } .ms-bar { grid-template-columns: 6rem 1fr; }
 }
 @media (max-width: 420px) { .ms-story { min-inline-size: 0; } .ms-story button, [dir="rtl"] .ms-story button { padding: 0 2px; background: none; } .ms-do { font-size: 1.25rem; } .ms-tools { gap: 2px; } }
+/* phones: the opening screen is centred in the room above the "where to look" buttons, so Start never slides under them (tall scripts, large text) */
+@media (max-width: 640px) { .ms[data-step="0"] .ms-hud { padding-block-end: 70px; } }
+@media (max-width: 420px) { .ms[data-step="0"] .ms-mid { gap: 14px; } .ms[data-step="0"] .ms-do:lang(ur) { font-size: 1.75rem; } }   /* Nastaliq is tall: with large text the opening line would reach the buttons below */
+/* folded phones (280 to 300 px): the sound and full-screen buttons move to their own line, and the "where to look" words get a little smaller */
+@media (max-width: 300px) { .ms-top { flex-wrap: wrap; row-gap: 6px; } .ms-story { flex-basis: 100%; } .ms-tools { margin-inline-start: auto; } .ms-v { font-size: .7rem !important; } }
 /* phones held sideways */
 @media (orientation: landscape) and (max-height: 500px) {
   .ms { --gh: calc(100svh - 12px); } .ms-do { font-size: 1.15rem; } .ms-mid { padding-block-start: 4px; gap: 6px; } .ms-go { min-block-size: 44px; } .ms-acts { min-block-size: 44px; }
