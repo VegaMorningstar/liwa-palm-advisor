@@ -13,7 +13,7 @@
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   // Languages the bot speaks; the language picker message is in all of them.
-  const LANGS = S.bot ? Object.keys(S.bot) : ["en", "hi", "ar", "ur"];
+  const LANGS = S.bot ? Object.keys(S.bot) : ["en", "ar", "hi", "ur"];
   const RTL = new Set(["ar", "ur", "ps"]);
   const THANK_YOU = { en: "Thanks", hi: "धन्यवाद", ar: "شكراً", ur: "شکریہ", bn: "ধন্যবাদ", ps: "مننه", ml: "നന്ദി", ne: "धन्यवाद", ta: "நன்றி", te: "ధన్యవాదాలు", fil: "Salamat" };
   // The first digit (0) of each script the bot reads: Arabic, Urdu and Pashto, Hindi and Nepali, Bengali, Malayalam, Tamil, Telugu.
@@ -31,10 +31,13 @@
   const subH = () => (sticks(subbar) ? subbar.getBoundingClientRect().height : 0);
   const hdr = () => barH() + subH();
   const setHdr = () => {
-    document.documentElement.style.setProperty("--hdr", Math.round(barH()) + "px");
-    document.documentElement.style.setProperty("--sub", Math.round(subH()) + "px");
+    const a = Math.round(barH()) + "px", b = Math.round(subH()) + "px";      // measure first, then write: one layout, not two
+    document.documentElement.style.setProperty("--hdr", a);
+    document.documentElement.style.setProperty("--sub", b);
   };
-  setHdr();
+  // Work that can wait until the first words are on screen. The timer is for tabs opened in the background, which never paint.
+  const afterPaint = (fn) => { let done = false; const go = () => { if (!done) { done = true; fn(); } }; requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 1500); };
+  afterPaint(setHdr);
   window.addEventListener("resize", setHdr);
   // Scroll so the whole element sits just below the header, unless it is already fully visible.
   function bringIntoView(el) {
@@ -291,7 +294,8 @@
       [["band", b.name], ["", b.loss], ["act", act]].forEach(([cls, txt]) => {
         const p = document.createElement("p"); if (cls) p.className = cls; p.textContent = txt; out.appendChild(p);
       });
-      out.classList.remove("flash"); void out.offsetWidth; out.classList.add("flash");
+      if (out.dataset.seen) { out.classList.remove("flash"); void out.offsetWidth; out.classList.add("flash"); }      // not on the first fill: it would hold up the page
+      out.dataset.seen = "1";
     }
     // A shared link (use/?ec=6.2&m=drip&pools=1#check) opens with that reading filled in.
     const qs = new URLSearchParams(location.search);
@@ -326,7 +330,7 @@
 
   /* ------------------------------------------------------------------
      Satellite flag rule (illustrative numbers, labelled on the page)
-     Rule from BUILD_SPEC.md 4.6: flag after 2 consecutive z <= -1.5;
+     Rule from BUILD_SPEC.md 4.6: flag after 2 consecutive z <= -2.0 with a quarter of the usual green missing;
      clear after 2 consecutive z > -1.0.
      ------------------------------------------------------------------ */
   (function satellite() {
@@ -335,19 +339,19 @@
     const SERIES = {
       A: [0.2, 0.1, -0.3, 0.0, 0.4, 0.2, -0.1, 0.1],
       B: [-0.4, -0.6, -0.2, -0.9, -0.5, -0.3, -0.6, -0.2],
-      C: [0.3, -0.2, -0.8, -1.6, -1.9, -1.7, -0.8, -0.4],
-      D: [0.1, 0.3, -1.6, -0.7, -0.4, 0.0, 0.2, 0.3],
+      C: [0.3, -0.2, -0.8, -2.1, -2.4, -2.2, -0.8, -0.4],
+      D: [0.1, 0.3, -2.1, -0.7, -0.4, 0.0, 0.2, 0.3],
     };
     function stateAt(zs, i) {
       let flagged = false, low = 0, ok = 0, wasFlagged = false;
       for (let k = 0; k <= i; k++) {
-        low = zs[k] <= -1.5 ? low + 1 : 0;
+        low = zs[k] <= -2.0 ? low + 1 : 0;
         ok = zs[k] > -1.0 ? ok + 1 : 0;
         if (!flagged && low >= 2) { flagged = true; wasFlagged = true; }
         if (flagged && ok >= 2) flagged = false;
       }
       if (flagged) return { cls: "flag", tag: J.sat.flag };
-      if (zs[i] <= -1.5) return { cls: "low", tag: J.sat.watch };
+      if (zs[i] <= -2.0) return { cls: "low", tag: J.sat.watch };
       if (wasFlagged) return { cls: "", tag: J.sat.cleared };
       return { cls: "", tag: "" };
     }
@@ -381,6 +385,7 @@
   function makeBot() {
     const B = S.bot, K = S.botcfg;
     if (!B || !K) return null;
+    const LANGS = Object.keys(B);
     const PUNCT = /[.,!?؟।،؛:;\-_*~"'()]+/g;
     const norm = (t) => t.trim().toLowerCase().replace(PUNCT, " ").split(/\s+/).filter(Boolean).join(" ");
     const YES = new Set(K.yes), NO = new Set(K.no), GREET = new Set(K.greet), THANKS = new Set(K.thanks);
@@ -425,23 +430,54 @@
     }
     function advice(ec) {
       const band = K.edges.reduce((b, e) => (ec >= e ? b + 1 : b), 0), F = K.farm;
-      if (band >= 4) return { code: "REFER", ec, pct: 0 };
-      if (band === 0) return { code: "STEADY", ec, pct: 0 };   // the live bot today: no weather change to report
+      if (band >= 4) return { code: "REFER", ec, pct: 0, band };
+      if (band === 0) return { code: "STEADY", ec, pct: 0, band };   // the live bot today: no weather change to report
       const hf = F.method === "drip" || F.method === "bubbler";
       const lr = hf ? ec / (2 * K.max_ece) : ec / (5 * K.ece_target - ec);
       const raw = lr < 1 ? (1 / (1 - lr) - 1) * 100 : Infinity;
       const rounded = raw === Infinity ? K.cap + K.step : Math.max(K.step, roundEven(raw / K.step) * K.step);
       const pct = Math.min(rounded, K.cap);
       const minutes = Math.max(1, roundEven(F.usual * (1 + pct / 100)));
-      return { code: "LEACH", ec, pct, minutes, litres: roundEven(F.flow_lpm * F.emitters * minutes) };
+      return { code: "LEACH", ec, pct, band, minutes, litres: roundEven(F.flow_lpm * F.emitters * minutes) };
     }
-    const st = { state: "new", lang: "en", ec: null, unit: null, pending: null };
+    // past: the four example weeks every demo farm starts with. tour: show what to look at next, once, after the first advice.
+    const st = { state: "new", lang: "en", ec: null, unit: null, pending: null, past: [...K.demo_past], tour: true };
     const T = () => B[st.lang];
     const text = (body) => ({ type: "text", body });
     const sticker = (name) => ({ type: "sticker", name });
     const buttons = (body, items) => ({ type: "buttons", body, buttons: items });
     const langList = (intro = true) => ({ type: "list", body: intro ? B.en.pick_lang : B.en.pick_lang.split("\n\n").pop(), button: "Language · भाषा", rows: LANGS.map((l) => ["lang_" + l, B[l].lang_name]) });
-    const consent = () => buttons(T().consent, [["consent_yes", T().agree], ["consent_no", T().disagree]]);
+    const listen = () => ["listen", T().listen], menuBtn = () => ["cmd_help", "☰ " + T().menu_btn];
+    const consent = () => buttons(T().consent, [["consent_yes", T().agree], ["consent_no", T().disagree], listen()]);
+    const askCode = (body) => buttons((body || T().ask_code) + "\n\n" + T().no_code, [["try_demo", T().try_demo]]);
+    const roleButtons = () => buttons(T().ask_role, [["role_worker", T().role_worker], ["role_owner", T().role_owner], listen()]);
+    const animalButtons = () => buttons(T().ask_animals, [["animals_yes", T().yes], ["animals_no", T().no], listen()]);
+    const joinPrompt = () => ({ join_code: askCode, join_role: roleButtons, join_animals: animalButtons }[st.state] || (() => unitButtons(T().ask_unit)))();
+    // Signed up: what was saved, the satellite check for owners, and the next step as buttons, so nobody has to guess what to type.
+    const joined = () => [sticker("meter.webp"), text(fill(T().joined, { unit: T().units[st.unit] })), ...(st.alerts ? [farmCheck()] : []),
+      buttons(T().demo_next, [["demo_read", `💧 ${K.demo_reading[st.unit]} ${UNIT_SHORT[st.unit]}`], ["demo_alert", T().btn_alert], menuBtn()])];
+    // Is the water getting saltier? The middle of all slopes between readings (flows.py, trend_of).
+    function trend(v) {
+      const n = v.length, s = [];
+      if (n < K.trend_min) return "more";
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) s.push((v[j] - v[i]) / (j - i));
+      s.sort((a, b) => a - b);
+      const k = s.length, c = (s[k >> 1] + s[k - 1 - (k >> 1)]) / 2 * (n - 1) / (v.reduce((a, b) => a + b, 0) / n) * 100;
+      return c >= K.trend_pct ? "up" : c <= -K.trend_pct ? "down" : "flat";
+    }
+    const LOSS = ["", "0–10%", "10–25%", "25–50%", "50%+"], DOTS = ["🟢", "🟡", "🟠", "🔴", "⛔"];
+    const whyMessage = (a) => buttons([a.band ? fill(T().why_loss, { ec: fmt(a.ec), loss: LOSS[a.band] }) : fill(T().why_ok, { ec: fmt(a.ec) }),
+      ...(a.code === "LEACH" ? [fill(T().why_leach, { pct: a.pct })] : []), T().why_src].join("\n\n"), [listen(), ["cmd_last", T().menu.last], menuBtn()]);
+    const adviceMessage = (a) => buttons(renderAdvice(a), [listen(), ["cmd_why", T().btn_why], menuBtn()]);
+    // The demo farm has two example fields: one looks normal, one was weaker at the last picture.
+    const FIELDS = [["demo2", "sat_weak"], ["demo1", "sat_ok"]];
+    const farmCheck = () => buttons([fill(T().sat_title, { date: new Date().getDate() + "/" + (new Date().getMonth() + 1) }), ...FIELDS.map(([f, k]) => fill(T()[k], { block: f }))].join("\n")
+      + "\n\n" + (st.alerts ? T().alerts_on : T().alerts_off), [st.alerts ? ["alerts_off", T().btn_alerts_off] : ["alerts_on", T().btn_alerts_on], ["demo_alert", T().btn_alert], menuBtn()]);
+    // What the daily satellite job sends by itself when a field turns weak.
+    // Then an example of the weather warnings: dangerous heat for animals, as on a July day.
+    const alert = () => [buttons(fill(T().alert, { block: "demo2" }), [listen(), ["cmd_read", T().menu.read]]),
+      ...(st.animals === false ? [] : [buttons(fill(T().w_animals, { day: "18/7", v: 46 }), [["listen", T().listen]])]),
+      buttons(T().w_pest, [["listen", T().listen]])];
     const unitButtons = (body) => buttons(body, UNITS.map((k) => ["unit_" + k, T().units[k]]));
     function readingReply(typed, checked) {
       const L = T(), w = water(typed, st.unit);
@@ -469,17 +505,18 @@
       return [sticker("welcome.webp"), buttons(T().intro, [["listen", T().listen]]), consent()];
     }
     function renderAdvice(a) {
-      const L = T(), lines = [fill(L.advice[a.code], { ec: fmt(a.ec) + " dS/m", pct: Math.abs(a.pct), block: "" })];
+      const L = T(), lines = [DOTS[a.band] + " " + fill(L.advice[a.code], { ec: fmt(a.ec) + " dS/m", pct: Math.abs(a.pct), block: "" })];
       if (a.minutes && a.pct) {
         lines.push(fill(L.dose, { minutes: a.minutes, usual: fmt(K.farm.usual) }));
         if (a.litres) lines.push(fill(L.dose_litres, { litres: a.litres }));
       }
+      if (a.code === "REFER") lines.push("☎️ 800555 (ADAFSA)");
       return lines.join("\n") + "\n\n" + L.test_note;
     }
     // One incoming message -> the bot's replies. msg: {text} typed, or {id, label} tapped.
     function reply(msg) {
       const t = msg.text || "", id = msg.id || "", L = T(), s = st.state;
-      const cmd = msg.id ? ({ cmd_language: "LANGUAGE", cmd_units: "UNITS", cmd_help: "HELP" }[id] || null) : commandOf(t);
+      const cmd = msg.id ? ({ cmd_read: "READ", cmd_last: "LAST", cmd_alerts: "ALERTS", cmd_pest: "PEST", cmd_flow: "FLOW", cmd_even: "EVEN", cmd_soil: "SOIL", cmd_farm: "MY FARM", cmd_language: "LANGUAGE", cmd_units: "UNITS", cmd_help: "HELP", cmd_why: "WHY" }[id] || null) : commandOf(t);
       if (cmd === "STOP") { st.state = "stopped"; return [text(L.stopped)]; }
       if (id === "listen" || cmd === "LISTEN") return [text(J.voice_demo || L.voice_off)];
       if (s === "new" || s === "stopped") { st.state = "join_lang"; return [langList()]; }
@@ -488,27 +525,52 @@
         return LANGS.includes(l) ? setLang(l) : [langList()];
       }
       if (s === "join_consent") {
-        if (id === "consent_yes" || isYes(t)) { st.state = "join_code"; return [text(L.ask_code)]; }
+        if (id === "consent_yes" || isYes(t)) { st.state = "join_code"; return [askCode()]; }
         const l = id.startsWith("lang_") ? id.slice(5) : langFromText(t);
         if (LANGS.includes(l)) return setLang(l);
         if (!(id === "consent_no" || isNo(t))) return [consent()];
         st.state = "new"; return [text(L.declined)];
       }
-      if (s === "join_code" || s === "join_unit") {     // the farmer can still switch language; the step is asked again
+      if (s === "join_code" || s === "join_unit" || s === "join_role" || s === "join_animals") {     // the farmer can still switch language; the step is asked again
         if (cmd === "LANGUAGE") return [langList(false)];
         const l = id.startsWith("lang_") ? id.slice(5) : nums(t).length ? null : langFromText(t);
-        if (LANGS.includes(l)) { st.lang = l; return [text(T().lang_changed), s === "join_code" ? text(T().ask_code) : unitButtons(T().ask_unit)]; }
+        if (LANGS.includes(l)) { st.lang = l; return [text(T().lang_changed), joinPrompt()]; }
+        const w = norm(t);          // "hi" or "help" in the middle of signing up: ask the question again
+        if (msg.photo || ["HELP", "CANCEL", "READ"].includes(cmd) || (!id && (GREET.has(w) || THANKS.has(w)))) return [joinPrompt()];
       }
       if (s === "join_code") {
+        if (id === "try_demo") { st.unit = "ds_m"; st.state = "join_role"; return [roleButtons()]; }      // just looking: no meter in hand
         const flat = DIG(t).toUpperCase().replace(/[^A-Z0-9]/g, "");
-        if (flat !== K.farm.code && flat.replace(/^CODE/, "") !== K.farm.code) return [text(L.bad_code)];
+        if (flat !== K.farm.code && flat.replace(/^CODE/, "") !== K.farm.code) return [askCode(L.bad_code)];
         st.state = "join_unit"; return [unitButtons(L.ask_unit)];
       }
       if (s === "join_unit") {
         const u = unitOf(msg);
         if (!u) return [unitButtons(L.ask_unit)];
-        st.unit = u; st.state = "ready"; return [text(fill(L.joined, { unit: L.units[u] })), sticker("meter.webp")];
+        st.unit = u; st.state = "join_role"; return [roleButtons()];
       }
+      if (s === "join_role") {
+        const w = norm(DIG(t)), role = id.startsWith("role_") ? id.slice(5) : { 1: "worker", 2: "owner", worker: "worker", owner: "owner", manager: "owner",
+          [norm(L.role_worker)]: "worker", [norm(L.role_owner)]: "owner" }[w];
+        if (!role) return [roleButtons()];
+        st.alerts = role === "owner";
+        if (st.alerts) { st.state = "join_animals"; return [animalButtons()]; }
+        st.state = "ready";
+        return joined();
+      }
+      if (s === "join_animals") {
+        if (!id.startsWith("animals_") && !isYes(t) && !isNo(t)) return [animalButtons()];
+        st.animals = id === "animals_yes" || isYes(t); st.state = "ready";
+        return joined();
+      }
+      if (id === "demo_read") return readingReply(K.demo_reading[st.unit], false);
+      if (id === "demo_alert") {
+        const [one, two] = alert(), show = st.animals ? [one, two] : [one];
+        show[show.length - 1].buttons.push(menuBtn());
+        return [text(L.demo_alert), sticker("careful.webp"), ...show];
+      }
+      if (cmd === "ALERTS") return [farmCheck()];
+      if (id === "alerts_on" || id === "alerts_off") { st.alerts = id === "alerts_on"; return [text(L[id])]; }
       if (cmd === "LANGUAGE") return [langList(false)];
       if (id.startsWith("lang_") && LANGS.includes(id.slice(5))) { st.lang = id.slice(5); return [text(T().lang_changed)]; }
       if (cmd === "CANCEL") { st.state = "ready"; return [text(L.cancelled)]; }
@@ -519,10 +581,17 @@
           [["cmd_language", L.btn_language], ["cmd_units", L.btn_units], ["cmd_help", L.btn_help]])];
         if (THANKS.has(w) || (s === "ready" && YES.has(w))) return [sticker(`thanks_${st.lang}.webp`), text(L.welcome)];
       }
-      if (cmd === "HELP") { st.state = "ready"; return [sticker("meter.webp"), text(L.help)]; }
-      if (cmd === "MY FARM") return [text(fill(L.my_farm, { farm: "farm_demo", method: L.methods[K.farm.method], minutes: fmt(K.farm.usual),
-        unit: L.units[st.unit] || "?", ec: st.last != null ? fmt(st.last) + " dS/m" : L.no_reading_yet, date: st.last != null ? new Date().toISOString().slice(0, 10) : "–" }))];
-      if (cmd === "LAST") return st.lastAdvice ? [buttons(renderAdvice(st.lastAdvice), [["listen", L.listen]])] : [text(L.no_advice_yet)];
+      if (cmd === "HELP") { st.state = "ready"; return [{ type: "list", body: L.help, button: L.menu_btn, rows: Object.entries(L.menu).map(([k, v]) => ["cmd_" + k, v]) }]; }
+      if (cmd === "READ") { st.state = "ready"; return [sticker("meter.webp"), text(L.advice.ASK_READING)]; }
+      if (msg.photo) { st.state = "photo"; return [buttons(L.ask_photo, [["ph_meter", L.ph_meter], ["ph_palm", L.ph_palm]])]; }
+      if (id === "ph_meter") { st.state = "ready"; return [text(L.photo_soon)]; }
+      if (id === "ph_palm" && s === "photo") { st.state = "ready"; return [sticker("careful.webp"), text(L.pest_saved)]; }
+      if (cmd === "PEST") { st.state = "pest"; return [text(L.pest_start)]; }
+      if (cmd === "MY FARM") return [buttons(fill(L.my_farm, { farm: "DEMO", method: L.methods[K.farm.method], minutes: fmt(K.farm.usual),
+        unit: L.units[st.unit] || "?", ec: fmt(st.past[st.past.length - 1]) + " dS/m", date: ((d) => d.getUTCDate() + "/" + (d.getUTCMonth() + 1))(new Date(Date.now() - (st.last != null ? 0 : 7 * 864e5))) })
+        + "\n\n" + fill(L.hist, { list: st.past.slice(-8).map((v) => v.toFixed(1)).join(" → ") }) + "\n" + L["trend_" + trend(st.past.slice(-8))] + "\n\n" + L.test_note,
+        [["cmd_last", L.menu.last], ["cmd_alerts", L.menu.alerts], menuBtn()])];
+      if (cmd === "LAST" || cmd === "WHY") return st.lastAdvice ? [(cmd === "WHY" ? whyMessage : adviceMessage)(st.lastAdvice)] : [text(L.no_advice_yet)];
       if (["FLOW", "EVEN", "SOIL"].includes(cmd)) return [text(J.demo_field_test || L.help)];
       if (s === "set_unit" || s === "unit_check" || id.startsWith("unit_")) {
         const u = unitOf(msg, s !== "unit_check");
@@ -533,11 +602,14 @@
         }
         if (!id && !nums(t).length) return [unitButtons((s === "unit_check" ? L.ask_unit_first : L.ask_unit) + "\n\n" + L.cancel_hint)];
       }
+      if (s === "pest" && !id) { st.state = "ready"; return [sticker("careful.webp"), text(L.pest_saved)]; }
       if (s === "confirm") {
         if (id === "r_yes" || isYes(t)) {
           st.state = "ready"; st.last = st.ec;
-          const a = st.lastAdvice = advice(st.ec);
-          return [sticker(K.advice_sticker[a.code] || "water.webp"), buttons(renderAdvice(a), [["listen", L.listen]])];
+          const a = st.lastAdvice = { ...advice(st.ec), usual: K.farm.usual }, tour = st.tour;
+          st.past.push(st.ec); st.tour = false;
+          return [sticker(K.advice_sticker[a.code] || "water.webp"), adviceMessage(a),
+            ...(tour ? [buttons(L.demo_next2, [["demo_alert", L.btn_alert], ["cmd_farm", L.menu.farm], ["cmd_alerts", L.menu.alerts]])] : [])];
         }
         if (id === "r_no" || isNo(t)) { st.state = "ready"; return [text(L.ask_again)]; }
       }
@@ -545,11 +617,23 @@
         if (!st.unit) { st.state = "unit_check"; st.pending = t; return [unitButtons(L.ask_unit_first)]; }
         return readingReply(t, false);
       }
-      if (id) return [text(L.old_button)];
-      return [text(L.not_a_number), sticker("meter.webp")];
+      if (id) return [buttons(L.old_button, [menuBtn()])];
+      return [sticker("meter.webp"), buttons(L.not_a_number, [menuBtn()])];
     }
-    return { reply, st, langList };
+    return { reply, alert, st, langList };
   }
+
+  if (S.bot) window.__makeBot = makeBot;       // for scripts/demo_parity.py, which compares this port with the real bot
+
+  // The same phone for the Use the bot page and for the farmer mission (assets/mission/mission.js). Pages without the bot's texts fetch them once.
+  window.LiwaPhone = {
+    load: () => (S.bot ? Promise.resolve() : fetch(S.base + "assets/bot/bot.json").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((d) => { S.bot = d.bot; S.botcfg = d.botcfg; })),
+    mount: (o) => mountChat(o),
+  };
+
+  // Same as whatsapp.ltr(): in right-to-left text, keep "5200 µS/cm = 5.2 dS/m" and "0–30" in left-to-right order.
+  const UNIT_RUN = "\\d[\\d.,]*\\s?(?:dS/m|mS/cm|µS/cm|ppm)", LTR_RUN = new RegExp(UNIT_RUN + "(?:\\s=\\s" + UNIT_RUN + ")?|\\d[\\d.]*(?:\\s→\\s\\d[\\d.]*)+|\\d+\\s?[–-]\\s?\\d+%?", "g");
+  const ltrRuns = (b) => (/[\u0590-\u08ff]/.test(b) ? b.replace(LTR_RUN, "\u200e$&\u200e") : b);
 
   // Draw one bot message the way WhatsApp shows it. *bold* as in WhatsApp; reply buttons under the bubble.
   function waMessage(m, onTap) {
@@ -561,7 +645,8 @@
     }
     const d = document.createElement("div");
     d.className = "msg bot";
-    m.body.split(/(\*[^*\n]+\*)/).forEach((part) => {
+    const stamp = () => { const t = document.createElement("span"); t.className = "t"; t.textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); return t; };
+    ltrRuns(m.body).split(/(\*[^*\n]+\*)/).forEach((part) => {
       if (/^\*[^*]+\*$/.test(part)) { const b = document.createElement("b"); b.textContent = part.slice(1, -1); d.appendChild(b); }
       else d.appendChild(document.createTextNode(part));
     });
@@ -573,35 +658,51 @@
         if (onTap) b.addEventListener("click", () => onTap(id, label, m, b)); else b.tabIndex = -1;
         row.appendChild(b);
       });
+      d.appendChild(stamp());
       d.appendChild(row);
-    }
+    } else d.appendChild(stamp());
     return d;
   }
+
+  /* WhatsApp's own notes at the top of a business chat: the day, and that the business uses Meta's service. Put back whenever a chat is cleared. */
+  (function chatNotes() {
+    const P = S.js && S.js.phone;
+    if (!P) return;
+    const add = (c) => {
+      if (c.querySelector(".wa-sys")) return;
+      const n = document.createElement("div"); n.className = "wa-sys"; n.setAttribute("aria-hidden", "true");
+      const d = document.createElement("span"); d.textContent = P.today;
+      const b = document.createElement("p"); b.textContent = "🔒 " + P.biz;
+      n.append(d, b); c.prepend(n);
+    };
+    $$(".chat").forEach((c) => { add(c); new MutationObserver(() => add(c)).observe(c, { childList: true }); });
+  })();
 
   /* The phones' status bars show the visitor's own time. */
   (function phoneClock() {
     const els = $$(".ph-time");
     const tick = () => els.forEach((e) => { e.textContent = new Date().toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }); });
-    if (els.length) { tick(); setInterval(tick, 20000); }
+    if (els.length) { afterPaint(tick); setInterval(tick, 20000); }
   })();
 
-  /* Try it: the visitor chats with the ported bot. */
-  (function chatDemo() {
-    const chat = $("#chat"), quick = $("#quick"), form = $("#composer");
-    if (!form) return;
-    const input = $("#chat-input"), sendBtn = $("button", form);
+  /* One live phone: the visitor chats with the ported bot. o: { chat, quick, form, input } elements; optional:
+     joined {lang, unit}: skip signing up, as a farm that already uses the bot; chips(bot): suggestions instead of the usual ones;
+     onReply(bot, out, msg): called after the bot has answered. */
+  function mountChat(o) {
+    const { chat, quick, form, input } = o, sendBtn = $("button", form), langs = Object.keys(S.bot || {});
     let bot = makeBot();
-    if (!bot) return;
+    if (!bot) return null;
     const now = () => new Date().toLocaleTimeString(bot.st.lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
     const scroll = () => { chat.scrollTop = chat.scrollHeight; };
     function mine(t) {
       const d = document.createElement("div"); d.className = "msg me"; d.textContent = t;
-      const s = document.createElement("span"); s.className = "t"; s.textContent = now() + " ✓✓"; d.appendChild(s);
+      const s = document.createElement("span"); s.className = "t"; s.textContent = now(); const k = document.createElement("b"); k.textContent = "✓✓"; s.appendChild(k); d.appendChild(s);
       chat.appendChild(d); scroll();
     }
     // Suggestions under the chat, for each step (the real bot shows none; they only save typing here).
     function suggest() {
-      const s = bot.st.state, l = bot.st.lang;
+      if (o.chips) { quick.innerHTML = ""; quick.classList.remove("rows"); o.chips(bot).forEach((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => send({ text: t }, t)); quick.appendChild(b); }); scroll(); return; }
+      const s = bot.st.state, l = bot.st.lang, B = S.bot[l];
       const th = THANK_YOU[l];
       // The same number in the digits of the chosen language (English and Tagalog: Arabic digits, to show that they work).
       const zero = { hi: 0x966, ne: 0x966, ur: 0x6f0, ps: 0x6f0, bn: 0x9e6, ml: 0xd66, ta: 0xbe6, te: 0xc66 }[l] || 0x660;
@@ -610,12 +711,21 @@
       const ex = { ds_m: ["5.2", local("5.2"), "2.1", "14", "5200"], us_cm: ["5200", local("5200"), "2100", "14000", "5.2"],
         ppm: ["2600", local("2600"), "1050", "7000", "5.2"] }[bot.st.unit] || ["5.2", "5200", "2600"];
       const list = s === "new" || s === "stopped" ? ["Hi"] : s === "join_code" ? [S.botcfg.farm.code]
-        : s.startsWith("join_") || s === "confirm" || s === "set_unit" || s === "unit_check" ? [] : [...ex, th, "UNITS", "HELP", "STOP"];
+        : s.startsWith("join_") || s === "confirm" || s === "set_unit" || s === "unit_check" ? [] : [ex[0], "🛰️", "☰", "📷", ...ex.slice(1), th, "STOP"];
       quick.innerHTML = ""; quick.classList.remove("rows");
-      list.forEach((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => send({ text: t }, t)); quick.appendChild(b); });
+      list.forEach((t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => (t === "🛰️" ? pushAlert() : t === "☰" ? send({ text: "HELP" }, B.menu_btn) : t === "📷" ? send({ photo: true }, "📷 🌴") : send({ text: t }, t)));
+        if (t === "🛰️") b.textContent = "🔔 " + S.wa[langs.slice(0, 4).includes(l) ? l : "en"].alert_chip; else if (t === "☰") b.textContent = "☰ " + B.menu_btn; else if (t === "📷") b.textContent = "📷";
+        if (t === "📷") b.setAttribute("aria-label", B.ask_photo); quick.appendChild(b); });
       scroll();
     }
-    let busy = false;
+    let busy = false, alertNo = 0;
+    // The satellite alert: the bot writes first, as it would on the day a field turns weak.
+    async function pushAlert() {
+      if (busy) return;
+      const all = bot.alert(), m = all[alertNo++ % all.length];                       // a different example every time
+      chat.appendChild(waMessage({ type: "sticker", name: "careful.webp" }, tap)); chat.appendChild(waMessage(m, tap));
+      scroll();
+    }
     async function send(msg, shown) {
       if (busy) return;
       busy = true; input.value = ""; quick.innerHTML = "";
@@ -631,6 +741,7 @@
       }
       input.placeholder = S.botcfg && bot.st.state === "join_code" ? S.botcfg.farm.code : ({ ds_m: "5.2", us_cm: "5200", ppm: "2600" }[bot.st.unit] || "5200");
       busy = false; suggest();
+      if (o.onReply) o.onReply(bot, out, msg);
     }
     function tap(id, label, m, btn) {
       if (id === "__list") {          // WhatsApp opens the list as a sheet; here its rows appear as chips
@@ -645,11 +756,16 @@
     function start() {
       chat.innerHTML = ""; bot = makeBot();
       input.disabled = false; sendBtn.disabled = false; input.placeholder = "Hi";
+      if (o.joined) { Object.assign(bot.st, { state: "ready", lang: o.joined.lang, unit: o.joined.unit, alerts: true, animals: true, tour: false }); chat.lang = bot.st.lang; chat.dir = RTL.has(bot.st.lang) ? "rtl" : "ltr"; input.placeholder = { ds_m: "5.2", us_cm: "5200", ppm: "2600" }[bot.st.unit]; }
       suggest();
     }
+    // The bot writes first (an alert). Same order as on WhatsApp: the sticker, then the message.
+    const push = (m, stickerName) => { chat.appendChild(waMessage({ type: "sticker", name: stickerName || "careful.webp" }, tap)); chat.appendChild(waMessage(m, tap)); scroll(); };
     form.addEventListener("submit", (e) => { e.preventDefault(); if (input.value.trim()) send({ text: input.value }, input.value); });
-    onView(chat, start, 0.3);
-  })();
+    if (o.joined) start(); else onView(chat, start, 0.3);
+    return { get bot() { return bot; }, push, start, send, suggest, scroll };
+  }
+  if ($("#composer")) mountChat({ chat: $("#chat"), quick: $("#quick"), form: $("#composer"), input: $("#chat-input") });
 
   /* ------------------------------------------------------------------
      Watch it: the same ported bot, fed a scripted week (join, reading, advice, thanks, HELP, STOP).
@@ -666,10 +782,10 @@
     function script(l) {
       const W = S.wa[l], th = THANK_YOU[l];
       return [
-        [["day", W.day0], ["type", "Hi"], ["tap", "lang_" + l], ["tap", "consent_yes"], ["type", S.botcfg.farm.code], ["tap", "unit_us_cm"]],
+        [["day", W.day0], ["type", "Hi"], ["tap", "lang_" + l], ["tap", "consent_yes"], ["type", S.botcfg.farm.code], ["tap", "unit_us_cm"], ["tap", "role_owner"], ["tap", "animals_yes"]],
         [["day", W.day1], ["type", { en: "5200", hi: "५२००", ar: "٥٢٠٠", ur: "۵۲۰۰" }[l]]],
-        [["tap", "r_yes"]],
-        [["type", th]],
+        [["tap", "r_yes"], ["tap", "cmd_why"]],
+        [["day", W.day2], ["push"]],
         [["type", "HELP"]],
         [["day", W.day3], ["type", "STOP"]],
       ];
@@ -689,7 +805,7 @@
     function add(el) { chat.appendChild(el); scroll(); return el; }
     function mine(text) {
       const d = document.createElement("div"); d.className = "msg me"; d.textContent = text;
-      const t = document.createElement("span"); t.className = "t"; t.textContent = "✓✓"; d.appendChild(t);
+      const t = document.createElement("span"); t.className = "t"; t.textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); const k = document.createElement("b"); k.textContent = "✓✓"; t.appendChild(k); d.appendChild(t);
       return add(d);
     }
     function day(text) { const d = document.createElement("div"); d.className = "wa-day"; d.textContent = text; add(d); }
@@ -710,12 +826,14 @@
     function renderInstant(steps) {
       for (const [k, a] of steps) {
         if (k === "day") day(a);
+        else if (k === "push") botSays(bot.alert().slice(0, 2));
         else if (k === "type") { mine(a); botSays(bot.reply({ text: a })); }
         else if (k === "tap") { mine(labelFor(a)); botSays(bot.reply({ id: a })); }
       }
     }
     async function animate([k, a], token) {
       if (k === "day") { day(a); return wait(500, token); }
+      if (k === "push") { last = bot.alert().slice(0, 2); await wait(700, token); for (const m of last) { add(waMessage(m, null)); await wait(4200, token); } return; }
       let msg, shown;
       if (k === "tap") {
         const lst = last.find((m) => m.type === "list");
@@ -1022,6 +1140,24 @@
       };
       check(); bat.addEventListener("levelchange", check); bat.addEventListener("chargingchange", check);
     }).catch(() => {});
+    // A slow computer shows itself in the first seconds: if half of the frames take longer than 50 ms, the moving
+    // pictures stop for this visit. Nothing is saved, and the Lite mode button still decides.
+    const chosen = (() => { try { return localStorage.getItem("lite"); } catch (_) { return null; } })();
+    if (chosen === null && !html.classList.contains("lite") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const gaps = []; let last = 0;
+      const tick = (t) => {
+        if (document.hidden) { last = 0; } else if (last) { gaps.push(t - last); }
+        last = document.hidden ? 0 : t;
+        if (gaps.length < 45) { requestAnimationFrame(tick); return; }
+        gaps.sort((a, b) => a - b);
+        if (gaps[22] > 50 && !html.classList.contains("lite")) {
+          html.classList.add("lite"); html.dataset.auto = "slow"; sync();
+          window.dispatchEvent(new CustomEvent("litechange", { detail: { lite: true } }));
+        }
+      };
+      const go = () => setTimeout(() => requestAnimationFrame(tick), 2500);
+      if (document.readyState === "complete") go(); else window.addEventListener("load", go);
+    }
     sync();
   })();
 
@@ -1104,7 +1240,7 @@
   (function glossary() {
     const main = $("#main");
     if (!main || !S.gl || !S.gl.length) return;
-    const SKIP = "a, button, summary, h1, h2, h3, h4, label:not(.lbl), script, style, svg, code, output, input, select, textarea, noscript, [aria-hidden='true'], .sr-only, .phone, .st-chat, .on-page, .gloss, .cit-ref [lang='en'], .gl-term, .gl-pop";
+    const SKIP = "a, button, summary, h1, h2, h3, h4, label:not(.lbl), script, style, svg, code, output, input, select, textarea, noscript, [aria-hidden='true'], .sr-only, .phone, .st-chat, .su-tip, .on-page, .gloss, .cit-ref [lang='en'], .gl-term, .gl-pop";
     const BLOCK = "p, li, td, th, dd, dt, figcaption, legend, label, div";
     const byForm = new Map();
     S.gl.forEach((t) => t.alt.split("|").forEach((f) => f && !byForm.has(f.toLowerCase()) && byForm.set(f.toLowerCase(), { t, f })));
@@ -1152,10 +1288,12 @@
       while (w.nextNode()) nodes.push(w.currentNode);
       nodes.forEach(mark);
     }
-    scan(main);
-    new MutationObserver((recs) => recs.forEach((r) => {
-      if (r.type === "characterData") scan(r.target); else r.addedNodes.forEach(scan);
-    })).observe(main, { childList: true, characterData: true, subtree: true });
+    afterPaint(() => {
+      scan(main);
+      new MutationObserver((recs) => recs.forEach((r) => {
+        if (r.type === "characterData") scan(r.target); else r.addedNodes.forEach(scan);
+      })).observe(main, { childList: true, characterData: true, subtree: true });
+    });
 
     // One box, moved to the word that was tapped. It is drawn above everything else (popover), so no card cuts it off.
     const pop = document.createElement("span"), top = typeof pop.showPopover === "function";

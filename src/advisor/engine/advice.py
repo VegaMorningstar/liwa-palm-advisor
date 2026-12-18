@@ -37,6 +37,9 @@ class Advice:
     hot_day: bool = False
     capped: bool = False
     ec: float | None = None      # the reading the advice is based on
+    etc_this: float | None = None   # what the palms need this week and needed last week, mm (shown by "Why?")
+    etc_last: float | None = None
+    salt_pct: int = 0               # the part of pct that is for the salt; the rest is for a hotter week
 
 
 def pick(w: FarmWeek) -> Advice:
@@ -45,10 +48,21 @@ def pick(w: FarmWeek) -> Advice:
     a = _pick(w, d)
     a.hot_day = hot
     a.ec = w.last_reading_ec
+    a.etc_this, a.etc_last = w.etc_this, w.etc_last
     if w.usual_minutes and a.code in {"STRESS_SALT", "LEACH", "HEAT_UP", "HEAT_DOWN", "STEADY"}:
         ds = dose(w.usual_minutes, a.pct, w.flow_lpm, w.emitters_per_palm)
         a.minutes, a.litres_per_palm = ds.minutes, ds.litres_per_palm
     return a
+
+
+def _leach(code: str, lea, b: int, w: FarmWeek, d: dict, **more) -> Advice:
+    """Extra water for the salt. If the week is also clearly hotter, the palms need both: water need / (1 - leaching share)
+    (FAO 29), so the two increases multiply. The total never passes the cap. A cooler week does not cut the salt water."""
+    ch = change_pct(w.etc_this, w.etc_last)
+    pct, cap = lea.pct, d["leach_extra_cap_pct"]
+    if ch is not None and ch >= d["heat_change_threshold_pct"]:
+        pct = min(cap, round_pct(((1 + lea.pct / 100) * (1 + ch / 100) - 1) * 100))
+    return Advice(code, pct=pct, band=b, capped=lea.capped or pct >= cap, salt_pct=lea.pct, **more)
 
 
 def _pick(w: FarmWeek, d: dict) -> Advice:
@@ -64,13 +78,13 @@ def _pick(w: FarmWeek, d: dict) -> Advice:
         # Extra water for salt only helps if it drains: otherwise check drainage.
         if w.pools:
             return Advice("DRAIN", band=b, block=w.stressed_blocks[0])
-        return Advice("STRESS_SALT", pct=lea.pct, band=b, block=w.stressed_blocks[0], capped=lea.capped)
+        return _leach("STRESS_SALT", lea, b, w, d, block=w.stressed_blocks[0])
     if w.stressed_blocks:
         return Advice("STRESS_CHECK", band=b, block=w.stressed_blocks[0])
     if b >= 1:
         if w.pools:
             return Advice("DRAIN", band=b)
-        return Advice("LEACH", pct=lea.pct, band=b, capped=lea.capped)
+        return _leach("LEACH", lea, b, w, d)
     ch = change_pct(w.etc_this, w.etc_last)
     cap = d["leach_extra_cap_pct"]
     if ch is not None and ch >= d["heat_change_threshold_pct"]:

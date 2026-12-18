@@ -18,7 +18,10 @@ import hashlib
 import re
 import shutil
 import subprocess
+import threading
+import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -69,18 +72,46 @@ def _sentences(words: str, lang: str) -> str:
 def _neural(text: str, lang: str, mp3: Path) -> bool:
     import asyncio
     import edge_tts
+    start = time.monotonic()
+    while time.monotonic() - start < 30:      # the service drops a request now and then: ask again before giving up
+        try:
+            asyncio.run(asyncio.wait_for(edge_tts.Communicate(text, NEURAL[lang], rate=NEURAL_RATE).save(str(mp3)), 25))
+            if mp3.exists() and mp3.stat().st_size > 1000:
+                return True
+        except Exception:   # offline, service change, timeout
+            time.sleep(1)
+    return False            # fall back to the macOS voice
+
+
+_making: dict[str, threading.Lock] = {}
+_guard = threading.Lock()
+_ahead = ThreadPoolExecutor(3, thread_name_prefix="voice")
+
+
+def prepare(text: str, lang: str) -> None:
+    """Make the voice note in the background as soon as the message is sent, so that 🔊 Listen answers at once."""
+    _ahead.submit(speak, text, lang)
+
+
+def speak(text: str, lang: str) -> Path | None:
+    """The voice note for a text, made once: whoever asks while it is being made waits for the same file."""
+    with _guard:
+        lock = _making.setdefault(f"{lang}|{text}", threading.Lock())
+        if len(_making) > 500:
+            _making.pop(next(iter(_making)))
+    if not lock.acquire(timeout=25):        # still being made: better an honest "not now" than a long silence
+        return None
     try:
-        asyncio.run(asyncio.wait_for(edge_tts.Communicate(text, NEURAL[lang], rate=NEURAL_RATE).save(str(mp3)), 45))
-        return mp3.exists() and mp3.stat().st_size > 1000
-    except Exception:   # offline, service change, timeout: fall back to the macOS voice
-        return False
+        return _speak(text, lang)
+    finally:
+        lock.release()
 
 
 def available() -> bool:
     return bool(shutil.which("say") and shutil.which("ffmpeg"))
 
 
-def speak(text: str, lang: str) -> Path | None:
+def _speak(text: str, lang: str) -> Path | None:
     """Return the path of an .ogg voice note for text, or None if it cannot be made here."""
     words = clean(text)
     if not words:

@@ -18,14 +18,14 @@ from datetime import UTC, date, datetime, timedelta
 from functools import cache
 from pathlib import Path
 
-from advisor import db
+from advisor import boundary, db
 from advisor.bot import parse, voice
 from advisor.constants import C
 from advisor.engine import advice as adv
 from advisor.engine import field_tests
 from advisor.engine.water_need import etc_week
 
-LANGS = ["en", "hi", "ar", "ur", "bn", "ps", "ml", "ne", "ta", "te", "fil"]   # order of the language list
+LANGS = ["en", "ar", "hi", "ur", "bn", "ps", "ml", "ne", "ta", "te", "fil"]   # order of the language list
 LIST_LANGS = 9                            # WhatsApp lists hold 10 rows: 9 languages and a row that opens the rest
 SITE_LANGS = {"en", "hi", "ar", "ur"}     # languages the website is published in; others get the English page
 I18N = Path(__file__).resolve().parents[1] / "i18n"
@@ -46,14 +46,21 @@ COMMANDS = {
     "LISTEN": {"listen", "voice", "🔊", "सुनें", "आवाज़", "استمع", "صوت", "سنیں", "آواز", "শুনুন", "കേൾക്കുക", "واورئ", "pakinggan",
                "सुन्नुहोस्", "கேளுங்கள்", "వినండి"},
     "LANGUAGE": {"language", "languages", "lang", "change language", "لغات", "भाषाएं", "भाषाएँ", "زبانیں", "भाषा", "लैंग्वेज", "لغة", "اللغة", "زبان", "ভাষা", "ഭാഷ", "ژبه", "wika", "மொழி", "భాష"},
+    "ALERTS": {"alerts", "alert", "satellite", "अलर्ट", "सैटेलाइट", "تنبيهات", "تنبيه", "التنبيهات", "الرٹ", "سیٹلائٹ", "সতর্কতা", "স্যাটেলাইট", "خبرتیا", "خبرتیاوې",
+               "അലർട്ട്", "स्याटेलाइट", "எச்சரிக்கை", "అలర్ట్", "alerto"},
+    "PEST": {"pest", "pests", "weevil", "sick palm", "red palm weevil", "bug", "insect", "घुन", "कीड़ा", "कीट", "सूंडी", "سوسة", "سوسة النخيل", "حشرة", "آفة", "سونڈی", "کیڑا",
+             "পোকা", "চিনজী", "چینجی", "ചെല്ലി", "കീടം", "घुन", "वण्डु", "வண்டு", "பூச்சி", "పురుగు", "peste", "uod"},
+    "WHY": {"why", "explain", "क्यों", "لماذا", "کیوں", "কেন", "ولې", "എന്തുകൊണ്ട്", "किन", "ஏன்", "ఎందుకు", "bakit"},
+    "READ": {"reading", "read", "send a reading"},
     "UNITS": {"units", "unit", "change units", "change unit", "meter unit", "यूनिट", "इकाई", "मीटर यूनिट",
               "وحدة", "الوحدة", "الوحدات", "وحدة القياس", "یونٹ", "اکائی", "میٹر یونٹ", "ইউনিট", "യൂണിറ്റ്", "واحد", "युनिट", "யூனிட்", "యూనిట్"},
     "CANCEL": {"cancel", "back", "exit", "रद्द", "वापस", "कैंसल", "إلغاء", "الغاء", "رجوع", "منسوخ", "واپس", "کینسل", "বাতিল", "റദ്ദാക്കുക", "لغوه", "kanselahin", "ரத்து", "రద్దు"},
 }
 # Buttons under the greeting that do what the command word does.
-CMD_IDS = {"cmd_language": "LANGUAGE", "cmd_units": "UNITS", "cmd_help": "HELP"}
+CMD_IDS = {"cmd_read": "READ", "cmd_last": "LAST", "cmd_pest": "PEST", "cmd_flow": "FLOW", "cmd_even": "EVEN", "cmd_soil": "SOIL", "cmd_farm": "MY FARM",
+           "cmd_alerts": "ALERTS", "cmd_language": "LANGUAGE", "cmd_units": "UNITS", "cmd_help": "HELP", "cmd_why": "WHY"}
 # Sign-up steps after consent: the farmer can still switch language here, and the step is asked again.
-JOIN_STEPS = ("join_code", "join_method", "join_minutes", "join_pools", "join_unit")
+JOIN_STEPS = ("join_code", "join_method", "join_minutes", "join_pools", "join_unit", "join_role", "join_animals")
 
 # Everyday replies farmers type instead of tapping a button. Shared across languages: no collisions.
 YES = {"yes", "y", "yeah", "yep", "ya", "ok", "okay", "sure", "correct", "right", "👍", "✅", "✔️", "👌",
@@ -94,6 +101,7 @@ class Inbound:
     kind: str = "text"        # text | button | photo | voice
     text: str = ""
     id: str = ""              # button / list reply id
+    mid: str = ""             # WhatsApp's id of the message
 
 
 def text(body: str) -> dict:
@@ -157,9 +165,10 @@ def handle(con, phone: str, msg: Inbound, today: date | None = None) -> list[dic
     for m in out:
         con.execute("INSERT INTO log(user_id, direction, kind, body, at) VALUES (?,?,?,?,?)",
                     (u["user_id"], "out", m["type"], m["body"], db.now()))
-        if m.get("speak"):   # what 🔊 Listen reads for this user next
-            con.execute("INSERT INTO log(user_id, direction, kind, body, at) VALUES (?,?,?,?,?)",
-                        (u["user_id"], "out", "speak", json.dumps(m["speak"], ensure_ascii=False), db.now()))
+        if m.get("speak"):   # what this message's own 🔊 Listen button reads, also when it is tapped much later
+            n = con.execute("INSERT INTO log(user_id, direction, kind, body, at) VALUES (?,?,?,?,?)",
+                            (u["user_id"], "out", "speak", json.dumps(m["speak"], ensure_ascii=False), db.now())).lastrowid
+            m["buttons"] = [(f"listen:{n}" if i == "listen" else i, t) for i, t in m["buttons"]]
     con.commit()
     return out
 
@@ -175,11 +184,9 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         return [text(S["stopped"])]
 
     # 🔊 Listen works at any step and never changes the conversation state.
-    if msg.id == "listen" or cmd == "LISTEN":
-        row = con.execute("SELECT body FROM log WHERE user_id=? AND kind='speak' ORDER BY id DESC LIMIT 1",
-                          (u["user_id"],)).fetchone()
-        if row:
-            sp = json.loads(row["body"])
+    if msg.id.split(":")[0] == "listen" or cmd == "LISTEN":
+        sp = _spoken(con, u, msg)
+        if sp:
             path = voice.speak(sp["text"], sp["lang"])
             if path:
                 return [{"type": "audio", "path": str(path), "body": "[voice]"}]
@@ -187,6 +194,16 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
 
     if msg.id == "lang_more":       # second page of the language list
         return [buttons(S["pick_lang"].split("\n\n")[-1], [(f"lang_{l}", strings(l)["lang_name"]) for l in LANGS[LIST_LANGS:]])]
+
+    # "FIELD e0123": sent by the WhatsApp button of a field on the website map.
+    field_ids, line = _fields_in(msg.text), boundary.CODE.search(msg.text or "")
+    if field_ids or line:          # the map may send both: the fields, and the line the farmer drew
+        note = " ".join(field_ids) + (f" boundary {line.group(1)}" if line else "")
+        if u["consent_at"] and u["farm_id"] and state not in JOIN_STEPS:
+            return [*_from_map(con, u, S, note), farm_check(con, u, S, u["alerts"])]
+        con.execute("UPDATE users SET pending_field=? WHERE user_id=?", (note, u["user_id"]))
+        if state in JOIN_STEPS:
+            return [_join_prompt(state, S, con)]
 
     # ---------- join ----------
     if state in ("new", "stopped") or not u["consent_at"] and not state.startswith("join_"):
@@ -201,14 +218,14 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         if msg.id == "consent_yes" or _is_yes(msg.text, S):
             con.execute("UPDATE users SET consent_at=? WHERE user_id=?", (db.now(), u["user_id"]))
             db.set_state(con, u["user_id"], "join_code")
-            return [text(S["ask_code"])]
+            return [_ask_code(con, S)]
         # A language picked late (tapping the old list, or typing "English") switches language.
         l = msg.id.removeprefix("lang_") if msg.id.startswith("lang_") else _lang_from_text(msg.text, S)
         if l in LANGS:
             return _set_lang_and_intro(con, u, l)
         # Only a clear "No" declines; anything unclear asks again instead of deleting the sign-up.
         if not (msg.id == "consent_no" or _is_no(msg.text, S)):
-            return [buttons(S["consent"], [("consent_yes", S["agree"]), ("consent_no", S["disagree"])])]
+            return [_consent(S, lang)]
         db.forget(con, u["user_id"])
         return [text(S["declined"])]
     if state in JOIN_STEPS:
@@ -219,11 +236,22 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         if l in LANGS:
             con.execute("UPDATE users SET language=? WHERE user_id=?", (l, u["user_id"]))
             T = strings(l)
-            return [text(T["lang_changed"]), _join_prompt(state, T)]
+            return [text(T["lang_changed"]), _join_prompt(state, T, con)]
+        # "Hi", "help" or "thanks" in the middle of signing up is not a wrong answer: ask the question again.
+        w = norm(msg.text)
+        if msg.kind in ("voice", "other", "photo") or cmd in ("HELP", "CANCEL", "READ") or msg.kind == "text" and (w in GREET or w in THANKS):
+            return [_join_prompt(state, S, con)]
     if state == "join_code":
-        farm = _farm_by_code(con, msg.text)
+        farm = _farm_by_code(con, DEMO_CODE if msg.id == "try_demo" else msg.text)
         if not farm:
-            return [text(S["bad_code"])]
+            return [_ask_code(con, S, S["bad_code"])]
+        if farm["join_code"] == DEMO_CODE:
+            farm = _own_demo(con, u, farm)
+            if msg.id == "try_demo":            # just looking: no meter in hand, so do not ask about one
+                con.execute("UPDATE farms SET meter_unit='ds_m' WHERE farm_id=?", (farm["farm_id"],))
+                con.execute("UPDATE users SET farm_id=? WHERE user_id=?", (farm["farm_id"], u["user_id"]))
+                db.set_state(con, u["user_id"], "join_role")
+                return [role_buttons(S)]
         con.execute("UPDATE users SET farm_id=? WHERE user_id=?", (farm["farm_id"], u["user_id"]))
         if farm["irrigation_method"] and farm["usual_minutes"]:
             db.set_state(con, u["user_id"], "join_unit")
@@ -256,8 +284,22 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         if not unit:
             return [unit_buttons(S, S["ask_unit"])]
         con.execute("UPDATE farms SET meter_unit=? WHERE farm_id=?", (unit, u["farm_id"]))
-        db.set_state(con, u["user_id"], "ready")
-        return [text(S["joined"].format(unit=S["units"][unit])), sticker("meter.webp")]
+        db.set_state(con, u["user_id"], "join_role")
+        return [role_buttons(S)]
+    if state == "join_role":
+        role = _role_of(msg, S)
+        if not role:
+            return [role_buttons(S)]
+        con.execute("UPDATE users SET role=?, alerts=? WHERE user_id=?", (role, int(role == "owner"), u["user_id"]))
+        if role == "owner" and _farm(con, u)["livestock"] is None:
+            db.set_state(con, u["user_id"], "join_animals")
+            return [animal_buttons(S)]
+        return _joined(con, u, S, role == "owner")
+    if state == "join_animals":
+        if not (msg.id in ("animals_yes", "animals_no") or _is_yes(msg.text, S) or _is_no(msg.text, S)):
+            return [animal_buttons(S)]
+        _save_animals(con, u, msg.id == "animals_yes" or _is_yes(msg.text, S))
+        return _joined(con, u, S, True)
 
     # ---------- any time after joining ----------
     if cmd == "LANGUAGE":
@@ -265,6 +307,16 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
     if msg.id.startswith("lang_") and msg.id[5:] in LANGS:
         con.execute("UPDATE users SET language=? WHERE user_id=?", (msg.id[5:], u["user_id"]))
         return [text(strings(msg.id[5:])["lang_changed"])]
+    if cmd == "ALERTS":
+        return [farm_check(con, u, S, u["alerts"])]
+    if msg.id in ("alerts_on", "alerts_off"):
+        on = int(msg.id == "alerts_on")
+        con.execute("UPDATE users SET alerts=? WHERE user_id=?", (on, u["user_id"]))
+        ask = on and u["farm_id"] and _farm(con, u)["livestock"] is None
+        return [text(S[msg.id])] + ([animal_buttons(S)] if ask else [])
+    if msg.id in ("animals_yes", "animals_no"):
+        _save_animals(con, u, msg.id == "animals_yes")
+        return [thanks_sticker(lang), text(S["thanks"])]
     if cmd == "CANCEL":
         db.set_state(con, u["user_id"], "ready")
         return [text(S["cancelled"])]
@@ -289,15 +341,35 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
     # ---------- commands ----------
     if cmd == "HELP":
         db.set_state(con, u["user_id"], "ready")
-        return [sticker("meter.webp"), text(S["help"])]
+        return [menu(S)]
+    if cmd == "READ":
+        db.set_state(con, u["user_id"], "ready")
+        return [sticker("meter.webp"), text(S["advice"]["ASK_READING"])]
+    if cmd == "PEST" or msg.id == "ph_palm":
+        if msg.id == "ph_palm" and data.get("photo"):          # the photo came first, then "a sick palm"
+            return _save_pest(con, u, S, data["photo"], "")
+        db.set_state(con, u["user_id"], "pest")
+        return [text(S["pest_start"])]
+    if msg.id == "ph_meter":
+        db.set_state(con, u["user_id"], "ready")
+        return [text(S["photo_soon"])]
     if cmd == "MY FARM":
-        return [text(_my_farm(con, u, S))]
-    if cmd == "LAST":
+        return [buttons(_my_farm(con, u, S), [("cmd_last", S["menu"]["last"]), ("cmd_alerts", S["menu"]["alerts"]), menu_button(S)])]
+    if cmd in ("LAST", "WHY"):
         row = con.execute("SELECT * FROM advice WHERE farm_id=? ORDER BY id DESC LIMIT 1", (u["farm_id"],)).fetchone()
         if not row:
             return [text(S["no_advice_yet"])]
         a = adv.Advice(**json.loads(row["params_json"]))
-        return [advice_message(a, u["language"] or "en", _farm(con, u))]
+        return [why_message(a, lang)] if cmd == "WHY" else [advice_message(a, lang, _farm(con, u))]
+    if msg.id == "demo_read" and u["farm_id"]:       # the guided try-out: the example reading, as if the person had typed it
+        unit = _farm(con, u)["meter_unit"] or "ds_m"
+        return _reading_reply(con, u, S, DEMO_READING[unit], unit)
+    if msg.id == "demo_alert":
+        show = [("w_animals", {"day": "18/7", "v": 46})] if _farm(con, u)["livestock"] else []
+        out = [listenable(S[k].format(**p), lang, lambda T, k=k, p=p: T[k].format(**p)) for k, p in [("alert", {"block": "demo2"}), *show]]
+        out[0]["buttons"].append(("cmd_read", S["menu"]["read"]))
+        out[-1]["buttons"].append(menu_button(S))
+        return [text(S["demo_alert"]), sticker("careful.webp"), *out]
     if cmd == "FLOW":
         db.set_state(con, u["user_id"], "flow_seconds")
         return [text(S["flow_start"])]
@@ -368,7 +440,8 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
 
     # ---------- feedback ----------
     if msg.id in ("f_yes", "f_no", "f_prob"):
-        last = con.execute("SELECT id FROM advice WHERE farm_id=? ORDER BY id DESC LIMIT 1", (u["farm_id"],)).fetchone()
+        # the question is about last week's advice, not the one that has just been sent
+        last = con.execute("SELECT id FROM advice WHERE farm_id=? ORDER BY (id=?) DESC, id DESC LIMIT 1", (u["farm_id"], data.get("follow", 0))).fetchone()
         if last:
             con.execute("UPDATE advice SET followed=? WHERE id=?", (msg.id[2:], last["id"]))
         if msg.id == "f_prob":
@@ -380,6 +453,10 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         db.set_state(con, u["user_id"], "ready")
         return [thanks_sticker(lang), text(S["thanks"])]
 
+    # ---------- sick palm ----------
+    if state == "pest" and (msg.kind in ("photo", "voice") or (msg.kind == "text" and msg.text.strip())):
+        return _save_pest(con, u, S, msg.id if msg.kind != "text" else "", msg.text)
+
     # ---------- reading ----------
     if state == "confirm":
         ec = data["ec"]
@@ -388,14 +465,16 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
                         "VALUES (?,?,?,?,1,?,?,?)", (u["farm_id"], u["user_id"], ec, data.get("source", "text"), db.now(),
                                                      data.get("raw"), data.get("unit")))
             db.set_state(con, u["user_id"], "ready")
+            before = con.execute("SELECT * FROM advice WHERE farm_id=? ORDER BY id DESC LIMIT 1", (u["farm_id"],)).fetchone()
             a = weekly_advice(con, u, today)
-            return [sticker(ADVICE_STICKER.get(a.code, "water.webp")), advice_message(a, lang, _farm(con, u))]
+            return [sticker(ADVICE_STICKER.get(a.code, "water.webp")), advice_message(a, lang, _farm(con, u)), *_after_advice(con, u, S, before)]
         if msg.id == "r_no" or _is_no(msg.text, S):
             db.set_state(con, u["user_id"], "ready")
             return [text(S["ask_again"])]
         # A new number while confirming replaces the old one.
     if msg.kind == "photo" and parse.first_number(msg.text) is None:
-        return [text(S["photo_soon"])]
+        db.set_state(con, u["user_id"], "photo", {"photo": msg.id})
+        return [buttons(S["ask_photo"], [("ph_meter", S["ph_meter"]), ("ph_palm", S["ph_palm"])])]
     if msg.kind == "voice":
         return [text(S["voice_soon"])]
     if parse.water(msg.text, "ds_m").status != "none":
@@ -405,28 +484,260 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
             return [unit_buttons(S, S["ask_unit_first"])]
         return _reading_reply(con, u, S, msg.text, unit)
     if msg.kind == "button":   # a tap on a button from an older message
-        return [text(S["old_button"])]
-    return [text(S["not_a_number"]), sticker("meter.webp")]
+        return [buttons(S["old_button"], [menu_button(S)])]
+    return [sticker("meter.webp"), buttons(S["not_a_number"], [menu_button(S)])]
 
 
 # ---------- helpers ----------
+def _spoken(con, u, msg: Inbound) -> dict | None:
+    """The text behind the 🔊 Listen button that was tapped (or of the latest message, for the typed word)."""
+    n = msg.id.partition(":")[2]
+    row = con.execute("SELECT body FROM log WHERE user_id=? AND kind='speak' ORDER BY (id=?) DESC, id DESC LIMIT 1",
+                      (u["user_id"], int(n) if n.isdigit() else 0)).fetchone()
+    return json.loads(row["body"]) if row else None
+
+
+def wants_voice(con, phone: str, msg: Inbound) -> dict | None:
+    """Lets the service make a voice note before it takes its turn in the queue, so nobody waits for somebody else's."""
+    if msg.id.split(":")[0] != "listen" and not (msg.kind == "text" and command_of(msg.text) == "LISTEN"):
+        return None
+    return _spoken(con, db.user_for(con, phone), msg)
+
+
+DEMO_CODE = "DEMO1"
+DEMO_READING = {"ds_m": "5.2", "us_cm": "5200", "ppm": "2600"}       # the same water on three kinds of meter
+DEMO_PAST = (4.6, 4.8, 5.0, 5.1)                                     # four example weeks, so the trend has something to show
+fresh_weather = None            # set by the service (app.py): fetches a farm's forecast when none is stored
+
+
+def menu_button(S: dict) -> tuple[str, str]:
+    return ("cmd_help", "☰ " + S["menu_btn"])
+
+
+def _ask_code(con, S: dict, body: str | None = None) -> dict:
+    """Asks for the join code. Nobody should be stuck here: without a code there is always the demo farm."""
+    body = body or S["ask_code"]
+    if not _farm_by_code(con, DEMO_CODE):
+        return text(body)
+    return buttons(body + "\n\n" + S["no_code"], [("try_demo", S["try_demo"])])
+
+
+def _own_demo(con, u, demo):
+    """Everyone who tries the bot gets a copy of the demo farm, so two people never see or change each other's numbers."""
+    fid = f"demo_{u['user_id']}"
+    con.execute("INSERT OR IGNORE INTO farms(farm_id, irrigation_method, usual_minutes, pools, flow_lpm, emitters_per_palm, demo_of, created_at) VALUES (?,?,?,?,?,?,?,?)",
+                (fid, demo["irrigation_method"], demo["usual_minutes"], demo["pools"], demo["flow_lpm"], demo["emitters_per_palm"], demo["farm_id"], db.now()))
+    if not con.execute("SELECT 1 FROM readings WHERE farm_id=?", (fid,)).fetchone():
+        now = datetime.now(UTC)
+        for i, ec in enumerate(DEMO_PAST):
+            con.execute("INSERT INTO readings(farm_id, user_id, ec_ms_cm, source, confirmed, taken_at) VALUES (?,?,?,'example',1,?)",
+                        (fid, u["user_id"], ec, (now - timedelta(days=7 * (len(DEMO_PAST) - i))).isoformat(timespec="seconds")))
+    return con.execute("SELECT * FROM farms WHERE farm_id=?", (fid,)).fetchone()
+
+
+def _after_advice(con, u, S: dict, before) -> list[dict]:
+    """One more message when it is useful: the tour for someone trying the demo (once), or the question whether
+    last week's advice was tried. That answer is what lets the farm's own record show which advice helped."""
+    if before is None:
+        if _farm(con, u)["demo_of"]:
+            return [buttons(S["demo_next2"], [("demo_alert", S["btn_alert"]), ("cmd_farm", S["menu"]["farm"]), ("cmd_alerts", S["menu"]["alerts"])])]
+        return []
+    age = (datetime.now(UTC) - datetime.fromisoformat(before["sent_at"])).days
+    if before["followed"] or not C()["design_parameters"]["follow_min_days"] <= age or before["action_code"] == "ASK_READING":
+        return []
+    db.set_state(con, u["user_id"], "ready", {"follow": before["id"]})
+    return [buttons(S["follow"], [("f_yes", S["fyes"]), ("f_no", S["fno"]), ("f_prob", S["fprob"])])]
+
+
+def why_message(a: adv.Advice, lang: str) -> dict:
+    m = listenable(render_why(a, strings(lang)), lang, lambda T: render_why(a, T).replace(" dS/m", ""))
+    m["buttons"] += [("cmd_last", strings(lang)["menu"]["last"]), menu_button(strings(lang))]
+    return m
+
+
+LOSS = ("", "0–10%", "10–25%", "25–50%", "50%+")        # FAO 29, Table 4, date palm: yield 100, 90, 75, 50 % at 2.7, 4.5, 7.3, 12 dS/m
+
+
+def render_why(a: adv.Advice, S: dict) -> str:
+    """The reasons behind one piece of advice, from the numbers that were used for it."""
+    lines = []
+    if a.ec is not None and a.band is not None:
+        lines.append(S["why_loss"].format(ec=fmt(a.ec), loss=LOSS[a.band]) if a.band else S["why_ok"].format(ec=fmt(a.ec)))
+    if a.block:
+        lines.append(S["why_stress"].format(block=a.block.split("_")[-1]))
+    if a.code in ("LEACH", "STRESS_SALT") and a.pct:
+        lines.append(S["why_leach"].format(pct=a.salt_pct or a.pct))
+    if a.code == "DRAIN":
+        lines.append(S["why_drain"])
+    if a.etc_this and a.etc_last:
+        lines.append(S["why_weather"].format(now=round(a.etc_this), last=round(a.etc_last)))
+    return "\n\n".join([*lines, S["why_src"]])
+
+
+def trend_of(values: list[float]) -> str | None:
+    """Is the water getting saltier? The middle of all week-to-week slopes, so one odd reading cannot decide it."""
+    n, d = len(values), C()["design_parameters"]
+    if n < d["trend_min_readings"]:
+        return None
+    slopes = sorted((values[j] - values[i]) / (j - i) for i in range(n) for j in range(i + 1, n))
+    k = len(slopes)
+    mid = (slopes[k // 2] + slopes[~(k // 2)]) / 2
+    change = mid * (n - 1) / (sum(values) / n) * 100
+    return "up" if change >= d["trend_change_pct"] else "down" if change <= -d["trend_change_pct"] else "flat"
+
+
+def menu(S: dict) -> dict:
+    """Everything the bot can do, one tap away (WhatsApp lists hold ten rows)."""
+    return {"type": "list", "body": S["help"], "button": S["menu_btn"], "rows": [(f"cmd_{k}", v) for k, v in S["menu"].items()]}
+
+
+def _save_pest(con, u, S: dict, photo: str, note: str) -> list[dict]:
+    """Keep what was seen. The photo stays with WhatsApp (its id is valid for 30 days); the bot never diagnoses it."""
+    con.execute("INSERT INTO pest_reports(farm_id, user_id, photo, note, created_at) VALUES (?,?,?,?,?)", (u["farm_id"], u["user_id"], photo, (note or "")[:500], db.now()))
+    db.set_state(con, u["user_id"], "ready")
+    return [sticker("careful.webp"), text(S["pest_saved"])]
+
+
 def greet_buttons(S: dict, unit: str | None) -> dict:
     """Hello to a farmer who has joined: their language and meter unit, with buttons to change either."""
     return buttons(S["greet"].format(lang=S["lang_name"], unit=S["units"].get(unit or "", "–")),
                    [("cmd_language", S["btn_language"]), ("cmd_units", S["btn_units"]), ("cmd_help", S["btn_help"])])
 
 
-def _join_prompt(state: str, S: dict) -> dict:
-    """The question of a sign-up step, asked again (after a language switch)."""
+def _join_prompt(state: str, S: dict, con) -> dict:
+    """The question of a sign-up step, asked again (after a language switch, a greeting or a call for help)."""
     if state == "join_code":
-        return text(S["ask_code"])
+        return _ask_code(con, S)
     if state == "join_method":
         return _method_list(S)
     if state == "join_minutes":
         return text(S["ask_minutes"])
     if state == "join_pools":
         return buttons(S["ask_pools"], [("pools_yes", S["yes"]), ("pools_no", S["no"])])
+    if state == "join_role":
+        return role_buttons(S)
+    if state == "join_animals":
+        return animal_buttons(S)
     return unit_buttons(S, S["ask_unit"])
+
+
+def role_buttons(S: dict) -> dict:
+    """The bot's two jobs: watering advice for whoever tests the water, plus satellite alerts for whoever runs the farm."""
+    return _ask(S["ask_role"], [("role_worker", S["role_worker"]), ("role_owner", S["role_owner"])], _code(S), lambda T: T["ask_role"])
+
+
+def animal_buttons(S: dict) -> dict:
+    return _ask(S["ask_animals"], [("animals_yes", S["yes"]), ("animals_no", S["no"])], _code(S), lambda T: T["ask_animals"])
+
+
+def _code(S: dict) -> str:
+    """The language code of a set of strings."""
+    return next(l for l in LANGS if strings(l)["lang_name"] == S["lang_name"])
+
+
+def _save_animals(con, u, has: bool) -> None:
+    con.execute("UPDATE farms SET livestock=? WHERE farm_id=?", (int(has), u["farm_id"]))
+
+
+def _joined(con, u, S: dict, owner: bool) -> list[dict]:
+    db.set_state(con, u["user_id"], "ready")
+    farm = _farm(con, u)
+    unit = farm["meter_unit"]
+    body = S["joined"].format(unit=S["units"].get(unit or "", "–"))
+    out = [sticker("meter.webp"), text(body) if farm["demo_of"] else buttons(body, [("cmd_read", S["menu"]["read"]), menu_button(S)])]
+    if u["pending_field"]:          # they came from "Get alerts for this field" on the map
+        out += _from_map(con, u, S, u["pending_field"])
+        con.execute("UPDATE users SET pending_field=NULL WHERE user_id=?", (u["user_id"],))
+    if owner:
+        out.append(farm_check(con, u, S, 1))
+    if farm["demo_of"]:             # show the next step, so nobody has to guess what to type
+        out.append(buttons(S["demo_next"], [("demo_read", f"💧 {DEMO_READING[unit]} {UNIT_SHORT[unit]}"), ("demo_alert", S["btn_alert"]), menu_button(S)]))
+    return out
+
+
+def short_day(iso: str) -> str:
+    """19/12: digits only, so it reads the same in every language."""
+    return f"{int(iso[8:10])}/{int(iso[5:7])}"
+
+
+def weather_lines(con, farm_id: str, S: dict) -> list[str]:
+    """One line per coming hazard, from the last forecast run."""
+    rows = con.execute("SELECT kind, day, value FROM hazards WHERE farm_id=? AND day>=? ORDER BY day", (farm_id, date.today().isoformat())).fetchall()
+    return [S["w_" + r["kind"]].format(day=short_day(r["day"]), v=round(r["value"])).split("\n")[0] for r in rows if r["kind"] != "pest"]
+
+
+def _role_of(msg: Inbound, S: dict) -> str | None:
+    if msg.id in ("role_worker", "role_owner"):
+        return msg.id[5:]
+    w = norm(parse.normalise(msg.text))
+    return {"1": "worker", "2": "owner", "worker": "worker", "owner": "owner", "manager": "owner",
+            norm(S["role_worker"]): "worker", norm(S["role_owner"]): "owner"}.get(w)
+
+
+_FIELD = re.compile(r"\bfields?\s*:?\s*([a-z]\d{3,5}(?:[\s,+]+[a-z]\d{3,5})*)\b", re.I)
+MAX_FIELDS = 40         # as on the map
+
+
+def _fields_in(t: str) -> list[str]:
+    """The field numbers in "FIELD f3284" or, for a farm of several fields, "FIELD f3284 f3349"."""
+    m = _FIELD.search(parse.normalise(t or ""))
+    return list(dict.fromkeys(re.findall(r"[a-z]\d{3,5}", m.group(1).lower())))[:MAX_FIELDS] if m else []
+
+
+def _from_map(con, u, S: dict, note: str) -> list[dict]:
+    """What the website map sent: field numbers to link, a drawn boundary to keep, or both."""
+    line = boundary.CODE.search(note)
+    ids, out = re.findall(r"\b[a-z]\d{3,5}\b", note[:line.start()] if line else note), []
+    if line:
+        pts = boundary.decode(line.group(1))
+        if pts:
+            con.execute("UPDATE farms SET boundary=?, boundary_at=? WHERE farm_id=?", (line.group(1).lower(), db.now(), u["farm_id"]))
+        out.append(text(S["bnd_ok"].format(ha=f"{boundary.hectares(pts):.1f}") if pts else S["bnd_bad"]))
+    if ids:
+        out.append(_link_fields(con, u, S, ids))
+    return out
+
+
+def _link_fields(con, u, S: dict, ids: list[str]) -> dict:
+    """One answer for all of them: one line per field, the first ten in full."""
+    lines = [_link_field(con, u, S, i)["body"] for i in ids]
+    return text("\n".join(lines[:10] + ([f"… +{len(lines) - 10}"] if len(lines) > 10 else [])))
+
+
+def _link_field(con, u, S: dict, field_id: str) -> dict:
+    from advisor import alerts
+    fields = alerts.read_blocks()
+    if field_id not in fields:
+        return text(S["field_missing"].format(block=field_id))
+    row = con.execute("SELECT farm_id FROM blocks WHERE block_id=?", (field_id,)).fetchone()
+    other = con.execute("SELECT demo_of FROM farms WHERE farm_id=?", (row["farm_id"],)).fetchone() if row else None
+    if row and row["farm_id"] != u["farm_id"] and not (other and other["demo_of"]):      # a demo never blocks a field's real owner
+        return text(S["field_taken"].format(block=field_id))
+    alerts.link(con, u["farm_id"], [field_id], fields)
+    alerts.sync(con, {field_id: fields[field_id]})
+    return text(S["field_added"].format(block=field_id))
+
+
+def farm_check(con, u, S: dict, alerts_on) -> dict:
+    """What the satellite says about this farm's fields today, and a button to switch alerts on or off."""
+    from advisor import alerts
+    toggle = [("alerts_off", S["btn_alerts_off"])] if alerts_on else [("alerts_on", S["btn_alerts_on"])]
+    ids = [r["block_id"] for r in con.execute("SELECT block_id FROM blocks WHERE farm_id=? ORDER BY block_id", (u["farm_id"],))]
+    fields = alerts.read_blocks() if ids else {}
+    known = [fields[i] for i in ids if i in fields]
+    note = "\n\n".join(["\n".join(x) for x in [weather_lines(con, u["farm_id"], S)] if x] + [S["alerts_on"] if alerts_on else S["alerts_off"]])
+    if not known and _farm(con, u)["demo_of"]:      # the demo farm has two example fields: one weak, one normal
+        lines = [S["sat_title"].format(date=short_day(date.today().isoformat())), S["sat_weak"].format(block="demo2"), S["sat_ok"].format(block="demo1")]
+        return buttons("\n".join(lines) + "\n\n" + note, [*toggle, ("demo_alert", S["btn_alert"]), menu_button(S)])
+    if not known:
+        lang = u["language"] or "en"
+        return buttons(S["no_fields"].format(url=site_url(lang) + "dashboard/") + "\n\n" + note, [*toggle, menu_button(S)])
+    order = {"flag": 0, "gone": 0, "normal": 1, "unknown": 2}
+    known.sort(key=lambda p: order.get(p["status"], 2))
+    word = {"flag": "sat_weak", "gone": "sat_weak", "normal": "sat_ok"}
+    lines = [S[word.get(p["status"], "sat_unknown")].format(block=p["id"]) for p in known[:10]]
+    day = max((p["pass"] for p in known if p.get("pass")), default=None)
+    return buttons("\n".join([S["sat_title"].format(date=short_day(day) if day else "–"), *lines]) + "\n\n" + note, [*toggle, menu_button(S)])
 
 
 def unit_buttons(S: dict, body: str) -> dict:
@@ -484,8 +795,18 @@ def _set_lang_and_intro(con, u, l: str) -> list[dict]:
     db.set_state(con, u["user_id"], "join_consent")
     S = strings(l)
     intro = listenable(S["intro"].format(url=site_url(l)), l, lambda T: T["intro"].format(url=""))
-    return [sticker("welcome.webp"), intro,
-            buttons(S["consent"], [("consent_yes", S["agree"]), ("consent_no", S["disagree"])])]
+    return [sticker("welcome.webp"), intro, _consent(S, l)]
+
+
+def _consent(S: dict, lang: str) -> dict:
+    return _ask(S["consent"], [("consent_yes", S["agree"]), ("consent_no", S["disagree"])], lang, lambda T: T["consent"])
+
+
+def _ask(body: str, items: list[tuple[str, str]], lang: str, spoken) -> dict:
+    """A question with two answers and 🔊 Listen: what somebody agrees to must not depend on reading well."""
+    m = listenable(body, lang, spoken)
+    m["buttons"] = items + m["buttons"]
+    return m
 
 
 def _lang_from_text(t: str, S: dict | None = None) -> str | None:
@@ -559,20 +880,28 @@ def _save_test(con, farm_id, kind, values, result):
 
 def _my_farm(con, u, S) -> str:
     f = _farm(con, u)
-    r = con.execute("SELECT * FROM readings WHERE farm_id=? AND confirmed=1 ORDER BY id DESC LIMIT 1", (u["farm_id"],)).fetchone()
-    return S["my_farm"].format(farm=f["farm_id"], method=S["methods"].get(f["irrigation_method"] or "", "?"),
+    past = con.execute("SELECT * FROM readings WHERE farm_id=? AND confirmed=1 ORDER BY id DESC LIMIT 8", (u["farm_id"],)).fetchall()[::-1]
+    r = past[-1] if past else None
+    out = S["my_farm"].format(farm="DEMO" if f["demo_of"] else f["farm_id"], method=S["methods"].get(f["irrigation_method"] or "", "?"),
                                unit=S["units"].get(f["meter_unit"] or "", "?"),
                                minutes=fmt(f["usual_minutes"] or 0),
                                ec=f"{fmt(r['ec_ms_cm'])} dS/m" if r else S["no_reading_yet"],
-                               date=r["taken_at"][:10] if r else "–")
+                               date=short_day(r["taken_at"]) if r else "–")
+    if past:
+        values = [p["ec_ms_cm"] for p in past]
+        out += "\n\n" + S["hist"].format(list=" → ".join(f"{v:.1f}" for v in values)) + "\n" + S[f"trend_{trend_of(values) or 'more'}"]
+    return out + ("\n\n" + S["test_note"] if f["demo_of"] else "")
 
 
 def farm_week(con, farm_id: str, today: date) -> adv.FarmWeek:
     f = con.execute("SELECT * FROM farms WHERE farm_id=?", (farm_id,)).fetchone()
     r = con.execute("SELECT * FROM readings WHERE farm_id=? AND confirmed=1 ORDER BY id DESC LIMIT 1", (farm_id,)).fetchone()
+    place = f["demo_of"] or farm_id          # a demo copy uses the demo farm's weather
+    if fresh_weather:
+        fresh_weather(con, place, today)
     w = {row["date"]: row for row in con.execute(
         "SELECT * FROM weather WHERE farm_id=? AND date BETWEEN ? AND ?",
-        (farm_id, (today - timedelta(days=7)).isoformat(), (today + timedelta(days=6)).isoformat()))}
+        (place, (today - timedelta(days=7)).isoformat(), (today + timedelta(days=6)).isoformat()))}
     nxt = [(today + timedelta(days=i)).isoformat() for i in range(7)]
     prv = [(today - timedelta(days=i)).isoformat() for i in range(7, 0, -1)]
     et = lambda days: [w[d]["et0_mm"] if d in w else None for d in days]
@@ -598,10 +927,16 @@ def weekly_advice(con, u, today: date) -> adv.Advice:
 
 
 def advice_message(a: adv.Advice, lang: str, farm) -> dict:
-    """The week's action, the test-version note, and a 🔊 Listen button."""
+    """The week's action, the test-version note, and buttons: 🔊 Listen, 💡 Why?, menu."""
     S = strings(lang)
-    return listenable(render_advice(a, S, farm) + "\n\n" + S["test_note"], lang,
-                      lambda T: render_advice(a, T, farm, spoken=True) + "\n" + T["test_note"])
+    m = listenable(render_advice(a, S, farm) + "\n\n" + S["test_note"], lang,
+                   lambda T: render_advice(a, T, farm, spoken=True) + "\n" + T["test_note"])
+    m["buttons"] += ([("cmd_why", S["btn_why"])] if a.code != "ASK_READING" else []) + [menu_button(S)]
+    return m
+
+
+# How salty, at a glance: FAO 29 bands from "no loss" to "above the safe limit".
+DOTS, DOT_CODES = "🟢🟡🟠🔴⛔", {"LEACH", "DRAIN", "REFER", "STRESS_SALT", "STEADY"}
 
 
 def render_advice(a: adv.Advice, S: dict, farm, spoken: bool = False) -> str:
@@ -609,12 +944,16 @@ def render_advice(a: adv.Advice, S: dict, farm, spoken: bool = False) -> str:
     sees which number the advice is about; spoken, just the number."""
     ec = a.ec
     shown = "?" if ec is None else fmt(ec) if spoken else f"{fmt(ec)} dS/m"
-    lines = [S["advice"][a.code].format(ec=shown, pct=abs(a.pct),
-                                        block=(a.block or "").split("_")[-1])]
+    dot = "" if spoken or a.band is None or a.code not in DOT_CODES else DOTS[a.band] + " "
+    lines = [dot + S["advice"][a.code].format(ec=shown, pct=abs(a.pct), block=(a.block or "").split("_")[-1])]
     if a.minutes and a.pct:
         lines.append(S["dose"].format(minutes=a.minutes, usual=fmt(farm["usual_minutes"])))
         if a.litres_per_palm:
             lines.append(S["dose_litres"].format(litres=int(a.litres_per_palm)))
+    if a.salt_pct and a.pct > a.salt_pct:
+        lines.append(S["also_hot"])
+    if a.code == "REFER":
+        lines.append("☎️ 800555 (ADAFSA)")        # Abu Dhabi Government's contact centre, as in the palm pest message
     if a.hot_day:
         lines.append(S["hot_day"])
     return "\n".join(lines)

@@ -1,14 +1,11 @@
-/* The 3D journey on the proof page: one camera, four chapters, driven by a progress value u (0..3).
+/* The drawn farm of the journey on the proof page, and the stage of the farmer game: one camera, driven by a progress value u.
    Source file; bundled with three.js to site/assets/journey/scene.js by scripts/3d/build.sh.
 
-   Chapter 1 (u 0 to 0.75): REAL DATA. Liwa as a slab: Copernicus DEM heights (raised 10 times) under the
-     Sentinel-2 composite (true colour, green plants or change since 2019), made by scripts/maps/build_journey.py.
-     If those files are missing, chapter 1 shows a plain sand slab instead of inventing data.
-   Haze at u = 0.75 hides the switch from the real map to the drawing.
-   Chapters 2 to 4 (u 0.75 to 3): A DRAWING, labelled as such on the page. One farm, cut open at the front like
+   The real pictures (Earth, the UAE, Liwa, one real field) are earth.js and ground.js. This file takes over at u = 0.75, inside a haze.
+   u 0.75 to 3: A DRAWING, labelled as such on the page. One farm, cut open at the front like
      a slice of cake. Rows of palms, drip lines, a well house, dunes, camels walking on a ridge, houbara
      bustards flying past, a peregrine falcon circling, and at night a flying carpet.
-   Chapter 4, "the fork in the root zone": the cut under two palms side by side. Left: usual watering (the
+   u 3, "the fork in the root zone": the cut under two palms side by side. Left: usual watering (the
      reader's extra-water setting). Right: the extra water the advisor would send for the same water salt
      (advisorWater in model.js, the same rule as src/advisor/engine/salinity.py, checked by
      tests/test_site_model.py). Both use the FAO-29 root-zone model: water drops sink, roots take up
@@ -34,7 +31,7 @@ import { model, UPTAKE, advisorWater } from "./model.js";
 import { buildFarmer, buildPump, buildTruck, buildCat, buildKit, buildBucket, buildPhone3d } from "./mission-parts.js";
 import { soilCanvas, label, buildPalm, buildRoots, W, RZ, BELOW, Q, BOTTOM, sandNormalTexture, barkTexture, frondTexture, blobTexture, textSprite } from "./parts.js";
 
-const SPLIT = 0.75; // u where the real map hands over to the drawing (inside the haze)
+const SPLIT = 0.75; // u where the real pictures hand over to the drawing (inside the haze)
 
 function tier() {
   const c = navigator.connection || {};
@@ -64,6 +61,8 @@ export async function mount(stage, opts) {
   renderer.shadowMap.type = PCFShadowMap; // (three removed the soft variant: asking for it only logged a warning)
   renderer.domElement.setAttribute("aria-hidden", "true");
   stage.prepend(renderer.domElement);
+  // The graphics driver can drop the scene (old drivers, low memory, a laptop waking up): hand over to the pictures.
+  renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); running = false; if (opts.onTrouble) opts.onTrouble("lost"); });
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(50, 1, 0.08, 1200);
@@ -83,80 +82,11 @@ export async function mount(stage, opts) {
   const lamp = new PointLight(0xffb45a, 0, 26, 1.6); // well house lamp, night only
   scene.add(lamp);
 
-  // =====================================================================
-  // CHAPTER 1: Liwa from space (real data)
-  // =====================================================================
-  const space = new Group(); scene.add(space);
-  const base = opts.dataBase;
-  let info = null, heights = null;
-  try {
-    if (opts.mission) throw new Error("the mission plays on the farm only: no map data needed");
-    info = await (await fetch(base + "journey.json")).json();
-    heights = new Uint16Array(await (await fetch(base + "heights.bin")).arrayBuffer());
-  } catch (_) { info = null; }
-  const KM_W = info ? info.width_km : 117.7, KM_H = info ? info.height_km : 71.9, EXAG = 10;
-  const [GW, GH] = info ? info.grid : [64, 40];
-  const tg = new PlaneGeometry(KM_W, KM_H, GW - 1, GH - 1);
-  tg.rotateX(-Math.PI / 2);
-  const hMin = info ? info.h_min : 0;
-  const tp = tg.attributes.position;
-  for (let i = 0; i < tp.count; i++) tp.setY(i, heights ? ((heights[i] / 10 - hMin) / 1000) * EXAG : 0);
-  tg.computeVertexNormals();
-  const loader = new TextureLoader();
-  const tex = {};
-  // "blocks": the satellite picture with the real palm blocks outlined (MOCCAE palm map, status from the dashboard's
-  // weekly check: green = as usual, amber = weaker than usual). The picture and the box are drawn on one canvas.
-  async function blocksTexture() {
-    const sat = await loadTex("sat");
-    if (!sat || !opts.blocksUrl) return null;
-    const fc = await (await fetch(opts.blocksUrl)).json();
-    const cw = info.tex[0], ch = info.tex[1], [w0, s0, e0, n0] = info.bbox;
-    const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
-    const g = cv.getContext("2d"); g.drawImage(sat.image, 0, 0, cw, ch);
-    const px = ([lon, lat]) => [((lon - w0) / (e0 - w0)) * cw, ((n0 - lat) / (n0 - s0)) * ch];
-    g.lineJoin = "round";
-    for (const f of fc.features) {
-      const flag = f.properties && f.properties.status === "flag";
-      const rings = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
-      let cx = 0, cy = 0, k = 0;
-      g.beginPath();
-      for (const poly of rings) for (const ring of poly) { ring.forEach((pt, i) => { const [x, y] = px(pt); i ? g.lineTo(x, y) : g.moveTo(x, y); cx += x; cy += y; k++; }); g.closePath(); }
-      g.fillStyle = flag ? "rgba(232,163,23,.55)" : "rgba(62,142,65,.35)"; g.fill();
-      g.strokeStyle = flag ? "#E8A317" : "#CFEFC8"; g.lineWidth = 2; g.stroke();
-      if (k) { g.beginPath(); g.arc(cx / k, cy / k, flag ? 7 : 5, 0, 7); g.fillStyle = flag ? "#E8A317" : "#3E8E41"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.stroke(); }
-    }
-    const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.anisotropy = lite ? 1 : 8;
-    return t;
-  }
-  const loadTex = (name) => tex[name] || (tex[name] = name === "blocks" ? blocksTexture().catch(() => null) : new Promise((res) => {
-    loader.load(base + name + ".jpg", (tx) => { tx.colorSpace = SRGBColorSpace; tx.anisotropy = lite ? 1 : 8; res(tx); }, undefined, () => res(null));
-  }));
-  const terrMat = new MeshStandardMaterial({ color: info ? 0xffffff : 0xd9a36a, roughness: 1, metalness: 0 });
-  const terrain = new Mesh(tg, terrMat);
-  space.add(terrain);
-  if (info) {
-    const sat = await loadTex("sat");
-    if (sat) { terrMat.map = sat; terrMat.needsUpdate = true; }
-  }
-  // the slab's sides, so the map reads as a solid block of ground
-  const slab = new Mesh(new BoxGeometry(KM_W, 3, KM_H), new MeshStandardMaterial({ color: 0x8a5a33, roughness: 1 }));
-  slab.position.y = -1.5;
-  space.add(slab);
-  // the close-up point: a gold ring and a beam of light
-  const fu = info ? info.focus_uv : [0.37, 0.48];
-  const fIdx = Math.round(fu[1] * (GH - 1)) * GW + Math.round(fu[0] * (GW - 1));
-  const FOCUS = new Vector3((fu[0] - 0.5) * KM_W, heights ? ((heights[fIdx] / 10 - hMin) / 1000) * EXAG : 0, (fu[1] - 0.5) * KM_H);
-  const ring = new Mesh(new RingGeometry(1.1, 1.5, 48), new MeshBasicMaterial({ color: 0xe8b65a, transparent: true, opacity: 0.95, side: DoubleSide, depthWrite: false }));
-  ring.rotation.x = -Math.PI / 2; ring.position.copy(FOCUS).y += 0.08;
-  const beam = new Mesh(new CylinderGeometry(0.18, 0.18, 14, 16, 1, true), new MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.35, blending: AdditiveBlending, depthWrite: false }));
-  beam.position.copy(FOCUS).y += 7;
-  space.add(ring, beam);
-
   await breathe();
   // =====================================================================
-  // CHAPTERS 2-4: one farm (a drawing)
+  // One farm (a drawing)
   // =====================================================================
-  const farm = new Group(); farm.visible = false; scene.add(farm);
+  const farm = new Group(); scene.add(farm);
   const R = rng(17);
   const FARM_X = 44, FARM_Z0 = -2, FARM_Z1 = -78, SP = 5.5;
 
@@ -1003,6 +933,18 @@ export async function mount(stage, opts) {
   const lblRefer = textSprite(TXT.refer || "Advisor: get expert help", { bg: "rgba(122,32,22,.9)", dir: document.dir });
   lblUsual.position.set(XC[0], 0.55, 0.6); lblAdv.position.set(XC[1], 0.55, 0.6); lblRefer.position.copy(lblAdv.position);
   farm.add(lblUsual, lblAdv, lblRefer);
+  // among the palms: the worker, the meter in one hand and the phone in the other, with the number sent and the answer that came back
+  let lblSent = null, lblBack = null;
+  if (!opts.mission && TXT.sent) {
+    const f = buildFarmer(lite), kit = buildKit(), ph3 = buildPhone3d(), at = [2.95, -15.8];
+    f.g.position.set(at[0], 0, at[1]); f.g.rotation.y = -0.45; f.head.rotation.x = 0.3;
+    f.arms[1].rotation.set(-0.55, 0, -0.25); f.elbows[1].rotation.x = -1.35; f.arms[0].rotation.set(-0.35, 0, 0.1); f.elbows[0].rotation.x = -1.1;
+    kit.setReading(TXT.sent); kit.meter.position.set(0, -0.1, 0.05); kit.meter.rotation.x = 1.3; f.handL.add(kit.meter);
+    ph3.setScreen({ mode: "home" }); ph3.g.position.set(0, -0.05, 0.06); ph3.g.rotation.set(1.5, 0, 0); f.hand.add(ph3.g);
+    farm.add(f.g);
+    lblSent = textSprite(TXT.sent, { bg: "rgba(18,110,72,.95)" }); lblBack = textSprite(TXT.back, { bg: "rgba(16,18,47,.92)", dir: document.dir });
+    lblSent.position.set(at[0] - 0.95, 2.25, at[1]); lblBack.position.set(at[0] - 0.2, 2.72, at[1]); farm.add(lblSent, lblBack);
+  }
   let adv = advisorWater(opts.ecw ?? 6.2);
   function setRZ(ecw, row) {
     adv = advisorWater(ecw);
@@ -1031,39 +973,32 @@ export async function mount(stage, opts) {
     const tx = new CanvasTexture(cv); tx.colorSpace = SRGBColorSpace; return tx;
   }
   const SKY = {
-    spaceDay: skyTex([[0, "#0b1d3d"], [0.45, "#3d6d9e"], [0.8, "#d9c3a2"], [1, "#f0d6ae"]]),
-    spaceNight: skyTex([[0, "#05061a"], [0.6, "#17184a"], [1, "#3b2a55"]]),
     farmDay: skyTex([[0, "#8fb6cf"], [0.42, "#eccb9c"], [0.75, "#f3d5a8"], [1, "#f4dcb4"]]),
     farmNight: skyTex([[0, "#0a0e1c"], [0.5, "#1a2032"], [0.85, "#3e3440"], [1, "#5a4444"]]),
   };
   function applyTheme() {
-    const inSpace = space.visible;
-    scene.background = inSpace ? (night ? SKY.spaceNight : SKY.spaceDay) : (night ? SKY.farmNight : SKY.farmDay);
-    // space: linear haze only far away, so the satellite picture stays clear; farm: thicker warm air with
-    // distance (exponential), the same colour as the sky near the horizon
-    scene.fog = inSpace ? new Fog(night ? 0x241f3d : 0xe9d3b0, 90, 330) : new FogExp2(night ? 0x2e2a33 : 0xf1d3a6, lite ? 0.0065 : 0.0058);
-    // space: neutral light, so the satellite colours stay true; farm: low golden sun by day, cool moonlight
+    scene.background = night ? SKY.farmNight : SKY.farmDay;
+    // thicker warm air with distance (exponential), the same colour as the sky near the horizon
+    scene.fog = new FogExp2(night ? 0x2e2a33 : 0xf1d3a6, lite ? 0.0065 : 0.0058);
+    // low golden sun by day, cool moonlight
     // with warm ground bounce at night (moonlit sand stays warm, it does not turn blue)
-    hemi.color.set(night ? 0xa8aed0 : inSpace ? 0xffffff : 0xffe4bd); hemi.groundColor.set(night ? 0x4a3a34 : inSpace ? 0x777777 : 0x9a6434);
-    hemi.intensity = night ? 1.05 : inSpace ? 1.3 : 1.0;
-    sun.color.set(night ? 0xc2cbf2 : inSpace ? 0xffffff : 0xffb873); sun.intensity = night ? 1.4 : inSpace ? 1.6 : 3.1;
+    hemi.color.set(night ? 0xa8aed0 : 0xffe4bd); hemi.groundColor.set(night ? 0x4a3a34 : 0x9a6434);
+    hemi.intensity = night ? 1.05 : 1.0;
+    sun.color.set(night ? 0xc2cbf2 : 0xffb873); sun.intensity = night ? 1.4 : 3.1;
     sun.position.copy(night ? SUN_NIGHT : SUN_DAY);
-    lamp.intensity = night && !inSpace ? 40 : 0;
-    stars.visible = night; moon.visible = moonCut.visible = night && !inSpace; carpet.visible = night && !inSpace;
-    renderer.toneMappingExposure = night ? 1.3 : inSpace ? 0.95 : 1.0;
+    lamp.intensity = night ? 40 : 0;
+    stars.visible = night; moon.visible = moonCut.visible = night; carpet.visible = night;
+    renderer.toneMappingExposure = night ? 1.3 : 1.0;
     requestFrame();
   }
 
   // ---------------- camera path ----------------
   const v3 = (x, y, z) => new Vector3(x, y, z);
-  const F = FOCUS;
-  const spacePos = new CatmullRomCurve3([v3(-14, 78, 82), v3(F.x + 18, 34, F.z + 44), v3(F.x + 5, 9, F.z + 12), v3(F.x + 0.6, F.y + 1.6, F.z + 1.4)]);
-  const spaceTgt = new CatmullRomCurve3([v3(0, 0, 4), v3(F.x * 0.6, 0, F.z * 0.6), v3(F.x, F.y, F.z), v3(F.x, F.y, F.z)]);
   const farmKeys = [ // u, position, target
     [SPLIT, v3(0, 130, 46), v3(0, 0, -30)],
     [1.0, v3(40, 50, 64), v3(0, 0, -32)],
     [1.55, v3(12, 9, 14), v3(1, 3, -24)],
-    [2.0, v3(2.75, 1.75, -9), v3(2.75, 3.2, -60)],
+    [2.0, v3(2.2, 1.9, -9.4), v3(2.75, 2.6, -60)],
     [2.45, v3(6.5, 2.6, 7), v3(2, 1.2, -3)],
     [2.75, v3(3, 1.2, 14), v3(0, 0, -1)],
     [3.0, v3(0, 0.7, 17), v3(0, 0.5, 0)], // the fork: both halves, both palms; distance set in fitFork()
@@ -1074,14 +1009,12 @@ export async function mount(stage, opts) {
     farmTgt = new CatmullRomCurve3(farmKeys.map((k) => k[2]), false, "centripetal");
   };
   buildCurves();
-  // Fit the fork in the free part of the screen: the cards cover the left third on wide screens and the
-  // bottom half on phones (see the view offset in resize()).
+  // Fit the fork in the picture, whatever its shape.
   function fitFork(aspect, fov) {
     const tv = Math.tan(MathUtils.degToRad(fov / 2)), th = tv * aspect;
-    const wide = aspect >= 1.1;
     const halfW = W + GAP / 2 + 0.6, halfH = 5.2; // windows plus number labels; palm tops to the bottom of the cut
-    // shares of the half-screen left free by the card at the fork (see viewShift)
-    const d = Math.max(halfH / (tv * (wide ? 0.92 : 0.5)), halfW / (th * (wide ? 0.5 : 0.96)));
+    // the whole picture is free: the text sits beside it or below it
+    const d = Math.max(halfH / (tv * 0.9), halfW / (th * 0.94));
     farmKeys[farmKeys.length - 1][1].set(0, 0.7, d);
     farmKeys[farmKeys.length - 2][1].set(3, 1.2, Math.max(14, d * 0.8));
     buildCurves();
@@ -1096,17 +1029,9 @@ export async function mount(stage, opts) {
   const ease = (x) => x * x * (3 - 2 * x);
   // Targets (set by scroll, buttons, drag, keys) and the smoothed values the camera actually uses. One
   // smoothing for everything: each value closes the same share of the gap every frame (critically damped).
-  let uT = 0, yawT = 0, pitchT = 0, zoomT = 1;
+  let uT = opts.mission ? 1.5 : SPLIT, yawT = 0, pitchT = 0, zoomT = 1;
   let u = 0, yaw = 0, pitch = 0, zoom = 1;
   const SMOOTH = 7; // per second
-  let fade = null; // map layer cross-fade in chapter 1
-  function stepFade(dt) {
-    if (!fade) return false;
-    fade.t = Math.min(1, fade.t + dt / 0.45);
-    fade.m.material.opacity = fade.t * fade.t * (3 - 2 * fade.t);
-    if (fade.t >= 1) { terrMat.map = fade.tx; terrMat.needsUpdate = true; space.remove(fade.m); fade.m.material.dispose(); fade = null; return true; }
-    return true;
-  }
   function settle(dt) {
     if (opts.stills) { u = uT; yaw = yawT; pitch = pitchT; zoom = zoomT; return false; }
     let gliding = false;
@@ -1121,23 +1046,6 @@ export async function mount(stage, opts) {
     if (!moving) { u = uT; yaw = yawT; pitch = pitchT; zoom = zoomT; }
     return moving || gliding;
   }
-  // Move the centre of the view away from the text cards: to the right on wide screens (left in Arabic and
-  // Urdu, where the cards sit on the right), and up on phones, where the cards sit at the bottom. At the fork
-  // (chapter 4, the biggest card) the view moves a little further, so both halves are fully in the clear.
-  const view = { w: 0, h: 0, rtl: false, shift: -1 };
-  function applyShift() {
-    if (!view.w) return;
-    if (opts.mission) { camera.clearViewOffset(); camera.updateProjectionMatrix(); return; } // the mission's cards sit beside the picture, not over it
-    if (opts.stills) { camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }
-    const k = MathUtils.smoothstep(u, 2.55, 3);
-    const wide = view.w / view.h >= 1.1;
-    const sh = wide ? 0.15 + 0.08 * k : 0.2 + 0.04 * k;
-    if (Math.abs(sh - view.shift) < 1e-4) return;
-    view.shift = sh;
-    if (wide) camera.setViewOffset(view.w, view.h, (view.rtl ? 1 : -1) * view.w * sh, 0, view.w, view.h);
-    else camera.setViewOffset(view.w, view.h, 0, view.h * sh, view.w, view.h);
-    camera.updateProjectionMatrix();
-  }
   const P = new Vector3(), T = new Vector3();
   // CAMERA GUARD (PHYSICS.md rule: the camera is never allowed below the ground or inside something solid).
   // Pitching the free-look view down-and-round used to swing the camera under the sand: the ground is one-sided,
@@ -1146,7 +1054,7 @@ export async function mount(stage, opts) {
   // and (3) lifted to a clear height above the highest sand within 1.5 m. The view still looks at the same target.
   const CAM_CLEAR = opts.mission ? 1.1 : 0.8;
   function keepCameraAboveGround(p) {
-    if (space.visible || mc.fpv) return; // in first person the camera is the farmer's eyes: where it is, it is
+    if (mc.fpv) return; // in first person the camera is the farmer's eyes: where it is, it is
     if (opts.mission) {
       p.x = MathUtils.clamp(p.x, -170, 170); p.z = MathUtils.clamp(p.z, -250, 110);
       if (camObs) for (let k = 0; k < camObs.length; k++) {
@@ -1167,11 +1075,7 @@ export async function mount(stage, opts) {
   MCAM.pump = [v3(FARM_X + 8.2, 2.0, 3.4), v3(FARM_X + 3.3, 1.05, -2.2)];
   const mc = { p: MCAM.all[0].clone(), t: MCAM.all[1].clone(), pT: MCAM.all[0].clone(), tT: MCAM.all[1].clone() };
   function placeCamera() {
-    applyShift();
-    const inSpace = u < SPLIT;
-    if (space.visible !== inSpace) { space.visible = inSpace; farm.visible = !inSpace; applyTheme(); }
-    if (inSpace) { const s = ease(MathUtils.clamp(u / SPLIT, 0, 1)); spacePos.getPoint(s, P); spaceTgt.getPoint(s, T); }
-    else if (opts.mission) { P.copy(mc.p); T.copy(mc.t); }
+    if (opts.mission) { P.copy(mc.p); T.copy(mc.t); }
     else { const s = farmT(MathUtils.clamp(u, SPLIT, 3)); farmPos.getPoint(s, P); farmTgt.getPoint(s, T); }
     // the reader's turn (drag, arrow keys, buttons): orbit around the target
     const d = P.clone().sub(T).multiplyScalar(zoom);
@@ -1181,10 +1085,11 @@ export async function mount(stage, opts) {
     camera.position.copy(T).add(d);
     keepCameraAboveGround(camera.position);
     camera.lookAt(T);
-    const showFork = !inSpace && u > 2.55;
+    const showFork = u > 2.55;
+    if (lblSent) lblSent.visible = lblBack.visible = u > 1.75 && u < 2.3;
     lblUsual.visible = showFork; lblAdv.visible = showFork && !adv.refer; lblRefer.visible = showFork && adv.refer;
     // keep the sun's shadow box on what the camera sees in the farm
-    if (!inSpace) { sun.target.position.set(T.x, 0, Math.min(T.z, -6)); sun.position.copy(sun.target.position).add(night ? SUN_NIGHT : SUN_DAY); }
+    { sun.target.position.set(T.x, 0, Math.min(T.z, -6)); sun.position.copy(sun.target.position).add(night ? SUN_NIGHT : SUN_DAY); }
   }
 
   // ---------------- animation ----------------
@@ -1231,7 +1136,6 @@ export async function mount(stage, opts) {
     }
     if (mission) mission.step(dt);
     // beacon at the close-up point
-    ring.scale.setScalar(1 + 0.25 * Math.sin(time * 3)); beam.material.opacity = 0.25 + 0.12 * Math.sin(time * 3);
     // palm sway, water drops, salt crystals
     sides.forEach((sd, k) => {
       sd.palm.userData.sway(time + k * 1.7);
@@ -1246,6 +1150,19 @@ export async function mount(stage, opts) {
       if (ch) drawCrystals(sd);
     });
   }
+  // Slow-device watch: 40 drawn frames at a time, after a short warm-up. Under about 15 pictures a second the scene first
+  // gets simpler (fewer pixels, no shadows); if that is not enough, the page is told and shows still pictures instead.
+  let seen = 0, lastT = 0, stage2 = false; const gaps = [];
+  function watch(now) {
+    const gap = now - lastT; lastT = now;
+    if (seen++ < 20 || gap > 1500 || opts.stills) return;
+    gaps.push(gap);
+    if (gaps.length < 40) return;
+    gaps.sort((a, b) => a - b); const mid = gaps[20]; gaps.length = 0;
+    if (mid < 68) return;
+    if (!stage2) { stage2 = true; seen = 0; renderer.shadowMap.enabled = false; sun.castShadow = false; renderer.setPixelRatio(0.7); resize(); renderer.render(scene, camera); }
+    else if (opts.onTrouble) opts.onTrouble("slow");
+  }
   function frame() {
     raf = 0;
     timer.update();
@@ -1254,9 +1171,10 @@ export async function mount(stage, opts) {
     if (acc < 1 / FPS - 0.002) { schedule(); return; }
     const step = acc; acc = 0;
     if (!paused) animate(step);
-    const moving = settle(step) | stepFade(step);
+    const moving = settle(step);
     placeCamera();
     renderer.render(scene, camera);
+    watch(performance.now());
     dirty = moving;
     schedule();
   }
@@ -1271,14 +1189,9 @@ export async function mount(stage, opts) {
     fitFork(camera.aspect, camera.fov);
     // fork labels: about 5 % of the picture's height whatever the screen (sprites ignore distance)
     const lh = (camera.aspect < 1 ? 0.075 : 0.1) * Math.tan(MathUtils.degToRad(camera.fov / 2));
-    [lblUsual, lblAdv, lblRefer].forEach((l) => l.scale.set(lh * l.userData.aspect, lh, 1));
+    [lblUsual, lblAdv, lblRefer, lblSent, lblBack].forEach((l) => l && l.scale.set(lh * l.userData.aspect, lh, 1));
     if (mission) mission.labels.forEach((l) => l.scale.set(lh * l.userData.aspect * 1.25, lh * 1.25, 1));
     if (mission) mission.cuePhone.scale.set(lh * 1.9 * mission.cuePhone.userData.aspect, lh * 1.9, 1);
-    // Move the centre of the view away from the text cards: to the right on wide screens (left in Arabic and
-    // Urdu, where the cards sit on the right), and up on phones, where the cards sit at the bottom.
-    const rtl = document.dir === "rtl";
-    view.w = r.width; view.h = r.height; view.rtl = rtl; view.shift = -1;
-    applyShift();
     camera.updateProjectionMatrix();
     requestFrame();
   }
@@ -1287,31 +1200,17 @@ export async function mount(stage, opts) {
 
   applyTheme();
   animate(0.001);
-  if (opts.mission) uT = 1.5; // the farm, never the map
   u = uT;
   placeCamera();
   // Compile every shader before the first frame, without blocking the page where the browser allows it.
-  farm.visible = true;
   if (renderer.extensions.has("KHR_parallel_shader_compile")) { try { await renderer.compileAsync(scene, camera); } catch (_) { /* compiled on first frame instead */ } }
-  farm.visible = uT >= SPLIT; space.visible = !farm.visible;
 
   return {
-    setProgress(v) { uT = MathUtils.clamp(v, 0, 3); requestFrame(); },
+    setProgress(v) { uT = MathUtils.clamp(v, SPLIT, 3); requestFrame(); },
     // the journey keeps the view near its route; the mission lets you go right round the pump and look from above (yaw +-2.4, pitch -0.3..0.42; the camera guard keeps it above the ground)
     orbitBy(dy, dp = 0) { if (mc.fpv) return; const Y = mission ? 2.4 : 1.0; yawT = MathUtils.clamp(yawT + dy, -Y, Y); pitchT = MathUtils.clamp(pitchT + dp, mission ? -0.3 : -0.25, mission ? 0.42 : 0.3); requestFrame(); },
     zoomBy(f) { zoomT = MathUtils.clamp(zoomT * f, 0.6, 1.5); requestFrame(); },
     resetOrbit() { yawT = 0; pitchT = 0; zoomT = 1; requestFrame(); },
-    setLayer: async (name) => {
-      if (!info) return;
-      const tx = await loadTex(name);
-      if (!tx || tx === terrMat.map) return;
-      // cross-fade: the new picture fades in over the old one, then replaces it
-      if (fade) { space.remove(fade.m); fade.m.material.dispose(); }
-      const m = new Mesh(tg, new MeshStandardMaterial({ map: tx, roughness: 1, metalness: 0, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }));
-      space.add(m); fade = { m, tx, t: 0 };
-      if (opts.stills) fade.t = 1;
-      requestFrame();
-    },
     setRZ,
     mission: mission && {
       setVigour: mission.setVigour, setRunning: mission.setRunning, setRole: mission.setRole,
@@ -1329,7 +1228,6 @@ export async function mount(stage, opts) {
     renderNow() { placeCamera(); renderer.render(scene, camera); },
     /** Test hook: where the camera is, and the sand height under it. */
     camState() { return { x: camera.position.x, y: camera.position.y, z: camera.position.z, ground: duneY(camera.position.x, camera.position.z) }; },
-    hasData: !!info,
     canvas: renderer.domElement,
   };
 }

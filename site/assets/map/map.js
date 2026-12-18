@@ -77,9 +77,9 @@ if (root) {
 
   // ----- choose the tier -----
   const conn = navigator.connection || {};
-  const gl = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (_) { return false; } })();
+  const gpu = window.__gpu ? window.__gpu() : "ok", gl = gpu !== "none";
   const saved = localStorage.getItem("lm-mode");             // "image" | "map"
-  const wantMap = gl && (saved ? saved === "map" : !conn.saveData);
+  const wantMap = gl && (saved ? saved === "map" : gpu === "ok" && !conn.saveData && !document.documentElement.classList.contains("lite"));
   root.classList.add(wantMap ? "lm-map" : "lm-img");
   const modeBtn = $("#lm-mode");
   modeBtn.hidden = !gl;

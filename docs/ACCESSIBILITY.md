@@ -136,6 +136,9 @@ The page tab bar fades at the edge that still has tabs; Try a reading fits a 144
 
 ## Farmer mission (proof page, `#mission`)
 
+**Update, 17 December 2026.** The mission was redesigned; where the notes below differ, this paragraph is right. The story runs in six numbered steps at the top (alert, test, send, water, result, heat), the view buttons are small and at the bottom, and "3D farm" or "Illustrated" is chosen above the picture. 3D is the default except without a graphics chip, in Lite mode, with data saving or on a slow line. The phone in the picture is the same working phone as the bot demo: there is no second copy. axe finds no problems in English and Arabic at 390 and 1366 px. `scripts/check_weak_devices.py` replaces the older `dashboard_check.py`.
+
+
 A six-step story: the stakes, at the pump, take the reading, the advice, set the pump, six weeks later.
 Files: `site/assets/mission/{mission.js, mission.css, advise.js}`. Self-contained; strings under `ms` in the i18n files.
 
@@ -288,3 +291,22 @@ Files: `site/assets/mission/{mission.js, mission.css, advise.js}`. Self-containe
   - Headings form a clean outline on the homepage, the mission and the dashboard, and no control is unnamed.
   - The homepage preview link now says its action ("Play the farmer mission") before the picture description.
 - **Not done here.** A real phone, a live VoiceOver or NVDA session, and the offline service worker on a real device. These still need a person with the device.
+
+## Device and accessibility pass (17 Dec 2026)
+
+- **Sizes checked by eye and by script:** 320, 390, 844 (phone held sideways), 768, 1024, 1180, 1366, 1920 and 2560 px wide, in English; 320, 768 and 1366 px in Arabic, Hindi and Urdu. No sideways scrolling, nothing cut off.
+- **Text size:** all type is in `rem`, so it follows the reader's own browser setting. Checked at 200 % text and with the WCAG text-spacing values.
+- **axe-core 4.14** (WCAG 2.0 to 2.2 A and AA, plus best practice) on all 7 pages in English by day and Arabic by night, at 1366 and 390 px, and with a field, the chat and the search open: no violations. axe cannot judge text over pictures and gradients; `scripts/audit_site.py` measures the hero text separately.
+- **Keyboard:** every stop on every page has a name and a visible ring, and an item that gets the focus is never hidden under the fixed bar.
+- **The farm list on phones** is laid out as cards; table roles are written out, so a screen reader still reads it as a table with its headings.
+- **The simple 2D map** takes arrow keys, + and -, and the same list, search and panel as the full map. The map picture itself is not readable by a screen reader; the list and the panel carry the same facts.
+- **High-contrast modes:** `forced-colors` keeps outlines and selected states; `prefers-contrast: more` uses solid text colours.
+- **Not done:** no test yet by a person who uses a screen reader every day, and no test on physical low-cost devices (slow processor, slow line and missing graphics were simulated in Chrome).
+
+## The journey from space (December 2026)
+
+- The text never lies over the picture: it has its own column from 1000 px, and its own space below the picture on narrower screens.
+- The view stands still while a card is being read, and moves only between cards.
+- Each card makes one point in at most three short sentences, with the number first. The crop list and the map layer choices were taken out: the map below and the dashboard have them.
+- The turn buttons appear only at the drawing (stops 5 and 6), where turning does something. Left and right arrow keys do the same.
+- Still pictures (Lite mode, reduced motion, weak devices) tell the same six steps with the same words.

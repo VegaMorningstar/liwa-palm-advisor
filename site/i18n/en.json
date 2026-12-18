@@ -28,7 +28,7 @@
     "close": "Close",
     "night": "Night theme",
     "lite": "Lite mode",
-    "lite_note": "Lite mode turns off moving pictures and 3D to save battery and data. It switches on by itself when your browser asks to save data.",
+    "lite_note": "Lite mode turns off moving pictures and 3D to save battery and data. It switches on by itself on a slow device or when your browser asks to save data.",
     "foot_nav": "All pages",
     "art_note": "The palms, camels and birds are decoration, not a record of any farm. The night sky is a drawing, not tonight's sky over Liwa."
   },
@@ -38,7 +38,7 @@
     "worker": "Farm workers",
     "owner": "Farm owners",
     "proof": "The proof",
-    "partners": "Partners",
+    "partners": "Impact",
     "glossary": "Glossary",
     "dashboard": "Dashboard",
     "citations": "Citations",
@@ -134,8 +134,8 @@
     "not": "<strong>What it does not do:</strong> satellites cannot see salt in the soil. They only show how healthy the palms look. The salt number comes only from the worker's meter."
   },
   "try": {
-    "title": "Test the bot yourself.",
-    "sub": "Chat with it on this phone, just like on WhatsApp: start with Hi, and use the join code DEMO1.",
+    "title": "Try the real bot.",
+    "sub": "It runs right here in your browser. Tap Hi, or type a meter number like 5.2.",
     "noscript": "The salt check and chat demo need JavaScript. The rest of this page works without it."
   },
   "calc": {
@@ -162,7 +162,10 @@
     "status": "demo · runs in your browser",
     "msg_aria": "Message",
     "send": "Send",
-    "note": "Runs in your browser with the same messages and stickers as the real bot, for the test farm DEMO1. Nothing is sent anywhere."
+    "note": "Runs in your browser with the same messages and stickers as the real bot, for the test farm DEMO1. Nothing is sent anywhere.",
+    "hint": "👋 Tap “Hi” to start",
+    "biz": "This business uses a secure service from Meta to manage this chat.",
+    "today": "Today"
   },
   "use": {
     "title": "About five minutes a week.",
@@ -180,11 +183,12 @@
     "o3": "No app to install. No account to manage.",
     "join_t": "Join the pilot",
     "join_p": "I am testing with a few Liwa farms in December 2026. I register each farm in person and give you a join code. The WhatsApp link will appear here when the pilot opens.",
-    "o_img": "Example of the owner's summary picture: water salt readings over time, and the health of each part of the farm."
+    "o_img": "Example of the owner's summary picture: water salt readings over time, and the health of each part of the farm.",
+    "w_note2": "Rinse the probe with clean water after each test. Arabic, Hindi and other digits all work."
   },
   "advice": {
-    "title": "The messages you might get",
-    "sub": "You get only one message a week: the first one on this list that applies to your farm.",
+    "title": "Every message the bot sends",
+    "sub": "All of them, in every language the bot speaks. Each conversation below is played through the real bot, so this is exactly what a farm worker sees.",
     "m1_t": "Time to test",
     "m1_p": "No reading for 10 days or more. “Please test your water and send the number.”",
     "m2_t": "Get expert help",
@@ -234,12 +238,12 @@
     "n2": "Salty",
     "n3": "Very salty",
     "n4": "Above safe limits",
-    "sat_details": "An area is flagged when its score is −1.5 or lower two readings in a row, and cleared after two readings above −1.0. The score compares the area with the same season in past years."
+    "sat_details": "An area is flagged when its score is −2.0 or lower and a quarter of its usual green is missing, two readings in a row, and cleared after two readings above −1.0. The score compares the area with the same season in past years."
   },
   "data": {
     "title": "Open methods. No personal data.",
     "privacy_t": "Privacy",
-    "p1": "I collect water readings, the farm's area on a map, and your language.",
+    "p1": "I collect water readings, the farm's details and its fields on the map, the photos you send, and your language.",
     "p2": "Phone numbers are stored only as scrambled codes in anything I share.",
     "p3": "Public data uses IDs like <code>farm_01</code>, never names or exact locations.",
     "p4": "Send <b>STOP</b> at any time to delete your contact and end messages.",
@@ -390,22 +394,38 @@
     "jr": {
       "to_3d": "Explore in 3D",
       "to_img": "Use still pictures",
-      "real": "Real satellite data",
       "drawing": "Drawing",
-      "chapter": "Chapter {n} of 4: {t}",
+      "chapter": "Chapter {n} of 6: {t}",
       "titles": [
-        "Liwa from space",
-        "Down to a farm",
-        "Among the palms",
-        "Under the ground"
+        "Start in space",
+        "Al Dhafra farms with groundwater",
+        "Liwa: farms in the sand",
+        "One field is fading",
+        "So a worker tests the water",
+        "Where the salt goes"
       ],
       "fork_usual": "Usual watering",
       "fork_adv": "With the advisor",
-      "fork_refer": "Advisor: get expert help"
+      "fork_refer": "Advisor: get expert help",
+      "trouble": "3D is too heavy for this device, so still pictures are shown instead.",
+      "uae": "United Arab Emirates",
+      "dhafra": "Al Dhafra",
+      "liwa": "Liwa",
+      "from": [
+        "Real picture: NASA",
+        "Real picture: NASA and NOAA. Outline © OpenStreetMap",
+        "Real picture: Esri, Maxar, Earthstar Geographics",
+        "Real picture: Esri, Maxar (2024 to 2025)"
+      ],
+      "back": "Extra water: ⁦+30%⁩"
     },
     "calc_copied": "Link copied. Anyone who opens it sees this reading and its advice.",
     "voice_demo": "On WhatsApp, this button sends the message as a voice note. The demo can't play it.",
-    "demo_field_test": "On WhatsApp, this starts a field test. The demo covers water readings only."
+    "demo_field_test": "On WhatsApp, this starts a field test. The demo covers water readings only.",
+    "phone": {
+      "biz": "This business uses a secure service from Meta to manage this chat.",
+      "today": "Today"
+    }
   },
   "chat": {
     "method": "How is your farm irrigated?",
@@ -455,8 +475,8 @@
     "other": "Chrome or Edge: open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. Samsung Internet: menu, then “Add page to”, then “Home screen”."
   },
   "bot": {
-    "title": "See the bot in action.",
-    "sub": "Watch a farm worker join, send a reading, get advice, chat and stop, in under a minute. These are the real bot's messages and stickers.",
+    "title": "Watch a whole week in one minute.",
+    "sub": "Join, send a reading, get the action, an alert, help, and stop. The real bot's messages and stickers.",
     "note": "Plays the real bot's messages for the test join code DEMO1 (drip, 40 minutes, 4 drippers per palm). Your farm's numbers will differ.",
     "lang_label": "Demo language",
     "chapters_aria": "Chapters of the demo"
@@ -465,7 +485,7 @@
     "chapters": [
       {
         "t": "Join once",
-        "p": "Say hi, choose a language, agree, send the join code, and pick the meter's unit."
+        "p": "Say hi, choose a language, agree, send the join code, pick the meter's unit, and choose advice only or advice with farm alerts."
       },
       {
         "t": "Send the reading",
@@ -476,8 +496,8 @@
         "p": "The bot repeats the number, converted to dS/m. After “Yes”, it sends one clear action."
       },
       {
-        "t": "Chat naturally",
-        "p": "Say hi or thank you in your own words. The bot answers, with a sticker in your language."
+        "t": "Get a farm alert",
+        "p": "When the satellite sees palms getting weaker, the bot writes first: what to check, in three steps."
       },
       {
         "t": "Ask for help",
@@ -513,7 +533,8 @@
     "day1": "Monday",
     "day2": "Wednesday",
     "owner_chip": "2 weeks later · owner's phone",
-    "day3": "Any time"
+    "day3": "Any time",
+    "alert_chip": "Show a farm alert"
   },
   "awareness": {
     "sub_short": "Salt damage is slow and easy to miss. Alongside the advisor, a short campaign in four languages is being prepared, so each person knows what they can do.",
@@ -542,7 +563,7 @@
     "ready_t": "Already designed in",
     "ready": [
       "Only confirmed readings are stored.",
-      "The meter model is recorded with every reading.",
+      "The exact number and the meter's unit are stored with every reading.",
       "Consent is stored for every user.",
       "Farms and people have anonymised IDs."
     ],
@@ -554,15 +575,16 @@
     "works_t": "Works now",
     "works": [
       "This website in four languages, installable and usable offline (checked in desktop Chrome; phones still to be checked).",
-      "The advice engine: FAO salt bands and extra water, the weekly water need from the weather forecast, and weak-area flags, checked by automated tests.",
+      "The advice engine: FAO salt limits and extra water, the weekly water need from the forecast, and satellite flags, checked by automated tests.",
       "The WhatsApp conversation (join, send a reading, confirm, advice, STOP) in 11 languages, on a test simulator. Not yet on real phones.",
-      "Real satellite maps of Liwa from 2019 and 2026, and the 3D root-zone model."
+      "A health map of every field since 2017, tested against past years, and the 3D root-zone model.",
+      "The farm report and the boundary tool on the map: draw a farm and get its own numbers, in four languages."
     ],
     "next_t": "Next",
     "next": [
       "The live WhatsApp bot on real phones.",
-      "Weekly palm-health checks for each pilot farm.",
-      "The owner summary picture and the satellite backtest.",
+      "Satellite, weather and pest alerts sent over live WhatsApp.",
+      "A first check of ten fields on the ground.",
       "Native-speaker review of every language except English.",
       "A pilot with at least two Liwa farms.",
       "A final check of every data source and credit."
@@ -580,14 +602,14 @@
     "github": "Follow on GitHub"
   },
   "rz": {
-    "sub": "A cut through the soil under two palms. One side shows your usual watering, the other what the advisor would send for the same water. Change the salt and the extra water, and compare where the salt ends up.",
-    "ec_label": "Salt in the water (the meter's number)",
-    "w_label": "Usual watering: extra water on top of what the palm uses",
+    "sub": "Salty water leaves its salt around the roots. A little extra water washes it down. Try it:",
+    "ec_label": "Salt in the water (your meter's number)",
+    "w_label": "Extra water you usually give",
     "less": "Less",
     "more": "More",
     "soil": "Salt in the soil around the roots",
     "soil_unit": "soil salt number",
-    "not_meter": "Soil, not water: the soil around the roots gets saltier than the water you give. Don't compare this number with your meter or the salt bands table.",
+    "not_meter": "This is salt in the soil. Do not compare it with your meter, which measures water.",
     "harvest_label": "Expected harvest",
     "left": "Turn left",
     "right": "Turn right",
@@ -639,9 +661,9 @@
     "o_change": "Less green / greener since 2019",
     "o_change_unit": "km²",
     "summary_static": "The live map needs JavaScript. How it was made, and the sources, are under Details.",
-    "method": "Sentinel-2 level-2A pictures from November and December of each year, a few clear days each. For every spot the map takes the middle value across the days, which removes clouds and odd days. Green is measured with SAVI, a plant index made for bright desert soil.",
+    "method": "Sentinel-2 level-2A pictures from October of each year. For every spot the map takes the lower of the two clearest days, so a stray cloud or haze cannot add green. Every picture is first checked against bare desert sand. Green is measured with SAVI, a plant index made for bright desert soil. The home page gives a different number because it compares whole fields over three-year averages, not single spots in one October.",
     "not_salt": "This map shows plants, not salt. A satellite cannot see salt under the ground. A farm can turn less green for many reasons: salt, too little water, old palms taken out, a farm left empty, or a new crop. Only a reading on the farm tells which.",
-    "limits": "One pixel is about 18 m across, so it shows a row of palms, not one palm. Green starts at SAVI 0.15 and change at 0.08: starting settings, to be checked against farm visits. In 3D the height is raised 3 times so the dunes are easy to see.",
+    "limits": "One pixel is about 18 m across, so it shows a row of palms, not one palm. Green starts at SAVI 0.15 and change at 0.05: starting settings, to be checked against farm visits. In 3D the height is raised 3 times so the dunes are easy to see.",
     "credit_s2": "Contains modified Copernicus Sentinel data 2019 and 2026.",
     "credit_dem": "Terrain: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
     "credit_ml": "Map drawn with MapLibre GL JS (BSD licence).",
@@ -719,8 +741,8 @@
     },
     "partners": {
       "kicker": "Work with the pilot",
-      "title": "Officers, researchers and partners",
-      "answer": "The pilot needs farms and partners. The methods are open, and no personal data is ever published.",
+      "title": "Impact and community",
+      "answer": "The problem, the farm workers who can solve it, what changes for farms, animals and the environment, and how it spreads. Every number links to its source.",
       "j1": "Get involved",
       "j2": "Data and privacy",
       "j3": "Sources",
@@ -739,9 +761,9 @@
       "answer": "Short, plain explanations of the technical words on this site. Anywhere on the site, tap a word with a dotted line to see its meaning."
     },
     "dashboard": {
-      "title": "Farm dashboard",
+      "title": "Liwa palm health map",
       "kicker": "Satellite view",
-      "answer": "Every palm block around Liwa on one map: green where plants look normal for the season, amber where they look weaker, with the numbers and sources one tap away."
+      "answer": "Every field around Liwa since 2017 on one map: which ones look weaker than usual, which are at risk this year, and where to go first."
     },
     "citations": {
       "title": "Citations",
@@ -761,7 +783,7 @@
     },
     "use": {
       "title": "Use the bot",
-      "answer": "Set up once, in about five minutes. Then one message a week: test the water, send the number, and do the one thing the reply says. Owners: what you get, how to join, and what is kept."
+      "answer": "One number a week in. One clear action back, in the worker's own language."
     },
     "sources": {
       "title": "Sources",
@@ -770,37 +792,32 @@
   },
   "jr": {
     "title": "From space to the roots",
-    "sub": "Scroll to travel: from real satellite pictures of Liwa, down to one farm, among its palms, and under the ground where the salt builds up.",
+    "sub": "Scroll to fly from Earth, down to one field in Liwa, and under its palms.",
     "skip": "Skip the journey, go to the map",
-    "keys": "Scroll, or use the numbered buttons. Arrow keys: up and down move between chapters, left and right turn the view. You can also drag the picture.",
     "nav": "Journey chapters and view",
-    "c0_t": "Liwa from space",
-    "c0_p": "Real Sentinel-2 pictures of the Liwa crescent, laid over real Copernicus height data. Heights are raised 10 times so the dunes show.",
-    "c0_alt": "Liwa from above: green farm patches in a crescent between tall sand dunes, from real satellite data.",
-    "c0_src": "Contains modified Copernicus Sentinel data 2019 and 2026. Heights: Copernicus WorldDEM-30 (full credit under the map below).",
-    "c1_t": "Down to a farm",
-    "c1_p": "Down into one farm: rows of date palms, a well house, a drip line along each row, and dunes all around.",
-    "c1_alt": "Drawing: a date palm farm from above. In one corner, plots of fodder grass, alfalfa, corn, cabbage, cucumber vines on posts and tomato rows.",
-    "c2_t": "Among the palms",
-    "c2_p": "Every week the worker takes water from the well, tests it with the meter and sends the number. The advisor replies with one action for the whole farm.",
-    "c2_alt": "Drawing: standing among rows of date palms, with camels walking on the dune beyond.",
-    "c3_t": "Under the ground",
-    "drawing": "From here on, a drawing to explain the idea, not one real farm.",
-    "crops_t": "What grows here",
-    "crops_p": "Date palms lead. Beside them, the fodder and vegetables that Al Dhafra's farms actually harvest.",
-    "cr_date": "Date palm",
-    "cr_rhodes": "Rhodes grass (fodder)",
-    "cr_cucumber": "Cucumber",
-    "cr_cabbage": "Cabbage",
-    "cr_tomato": "Tomato",
-    "cr_alfalfa": "Alfalfa (fodder)",
-    "cr_corn": "Corn (fodder)",
-    "crops_unit": "Tonnes harvested in Al Dhafra, 2019. The date figure is an estimate.",
-    "crops_note": "Only crops the source names are drawn. It gives other fruit trees by area, not by species, so none are shown. The green trees at the edge are windbreaks such as ghaf.",
-    "crops_src": "Source: Statistics Centre – Abu Dhabi, Agricultural Statistics (2019 data), Tables 1.19, 1.23, 1.33, 1.34.",
-    "crops_alt": "Drawing: a date palm farm from above. In one corner, plots of fodder grass, alfalfa, corn, cabbage, cucumber vines on posts and tomato rows.",
-    "l_blocks": "Farm blocks",
-    "lg_blocks": "Outlines of real palm blocks (MOCCAE palm map, file from 2018) on the satellite picture. Amber: weaker than usual in this week's satellite check. Green: as usual. Open the dashboard to look inside one."
+    "c0_t": "Liwa: farms in the sand",
+    "c0_p": "fields, all mapped from satellite pictures. Each gold dot is one.",
+    "c0_alt": "Liwa from above: a curved strip of farms between sand dunes, with a gold dot on every field.",
+    "c1_t": "One field is fading",
+    "c1_p": "of the green it had in 2022. The satellite sees that these palms got weaker. It cannot see why.",
+    "c1_alt": "Close picture of one palm field, with its edge drawn in gold.",
+    "c2_t": "So a worker tests the water",
+    "c2_p": "Once a week: dip the meter in the well water and send the number on WhatsApp. The answer is one clear action.",
+    "c2_alt": "Drawing: a worker among rows of date palms, a meter in one hand and a phone in the other. The number 6.2 was sent, and the answer is extra water, 30%.",
+    "c3_t": "Where the salt goes",
+    "drawing": "From here on, this is a drawing, not a real farm.",
+    "e0_t": "Start in space",
+    "e0_p": "The gold shape is the United Arab Emirates. Scroll to fly down.",
+    "e0_alt": "Earth from space, with the United Arab Emirates highlighted.",
+    "e1_t": "Al Dhafra farms with groundwater",
+    "e1_p": "faster than nature refills it: that is how quickly Abu Dhabi used up its groundwater in 2023.",
+    "e1_alt": "The United Arab Emirates from space, with the Al Dhafra region outlined in the west.",
+    "e0_from": "Real picture: NASA",
+    "e1_from": "Real picture: NASA and NOAA. Outline © OpenStreetMap",
+    "c0_from": "Real picture: Esri, Maxar, Earthstar Geographics",
+    "c1_from": "Real picture: Esri, Maxar (2024 to 2025)",
+    "c1_src": "Green of the field each year, 2017 to 2026. Measured with Sentinel-2.",
+    "e1_src": "Source: Environment Agency – Abu Dhabi"
   },
   "mc": {
     "launch": "Ask Jamal",
@@ -1009,6 +1026,20 @@
         "d": "A layer of sand or rock under the ground that holds water. Wells draw from it."
       },
       {
+        "id": "nitrate",
+        "g": "water",
+        "t": "Nitrate",
+        "alt": "nitrate",
+        "d": "A form of nitrogen found in soil and fertiliser. Too much of it in groundwater makes the water unsafe to drink."
+      },
+      {
+        "id": "desalination",
+        "g": "water",
+        "t": "Desalination",
+        "alt": "desalination|desalinated",
+        "d": "Taking the salt out of sea water or salty groundwater to make fresh water. It needs a lot of energy and leaves very salty waste water."
+      },
+      {
         "id": "et",
         "g": "water",
         "t": "Evapotranspiration (ET, ET0)",
@@ -1167,7 +1198,7 @@
         "g": "sat",
         "t": "Score (z) and spread",
         "alt": "spreads below usual|normal spread|latest score|alert level|score (z)|score",
-        "d": "How far a block is from its own usual for the season, counted in units of its normal ups and downs (its spread). A score of −1.5 or lower is the alert level."
+        "d": "How far a block is from its own usual for the season, counted in units of its normal ups and downs (its spread). A score of −2.0 or lower is the alert level, if a quarter of the usual green is missing too."
       },
       {
         "id": "median",
@@ -1301,6 +1332,62 @@
         "t": "APA style",
         "alt": "APA 7th edition|APA 7",
         "d": "A standard way to write a list of sources, from the American Psychological Association."
+      },
+      {
+        "id": "gi",
+        "g": "sat",
+        "t": "Getis-Ord Gi*",
+        "alt": "Getis-Ord Gi*|Getis-Ord",
+        "d": "A map statistic that finds groups of low or high values lying closer together than chance would put them. Used here to spot several weak fields next to each other."
+      },
+      {
+        "id": "trees",
+        "g": "sat",
+        "t": "Decision trees",
+        "alt": "decision trees",
+        "d": "Simple yes-or-no questions asked one after another, such as “is it weaker than last year?”. Here hundreds of small ones vote together, and their questions are learned from past years."
+      },
+      {
+        "id": "aef",
+        "g": "sat",
+        "t": "AlphaEarth",
+        "alt": "AlphaEarth",
+        "d": "A free yearly summary by Google of what many satellites saw in each 10 m square. Squares used in the same way get similar numbers, so the edges between plots stand out."
+      },
+      {
+        "id": "geojson",
+        "g": "map",
+        "t": "GeoJSON",
+        "alt": "GeoJSON",
+        "d": "A common file format for map shapes. GIS programs such as QGIS and ArcGIS open it directly."
+      },
+      {
+        "id": "ecmwf",
+        "g": "org",
+        "t": "ECMWF",
+        "alt": "ECMWF",
+        "d": "The European Centre for Medium-Range Weather Forecasts. Its model is one of the two averaged here to forecast heat and rain."
+      },
+      {
+        "id": "nasa",
+        "g": "org",
+        "t": "NASA",
+        "alt": "NASA",
+        "d": "The space agency of the United States. Its satellites took the pictures of Earth on this site."
+      },
+      {
+        "id": "noaa",
+        "g": "org",
+        "t": "NOAA",
+        "alt": "NOAA",
+        "d": "The weather and ocean agency of the United States. It runs weather satellites."
+      },
+      {
+        "id": "icon",
+        "g": "org",
+        "t": "ICON",
+        "alt": "ICON",
+        "d": "The weather model of Germany's national weather service. It is averaged with the European model, because two models together were more accurate than either alone."
       }
     ]
   },
@@ -1318,11 +1405,11 @@
       "h": "Salt you cannot see.",
       "pre": "About",
       "unit": "km²",
-      "p": "of the Liwa area is less green than it was in {{act1_year0}}.",
+      "p": "of Liwa's farmland is at least a fifth less green than it was in 2018 to 2020. About {{act1_more}} km² is greener.",
       "note": "A satellite sees plants, not salt. Only a reading on the farm shows the cause.",
       "more": "See the map and the dates",
       "det": "See the method",
-      "det_p": "Compares Sentinel-2 satellite pictures from November and early December, {{act1_year0}} and {{act1_year}}, in 80 m squares. Rounded to the nearest 5 km²."
+      "det_p": "Compares the average October to December green of 2018 to 2020 with that of the last three years, field by field, from Sentinel-2. Rounded to the nearest 5 km²."
     },
     "a2": {
       "t": "The research",
@@ -1339,184 +1426,6 @@
       "h": "One clear action each week.",
       "p": "Test the water, send the number on WhatsApp, and do what comes back."
     }
-  },
-  "dash": {
-    "h2": "Palm blocks around Liwa",
-    "sub": "Each outline is a palm plantation block from the government map of 2018. The colour shows how the plants look this week, compared with the same weeks in the last three years.",
-    "aria_map": "Map of palm blocks around Liwa. To choose a block with the keyboard, use the block list under the map.",
-    "show": "Show on the map",
-    "l_status": "This week",
-    "l_ndvi": "Plant vigour (NDVI)",
-    "l_ndmi": "Moisture (NDMI)",
-    "l_si": "Soil brightness (SI)",
-    "l_ndre": "Chlorophyll (NDRE)",
-    "l_soil": "Soil survey",
-    "exp": "experimental",
-    "lg_normal": "Normal for the season",
-    "lg_flag": "Weaker than usual, cause not known",
-    "lg_cause": "Cause found (only for farms that send weekly readings)",
-    "lg_unknown": "Not enough clear pictures to compare",
-    "lg_ramp_lo": "low",
-    "lg_ramp_hi": "high",
-    "lg_ndre": "Experimental: less reliable on date palms and not yet tested on them.",
-    "lg_soil_t": "Hatched = a past survey, not this season",
-    "soil_none": "Non saline",
-    "soil_slight": "Slightly saline",
-    "soil_moderate": "Moderately saline",
-    "soil_strong": "Strongly saline",
-    "soil_very_strong": "Very strongly saline",
-    "soil_unknown": "No survey area here",
-    "src_s2": "Satellite: Copernicus Sentinel-2, clear picture of {date}, via Earth Search (AWS). Compared with the same weeks of 2023 to 2025.",
-    "src_bound": "Outlines: UAE Ministry of Climate Change and Environment palm map, downloaded in 2018. Blocks may have changed since.",
-    "src_soil": "Soil survey: Environment Agency Abu Dhabi, Abu Dhabi Soil Survey, top 50 cm. A past field survey; the dataset does not give its date.",
-    "views": "Go to",
-    "v_all": "Whole area",
-    "v_weak": "Weakest block",
-    "v_3d": "3D",
-    "v_img": "Show as a picture",
-    "v_map": "Show the map",
-    "reset_aria": "Show the whole area",
-    "blocks_t": "All blocks",
-    "blocks_help": "Choose a block to see its numbers. Blocks that look weaker come first.",
-    "blk": "Block {id}",
-    "blk_ha": "{ha} ha",
-    "st_normal": "normal",
-    "st_flag": "weaker than usual",
-    "st_unknown": "not enough data",
-    "n_blocks": "{n} blocks",
-    "n_flag": "{n} look weaker than usual",
-    "g_t": "This week at a glance",
-    "g_text": "{flag} of {n} blocks look weaker than usual for this time of year. Pick a block to see the numbers.",
-    "g_none": "Pick a block on the map, or from the list, to see how it looks.",
-    "s_normal": "Plants look normal for the season.",
-    "s_flag": "Plants look weaker than usual for this time of year. The cause is not known: a satellite cannot tell salt from other causes.",
-    "s_unknown": "Not enough clear satellite pictures yet to compare this block with earlier years.",
-    "unattr": "No cause is given: nobody sends weekly readings for this block.",
-    "pass": "Last clear picture: {date}",
-    "detail": "See the numbers",
-    "close": "Close",
-    "now": "Now",
-    "usual": "Usual for the season",
-    "i_ndvi": "Plant vigour (NDVI)",
-    "i_ndmi": "Moisture (NDMI)",
-    "i_si": "Soil brightness (SI)",
-    "i_ndre": "Chlorophyll (NDRE, experimental)",
-    "chart_t": "Over the year",
-    "chart_alt": "Line chart of {name} for block {id}: {n} satellite pictures. Latest {v}; usual for this season {b}.",
-    "chart_alt_nb": "Line chart of {name} for block {id}: {n} satellite pictures. Latest {v}.",
-    "ch_this": "this year",
-    "ch_base": "same weeks, last 3 years",
-    "wx": "Water need that week (ET0): {et} mm. Rain: {rain} mm.",
-    "soil_t": "Soil survey (reference only)",
-    "soil_note": "A past field survey of the top 50 cm. It does not show this season.",
-    "method": "How this is worked out",
-    "method_p": "For each block, the satellite numbers are averaged over its clear pixels (at least 70% clear). Usual is the median of the same weeks in 2023, 2024 and 2025. A block is flagged after two pictures in a row that are well below usual. NDRE is experimental. The spread is never taken below a small minimum (0.03 for vigour and moisture, 0.02 for soil brightness and chlorophyll), so a block whose earlier years were almost identical does not give an absurd score from a small change. An average outside the possible range of its index is a calculation error, not a plant measurement, so it is left out; a block with no usable number is shown as \"not enough data\".",
-    "sim_btn": "Preview a farm that sends weekly readings",
-    "sim_t": "Example farm",
-    "sim_banner": "SIMULATED: made-up numbers that show what a farm sending weekly readings would see. Not a real farm.",
-    "sim_cause": "Cause found: salt in the irrigation water",
-    "sim_basis": "Based on: the weekly meter reading of 3.5 mS/cm, with the plants weaker than usual.",
-    "sim_read": "Weekly meter readings (mS/cm)",
-    "sim_alt": "Simulated weekly meter readings in mS/cm: {v}.",
-    "sim_action_t": "This week's action",
-    "sim_back": "Back to the map",
-    "live_sel": "Block {id} selected. {s}",
-    "live_view": "Map view: {v}",
-    "live_img": "Showing the picture version.",
-    "loading": "Loading the map…",
-    "nodata": "The dashboard data could not be loaded. Please try again later.",
-    "noscript": "The dashboard needs JavaScript. The sources and method are described in Behind the advice on the proof page.",
-    "d_status": "A quick read: is each block normal for this time of year, or weaker than usual? Weaker blocks have thick orange outlines.",
-    "d_ndvi": "How green and dense the leaves look from space. The main sign of a struggling palm block.",
-    "d_ndmi": "How much water the leaves seem to hold. Low values can mean the plants are short of water.",
-    "d_si": "How bright and bare the ground looks. Bright, whitish ground can be a sign of salt, but a satellite cannot be sure.",
-    "d_ndre": "How much chlorophyll the leaves have. Experimental on date palms: treat it as a hint only.",
-    "d_soil": "A past field survey of how salty the top 50 cm of soil is. Hatched, because it does not show this season.",
-    "vig_t": "Plant vigour over time",
-    "vig_alt": "Line chart of plant vigour (NDVI) for block {id}: {n} satellite pictures from {a} to {b}. Latest {v}; usual for the season {u}; alert level {t}.",
-    "vig_val": "Plant vigour",
-    "vig_usual": "Usual for the season",
-    "vig_alert": "Alert level",
-    "vig_first": "First weaker than usual: {date}.",
-    "vig_still": "Still weaker at the last clear picture ({date}).",
-    "vig_none": "Not weaker than usual for two pictures in a row so far.",
-    "vig_note": "Usual is the middle value of the same weeks in the other years (2023 to 2025), so the first years have fewer comparisons. The alert level is 1.5 spreads below usual: two pictures in a row under it raise the flag.",
-    "vig_few": "Too few clear pictures to draw a trend.",
-    "msg_t": "Message to the farm owner",
-    "msg_sim": "SIMULATED",
-    "z_col": "Score",
-    "z_note": "Score: how far the block is from its own usual for these weeks, in units of its normal spread. Weak means −1.5 or lower (+1.5 or higher for soil brightness), in two pictures in a row.",
-    "clear_line": "{pct}% of the block's pixels were clear in the latest picture. A block needs 70% to be counted.",
-    "lg_scale": "Fixed scale, the same on every date: it is not stretched to fit the data, so the same colour always means the same value.",
-    "north": "Turn the map back to north",
-    "dm_t": "Data and methods",
-    "dm_p": "Block outlines: MOCCAE palm plantation polygons from 2018 (WGS 84); the source gives no positional accuracy, and blocks may have changed since. Block areas are measured in UTM zone 40N. Pictures: Sentinel-2 L2A; each block's numbers are the mean of its clear pixels on the 10 m red-band grid (the shortwave-infrared and red-edge bands are 20 m natively and are resampled to it). The change map is drawn on a Web Mercator grid of about 19 m at the equator, which is 17.6 m on the ground here; its areas are counted per pixel with a latitude correction (error under 0.5% across this area).",
-    "l_chg": "Change since 2019",
-    "d_chg": "How much green cover each block has gained or lost since 2019. Orange is less green, blue is greener, grey is little change. Counted from the same satellite pictures as the Real map.",
-    "lg_chg_lo": "50 points or more: less green",
-    "lg_chg_hi": "50 points or more: greener",
-    "src_chg": "Change: Sentinel-2 clear-day mixes of Nov–Dec {then} and Nov–Dec {now}, counted over each block's pixels (a {px} m grid). Outlines are from 2018; blocks may have changed since.",
-    "chg_line": "Since {then}: net {net} points of the block's area ({loss}% lost green cover, {gain}% gained).",
-    "grp_status": "Status",
-    "grp_idx": "Satellite readings",
-    "grp_ref": "Compare and reference",
-    "how_grp": "How to look",
-    "caveat": "Shows how the plants look from space, not the salt itself.",
-    "lg_mid": "Middle block: {v}",
-    "tm_t": "Picture date",
-    "tm_latest": "Latest",
-    "tm_out": "{date}: {n} of {m} blocks scored",
-    "tm_note": "Colours show plant vigour (NDVI) in the picture of this date. Only blocks with at least 70% clear pixels are coloured; the rest stay grey.",
-    "cmp_btn": "Compare with 2019",
-    "cmp_off": "Close the comparison",
-    "cmp_then": "2019",
-    "cmp_now": "Now",
-    "cmp_hint": "Drag the handle. Left: green plant cover in 2019. Right: now.",
-    "cmp_aria": "Comparison position: share of the map showing 2019",
-    "print": "Print this block's report",
-    "an_t": "Analysis: all blocks together",
-    "an_sub": "The same numbers as the map, added up across every block.",
-    "an1_t": "How many blocks were weaker than usual, picture by picture",
-    "an1_alt": "Bar chart: on each of {n} picture dates from {a} to {b}, the number of blocks at or under the alert level. Latest picture: {lo} of {m}.",
-    "an1_note": "Each bar counts one picture on its own. The flag on the map needs two in a row, so it is stricter: {flag} of {n} blocks now.",
-    "an1_dip": "On {date} nearly every block dipped at once and recovered by the next picture. That points to haze or an imaging problem, not the plants, and it is why a flag needs two pictures in a row.",
-    "an1_bar": "blocks",
-    "an2_t": "Where each block stands",
-    "an2_alt": "Histogram of the latest score of {n} blocks. {lo} are at or under the alert level of −1.5.",
-    "an2_note": "Score (z): how far a block is from its own usual for this season. Under −1.5 counts as weaker than usual.",
-    "an2_alert": "alert level",
-    "an3_t": "Compare blocks",
-    "an3_pick": "Block {i}",
-    "an3_none": "None",
-    "an3_alt": "Line chart of plant vigour for {names} on {n} picture dates.",
-    "an3_note": "Plant vigour (NDVI) on the {n} pictures where nearly every block was clear.",
-    "an4_t": "Green area on each picture date",
-    "an4_alt": "Bar chart of green area in square kilometres on each picture date, {then} on the left and {now} on the right. {drop} left out for cloud.",
-    "an4_note": "Green area counted coarsely (80 m) on each full-coverage day. Solid bars: the days used for that period's picture. Hatched: a day with far less green than the rest (dust or haze), left out. Pale: a clear day that was not among the clearest, so not used.",
-    "an4_drop": "left out",
-    "an_blocks": "{n} blocks",
-    "north_lbl": "North",
-    "cmp_leg": "Green = vegetated ground (SAVI 0.15 or more), darker = denser. Same Sentinel-2 method and the same Nov–Dec weeks in both years.",
-    "an_scored": "Blocks scored",
-    "an1_alert_col": "At or under the alert level",
-    "an_table": "Show the numbers",
-    "img_btn": "Sentinel-2 imagery",
-    "img_note": "Background picture: high-resolution imagery (Esri, Maxar), taken on various dates. The colours and numbers come from the Sentinel-2 pictures above.",
-    "img_live_s2": "Showing Sentinel-2 imagery, the pictures the numbers come from.",
-    "img_live_hi": "Showing high-resolution imagery.",
-    "l_est": "Estimated farm patches",
-    "d_est": "Dashed white outlines are farm patches estimated from the satellite picture. They are not official boundaries and have no readings.",
-    "est_lg": "Dashed outline: a patch estimated from the satellite picture. Not an official boundary; no reading, no status.",
-    "est_blk": "Estimated patch {id}",
-    "est_chip": "estimated from imagery",
-    "est_panel": "Estimated from the Sentinel-2 vegetation picture, not an official boundary. It has no weekly reading and no status, because nobody has checked it on the ground.",
-    "est_area_blk": "Estimated farmland area {id}",
-    "est_area_panel": "Several farms that run together, estimated from the Sentinel-2 vegetation picture. Not an official boundary and not one farm. It has no weekly reading and no status, because nobody has checked it on the ground.",
-    "narr": "In one line: {st}; {trend}.",
-    "narr0": "In one line: {st}.",
-    "n_down": "since {then}, more of it lost green cover than gained",
-    "n_up": "since {then}, more of it gained green cover than lost",
-    "n_same": "green cover about the same as in {then}"
   },
   "cit": {
     "intro": "References follow APA 7th edition. Titles stay in their original language. Each entry says what it is used for.",
@@ -1550,113 +1459,50 @@
     "u_allbed14": "background: salt in the soil and plant greenness measured together from satellite in a date palm region.",
     "u_allbedrs": "background: mapping soil salt in a date palm oasis (Al Hassa) from satellite indicators.",
     "u_allbedrev": "background: what satellites can and cannot show about soil salt in dry lands.",
-    "u_self": "if you use or refer to this project (MIT licence; keep the copyright notice)."
+    "u_self": "if you use or refer to this project (MIT licence; keep the copyright notice).",
+    "u_thi": "the heat limits for sheep and goats in the animal warning.",
+    "u_sdsu": "the night limit that lets animals recover, and what to do: shade, water, no work in the heat.",
+    "u_faopalm": "what wind and rain do to young palms and pollination.",
+    "u_rpw": "the signs of red palm weevil and the two-monthly palm check.",
+    "u_locust": "the monthly locust level for the region.",
+    "u_landsat": "the heat of each field seen from space.",
+    "u_aef": "the edges between plots, and telling palm land from other green places.",
+    "u_ghcnh": "checking past forecasts against real thermometers, and correcting them for Liwa.",
+    "u_space": "the pictures and outlines of the journey from space.",
+    "u_icarda": "how Abu Dhabi farm workers water, and who they are.",
+    "u_adafsa": "the languages of official farm-worker training in Abu Dhabi.",
+    "u_gupta": "language barriers and farm advice.",
+    "u_gour": "phone advice alone, and with training by people.",
+    "u_vas": "how much hands-on training cut irrigation pumping.",
+    "u_ead25": "groundwater use against natural refill in 2023, and how much is salty.",
+    "u_ead23": "how much of Abu Dhabi's irrigated land is affected by salt.",
+    "u_doe": "Abu Dhabi's current target for using less groundwater.",
+    "u_fab": "what advice by text message changed for 128,000 farmers."
   },
   "ms": {
     "title": "Be the farmer: one reading, one decision",
-    "sub": "A short mission in six steps. You test the water, send the number, get the advisor's real advice, set the pump and watch six weeks go by. A drawing to explain the idea, not one real farm.",
-    "goal": "Goal",
+    "sub": "Play one week on the farm. Follow the line at the top and use the phone, just like on WhatsApp.",
     "noscript": "The mission needs JavaScript. The same advice, without the story, is in Try a reading.",
     "noscript_link": "Open Try a reading",
     "scene_alt": "Drawing: one farm with tall orange sand dunes behind it. On the left, a neighbour's palm block with yellowing palms and white salt on the ground. In the middle, your own block of green palms with drip lines. On the right, a plain concrete well house, a water tank, a pump and a pickup truck.",
-    "steps": [
-      "The stakes",
-      "At the pump",
-      "Take the reading",
-      "The advice",
-      "Set the pump",
-      "Six weeks later"
-    ],
-    "goals": [
-      "Look at the two blocks",
-      "Get to the pump with the meter",
-      "Send this week's reading",
-      "Read the advisor's answer",
-      "Set the pump for this week",
-      "See what the number was worth"
-    ],
-    "step_n": "Step {n} of {t}: {name}",
-    "role_label": "You are",
-    "role_worker": "A farm worker doing the weekly test",
-    "role_owner": "The farm owner doing the test yourself",
     "cam_label": "Look at",
-    "cam_neighbour": "The neighbour's block",
-    "cam_yours": "Your block",
-    "cam_pump": "The pump",
-    "cam_all": "The whole farm",
-    "hook_t": "Two blocks, one difference",
-    "hook_p": "Left: a neighbour who guesses. Right: you, about to test.",
-    "hook_src": "More than 80% of irrigated land in Abu Dhabi is affected by salt (EAD Soil Quality Section, FAO GSOWA23).",
-    "hook_go": "Go to your block",
-    "pump_t": "At the pump",
-    "pump_worker": "Test day. There is a drum of water by the pump, and the salt meter. First the reading, then the phone.",
-    "pump_owner": "Test day, at your own pump. There is a drum of water by the pump, and the salt meter. First the reading, then the phone.",
-    "pump_go": "Start the test",
-    "read_t": "Send this week's reading",
     "ph_name": "Palm Water Advisor",
     "ph_status": "demo · runs in your browser",
     "ph_aria": "Demo chat with the advisor",
-    "ph_ask": "This week's test. What does the meter say? Send the number in mS/cm.",
     "meter": "Meter reading (mS/cm)",
-    "method": "How your farm is watered",
     "m_drip": "Drip",
-    "m_bubbler": "Bubbler",
     "m_basin": "Basin",
     "m_flood": "Flood",
     "send": "Send",
-    "you_sent": "{ec}",
-    "typing": "The advisor is checking…",
-    "advice_t": "The advisor replies",
-    "band_line": "{name}. {loss}",
-    "dose_line": "That is {min} minutes for each valve, instead of your usual {usual}.",
-    "engine_note": "The same rule as the real WhatsApp advisor (FAO Paper 29).",
-    "set_go": "Go to the pump",
-    "refer_t": "This is a job for an adviser",
-    "refer_p": "For this reading the advisor does not suggest more water, because more water cannot fix it. It sends you to an adviser. The mission ends here: no pump setting would be honest.",
-    "again": "Try another reading",
-    "set_t": "Set the timer on the pump",
-    "set_p": "The advisor said {adv} minutes per valve (usual: {usual}). Set the timer on the pump's control box to that, then start the pump.",
     "mins": "Minutes per valve",
     "mins_less": "5 minutes less",
     "mins_more": "5 minutes more",
-    "start": "Start the pump",
-    "run_t": "Six weeks later",
-    "run_p": "Time speeds up. You tested; they guessed.",
-    "chart_t": "Plant vigour index, week by week",
-    "yours": "Your block",
-    "theirs": "The neighbour's block",
     "week": "Week {n}",
-    "chart_alt": "Line chart. Your block: {a} at the start and {b} after six weeks. The neighbour's block: {c} at the start and {d} after six weeks.",
-    "table_sum": "Show the numbers",
-    "th_week": "Week",
-    "sim_note": "Simulated for this story: an illustration of why the number mattered, not a forecast for any real farm. Real vigour measured from satellites is on the dashboard.",
-    "out_good": "You set the pump to what the advisor asked. Salt is washed below the roots and your block holds steady. The block that never got a reading keeps sliding.",
-    "out_low": "You watered less than advised. Salt keeps building at the roots, so your block still slips, only more slowly than the neighbour's.",
-    "out_high": "You watered more than advised. The block holds, but you used about {x}% more water than it needed, and water is the scarce thing here.",
-    "out_steady": "The advisor said to keep to your usual watering, and you did. Your block holds steady. The neighbour's, with no reading, still slides.",
-    "replay_note": "Change the reading or the pump setting and run it again.",
-    "link_tool": "Try it with your own farm's numbers",
-    "link_dash": "See real blocks on the dashboard",
     "sound_on": "Music and sound: on",
     "sound_off": "Music and sound: off",
-    "live_out": "Six weeks have passed. Your block: {a}. The neighbour's block: {b}.",
-    "live_sent": "Reading sent: {ec}. The advisor has replied.",
-    "play": "Run the six weeks",
-    "replay": "Run it again",
-    "dir_hold": "holding",
-    "dir_down": "sliding",
-    "dir_up": "recovering",
     "sim_tag": "Simulated",
-    "to_3d": "Play in 3D",
-    "to_2d": "Use the drawing instead",
     "mode_3d": "3D view on. Drag the picture to turn it.",
     "mode_2d": "Drawing view on.",
-    "drag_hint": "Drag the picture to turn it.",
-    "walk_on": "Walk around",
-    "walk_off": "Stop walking",
-    "go_pump": "Go to the pump",
-    "tilt_on": "Tilt to steer: on",
-    "tilt_off": "Tilt to steer",
     "full_on": "Full screen",
     "full_off": "Leave full screen",
     "pad_label": "Walking pad",
@@ -1667,59 +1513,66 @@
     "walk_help": "Walk with the arrow keys or W A S D. Turn the view with Q and E, or drag the picture. Esc stops.",
     "walk_help_touch": "Walk with the pad. Turn the view by dragging the picture.",
     "walk_stopped": "Walking stopped. The farmer is back at the pump.",
-    "near_pump": "You are at the pump.",
-    "near_yours": "Your block: the palms are still green.",
-    "near_neighbour": "The neighbour's block: yellow palms and white salt.",
-    "near_crops": "The fodder and vegetable plots.",
-    "near_house": "The well house and the water tank.",
-    "walk_to_pump": "Walk to the glowing ring at the pump, or press Go to the pump.",
-    "at_pump_set": "You are at the pump. Set the minutes and start it.",
-    "intro_skip": "Skip intro",
-    "intro_all": "One farm, three farmers, three ways of watering.",
-    "intro_basin": "Basin: a ring of water round each palm.",
-    "intro_flood": "Flood: a whole strip under water.",
-    "intro_you": "And you: drip, at the pump. This is your day.",
-    "more": "More",
-    "card_hide": "Hide the step",
-    "card_show": "Show the step",
-    "act_dip": "The farmer dips the meter in the drum of water and waits for the number…",
-    "pump_running": "The pump is running…",
-    "why": "Why?",
-    "dose_short": "Run each valve {min} minutes this week (usual: {usual}).",
-    "b1_btn": "Take the reading",
-    "b1_p": "Dip the salt meter in the drum of water, then read the number on its display.",
-    "b1_done": "The meter shows {ec} mS/cm. Remember this number: you will send it.",
-    "b2_btn": "Pick up the phone",
-    "act_pick": "The farmer puts the meter away and takes the phone out of the pocket…",
-    "b3_btn": "Open WhatsApp",
-    "b3_p": "The phone is on its home screen. Open WhatsApp: press the button, or tap the WhatsApp icon on the phone.",
-    "b4_name": "Send the number",
-    "b4_p": "Type the number from the meter ({ec}) and send it to the advisor.",
-    "beat_n": "Part {n} of {t} of the reading",
-    "wa_name": "WhatsApp",
-    "working": "Working…",
-    "num_ph": "e.g. 6.2",
-    "num_err": "Type a number from 0.1 to 20.",
-    "res_t": "Your result",
-    "res_read": "Your reading",
-    "res_adv": "The advisor said",
-    "res_you": "You set",
-    "res_out": "Result",
-    "res_min": "{n} min per valve",
-    "res_good": "Followed the advice",
-    "res_low": "Less water than advised",
-    "res_high": "More water than advised",
-    "res_fao": "The number behind it: date palms keep their full yield while the irrigation water stays below 2.7 dS/m (1 mS/cm = 1 dS/m). Source: FAO Irrigation and Drainage Paper 29, Table 4.",
     "loading3d": "Loading the 3D farm. You can keep playing with the drawing.",
-    "rotate": "Turn your phone sideways: the farm fills the screen, and Tilt to steer works best that way.",
-    "rotate_ok": "OK"
+    "g": {
+      "story": "The story",
+      "steps": [
+        "Alert",
+        "Test",
+        "Send",
+        "Water",
+        "Result",
+        "Heat"
+      ],
+      "look": "View",
+      "look3d": "3D farm",
+      "lookdraw": "Illustrated",
+      "views": [
+        "Neighbour",
+        "My palms",
+        "Pump",
+        "Whole farm",
+        "Walk"
+      ],
+      "start_t": "Your palms need you.",
+      "start_b": "Start",
+      "o_alert": "Your phone buzzes. Read the alert.",
+      "b_alert": "Test the water",
+      "o_test": "Dip the meter in the water.",
+      "b_test": "Dip the meter",
+      "o_read": "The meter says {ec}. Salty!",
+      "b_read": "Tell the bot",
+      "o_send": "Send {ec} to the bot.",
+      "o_confirm": "Is the number right? Tap Yes.",
+      "o_answer": "The bot says {min} minutes, not {usual}.",
+      "o_steady": "The bot says keep {usual} minutes.",
+      "b_answer": "Go to the pump",
+      "o_refer": "Too salty: call an expert. Now send {ec}.",
+      "o_water": "Set the pump to {min} minutes.",
+      "b_water": "Start the pump",
+      "min": "minutes",
+      "running": "Water is running…",
+      "o_grow": "Six weeks go by…",
+      "you": "My palms",
+      "nb": "Neighbour",
+      "r_good": "You measured. Your palms stay green!",
+      "r_low": "Too little water. The salt stays at the roots.",
+      "r_high": "More than needed. Water is wasted.",
+      "retry": "Try again",
+      "b_result": "Next",
+      "o_heat": "New alert: dangerous heat!",
+      "b_heat": "Give shade and water",
+      "done_t": "Well done! Farm and animals are safe.",
+      "done_b": "Try the bot yourself",
+      "again": "Play again"
+    }
   },
   "stats": {
     "aria": "The map, in numbers",
-    "t1": "palm blocks on the map",
-    "t2": "flagged at the last satellite pass",
-    "t3": "latest clear Sentinel-2 pass",
-    "src": "Counted from the dashboard's own data: MOCCAE plantation boundaries and Copernicus Sentinel-2. A flag means look at the block, not that something is wrong.",
+    "t1": "fields checked against their own past",
+    "t2": "look weaker than usual for the season",
+    "t3": "latest clear Sentinel-2 picture",
+    "src": "Counted from the dashboard's own data: official palm blocks (MOCCAE) and fields traced from Copernicus Sentinel-2. Weaker means look at the field, not that something is certainly wrong.",
     "more": "See how a flag is decided"
   },
   "ba": {
@@ -1755,7 +1608,7 @@
     "need1_t": "A phone with WhatsApp",
     "need1_p": "Any phone that has WhatsApp. The bot works in 11 languages: English, Hindi, Arabic, Urdu, Bengali, Pashto, Malayalam, Nepali, Tamil, Telugu and Tagalog.",
     "need2_t": "Your farm's join code",
-    "need2_p": "A short code from the farm owner, like DEMO1. It links you to your farm. For this test, use DEMO1.",
+    "need2_p": "A short code from the farm owner. It links you to your farm. No code? Tap “Try a demo farm” and look around.",
     "need3_t": "A salt meter",
     "need3_p": "A handheld EC or TDS meter for testing the water each week. You do not need it to join, only for the weekly reading. Any unit works: the bot asks once which one your meter shows and converts for you.",
     "steps_t": "Step by step",
@@ -1831,6 +1684,1007 @@
     "w_units_l": "",
     "w_units": "Changes your meter's unit (dS/m or mS/cm, µS/cm, ppm).",
     "tr6_q": "The bot says my number is very high or very low",
-    "tr6_a": "Usually the wrong unit was picked. Check the small letters next to the number on the meter screen and tap the matching unit. The bot reads the same number again in that unit. The new unit is kept for next time."
+    "tr6_a": "Usually the wrong unit was picked. Check the small letters next to the number on the meter screen and tap the matching unit. The bot reads the same number again in that unit. The new unit is kept for next time.",
+    "need_lbl": "You need",
+    "need2_s": "A join code, or try the demo"
+  },
+  "fw": {
+    "map_aria": "Map of every field around Liwa. The same fields are in the table below the map.",
+    "loading": "Loading the map…",
+    "find": "Field number or village",
+    "layers": "What the map shows",
+    "side": "Details",
+    "l_status": "Status now",
+    "l_risk": "Risk this year",
+    "l_inside": "Inside fields",
+    "l_year": "Year by year",
+    "l_trend": "Trend",
+    "l_gi": "Weak clusters",
+    "tools": "Map tools",
+    "t_s2": "Sentinel-2 picture",
+    "t_soil": "Soil survey",
+    "t_3d": "3D",
+    "play": "Play the years",
+    "pause": "Pause",
+    "year": "Year",
+    "north": "Turn the map back to north",
+    "noscript": "The map needs JavaScript. All its numbers are in the spreadsheet below.",
+    "s_flag": "Weaker than usual",
+    "s_watch": "At risk",
+    "s_normal": "Normal",
+    "s_crop": "Seasonal crop",
+    "s_gone": "Most green gone",
+    "s_unknown": "Too thin to judge",
+    "d_flag": "Clearly weaker than its own last three years for this time of year, in two pictures in a row. Check it on the ground.",
+    "d_watch": "Not clearly weak yet, but fields like this one often lose much of their green within a year.",
+    "d_normal": "Looks as usual for the season.",
+    "d_crop": "Rises and falls like a seasonal crop, so a drop is usually a harvest. Never alerted.",
+    "d_gone": "It has lost more than three quarters of the green it had in its best year: cleared, abandoned, dying, or no longer planted under the palms.",
+    "d_unknown": "Planted, but too thinly for the satellite to judge, or there were too few clear pictures. No score and no alerts: check it on the ground.",
+    "ov_t": "This week in Liwa",
+    "ov_p": "{n} fields, {ha} hectares. Each one is compared only with its own past. Last picture: {date}.",
+    "ov_tap": "Tap a status to see only those fields.",
+    "show_all": "Show all fields",
+    "top_t": "Visit these first",
+    "see_all": "See the full list",
+    "back": "Back",
+    "field": "Field {id}",
+    "ha": "{ha} ha",
+    "src_official": "Official palm block (2018 map)",
+    "src_traced": "Outline traced from satellite, not an official boundary",
+    "src_part": "Part of a larger green area, not an official boundary",
+    "k_loss": "Compared with usual",
+    "v_weaker": "{p}% weaker",
+    "v_greener": "{p}% greener",
+    "v_same": "About the same",
+    "k_risk": "Chance of losing a third of its green within a year",
+    "k_left": "Green left, compared with its best year",
+    "k_trend": "Trend since 2017",
+    "v_trend": "a year",
+    "v_notrend": "No clear trend",
+    "k_since": "Weak since",
+    "k_gone": "Last green in",
+    "k_gi": "Neighbours",
+    "v_cluster": "Nearby fields are weak too: look for a shared cause, such as the well",
+    "v_alone": "Nearby fields look normal: look inside this field first",
+    "k_moist": "Leaf moisture",
+    "v_drier": "Drier than usual",
+    "v_wet": "As usual",
+    "k_soil": "Soil survey (old)",
+    "chart_t": "Ten years of this field",
+    "chart_p": "Line: how green it was. Band: its usual range. Red: weaker than usual.",
+    "chart_alt": "Line chart of field {id} from {a} to {b}. Latest {v}, usual {u}.",
+    "w_t": "Water need here this week",
+    "w_p": "Palms here need about {mm} mm, or {l} litres for each square metre of palm cover.",
+    "w_more": "That is {p}% more than last week.",
+    "w_less": "That is {p}% less than last week.",
+    "w_same": "About the same as last week.",
+    "w_off": "The forecast could not be loaded.",
+    "w_src": "Forecast: Open-Meteo, FAO Paper 56. For your own minutes per valve, send the bot your meter number.",
+    "b_wa": "Get advice and alerts on WhatsApp",
+    "b_dir": "Directions",
+    "b_link": "Copy link",
+    "b_print": "Print",
+    "copied": "Link copied.",
+    "none_found": "No field or village has that name.",
+    "lg_risk": "Chance of losing a third of its green within 12 months",
+    "lg_year": "Green compared with the field's best year, {y}",
+    "lg_trend": "Change per year since 2017. Faded: no clear trend",
+    "lg_gi": "Groups of weak fields close together (Getis-Ord Gi*, 2.5 km)",
+    "lg_inside": "Change inside each field against the last three years, 20 m squares",
+    "lg_less": "less green",
+    "lg_more": "greener",
+    "lg_weak": "weak group",
+    "lg_strong": "strong group",
+    "lg_soil": "Hatched: an old soil survey (EAD), not this season",
+    "first_t": "Visit these first",
+    "first_p": "Weak and at-risk fields, sorted by how many hectares are likely to be lost. Tap one to see it on the map.",
+    "dl_csv": "Spreadsheet (CSV)",
+    "dl_geo": "Map data (GeoJSON)",
+    "h_field": "Field",
+    "h_status": "Status",
+    "h_loss": "Against usual",
+    "h_risk": "Risk, 12 months",
+    "h_ha": "Hectares",
+    "h_since": "Weak since",
+    "h_near": "Neighbours",
+    "h_go": "Directions",
+    "near_weak": "Weak too",
+    "near_ok": "Normal",
+    "more_rows": "Show all {n} fields",
+    "reg_t": "What ten years show",
+    "reg_p": "The whole oasis, not one farm. Seasonal crops are left out, because they are cut every year.",
+    "cy_t": "How green Liwa's palm land has been",
+    "cy_p": "Hectares each October to December, by how green each field was compared with its own best year.",
+    "b_full": "75% or more",
+    "b_part": "50 to 75%",
+    "b_weak": "25 to 50%",
+    "b_bare": "Under 25%",
+    "cg_t": "Fields that lost most of their green",
+    "cg_p": "{n} fields today. Bars: the last year each one still had at least half of its best green.",
+    "cw_t": "Water need through the year",
+    "cw_p": "What mature palms need each week, in millimetres. One millimetre is one litre on each square metre.",
+    "cw_now": "This week",
+    "tr_t": "How far can you trust it?",
+    "tr_p": "The method was tested by replaying the past. At the end of each month in {a} and {b} it saw only the pictures up to that day, and had to say which fields would lose a third of their green in the next 12 months. Then its {n} answers were checked against what happened.",
+    "t_auc": "How well it sorts fields",
+    "t_auc_p": "Chance that a field that later declined was ranked above one that did not. 50% is a coin toss.",
+    "t_prec": "Warnings that came true",
+    "t_prec_p": "{x} times better than picking fields at random.",
+    "t_rec": "Losses that had a warning first",
+    "t_rec_p": "Half of those warnings came at least {n} months ahead.",
+    "cr_t": "When it says 30%, is it 30%?",
+    "cr_p": "Each dot is a group of fields. On the line means the stated risk matched what happened.",
+    "cr_x": "Risk it stated",
+    "cr_y": "Share that declined",
+    "cp_t": "Fewer warnings, more of them right",
+    "cp_p": "Each point is a different strictness. The marked one is the one in use.",
+    "cp_x": "Share of declines caught",
+    "cp_y": "Warnings that came true",
+    "cs_t": "Checking the satellite itself",
+    "cs_p": "Desert sand does not change, so its brightness should be a flat line. Pictures where it is not are thrown out: {kept} of {read} kept. In {wrong} pictures the file's own correction was wrong; the sand showed it, and it was fixed.",
+    "cs_kept": "Used",
+    "cs_drop": "Thrown out",
+    "how_t": "How it works, in six steps",
+    "how": [
+      "<b>Find every plot.</b> Land that was green in some winter since 2017, dead farms included, is cut into plots along tracks and tree lines with Google's AlphaEarth.",
+      "<b>Check the pictures.</b> Sentinel-2, 20 m, on its own pixel grid. Haze and faulty pictures are found with bare sand and dropped.",
+      "<b>Compare each field with itself.</b> Same weeks, last three years, after removing what all of Liwa shares that day.",
+      "<b>Leave harvests out.</b> Fields that rise and fall more than 95% of the official palm blocks are treated as seasonal crops.",
+      "<b>Estimate the risk.</b> Many small decision trees read seventeen numbers per field, one of them heat seen by Landsat. They learned from 2020 to 2022 and were tested on later years.",
+      "<b>Tell the farm.</b> A weak field goes to its owner on WhatsApp. The meter reading then helps find the cause."
+    ],
+    "lim_t": "What it cannot do",
+    "lim": [
+      "A satellite sees plants, never salt. Only a meter reading shows whether the water is salty.",
+      "A field here is an estimate from satellite pictures, not a property boundary: one farm can have several fields, and one field can belong to several farms. When a farm joins, its exact boundaries are drawn with the owner and its numbers are worked out again.",
+      "Palm or crop is judged from behaviour, not from a visit. Nobody has checked these fields on the ground yet.",
+      "Fields under about one hectare, and the ground between young palms, are too small for 20 m squares."
+    ],
+    "src_t": "Data sources",
+    "src": [
+      "Satellite: contains modified Copernicus Sentinel data 2017 to 2026, Level-2A, from Earth Search on AWS.",
+      "Plot edges: the AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind, CC BY 4.0.",
+      "Official palm blocks: UAE Ministry of Climate Change and Environment (MOCCAE), downloaded in 2018.",
+      "Soil survey: Environment Agency – Abu Dhabi, top 50 cm. Weather: Open-Meteo, CC BY 4.0.",
+      "Background picture: Esri World Imagery. It is only a picture; every number comes from Sentinel-2.",
+      "Heat: Landsat 8 and 9 surface temperature, U.S. Geological Survey, through Microsoft Planetary Computer. Fields under 3 ha are too small for it."
+    ],
+    "failed": "The map data could not be loaded. Please try again later.",
+    "nomap": "This device cannot show the map. Every field is in the table below.",
+    "as_table": "Same numbers as a table",
+    "usual": "Usual",
+    "soil_none": "Non saline",
+    "soil_slight": "Slightly saline",
+    "soil_moderate": "Moderately saline",
+    "soil_strong": "Strongly saline",
+    "soil_very_strong": "Very strongly saline",
+    "soil_unknown": "No survey area here",
+    "t_conf": "Weak fields that were still weak later",
+    "t_conf_p": "Of {n} “weaker than usual” results since 2020, checked again two to eight months later.",
+    "wx_t": "Weather, next three days",
+    "wx_hot": "Hottest hour",
+    "wx_animals": "Heat for sheep and goats",
+    "wx_ok": "No danger",
+    "wx_danger": "Dangerous: no cool nights",
+    "wx_wind": "Strongest wind",
+    "wx_rain": "Rain",
+    "wx_src": "Average of the European (ECMWF) and German (ICON) models, corrected with five weather stations and with the old records of Liwa's own air base. The bot warns up to two days before dangerous heat or rain. Wind is shown only: its forecast was not reliable enough to warn on.",
+    "l_hot": "Thirsty?",
+    "k_hot": "Heat seen from space",
+    "v_hot": "{d} °C hotter than fields this green: it may be short of water",
+    "v_nothot": "Normal for how green it is",
+    "lg_hot": "Hotter or cooler than fields that are equally green. Hot: may be short of water",
+    "flat_note": "Simple map, chosen to run smoothly on this device.",
+    "flat_full": "Try the full map",
+    "z_in": "Zoom in",
+    "z_out": "Zoom out",
+    "z_all": "Show the whole oasis",
+    "r": {
+      "open": "See the full farm report",
+      "t": "Farm report",
+      "t_many": "Your farm: {n} fields",
+      "near_to": "near {p}",
+      "note": "Outlines are estimates from satellite pictures, not legal boundaries. When your farm joins, we draw its exact boundaries with you, and the numbers become more precise. Until then, a farm can be several fields: add them all for one report.",
+      "add": "Add my other fields",
+      "adding": "Tap fields on the map to add or remove them.",
+      "done": "Done: show my farm",
+      "remove": "Remove field {id}",
+      "mine_open": "Open my farm",
+      "save": "Remember as my farm",
+      "saved": "Saved on this device",
+      "wa": "Get this farm's alerts on WhatsApp",
+      "dl": "Data (CSV)",
+      "print": "Print or save as PDF",
+      "share": "Copy link",
+      "k_now": "Green now",
+      "k_since": "Since 2018 to 2020",
+      "k_rank": "Against neighbours",
+      "k_risk": "Risk this year",
+      "k_heat": "Heat from space",
+      "k_now_p": "compared with its own usual",
+      "k_since_p": "average green, last three years",
+      "k_rank_p": "of the fields within 2.5 km are less green",
+      "k_risk_p": "chance of losing a third of its green",
+      "k_heat_p": "than equally green fields",
+      "k_small": "Too small for the heat sensor (under 3 ha)",
+      "cooler": "cooler",
+      "warmer": "warmer",
+      "find_t": "What stands out",
+      "f_ok": "No warning signs today. It looks as usual for the season.",
+      "f_alone": "It is {p}% weaker than usual, while most fields nearby look normal. The cause is probably inside this farm.",
+      "f_near": "It is {p}% weaker than usual, and fields nearby are weak too. Look for a shared cause.",
+      "f_part": "The weaker part is mostly in the {dir}: about {p}% of the area.",
+      "f_hot": "It is {d} °C warmer than fields that are just as green. That can mean too little water.",
+      "f_dry": "Its leaves hold less moisture than usual.",
+      "f_up": "It has grown greener by about {p}% a year since 2017.",
+      "f_down": "It has lost about {p}% of its green a year since 2017.",
+      "f_top": "It is greener than {p}% of the fields within 2.5 km.",
+      "f_risk": "Of every 100 fields that looked like this, about {p} lost a third of their green within a year.",
+      "f_gone": "Most of its green is gone, compared with its best year.",
+      "f_crop": "It rises and falls like a seasonal crop, so drops are usually harvests.",
+      "f_thin": "The planting is too thin for the satellite to judge its health.",
+      "f_soil": "An old soil survey found salty soil here.",
+      "f_miss": "What no satellite can see: how salty your water is. One reading a week fills that gap.",
+      "do_drip": "Check drippers, valves and pests there first.",
+      "do_well": "Check the well, the pump and the main pipe.",
+      "do_look": "Go and look at that side first.",
+      "do_test": "Test the water with a salt meter.",
+      "y_t": "Green, year by year",
+      "y_p": "Each October to December, as a share of this farm's own best year. The line is the middle of all Liwa fields.",
+      "y_me": "This farm",
+      "y_liwa": "All Liwa",
+      "l_t": "Every clear picture",
+      "l_p": "Line: how green it was. Band: its usual range. Red: weaker than usual.",
+      "l_10": "Ten years",
+      "l_2": "Last two years",
+      "in_t": "Where inside the farm",
+      "in_p": "The latest pictures against the same weeks of the three years before, in 20 m squares.",
+      "in_weak": "Weaker",
+      "in_same": "About the same",
+      "in_green": "Greener",
+      "n_t": "The neighbours",
+      "n_p": "{n} fields within 2.5 km, by their status today.",
+      "h_t": "Heat, year by year",
+      "h_p": "Degrees cooler or warmer than the typical Liwa field in the same Landsat pictures. Healthy, well-watered palms keep cooler.",
+      "wx_t": "Weather here",
+      "wx_p": "Forecast for this spot, not a reading from a station.",
+      "now": "Now",
+      "hum": "Humidity",
+      "wind": "Wind",
+      "hi": "High",
+      "lo": "Low",
+      "rain": "Rain",
+      "animals": "Dangerous heat for animals",
+      "wn_t": "Water the palms need",
+      "wn_p": "Millimetres a day for grown palms (FAO Paper 56). One millimetre is one litre on each square metre under the palms.",
+      "wn_past": "Last 7 days",
+      "wn_next": "Next 7 days",
+      "wn_sum": "Next 7 days: {mm} mm, or {m3} m³ for each hectare of palm cover.",
+      "s_t": "What changes when you join",
+      "s_p": "All of the above is already here, from space. Your own readings add what space cannot see.",
+      "s_now": "From space, today",
+      "s_with": "When you join",
+      "s_rows": [
+        [
+          "Outlines estimated from satellite pictures",
+          "Your exact boundaries, drawn with you, for more precise numbers"
+        ],
+        [
+          "The palms are weaker than usual",
+          "Why: salty water, or something else"
+        ],
+        [
+          "How much water palms need in general",
+          "How many minutes to run your valves this week"
+        ],
+        [
+          "An old soil survey of the area",
+          "Whether your own well is getting saltier"
+        ],
+        [
+          "A map you have to open",
+          "Alerts in your language, sent to your phone"
+        ]
+      ],
+      "s_ex": "Example: water salt, week by week",
+      "s_ex_p": "Invented numbers, to show what the chart looks like.",
+      "s_go": "Start on WhatsApp",
+      "fields_t": "Fields in this farm",
+      "src": "Green and moisture: Copernicus Sentinel-2. Heat: USGS Landsat. Weather: Open-Meteo (ECMWF, ICON). Soil: EAD survey. Village names: OpenStreetMap contributors.",
+      "dir": {
+        "n": "north",
+        "ne": "north-east",
+        "e": "east",
+        "se": "south-east",
+        "s": "south",
+        "sw": "south-west",
+        "w": "west",
+        "nw": "north-west"
+      },
+      "f_new": "This land was bare until about {y}, so it is a young planting.",
+      "inv_t": "Is your farm here?",
+      "inv_p": "Tap it on the map, or type your village. You will see ten years of its history, today's weather and what to check.",
+      "f_some": "Needs a look: {ids} ({n} of {all} fields).",
+      "inv_s": "Outlines are estimates from satellite pictures. Partner farms get their exact boundaries drawn."
+    },
+    "dr": {
+      "btn": "Draw my farm's boundary",
+      "fix": "Draw my exact boundary",
+      "open": "Open my drawn farm",
+      "t": "Draw your farm",
+      "s1": "<b>Go close to your farm.</b> Move the map, or type your village above.",
+      "s2": "<b>Tap each corner</b> of your farm on the photo. Drag a corner to move it.",
+      "s3": "<b>Press Done.</b> The report is worked out again inside your own line.",
+      "far": "Tap your farm to go closer.",
+      "need3": "Tap at least three corners.",
+      "cross": "The line crosses itself. Move a corner to fix it.",
+      "small": "This is too small for a satellite to measure. Draw at least 0.2 hectares.",
+      "big": "This is larger than 600 hectares. Draw one farm at a time.",
+      "undo": "Undo",
+      "clear": "Start again",
+      "rm": "Remove this corner",
+      "here": "I am standing at a corner",
+      "here_ok": "Corner added, correct to about {m} m.",
+      "here_no": "Your position could not be read. Allow location for this page and try again.",
+      "mid": "Add a corner in the middle of the map",
+      "done": "Done",
+      "cancel": "Cancel",
+      "photo": "Picture to draw on",
+      "p_sharp": "Sharp photo",
+      "p_new": "Newest picture",
+      "p_note": "Draw on the sharp photo. Then switch to the newest picture to check that nothing has changed: it is less sharp, 10 metres a square.",
+      "corner": "Corner {i}",
+      "mine": "Your farm, inside your own line",
+      "note": "Measured inside your own line: the area, the green of every year, and the map inside the farm. The other numbers come from the satellite fields it covers ({n}), each counted by its share.",
+      "priv": "Your line stays on this device until you send it.",
+      "edit": "Change the boundary",
+      "geo": "Boundary file (GeoJSON)",
+      "send": "Send my boundary on WhatsApp",
+      "none": "No palms or crops were seen inside this line since 2017, so there is nothing to report yet. You can still send the boundary.",
+      "seen": "{p}% of this area has a green record. The rest was bare, or is roads and buildings.",
+      "measured": "Drawn by you"
+    }
+  },
+  "three": {
+    "title": "One farm, protected three ways.",
+    "sub": "Salt and heat hurt palms long before anyone sees it. So this watches from the water, from space, and with the farms themselves.",
+    "a_t": "Watering advice",
+    "a_p": "Test the water once a week, send the number on WhatsApp, get one clear action back.",
+    "a_n": "languages, with voice notes",
+    "a_go": "Try the bot",
+    "b_t": "Farm alerts",
+    "b_p": "Satellites check every field. The bot warns the owner about weak palms, dangerous heat for animals, rain and pests.",
+    "b_n": "fields checked against their own last ten years",
+    "b_go": "Open the map",
+    "c_t": "Community science",
+    "c_tag": "Next step",
+    "c_p": "Farms share one water reading a week and get their area's results back first. Together they build a salt record that satellites cannot make.",
+    "c_n": "reading a week is all it takes",
+    "c_go": "See the offer to farms",
+    "loop": "The satellite finds the weak field → the bot tells the owner → the worker tests the water → the farm gets one action. Next step: shared readings add the salt that satellites cannot see.",
+    "e1": "of fields marked weak were still weak two to eight months later",
+    "e2": "better than chance at warning which fields will lose a third of their green",
+    "e3": "of extreme-heat days at inland desert stations were forecast two days ahead",
+    "src": "See how each number was tested, and its limits"
+  },
+  "offer": {
+    "tag": "Planned: the next step, not running yet",
+    "why": "Satellites see plants, never salt. Only farms can fill that gap. This is the offer we want to make to every farm in Al Dhafra.",
+    "give_t": "What a farm gives",
+    "give": [
+      "One water reading a week. It takes about five minutes.",
+      "Permission to use the reading with no name, number or exact place.",
+      "The right to stop at any time."
+    ],
+    "get_t": "What a farm gets",
+    "get": [
+      "A free first water test, with the result explained in the worker's language.",
+      "A ten-year health report of its own fields from space.",
+      "Its exact boundary, drawn with the farmer on a satellite photo, and a report worked out inside it.",
+      "Warnings about weak palms, dangerous heat and pests on WhatsApp.",
+      "A yearly picture: is my water getting saltier, and how does it compare with my area?",
+      "The results first, before anyone else sees them."
+    ],
+    "org_t": "What it could give organisations",
+    "org_p": "No agreement exists with any organisation yet. These are the uses the data is being built for.",
+    "org": [
+      "Environment agencies: weekly water salt from working farms, between their own surveys.",
+      "Farm advisers: a list of which fields to visit first.",
+      "Schools and volunteers: real fields to check, with a simple photo guide."
+    ]
+  },
+  "imp": {
+    "j": [
+      "The problem",
+      "The impact",
+      "Environment",
+      "The sea",
+      "Community",
+      "Your project lead",
+      "Data and privacy"
+    ],
+    "src": "Source",
+    "own": "Own test",
+    "p_t": "Liwa waters its palms with groundwater that does not refill.",
+    "p_p": "Almost all irrigation water in Liwa is pumped from under the farms. Nobody on the farm can see how salty that water is, or how much is too much.",
+    "n": [
+      [
+        "20×",
+        "faster than nature refills it: how quickly Abu Dhabi used its groundwater in 2023"
+      ],
+      [
+        "3%",
+        "of Abu Dhabi's groundwater is still fresh. 97% is highly or moderately salty"
+      ],
+      [
+        "275 L",
+        "a day went to each palm in a UAE field study, whatever the salt in the water. The palms needed less"
+      ],
+      [
+        "8 in 10",
+        "workers in the Arab States are exposed to too much heat at work"
+      ]
+    ],
+    "c_t": "What happens if nothing changes",
+    "c": [
+      "With no measurement, a farm waters by habit, and often too much.",
+      "The extra water washes salt and nitrate down to the groundwater.",
+      "The groundwater gets saltier, so palms grow less and the soil collects salt.",
+      "In the end fields are given up. Rising salt is the main reason farmland is abandoned in Abu Dhabi."
+    ],
+    "i_t": "What changes for a farm",
+    "a_t": "Watering that fits this farm",
+    "a": [
+      "The sign-up code tells the bot which farm is writing. It knows how that farm waters (drip, bubbler, basin or flood), how long its valves run, and its own flow and soil tests. Sprinklers are next.",
+      "The answer uses this week's salt reading and weather, not a guess.",
+      "The aim is enough water to push the salt below the roots, and no more. Some weeks that means watering more, not less."
+    ],
+    "a_ev": "In a four-year UAE field study, setting the water by salt and weather used 25 to 50% less than the usual amount. How much this bot saves has not been measured yet. The pilot will measure it.",
+    "b_t": "Safer animals, people and palms",
+    "b": [
+      "A warning up to two days before dangerous heat or rain, so animals get shade and water and heavy work moves to cooler hours.",
+      "A message when the satellite sees palms weaker than usual, so someone checks before the field is lost.",
+      "A reminder to look for red palm weevil, and a warning if the locust level rises."
+    ],
+    "b_ev": "One day's notice of a storm or heatwave can cut the damage by 30%, says the World Meteorological Organization.",
+    "b_own": "Checked at five weather stations over three summers: 87% of the days dangerous for animals were forecast two days ahead, and 93% of those warnings were right or within about a degree. Strong wind could not be forecast well enough, so the bot does not warn about it.",
+    "e_t": "Good for the farm is good for the environment.",
+    "e_p": "Every litre a palm does not need can stay in the ground. This is what the research says that protects.",
+    "e": [
+      [
+        "Less groundwater used",
+        "Abu Dhabi now aims to take 500 million cubic metres less from the ground by 2030, and to reach groundwater net zero by 2035. Careful watering on farms is part of how."
+      ],
+      [
+        "Cleaner groundwater",
+        "Too much irrigation carries salt and nitrate down to Liwa's shallow fresh water. Less waste means less of both."
+      ],
+      [
+        "Healthier soil",
+        "More than 80% of Abu Dhabi's irrigated land is affected by salt, and poor farming practices are one cause. Salty soil is a leading reason farmland is given up."
+      ],
+      [
+        "Lower emissions",
+        "When groundwater turns salty, farms turn to small desalination plants, which release a lot of greenhouse gas."
+      ],
+      [
+        "Less salty waste",
+        "Some of those plants empty their salty waste into unsealed ponds, which pollutes the soil and the groundwater again."
+      ],
+      [
+        "A living heritage",
+        "The United Nations' food agency lists Liwa's date palm oases as agricultural heritage of world importance. They are also a living store of date palm varieties."
+      ]
+    ],
+    "e_note": "These are the effects that research links to over-watering. They are not yet results of this project.",
+    "g_t": "Community is at the heart of it.",
+    "g_p": "Farms share the same groundwater. One farm can save a little. Together, farms can slow the loss for everyone. So the programme starts from the ground up.",
+    "g": [
+      [
+        "Farm workers first",
+        "They open the valves. Hands-on training in their own language: test the water, send the number, read the answer."
+      ],
+      [
+        "Then the owners",
+        "What the alerts mean, what their fields look like from space, and what too much water costs the farm."
+      ],
+      [
+        "Then the neighbours",
+        "Trained farms show other farms. Open days and short talks: the problem, what happens if it is ignored, and what to do."
+      ],
+      [
+        "Then everyone",
+        "Schools, community gatherings and volunteers. The area's results are shared openly every year, with no farm named."
+      ]
+    ],
+    "g_ev": "Why training: a study of Liwa found that workers often arrive with no irrigation training, and share no language with the farm's owner. Staff change often, so training must be repeated.",
+    "g_ev2": "What research teaches: hands-on farmer schools raised harvests by 13% on average in small programmes. Large ones did less well, mainly for lack of good trainers. So this one grows farm by farm.",
+    "l_t": "I will be there in person.",
+    "l_p": "I am the project lead and the sole contributor. No farm is left alone with an app.",
+    "l": [
+      "I sign up each farm myself and enter how it waters, so the advice fits from the first week.",
+      "I train the workers and the owner to test the water and get the most from the bot.",
+      "When the bot gets something new, I come back and show how to use it.",
+      "I listen to what does not work on the farm, and fix it."
+    ],
+    "l_tag": "Starts with the first pilot farms",
+    "home": "See what this means for water, animals and the environment",
+    "cit_g": "Water, environment and people",
+    "u": {
+      "ead": "how fast groundwater is used, how much is fresh, and the effects of desalination on farms.",
+      "muaini": "how much water palms were given and how much they needed.",
+      "iwmi": "farming, groundwater and training of workers in Liwa.",
+      "wmo": "what one day of warning is worth.",
+      "ilo": "how many workers are exposed to heat.",
+      "ffs": "what farmer training achieves, and its limits.",
+      "giahs": "Liwa as agricultural heritage.",
+      "farms": "the number of farms in Abu Dhabi.",
+      "cs": "the quality of groundwater data collected with citizens.",
+      "live": "the number of animals in Al Dhafra (2019 data).",
+      "carb": "carbon stored by date palms in the United Arab Emirates.",
+      "arab": "the share of the world's dates grown in Arab countries.",
+      "salt": "how much irrigated land is affected by salt."
+    },
+    "q": {
+      "more": "Details and sources",
+      "p_s": "And nobody on the farm can see how salty it is.",
+      "n": [
+        "faster than nature refills it: how Abu Dhabi uses its groundwater",
+        "of that groundwater is still fresh",
+        "of water a day per palm in a UAE study. They needed less",
+        "workers in the Arab States face too much heat at work"
+      ],
+      "c": [
+        "Farms guess, and water too much",
+        "Salt washes down to the groundwater",
+        "Water and soil get saltier",
+        "Fields are given up"
+      ],
+      "a": [
+        "Knows your farm from its code",
+        "Uses this week's salt and weather",
+        "Enough water to wash the salt, no more"
+      ],
+      "a_big": "25–50%",
+      "a_bigt": "less water in a UAE study that set it by salt and weather",
+      "b": [
+        "Dangerous heat: up to two days' warning",
+        "Weak palms: spotted from space",
+        "Pests: reminders and warnings"
+      ],
+      "b_big": "30%",
+      "b_bigt": "less damage is possible with one day's warning",
+      "e": [
+        "Less pumped, more left",
+        "Less salt and nitrate washed down",
+        "Less salt left behind",
+        "Less desalination on farms",
+        "Less polluted ground",
+        "Liwa's palms, kept alive"
+      ],
+      "g": [
+        "They open the valves",
+        "They decide and pay",
+        "Farms teach farms",
+        "Open results, every year"
+      ],
+      "why": "Why training comes first",
+      "l": [
+        "I sign up each farm myself",
+        "I train workers and owners",
+        "I return with every upgrade",
+        "I fix what does not work"
+      ]
+    },
+    "fut": {
+      "j": "Future",
+      "t": "What it can grow into",
+      "p": "The same phone, satellites and method can do more. These are plans, not built yet.",
+      "tag": "Future plans",
+      "x": [
+        [
+          "Every farm in Abu Dhabi",
+          "From Liwa to 25,000 farms",
+          "Abu Dhabi has 25,563 farms. The bot needs only a phone and a salt meter, so each new farm costs little to add. Every farm that waters with care leaves more water in the ground."
+        ],
+        [
+          "A public map of water salt",
+          "See fresh water turning salty, early",
+          "Weekly readings from many farms could show where the groundwater is getting saltier, years before wells are lost. A review of 33 groundwater projects run with citizens found that the quality of their data was mostly good, above all when people were trained."
+        ],
+        [
+          "Heat warnings for every herd",
+          "Over half a million animals in Al Dhafra",
+          "Al Dhafra had more than 560,000 sheep, goats and camels in the latest regional count (2019). A herder needs only a phone to get the same heat warning, with no farm or field to register."
+        ],
+        [
+          "Desert forests",
+          "Trees that shelter wildlife",
+          "Abu Dhabi's planted forests also live on groundwater, and its policy says that poor groundwater harms the plants and animals in them. The satellite check that finds weak palms could be tested on these trees."
+        ],
+        [
+          "Carbon kept in the ground",
+          "Living palms store carbon",
+          "Date palms hold carbon in their trunks and in the soil around them. Keeping old palms alive keeps that carbon stored. The yearly field check could one day help to count it."
+        ],
+        [
+          "Other date palm countries",
+          "Made here, useful across the region",
+          "Arab countries grow more than three quarters of the world's dates, and salt already affects about 10% of irrigated cropland worldwide. The method is open, the satellite pictures are free, and the bot already speaks 11 languages."
+        ]
+      ]
+    },
+    "an": {
+      "j": "Long-term data",
+      "t": "Three records together tell what one cannot",
+      "p": "Every weekly reading is kept. Set beside the weather and the satellite pictures, it becomes a history that gets more useful every season.",
+      "src3": [
+        [
+          "On the farm",
+          "Water salt, valve minutes, and whether last week's advice was tried"
+        ],
+        [
+          "Weather",
+          "How much water the palms needed that week"
+        ],
+        [
+          "Satellite",
+          "How green and how warm each field was, back to 2017"
+        ]
+      ],
+      "m_t": "What the combination shows",
+      "now": "Works today",
+      "nxt": "Planned",
+      "m": [
+        [
+          "Weak field + salty water",
+          "Salt is the likely cause. Wash it below the roots."
+        ],
+        [
+          "Weak field + good water",
+          "Not the salt. Check the drippers, leaks and pests first."
+        ],
+        [
+          "Saltier water + palms still green",
+          "An early sign, while there is still time to act."
+        ],
+        [
+          "Hot field + a week that needed more water",
+          "It may have had too little water, even if it still looks green."
+        ]
+      ],
+      "f_t": "For each partner farm",
+      "f": [
+        [
+          "Week 1",
+          "One clear action from this week's salt and weather."
+        ],
+        [
+          "After 3 readings",
+          "Is my water getting saltier? The bot answers in “My farm”."
+        ],
+        [
+          "After a season",
+          "Which advice was tried, and did the field do better afterwards?"
+        ],
+        [
+          "After several years",
+          "Evidence for the big decisions: the well, the pump, which palms to replant."
+        ]
+      ],
+      "r_t": "For Al Dhafra",
+      "r": [
+        [
+          "Today, from space",
+          "Liwa's fields since 2018: about {{act1_n}} km² clearly less green, about {{act1_more}} km² clearly greener."
+        ],
+        [
+          "With many farms",
+          "A map of where the water is turning saltier, area by area."
+        ],
+        [
+          "Season by season",
+          "Water used against water needed, to help plan for less pumping."
+        ],
+        [
+          "Year by year",
+          "Which ways of watering work best on similar water and soil."
+        ]
+      ],
+      "rule": "A region's picture uses only farms that agreed, and never shows one farm's numbers.",
+      "d": "How it works, and its limits",
+      "dl": [
+        "The bot stores each confirmed reading with its date, the week's water need, the advice given and whether it was tried. The satellite record of each linked field is matched to it by date.",
+        "A pattern is a clue, not proof. Someone still checks the field before anything changes.",
+        "The region part needs many farms over several seasons. Today the satellite map covers the Liwa area, and no farm has joined yet.",
+        "A review of 33 projects found that groundwater data collected by trained citizens was mostly of good quality."
+      ]
+    }
+  },
+  "setup": {
+    "title": "Set up the chat",
+    "choose": "Your phone",
+    "t0": "Tap WhatsApp.",
+    "t1i": "Tap the green + at the top.",
+    "t1a": "Tap the green + at the bottom.",
+    "t2": "Tap New contact.",
+    "t3": "Tap each box to fill it in.",
+    "t3i": "Tap Done.",
+    "t3a": "Tap Save.",
+    "t4": "Saved! Tap the name to open the chat.",
+    "t5": "Say Hi: tap it, or type it.",
+    "t6": "You are chatting! Follow the bot's questions.",
+    "chats": "Chats",
+    "newchat": "New chat",
+    "newgroup": "New group",
+    "newcontact": "New contact",
+    "f_name": "Name",
+    "f_phone": "Phone",
+    "tapfill": "Tap to fill in",
+    "done": "Done",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Contact saved",
+    "skip": "Skip to the chat",
+    "again": "Start the setup again",
+    "guide": "How to save the number on your own phone"
+  },
+  "drw": {
+    "j": "Draw your farm",
+    "tag": "For partner farms",
+    "t": "Draw your own farm, get your own numbers.",
+    "p": "The satellite can only guess where a farm begins and ends. You know exactly. Tap the corners once, and the report is worked out inside your line.",
+    "s": [
+      [
+        "Find your farm",
+        "Search your village or your field on the map."
+      ],
+      [
+        "See our estimate",
+        "Red: the satellite's guess. Here it takes in some houses and misses part of the palms."
+      ],
+      [
+        "Tap the corners",
+        "On a sharp photo, or standing at each corner with your phone."
+      ],
+      [
+        "Get your own report",
+        "Size, green for every year, and what changed, only inside your line."
+      ]
+    ],
+    "est": "estimated",
+    "ha": "hectares",
+    "weak": "of it weaker than usual",
+    "green": "of it greener",
+    "bars": "Green each year since 2017",
+    "go": "Draw my farm now",
+    "find": "Find my farm on the map",
+    "play": "Play",
+    "pause": "Pause",
+    "note": "A real field in Liwa, with its real numbers. No owner is linked to it. Photo: Esri, Maxar, Earthstar Geographics.",
+    "pts": [
+      "Nothing to install, and no account",
+      "The line stays on your device until you send it",
+      "Send it on WhatsApp, and your field alerts follow it after a check"
+    ]
+  },
+  "feat": {
+    "t": "Everything it does",
+    "p": "Eight tools, one aim: healthy palms with no more water than they need.",
+    "new": "New",
+    "x": [
+      [
+        "Weekly watering advice",
+        "One salt reading in, one clear action back."
+      ],
+      [
+        "Speaks 11 languages",
+        "Text and voice, for every farm worker."
+      ],
+      [
+        "Weak-field alerts",
+        "A message when the satellite sees palms getting weaker."
+      ],
+      [
+        "Heat and rain warnings",
+        "Up to two days ahead, for palms, animals and people."
+      ],
+      [
+        "Palm pest check",
+        "What to look for, and whom to call."
+      ],
+      [
+        "Ten-year farm report",
+        "Any farm in Liwa, from space, ready to open."
+      ],
+      [
+        "Draw your boundary",
+        "Tap your corners and get numbers for exactly your land."
+      ],
+      [
+        "Salt history",
+        "Is your water getting saltier? See the trend."
+      ]
+    ]
+  },
+  "bm": {
+    "title": "Every message the bot sends",
+    "sub": "All of them, in every language the bot speaks. Each conversation below is played through the real bot, so this is exactly what a farm worker sees.",
+    "lang": "Show the messages in",
+    "lang_note": "This changes only this section. The website stays in your language.",
+    "wk_t": "The weekly advice",
+    "wk_sub": "Once a week the bot sends one action: the first on this list that applies to the farm. Open one to see the message itself.",
+    "wk_msg": "The message",
+    "wk_why": "After tapping “Why?”",
+    "cv_t": "Every conversation, branch by branch",
+    "cv_sub": "Open a part to see the usual path first, then every other way it can go.",
+    "main": "Usual path",
+    "alt": "Other ways it can go",
+    "you": "Worker",
+    "bot": "Bot",
+    "tap": "taps",
+    "photo": "📷 sends a photo",
+    "voice": "🎤 sends a voice note",
+    "other": "sends a sticker",
+    "listen": "🔊 Also as a voice note",
+    "list": "Opens a list",
+    "count": "{n} conversations · {m} messages",
+    "noscript": "Turn on JavaScript to see every message.",
+    "g": {
+      "start": [
+        "First hello",
+        "Language, what the bot does, and consent."
+      ],
+      "demo": [
+        "Trying it without a farm",
+        "A demo farm, for anyone who wants to look first."
+      ],
+      "join": [
+        "Joining a farm",
+        "The join code, and the farm's watering, asked once."
+      ],
+      "read": [
+        "Sending a water reading",
+        "One number a week, checked before any advice."
+      ],
+      "why": [
+        "The farm's own history",
+        "Past readings, and whether the water is getting saltier."
+      ],
+      "own": [
+        "Messages the bot sends by itself",
+        "Reminders, satellite alerts and weather warnings."
+      ],
+      "tests": [
+        "Farm checks",
+        "Flow, drippers and soil, step by step."
+      ],
+      "pest": [
+        "Sick palms and photos",
+        "Red palm weevil check, and what to do."
+      ],
+      "menu": [
+        "Menu and settings",
+        "Help, farm alerts, unit, language, links from the map, and stop."
+      ]
+    },
+    "p": {
+      "start.main": "Saying hello",
+      "start.no": "If they say no",
+      "demo.main": "The demo tour",
+      "join.main": "Joining with a code",
+      "join.badcode": "If the code is wrong",
+      "join.badmin": "If the minutes are not a number",
+      "read.main": "A reading, the action, and why",
+      "read.wrong": "If the number was typed wrong",
+      "read.unit": "If the number looks like another unit",
+      "read.low": "If the number is very low",
+      "read.odd": "Words, zero, a long number, a photo or a voice note",
+      "read.nounit": "If the meter's unit is not known yet",
+      "why.trend": "Water getting saltier",
+      "why.down": "Water getting less salty",
+      "why.flat": "Water steady",
+      "why.new": "Before there is a trend",
+      "own.remind": "Weekly reminder",
+      "own.alert": "Weak palms seen from space",
+      "own.recovered": "Good news: the field looks normal again",
+      "own.heat": "Extreme heat",
+      "own.animals": "Dangerous heat for animals",
+      "own.rain": "Rain on the way",
+      "own.palmcheck": "Palm check reminder",
+      "own.locust": "Desert locust warning",
+      "own.follow": "A week later: did the advice work?",
+      "own.nofield": "Farm check with no field, or no clear picture",
+      "own.novoice": "If a voice note cannot be made",
+      "tests.flow": "Water flow test",
+      "tests.fast": "If the flow looks wrong",
+      "tests.even": "Dripper check: even, a little uneven, very uneven",
+      "tests.soil": "Soil test",
+      "tests.cancel": "Stopping a test",
+      "pest.main": "Sick palm check",
+      "pest.photo": "A photo of a palm",
+      "menu.main": "Menu, last advice and farm alerts",
+      "menu.change": "Changing the unit and the language",
+      "menu.map": "Fields and a boundary sent from the map",
+      "menu.other": "Thanks, old buttons, stickers and STOP"
+    }
+  },
+  "lg": {
+    "t": "It speaks the farm workers' language",
+    "sub": "The people who open the valves come from many countries. The bot writes and speaks to each one in their own language.",
+    "n_bot": "languages in the bot",
+    "n_web": "languages on this website",
+    "grow": "More languages are on the way, and native speakers are being consulted to check every one.",
+    "see": "See every message in every language"
+  },
+  "wkr": {
+    "kick": "The heart of the solution",
+    "t": "The farm workers hold the answer.",
+    "p": "They live on the farms and open the valves every day. Not the owners, not the project lead, not anyone else. If the idea cannot be explained to them, in their own language, everything else collapses.",
+    "why_t": "Why the workers come first",
+    "ev": [
+      [
+        "South Asia",
+        "Most of Liwa's farm workers come from South Asia and arrive speaking neither Arabic nor English. Almost no owner runs the farm day to day."
+      ],
+      [
+        "20%",
+        "In a survey of 121 Abu Dhabi farm workers, only one in five watered by what the crop needs. Half watered until the soil looked wet, and most farms got about 3 times the water their crops needed."
+      ],
+      [
+        "3 languages",
+        "Official training in 2022 reached 9,390 farm workers, in three languages: Arabic, Urdu and English. In that same survey, most workers came from Bangladesh."
+      ],
+      [
+        "Every few years",
+        "Owners keep the same workers for a few years, then bring in new ones. Training has to be repeated, so it must be simple and always at hand."
+      ]
+    ],
+    "res_t": "What the research says works",
+    "res": [
+      [
+        "−22%",
+        "pumping hours after hands-on water training for farmers in India, with no loss of harvest."
+      ],
+      [
+        "2% → 17%",
+        "Advice by phone alone barely changes what farmers do. Add training by people they trust, and they are about 17% more likely to act on it."
+      ],
+      [
+        "Own language",
+        "Advice in a language farmers do not share is followed less. So every message comes in the worker's own language, written and spoken."
+      ],
+      [
+        "128,000",
+        "farmers in six text-message advice programmes: they followed the advice more often, and repeating the messages made it work better. Cheap enough to be worth it."
+      ]
+    ],
+    "so": "So the bot never works alone: workers are trained in person on their own farm, and the bot carries that training on every week.",
+    "spread_t": "How it spreads, one circle at a time",
+    "steps": [
+      [
+        "Farm workers",
+        "They run the water every day, so they are trained first, on their own farm, in their own language."
+      ],
+      [
+        "Farm owners",
+        "They make the decisions and pay for changes, so they learn what the alerts mean and what over-watering costs them."
+      ],
+      [
+        "Neighbouring farms",
+        "Trained farms show the next ones, at open days and short talks."
+      ],
+      [
+        "All of Al Dhafra",
+        "Schools, gatherings and volunteers. The area's results are shared openly every year, with no farm named."
+      ]
+    ],
+    "j": "Farm workers",
+    "cs_t": "Together, farms can see what no satellite can.",
+    "cs_kick": "A shared record of water salt",
+    "pf_t": "What a partner farm gets",
+    "pf_p": "Farms that join the pilot get their own boundary, their own report and their own history. Here is how it works.",
+    "pf_j": "Partner farms"
   }
 }

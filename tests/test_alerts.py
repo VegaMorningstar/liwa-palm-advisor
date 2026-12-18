@@ -17,7 +17,7 @@ def con(tmp_path, monkeypatch):
     c = db.connect(tmp_path / "t.db")
     c.execute("INSERT INTO farms(farm_id, join_code) VALUES ('farm_01', 'LIWA1')")
     u = db.user_for(c, "+971500000001")
-    c.execute("UPDATE users SET farm_id='farm_01', language='ar', consent_at=?, last_in_at=? WHERE user_id=?",
+    c.execute("UPDATE users SET farm_id='farm_01', language='ar', alerts=1, consent_at=?, last_in_at=? WHERE user_id=?",
               (db.now(), db.now(), u["user_id"]))
     alerts.link(c, "farm_01", ["p0002"], block("normal"))
     return c
@@ -43,6 +43,22 @@ def test_weak_again_after_recovery_is_a_new_alert(con):
     alerts.sync(con, block("normal", "2026-12-21"))
     alerts.sync(con, block("flag", "2026-12-26"))
     assert len(alerts.pending(con)) == 1
+
+
+def test_recovery_is_told_once_and_only_after_an_alert(con):
+    alerts.sync(con, block("flag"))
+    alerts.mark_sent(con, alerts.pending(con)[0])
+    alerts.sync(con, block("normal", "2026-12-21"))
+    [a] = alerts.pending(con)
+    assert a.recovered and a.message()["body"] == strings("ar")["recovered"].format(block="p0002")
+    alerts.mark_sent(con, a)
+    assert alerts.pending(con) == []
+
+
+def test_only_people_who_want_alerts_get_them(con):
+    con.execute("UPDATE users SET alerts=0")
+    alerts.sync(con, block("flag"))
+    assert alerts.pending(con) == []
 
 
 def test_outside_the_24_hour_window(con):

@@ -10,6 +10,8 @@ import hmac
 import logging
 import os
 import threading
+import time
+from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -18,15 +20,17 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, PlainTextResponse
 
 from advisor import db
-from advisor.bot import voice, whatsapp
+from advisor.bot import flows, voice, whatsapp
 from advisor.bot.flows import Inbound, handle
 from advisor.dashboard_api import router as dashboard_router
+from advisor.sources import openmeteo
 
 ROOT = Path(__file__).resolve().parents[3]
 load_dotenv(ROOT / ".env")
 log = logging.getLogger("advisor")
 app = FastAPI(title="Liwa Palm Water Advisor bot")
 con = db.connect()
+db.ensure_demo(con)
 app.include_router(dashboard_router)   # read-only data for the farm dashboard
 
 
@@ -41,16 +45,52 @@ def verify(request: Request):
 
 # One message at a time: the database connection is shared, and a farmer's messages must be answered in order.
 _turn = threading.Lock()
+_done: dict[str, None] = {}         # ids of the last messages answered, oldest first
+_tried: dict[str, float] = {}
+
+
+def _weather(farm_con, farm_id: str, today) -> None:
+    """Fetch the forecast while the farmer waits, if the daily job has not stored one. Never blocks the advice for long."""
+    f = farm_con.execute("SELECT lat, lon FROM farms WHERE farm_id=?", (farm_id,)).fetchone()
+    last = farm_con.execute("SELECT MAX(date) d FROM weather WHERE farm_id=?", (farm_id,)).fetchone()["d"]
+    if not f or f["lat"] is None or (last and last >= (today + timedelta(days=6)).isoformat()) or time.time() - _tried.get(farm_id, 0) < 600:
+        return
+    _tried[farm_id] = time.time()
+    try:
+        openmeteo.store(farm_con, farm_id, openmeteo.daily(f["lat"], f["lon"], timeout=6))
+    except Exception as e:
+        log.warning("no forecast: %s", e)
+
+
+flows.fresh_weather = _weather
 
 
 def _handle(sender: str, msg: Inbound) -> list[dict]:
     with _turn:
-        return handle(con, sender, msg)
+        say = flows.wants_voice(con, sender, msg)
+    if say:
+        voice.speak(say["text"], say["lang"])       # outside the queue: the answer below then finds the finished file
+    with _turn:
+        out = handle(con, sender, msg)
+    for m in out:
+        if m.get("speak"):
+            voice.prepare(m["speak"]["text"], m["speak"]["lang"])
+    return out
 
 
 def _answer(items: list) -> None:
     """Runs in a worker thread after WhatsApp has its 200: a voice note can take several seconds to make."""
     for sender, msg in items:
+        if msg.mid:
+            if msg.mid in _done:            # WhatsApp re-sends a message when it is unsure it arrived: answer it once
+                continue
+            _done[msg.mid] = None
+            while len(_done) > 2000:
+                _done.pop(next(iter(_done)))
+            try:
+                whatsapp.seen(msg.mid)
+            except Exception as e:          # only a courtesy
+                log.warning("read receipt failed: %s", e)
         for out in _handle(sender, msg):
             try:
                 whatsapp.send(sender, out)
@@ -93,6 +133,8 @@ async def sim_send(request: Request):
     b = await request.json()
     msg = Inbound(kind=b.get("kind", "text"), text=b.get("text", ""), id=b.get("id", ""))
     replies = await run_in_threadpool(_handle, "sim:" + b.get("who", "1"), msg)
+    for m in replies:
+        m["body"] = whatsapp.ltr(m["body"])
     for m in replies:   # the page plays media through /sim/media, never by file path
         if m["type"] in ("audio", "sticker"):
             m["src"] = f"/sim/media/{m['type']}/{whatsapp.media_path(m).name}"

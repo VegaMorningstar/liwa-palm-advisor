@@ -38,6 +38,9 @@ CREATE TABLE IF NOT EXISTS sat_obs(block_id TEXT, date TEXT, savi REAL, n_pixels
 CREATE TABLE IF NOT EXISTS stress(block_id TEXT PRIMARY KEY, flagged INTEGER, reason_json TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS alerts(user_id TEXT, block_id TEXT, episode TEXT, sent_at TEXT,
   PRIMARY KEY(user_id, block_id, episode));
+CREATE TABLE IF NOT EXISTS hazards(farm_id TEXT, kind TEXT, day TEXT, value REAL, seen_at TEXT, PRIMARY KEY(farm_id, kind));
+CREATE TABLE IF NOT EXISTS pest_reports(id INTEGER PRIMARY KEY, farm_id TEXT, user_id TEXT, photo TEXT, note TEXT, created_at TEXT);
+CREATE TABLE IF NOT EXISTS weather_alerts(user_id TEXT, kind TEXT, day TEXT, sent_at TEXT, PRIMARY KEY(user_id, kind, day));
 CREATE TABLE IF NOT EXISTS advice(
   id INTEGER PRIMARY KEY, farm_id TEXT, user_id TEXT, week TEXT, action_code TEXT, params_json TEXT,
   sent_at TEXT, followed TEXT);
@@ -45,7 +48,13 @@ CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, farm_id TEXT, text T
 CREATE TABLE IF NOT EXISTS log(id INTEGER PRIMARY KEY, user_id TEXT, direction TEXT, kind TEXT, body TEXT, at TEXT);
 """
 # Columns added after the first databases were made: (table, column, type). connect() adds any that are missing.
-ADDED = [("farms", "meter_unit", "TEXT"),          # ds_m | us_cm | ppm, picked when joining (15 Dec 2026)
+ADDED = [("farms", "boundary", "TEXT"),           # the farm's own line, drawn on the website map (boundary.py)
+         ("farms", "boundary_at", "TEXT"),
+         ("farms", "demo_of", "TEXT"),            # a private copy of the demo farm, made for one person trying the bot
+         ("farms", "livestock", "INTEGER"),       # 1: keeps sheep, goats or camels, so heat warnings for animals
+         ("users", "alerts", "INTEGER"),          # 1: wants satellite alerts (asked when joining, or ALERTS)
+         ("users", "pending_field", "TEXT"),       # field tapped on the website map before joining
+         ("farms", "meter_unit", "TEXT"),          # ds_m | us_cm | ppm, picked when joining (15 Dec 2026)
          ("readings", "raw_value", "TEXT"),        # the number as the farmer sent it ...
          ("readings", "raw_unit", "TEXT")]         # ... and its unit; ec_ms_cm is always the dS/m value
 
@@ -64,6 +73,14 @@ def connect(path: str | os.PathLike | None = None) -> sqlite3.Connection:
             con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {kind}")
     con.commit()
     return con
+
+
+def ensure_demo(con) -> None:
+    """The demo farm behind DEMO1 (the same numbers as on the website), so the bot always has something to try. Example values,
+    at the public centre of the Liwa oasis for the weather; an existing DEMO1 is left as it is."""
+    con.execute("INSERT OR IGNORE INTO farms(farm_id, join_code, irrigation_method, usual_minutes, pools, flow_lpm, emitters_per_palm, lat, lon, created_at)"
+                " VALUES ('farm_demo', 'DEMO1', 'drip', 40, 0, ?, 4, 23.13, 53.78, ?)", (8 / 60, now()))
+    con.commit()
 
 
 def phone_hash(phone: str) -> str:
@@ -96,6 +113,10 @@ def forget(con, user_id: str) -> None:
     """STOP: delete the contact and the user's identity; readings stay, anonymised."""
     row = con.execute("SELECT phone_hash FROM users WHERE user_id=?", (user_id,)).fetchone()
     if row:
+        mine = [r["farm_id"] for r in con.execute("SELECT farm_id FROM farms WHERE farm_id=? AND demo_of IS NOT NULL", (f"demo_{user_id}",))]
+        for farm in mine:       # a demo farm is nobody's record: remove all of it
+            for table in ("readings", "advice", "blocks", "soil_tests", "field_tests", "feedback", "pest_reports", "hazards", "farms"):
+                con.execute(f"DELETE FROM {table} WHERE farm_id=?", (farm,))
         con.execute("DELETE FROM contacts WHERE phone_hash=?", (row["phone_hash"],))
         con.execute("UPDATE users SET phone_hash=NULL, state='stopped', consent_at=NULL WHERE user_id=?", (user_id,))
         con.commit()

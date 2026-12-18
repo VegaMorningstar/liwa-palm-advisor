@@ -62,7 +62,8 @@ def bot_for_site() -> tuple[dict, dict]:
            "edges": C()["water_bands"]["edges_ecw_ds_m"], "ece_target": k["surface"]["ece_target_ds_m"],
            "max_ece": k["high_frequency"]["max_ece_ds_m"], "cap": d["leach_extra_cap_pct"], "step": d["leach_rounding_pct"],
            "min": m["plausible_min"], "max": m["plausible_max"], "units": m["units"], "max_digits": m["max_digits"],
-           "farm": {"code": "DEMO1", "method": "drip", "usual": 40, "flow_lpm": 8 / 60, "emitters": 4}}
+           "demo_past": flows.DEMO_PAST, "demo_reading": flows.DEMO_READING, "trend_min": d["trend_min_readings"], "trend_pct": d["trend_change_pct"],
+           "farm": {"code": flows.DEMO_CODE, "method": "drip", "usual": 40, "flow_lpm": 8 / 60, "emitters": 4}}
     snap.write_text(json.dumps([texts, cfg], ensure_ascii=False, indent=1) + "\n", "utf-8")
     return texts, cfg
 TPL = ROOT / "scripts" / "site"
@@ -71,8 +72,8 @@ PUBLIC_URL = "https://vegamorningstar.github.io/liwa-palm-advisor/"
 # code, text direction, output folder, name shown in the switcher
 LANGS = [
     ("en", "ltr", "", "English"),
-    ("hi", "ltr", "hi/", "हिन्दी"),
     ("ar", "rtl", "ar/", "العربية"),
+    ("hi", "ltr", "hi/", "हिन्दी"),
     ("ur", "rtl", "ur/", "اردو"),
 ]
 # page id, folder, nav key (None: not in the top menu)
@@ -86,16 +87,18 @@ PAGES = [
     ("sources", "sources/", "sources"),  # citations, glossary and build status on one page
 ]
 # Pages merged on 15 Dec: the old address sends visitors (and the part of the page they asked for) to the new one.
-REDIRECTS = {"worker/": "use/#weekly", "start/": "use/#need", "owner/": "use/#get",
+REDIRECTS = {"worker/": "use/#weekly", "start/": "use/#try", "owner/": "use/#get",
              "citations/": "sources/#refs", "glossary/": "sources/#terms", "status/": "sources/#status"}
 # Extra scripts per page (ES modules). app.js runs on every page.
 PAGE_SCRIPTS = {
     "home": ["assets/hero/moon.js"],
-    "dashboard": ["assets/dash/dash.js"],
+    "use": ["assets/start/setup.js", "assets/msgs.js"],
+    "dashboard": ["assets/dash/watch.js"],
+    "partners": ["assets/draw-demo.js"],
     "proof": ["assets/rz/ui.js", "assets/map/map.js", "assets/journey/journey.js", "assets/mission/mission.js"],
 }
 # Extra stylesheets per page (kept out of style.css so other pages do not download them).
-PAGE_STYLES = {"use": ["assets/start/start.css"], "dashboard": ["assets/dash/dash.css"], "proof": ["assets/mission/mission.css"]}
+PAGE_STYLES = {"use": ["assets/start/start.css"], "dashboard": ["assets/dash/watch.css"], "proof": ["assets/mission/mission.css"]}
 OG_LOCALE = {"en": "en_US", "hi": "hi_IN", "ar": "ar_AE", "ur": "ur_PK"}
 
 
@@ -237,15 +240,28 @@ def main() -> int:
     art = {"art_defs": art_defs(), "hero_art": hero_art(), "scene_band": scene_band(), "orion_svg": orion(), "mascot_svg": mascot(), "ridge": ridge()}
     # Act I number: read from the satellite map data so the home page and the map always agree.
     _m = json.loads((SITE / "maps/liwa/meta.json").read_text(encoding="utf-8"))
-    art["act1_n"] = str(int(round(_m["totals"]["loss_km2"] / 5.0)) * 5)
+    _dm = json.loads((SITE / "dash/meta.json").read_text(encoding="utf-8"))
+    _ch = json.loads((SITE / "dash/analytics.json").read_text(encoding="utf-8"))["change"]
+    art["act1_n"] = str(int(round(_ch["less_ha"] / 500.0)) * 5)          # hectares -> km2, to the nearest 5
+    _an = json.loads((SITE / "dash/analytics.json").read_text(encoding="utf-8"))
+    art["st_fields"] = f"{_dm['blocks'] - _dm['status_counts']['unknown']:,}"      # judged fields only, not the ones too thin to judge
+    art["st_still"] = str(round(_an["backtest"]["flags_still_weak"] * 100))
+    art["st_times"] = f'{_an["backtest"]["watch"]["times_better_than_chance"]:.1f}'
+    art["st_heat"] = "90"      # scripts/farmwatch/weather_check.py: 46 C or more at the two inland stations, two days ahead, share of real days caught
+    art["act1_more"] = str(int(round(_ch["more_ha"] / 500.0)) * 5)
     art["act1_year"] = _m["now"]["dates"][0][:4]
     art["act1_year0"] = _m["then"]["dates"][0][:4]
     # The strip of sourced numbers on the home page: all read from the dashboard's own data file, never typed in.
     _dm = json.loads((SITE / "dash/meta.json").read_text(encoding="utf-8"))
-    art["st_blocks"] = str(_dm["blocks"]); art["st_flag"] = str(_dm["status_counts"]["flag"]); art["st_date"] = _dm["satellite"]["dates"].split(",")[-1].strip()
+    art["st_blocks"] = art["st_fields"]; art["st_flag"] = str(_dm["status_counts"]["flag"]); art["st_date"] = _dm["satellite"]["dates"].split(",")[-1].strip()
     index = []
     written = []
 
+    import importlib.util            # every bot message, played through the real bot, for the Use page (assets/msgs.js)
+    spec = importlib.util.spec_from_file_location("bot_messages", ROOT / "scripts" / "site" / "bot_messages.py"); bm = importlib.util.module_from_spec(spec); spec.loader.exec_module(bm)
+    if bm.main():
+        raise SystemExit("a bot message is missing from the Use page catalogue (scripts/site/bot_messages.py)")
+    write_atomic(SITE / "assets/bot/bot.json", json.dumps({"bot": BOT_TEXTS, "botcfg": BOT_CFG}, ensure_ascii=False, separators=(",", ":")))      # the same texts for the mission, fetched when it starts
     for code, direction, lfolder, _ in LANGS:
         d = data[code]
         d["status"]["updated"] = d["status"]["updated"].replace("{date}", build_date(code))
@@ -293,10 +309,12 @@ def main() -> int:
             page_strings = {"lang": code, "page": pid, "js": d["js"], "chat": chat_all, "wa": wa_all,
                             "gl": glossary, "mc": d["mc"]["faq"], "root": root, "base": base}
             if pid == "dashboard":
-                page_strings["dash"] = d["dash"]       # only this page downloads the dashboard strings
+                page_strings["fw"] = d["fw"]       # only this page downloads the dashboard strings
             if pid == "proof":
                 page_strings["ms"] = d["ms"]           # the farmer mission's strings
             if pid == "use":
+                page_strings["setup"] = d["setup"]     # saving the number and opening the chat
+                page_strings["bm"] = d["bm"]           # the catalogue of every bot message (assets/msgs.js)
                 page_strings["bot"], page_strings["botcfg"] = BOT_TEXTS, BOT_CFG   # the real bot, for both demos
             strings = json.dumps(page_strings, ensure_ascii=False).replace("</", "<\\/")
             scripts = "\n".join(f'<script type="module" src="{base}{s}?v={v}"></script>' for s in PAGE_SCRIPTS.get(pid, []))
@@ -305,6 +323,8 @@ def main() -> int:
                        "page_title": html.escape(re.sub(r"<[^>]+>", "", title), quote=False),
                        "page_desc": html.escape(desc, quote=True),
                        "alternates": alternates, "strings_json": strings, "v": v,
+                       "n_bot_langs": str(len(BOT_TEXTS)),
+                       "lang_chips": "".join(f'<span class="wk-chip" lang="{l}"' + (' dir="rtl"' if l in ("ar", "ur", "ps") else "") + f'>{html.escape(t["lang_name"])}</span>' for l, t in BOT_TEXTS.items()),
                        "page_url": PUBLIC_URL + here, "og_image": f"{PUBLIC_URL}assets/og/og-{code}.png",
                        "og_locale": OG_LOCALE[code], "og_alt_locales": og_alt, "page_scripts": scripts,
                        "page_styles": "\n".join(f'<link rel="stylesheet" href="{base}{c}?v={v}">' for c in PAGE_STYLES.get(pid, [])), "gl_list": gl_list, "gl_jump": gl_jump, **art,
@@ -384,7 +404,7 @@ def asset_version() -> str:
         h.update((SITE / f).read_bytes())
     # every script and stylesheet the pages load with ?v= must be in here, or a changed file keeps its old URL
     # and visitors (and the service worker) go on running the old copy
-    extra = sorted((SITE / "assets" / "dash").glob("*")) + sorted((SITE / "assets" / "mission").glob("*")) + sorted((SITE / "assets" / "hero").glob("*"))
+    extra = sorted((SITE / "assets" / "dash").glob("*")) + sorted((SITE / "assets" / "mission").glob("*")) + sorted((SITE / "assets" / "hero").glob("*")) + sorted((SITE / "assets" / "start").glob("*")) + [SITE / "assets/bot/bot.json", SITE / "assets/draw-demo.js"]
     for f in extra:
         h.update(f.read_bytes())
     for f in sorted((SITE / "assets" / "journey").glob("*.js")) + [SITE / "assets/rz/ui.js", SITE / "assets/rz/fork2d.js", SITE / "assets/rz/model.js", SITE / "assets/map/map.js"]:
@@ -397,11 +417,11 @@ def precache_list(v):
     pages = [f"./{lf}{pf}" for _, _, lf, _ in LANGS for _, pf, _ in PAGES]
     return pages + [
         f"./assets/style.css?v={v}", f"./assets/app.js?v={v}", "./assets/favicon.svg", "./search-index.json",
-        # the dashboard (picture view) and the farmer mission, so they work offline after the first visit.
+        # the dashboard and the farmer mission, so they work offline after the first visit.
         # Not cached on purpose: map tiles, the map library, the 3D files and the per-block detail files.
-        f"./assets/dash/dash.js?v={v}", f"./assets/dash/dash.css?v={v}", "./dash/blocks.json", "./dash/meta.json", "./dash/region.json",
+        f"./assets/dash/watch.js?v={v}", "./assets/dash/charts.js", "./assets/dash/report.js", "./assets/dash/draw.js", "./dash/places.json", "./assets/dash/flat.js", f"./assets/dash/watch.css?v={v}", "./dash/blocks.json", "./dash/meta.json",
         f"./assets/hero/moon.js?v={v}", f"./assets/mission/mission.js?v={v}", f"./assets/mission/mission.css?v={v}", "./assets/mission/advise.js",
-        f"./assets/start/start.css?v={v}",
+        f"./assets/start/start.css?v={v}", f"./assets/start/setup.js?v={v}", "./assets/bot/bot.json", f"./assets/draw-demo.js?v={v}", "./dash/demo.json",
         "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/apple-touch-icon.png",
         "./manifest-en.webmanifest", "./manifest-hi.webmanifest", "./manifest-ar.webmanifest", "./manifest-ur.webmanifest",
     ]
@@ -410,7 +430,7 @@ def precache_list(v):
 def map_precache():
     """What the dashboard map needs to open with no signal: the map library, the overview tiles (zoom 8-11) and the region file.
     Closer tiles, the per-block files and the other layers are kept as they are used (see the fetch handler in the service worker)."""
-    out = [f"./assets/map/vendor/{p.name}" for p in sorted((SITE / "assets/map/vendor").glob("*")) if p.is_file()] + ["./dash/region.json", "./dash/estimated.json"]
+    out = [f"./assets/map/vendor/{p.name}" for p in sorted((SITE / "assets/map/vendor").glob("*")) if p.is_file()] + ["./dash/fields.json", "./dash/analytics.json"]
     for z in range(8, 12):
         out += [f"./maps/liwa/satellite/{z}/" + p.relative_to(SITE / f"maps/liwa/satellite/{z}").as_posix() for p in sorted((SITE / f"maps/liwa/satellite/{z}").rglob("*.webp"))]
     return out
@@ -418,7 +438,7 @@ def map_precache():
 
 def map_version():
     h = hashlib.sha256()
-    for rel in ("maps/liwa/meta.json", "dash/meta.json", "dash/region.json", "dash/estimated.json"):
+    for rel in ("maps/liwa/meta.json", "dash/meta.json", "dash/fields.json", "dash/analytics.json"):
         h.update((SITE / rel).read_bytes())
     return h.hexdigest()[:10]
 
@@ -439,7 +459,7 @@ const PRECACHE = {json.dumps(precache)};
 // layer and per-block file is saved the first time it is used. Its name changes only when the map data is rebuilt.
 const MAPCACHE = "palm-map-{map_version()}";
 const MAPPRE = {json.dumps(map_precache())};
-const MAPFILES = /\\/maps\\/liwa\\/(satellite|vegetation|vegetation_then|change)\\/|\\/assets\\/map\\/vendor\\/|\\/dash\\/(block\\/|region\\.json|estimated\\.json|soil\\.json)/;
+const MAPFILES = /\\/maps\\/liwa\\/(satellite|vegetation|vegetation_then|change)\\/|\\/assets\\/map\\/vendor\\/|\\/dash\\/(series\\/|fields\\.json|analytics\\.json|soil\\.json|inside_)/;
 
 self.addEventListener("install", (e) => {{
   e.waitUntil(

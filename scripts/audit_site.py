@@ -252,12 +252,16 @@ def scroll_to(page, selector: str) -> None:
     )
 
 
+REAL_GPU = "try { localStorage.setItem('gpu-check', 'off') } catch (e) {}"   # the test browser draws WebGL with the processor: test the 3D path all the same
+
+
 def check_page(browser, base: str, lang: str, page_id: str, theme: str, vp: str, shots: bool,
                externals: set[str], deep: set[str]) -> list[str]:
     w, h = map(int, vp.split("x"))
     ctx = browser.new_context(viewport={"width": w, "height": h}, reduced_motion="no-preference",
                               device_scale_factor=1, is_mobile=w < 700, has_touch=w < 700)
     ctx.add_init_script(f"localStorage.setItem('theme', '{theme}')")
+    ctx.add_init_script(REAL_GPU)
     page = ctx.new_page()
     problems: list[str] = []
     page.on("console", lambda m: (m.type == "error" or "Offline copy not set up" in m.text)

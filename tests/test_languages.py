@@ -8,8 +8,8 @@ from advisor.bot import parse, voice
 from advisor.bot.flows import LANGS, Inbound, handle, strings
 
 BUTTONS = ("yes", "no", "agree", "disagree", "fyes", "fno", "fprob", "listen", "methods_btn",
-           "btn_language", "btn_units", "btn_help")
-WORDS = ("STOP", "HELP", "UNITS", "CANCEL", "LANGUAGE", "FLOW", "EVEN", "SOIL", "MY FARM", "LAST")
+           "btn_language", "btn_units", "btn_help", "role_worker", "role_owner", "btn_alerts_on", "btn_alerts_off")
+WORDS = ("STOP", "HELP", "UNITS", "CANCEL", "LANGUAGE", "FLOW", "EVEN", "SOIL", "MY FARM", "LAST", "ALERTS")
 
 
 def flat(d, p=""):
@@ -67,3 +67,10 @@ def test_local_digits():
     assert parse.first_number("൬.൨") == 6.2
     assert parse.first_number("௬.௨") == 6.2
     assert parse.first_number("౬.౨") == 6.2
+
+
+def test_numbers_and_units_keep_their_order_in_right_to_left_text():
+    from advisor.bot.whatsapp import ltr
+    assert ltr("وصلني: 5200 µS/cm = 5.2 dS/m. هل") == "وصلني: \u200e5200 µS/cm = 5.2 dS/m\u200e. هل"
+    assert ltr("عمق 0–30 سم") == "عمق \u200e0–30\u200e سم"
+    assert ltr("Got it: 5.2 dS/m") == "Got it: 5.2 dS/m"

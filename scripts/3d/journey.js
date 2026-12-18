@@ -1,22 +1,21 @@
 /* The journey on the proof page: from space to the roots.
-   Without 3D (no WebGL, Lite mode, reduced motion, slow data, or the reader's choice) the four chapters are
+   Six chapters: Earth, the UAE (earth.js), Liwa, one real field (ground.js), the palms and the roots (a drawing, scene.js).
+   Without 3D (no WebGL, Lite mode, reduced motion, slow data, or the reader's choice) the chapters are
    plain cards with still pictures, and the root-zone controls still work (rz/ui.js).
    With 3D, this file:
-   - loads three.js and the scene (scene.js) only when the journey comes near the screen;
-   - turns scrolling into a progress value u (0 at chapter 1 .. 3 at chapter 4), so each card sits on its view;
-   - chapter buttons 1-4, arrow keys (up/down: chapters, left/right: turn), drag to turn, pause;
-   - shows "Real satellite data" or "Drawing" on the picture, and a haze where one becomes the other;
-   - passes the layer choice (photo, plants, change) and the root-zone numbers to the scene.
+   - loads the three pictures one after the other, only when the journey comes near the screen;
+   - turns scrolling into a progress value v (0 at chapter 1 .. 5 at chapter 6). The text has its own column (its own space below
+     the picture on narrow screens) and never covers the picture. While a card is being read, v stands still;
+   - chapter buttons 1-6, arrow keys (up/down: chapters, left/right: turn), drag to turn in the drawing, pause;
+   - shows on the picture where it comes from, or "Drawing", and a haze where the real pictures end and the drawing begins;
+   - passes the root-zone numbers to the scene.
    Source file; copied to site/assets/journey/journey.js by scripts/3d/build.sh. */
 const S = JSON.parse(document.getElementById("strings").textContent);
 const J = S.js.jr, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const root = $("#journey");
 if (root) init();
 
-function webgl() {
-  try { const c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); }
-  catch (_) { return false; }
-}
+function gpu() { return window.__gpu ? window.__gpu() : "ok"; }   // "ok" | "soft" | "none", from the page head
 function say(t) { const l = $("#rz-live"); if (l) { l.textContent = ""; setTimeout(() => { l.textContent = t; }, 30); } }
 
 function init() {
@@ -24,14 +23,14 @@ function init() {
   const stage = $(".jr-stage", root), haze = $(".jr-haze", root), tag = $("#jr-label"), ui = $(".jr-ui", root);
   const steps = $$(".jr-step", root), modeBtn = $("#jr-mode"), pauseBtn = $("#jr-pause");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const canGL = webgl();
+  const canGL = gpu() !== "none";
   let saved = null; // the reader's own choice (see readChoice), set once the tier rules below are defined
   // Two tiers, chosen by what the device and the connection can carry (not by screen size):
   // high = the WebGL journey; light = still pictures and the 2D fork (rz/fork2d.js), same story.
-  // Light when: Lite mode, reduced motion, Save-Data, a 2G/3G connection, under 4 GB of memory
+  // Light when: no real graphics chip, Lite mode, reduced motion, Save-Data, a 2G/3G connection, under 4 GB of memory
   // or under 4 processor cores. The reader can still switch with the 3D/pictures button.
   const conn = navigator.connection || {};
-  const lightTier = () => html.classList.contains("lite") || reduce.matches || !!conn.saveData
+  const lightTier = () => html.classList.contains("lite") || gpu() === "soft" || reduce.matches || !!conn.saveData
     || /(^|-)(2g|3g)$/.test(conn.effectiveType || "")
     || (navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 4;
   // A saved choice is honoured for 30 days. A "still pictures" choice saved by an older version of this page (a bare
@@ -53,7 +52,8 @@ function init() {
   saved = readChoice();
   root.dataset.tier = canGL && !lightTier() ? "high" : "light";
   let want3d = canGL && (saved ? saved === "3d" : !lightTier());
-  let scene = null, loading = null, u = 0, chapter = -1, near = false;
+  const LAST = steps.length - 1, SWAP = 3.35, DRAWN = 4;   // SWAP: the real pictures end, inside the haze. DRAWN: first chapter that is a drawing
+  let scene = null, loading = null, earth = null, ground = null, v = 0, u = 0, chapter = -1, near = false;
 
   // ---------- mode ----------
   function setMode(on, remember) {
@@ -68,7 +68,14 @@ function init() {
       modeBtn.className = invite ? "btn btn-primary jr-mode jr-mode-cta" : "btn-small btn-ghost jr-mode";
     }
     if (want3d) { maybeLoad(); onScroll(); }
-    if (scene) scene.setVisible(want3d && near);
+    seen();
+  }
+  // each picture only works while it can be seen
+  function seen() {
+    const on = want3d && near;
+    if (earth) earth.setVisible(on && v < 1.7);
+    if (ground) ground.setVisible(on && v > 0.8 && v < SWAP);
+    if (scene) scene.setVisible(on && v > SWAP - 0.2);
   }
   modeBtn && modeBtn.addEventListener("click", () => {
     setMode(!want3d, true);
@@ -77,61 +84,80 @@ function init() {
   window.addEventListener("litechange", (e) => { root.dataset.tier = canGL && !lightTier() ? "high" : "light"; if (e.detail.lite && want3d && !saved) setMode(false, false); });
   window.addEventListener("themechange", (e) => scene && scene.setTheme(e.detail.night));
 
+  // 3D is too slow here, or the graphics stopped: show the pictures, and stay at the chapter the reader is in.
+  function trouble(why) {
+    if (!want3d || (why === "slow" && saved === "3d")) return;   // the reader asked for 3D: keep it, at the lower quality
+    const ch = Math.max(0, chapter), was = near;
+    if (scene && why === "lost") { scene.canvas.remove(); scene = null; loading = null; }
+    root.dataset.tier = "light"; setMode(false, false);
+    if (was && scrollY > root.offsetTop) steps[ch].scrollIntoView({ block: "start", behavior: "instant" });
+    say(J.trouble);
+  }
+
   // ---------- loading the scene when it comes near ----------
   function maybeLoad() {
     if (!want3d || !near || scene || loading) return;
-    const v = new URL(import.meta.url).search;
+    const ver = new URL(import.meta.url).search, stills = /[?&]stills\b/.test(location.search);
     root.classList.add("jr-loading");
-    loading = import(new URL("./scene.js" + v, import.meta.url).href)
+    const load = (name) => import(new URL(`./${name}.js` + ver, import.meta.url).href), light = root.dataset.tier !== "high";
+    const give = () => { root.classList.remove("jr-loading"); setMode(false, false); if (modeBtn) modeBtn.hidden = true; };
+    const text = { uae: J.uae, dhafra: J.dhafra, liwa: J.liwa }, still = reduce.matches;
+    const late = setTimeout(() => { if (!scene && want3d && !saved) trouble("slow"); }, 25000);   // a slow line: do not leave the reader waiting
+    loading = load("earth").then((m) => earth || m.mountEarth(stage, { base: S.base + "assets/journey/", text, still, stills }))
+      .then((e) => {
+        if (e) { earth = e; window.__earth = e; root.classList.remove("jr-loading"); e.set(Math.min(2, v)); e.now(); seen(); }
+        return load("ground").then((m) => ground || m.mountGround(stage, { base: S.base, text, still, stills, light }));
+      })
+      .then((g) => { ground = g; window.__ground = g; g.set(v); g.now(); seen(); return load("scene"); })
       .then((m) => m.mount(stage, {
-        dataBase: S.base + "maps/liwa/journey/",
-        blocksUrl: S.base + "dash/blocks.json",
         night: html.dataset.theme === "night",
         ecw: +($("#rz") || {}).dataset?.ecw || 6.2, row: +(($("#rz") || {}).dataset?.row ?? 1),
-        paused: false, stills: /[?&]stills\b/.test(location.search),
-        text: { usual: J.fork_usual, advisor: J.fork_adv, refer: J.fork_refer },
+        onTrouble: trouble, paused: false, stills,
+        text: { usual: J.fork_usual, advisor: J.fork_adv, refer: J.fork_refer, sent: "6.2", back: J.back },
       }))
       .then((s) => {
-        root.classList.remove("jr-loading");
-        if (!s) { setMode(false, false); if (modeBtn) modeBtn.hidden = true; return; }
+        clearTimeout(late); root.classList.remove("jr-loading");
+        if (!s) return give();
         scene = s; window.__jr = s;
-        const checked = $('input[name="jr-layer"]:checked', root);
-        if (checked && checked.value !== "sat") s.setLayer(checked.value);
-        s.setProgress(u); s.start(); s.setVisible(want3d && near);
+        s.setProgress(u); s.start(); if (pauseBtn.getAttribute("aria-pressed") === "true") s.pause(true); seen();
       })
-      .catch(() => { root.classList.remove("jr-loading"); setMode(false, false); if (modeBtn) modeBtn.hidden = true; });
+      .catch((e) => { clearTimeout(late); console.warn("journey:", e); give(); });
   }
   new IntersectionObserver((es) => {
     near = es[0].isIntersecting;
-    maybeLoad();
-    if (scene) scene.setVisible(want3d && near);
+    maybeLoad(); seen();
   }, { rootMargin: "100% 0px" }).observe(root);
 
   // ---------- scroll -> progress ----------
-  // Each chapter has an anchor: the scroll position where its card is in the middle of the screen.
-  // On phones the cards sit at the bottom: the anchor is where the whole card has just come into view.
-  const phone = matchMedia("(max-width: 640px)");
+  // Each chapter holds its view over a stretch of scrolling, from a (the card has just settled) to b (the end of the card has been seen).
+  // Beside the picture a card settles in the middle of the screen; under it (narrow screens) it settles at the top of the text space.
+  const beside = matchMedia("(min-width: 1000px)");
   function anchors() {
-    const mid = innerHeight / 2;
+    const top = parseFloat(getComputedStyle(stage).top) || 0, h = innerHeight, from = beside.matches ? top : top + stage.offsetHeight, room = h - from;
     return steps.map((st) => {
-      const c = $(".jr-card", st).getBoundingClientRect();
-      return phone.matches ? scrollY + c.bottom - (innerHeight - 84) : scrollY + c.top + c.height / 2 - mid;
+      const c = $(".jr-card", st).getBoundingClientRect(), t = scrollY + c.top, hold = room * 0.12;
+      if (c.height > room - 24) return { a: t - from - 12, at: t - from - 12, b: t + c.height - h + 12 };
+      const at = beside.matches ? t - from - (room - c.height) / 2 : t - from - 12;
+      return { a: at - hold, at, b: at + hold };
     });
   }
   function onScroll() {
     if (!want3d) return;
     const a = anchors(), y = scrollY;
-    let v;
-    if (y <= a[0]) v = 0;
-    else if (y >= a[3]) v = 3;
-    else for (let i = 0; i < 3; i++) if (y < a[i + 1]) { v = i + (y - a[i]) / (a[i + 1] - a[i]); break; }
-    u = v;
+    v = LAST;
+    for (let i = 0; i <= LAST; i++) {
+      if (y <= a[i].b) { v = i === 0 || y >= a[i].a ? i : i - 1 + (y - a[i - 1].b) / Math.max(1, a[i].a - a[i - 1].b); break; }
+    }
+    u = v <= SWAP ? 0.75 : v < DRAWN ? 0.75 + (v - SWAP) / (DRAWN - SWAP) * 1.25 : v - 2;
     if (scene) scene.setProgress(u);
-    haze.style.opacity = String(Math.max(0, 1 - Math.abs(u - 0.75) / 0.13).toFixed(3));
-    tag.textContent = u < 0.75 ? J.real : J.drawing;
-    const ch = Math.min(3, Math.round(u));
+    if (earth) earth.set(Math.min(2, v));
+    if (ground) ground.set(v);
+    seen();
+    haze.style.opacity = Math.max(0, Math.min(1, 1.5 - Math.abs(v - SWAP) / 0.11)).toFixed(3);
+    tag.textContent = v > SWAP ? J.drawing : J.from[Math.round(Math.min(3, v))];
+    const ch = Math.min(LAST, Math.round(v));
     if (ch !== chapter) {
-      chapter = ch;
+      chapter = ch; root.classList.toggle("jr-turns", ch >= DRAWN);
       $$("[data-go]", ui).forEach((b) => b.setAttribute("aria-current", String(+b.dataset.go === ch)));
     }
   }
@@ -144,9 +170,9 @@ function init() {
   let target = -1, targetT = 0;
   const from = () => (performance.now() - targetT < 1600 ? target : chapter);
   function go(ch, focusCard) {
-    ch = Math.max(0, Math.min(3, ch));
+    ch = Math.max(0, Math.min(LAST, ch));
     target = ch; targetT = performance.now();
-    const y = anchors()[ch];
+    const y = anchors()[ch].at;
     scrollTo({ top: y, behavior: reduce.matches ? "instant" : "smooth" });
     say(J.chapter.replace("{n}", ch + 1).replace("{t}", J.titles[ch]));
     if (focusCard) { const h = $("h3", steps[ch]); h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
@@ -156,8 +182,7 @@ function init() {
   $$("[data-go]", ui).forEach((b) => b.addEventListener("click", () => go(+b.dataset.go, false)));
   $$("[data-orbit]", ui).forEach((b) => b.addEventListener("click", () => scene && scene.orbitBy(+b.dataset.orbit * 0.35)));
   pauseBtn.addEventListener("click", () => {
-    if (!scene) return;
-    const p = !scene.paused; scene.pause(p);
+    const p = pauseBtn.getAttribute("aria-pressed") !== "true"; if (scene) scene.pause(p); if (earth) earth.pause(p);
     pauseBtn.setAttribute("aria-pressed", String(p));
     const t = p ? S.js.rz.play : S.js.rz.pause; pauseBtn.setAttribute("aria-label", t); pauseBtn.title = t;
   });
@@ -179,7 +204,7 @@ function init() {
   });
   // Drag to turn. Touch: sideways drags turn, up-down drags still scroll the page (touch-action: pan-y).
   let drag = null;
-  stage.addEventListener("pointerdown", (e) => { if (e.button === 0) { drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; stage.setPointerCapture(e.pointerId); } });
+  stage.addEventListener("pointerdown", (e) => { if (e.button === 0 && chapter >= DRAWN) { drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; stage.setPointerCapture(e.pointerId); } });
   stage.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id || !scene) return;
     const dx = e.clientX - drag.x, dy = e.pointerType === "mouse" ? e.clientY - drag.y : 0;
@@ -208,13 +233,6 @@ function init() {
   const unpinch = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = 0; };
   stage.addEventListener("pointerup", unpinch); stage.addEventListener("pointercancel", unpinch);
 
-  // layers (chapter 1)
-  $$('input[name="jr-layer"]', root).forEach((r) => r.addEventListener("change", () => {
-    if (!r.checked) return;
-    $("#jr-legend").textContent = r.dataset.lg;
-    if (scene) scene.setLayer(r.value);
-    say(S.js.lm["live_" + r.value]);
-  }));
   // root-zone numbers from rz/ui.js
   addEventListener("rz-change", (e) => scene && scene.setRZ(e.detail.ecw, e.detail.row));
 

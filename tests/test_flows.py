@@ -22,7 +22,7 @@ def con(tmp_path, monkeypatch):
 
 
 def say_all(con, msg, phone="+971500000001"):
-    m = Inbound(kind="button", id=msg) if msg.startswith(("lang_", "consent_", "method_", "pools_", "r_", "f_", "listen", "unit_", "cmd_")) else Inbound(text=msg)
+    m = Inbound(kind="button", id=msg) if msg.startswith(("lang_", "consent_", "method_", "pools_", "r_", "f_", "listen", "unit_", "cmd_", "role_", "alerts_", "animals_")) else Inbound(text=msg)
     return handle(con, phone, m, TODAY)
 
 
@@ -38,10 +38,11 @@ def join(con, lang="en", phone="+971500000001", unit="ds_m"):
     assert say(con, "LIWA1", phone)[0]["type"] == "list"
     say(con, "method_drip", phone)
     say(con, "40", phone)
-    q = say(con, "pools_no", phone)[0]                      # last join step: the meter's unit, three buttons
+    q = say(con, "pools_no", phone)[0]                      # the meter's unit, three buttons
     assert [b[0] for b in q["buttons"]] == ["unit_ds_m", "unit_us_cm", "unit_ppm"]
-    out = say(con, f"unit_{unit}", phone)
-    return out[0]["body"]
+    q = say(con, f"unit_{unit}", phone)[0]                  # last join step: advice only, or advice and alerts
+    assert [b[0] for b in q["buttons"]] [:2] == ["role_worker", "role_owner"]
+    return say(con, "role_worker", phone)[0]["body"]
 
 
 def test_full_join_and_reading(con):
@@ -103,14 +104,14 @@ def test_soil_test(con):
 
 def test_drain_when_pools(con):
     say(con, "hi"); say(con, "lang_en"); say(con, "consent_yes"); say(con, "LIWA1")
-    say(con, "method_flood"); say(con, "40"); say(con, "pools_yes"); say(con, "unit_ds_m")
+    say(con, "method_flood"); say(con, "40"); say(con, "pools_yes"); say(con, "unit_ds_m"); say(con, "role_worker")
     say(con, "6.2")
     assert "drainage" in say(con, "r_yes")[0]["body"]
 
 
 def test_commands_and_stop(con):
     join(con)
-    assert "FLOW" in say(con, "help")[0]["body"]
+    assert "cmd_flow" in dict(say(con, "help")[0]["rows"])
     assert "No advice yet" in say(con, "LAST")[0]["body"]
     say(con, "6.2"); say(con, "r_yes")
     assert "10%" in say(con, "last")[0]["body"]
@@ -143,7 +144,7 @@ def test_welcome_has_sticker_intro_link_and_test_note(con):
     assert [m["type"] for m in out] == ["sticker", "buttons", "buttons"]
     intro = out[1]
     assert "vegamorningstar.github.io/liwa-palm-advisor/" in intro["body"]
-    assert "test version" in intro["body"] and intro["buttons"][0][0] == "listen"
+    assert "test version" in intro["body"] and intro["buttons"][0][0].startswith("listen:")
     assert "http" not in intro["speak"]["text"]                 # the voice does not read the link
     assert "Do you agree" in out[2]["body"]
 
@@ -158,7 +159,7 @@ def test_advice_has_test_note_listen_and_sticker(con):
     say(con, "6.2")
     out = say_all(con, "r_yes")
     assert out[0]["type"] == "sticker"
-    assert "Test version" in out[1]["body"] and out[1]["buttons"][0][0] == "listen"
+    assert "Test version" in out[1]["body"] and [b[0].split(":")[0] for b in out[1]["buttons"]] == ["listen", "cmd_why", "cmd_help"]
 
 
 def test_listen_returns_a_voice_note_and_keeps_state(con, monkeypatch, tmp_path):
@@ -169,7 +170,10 @@ def test_listen_returns_a_voice_note_and_keeps_state(con, monkeypatch, tmp_path)
     monkeypatch.setattr(voice, "speak", fake_speak)
     say(con, "hi"); say(con, "lang_en")
     out = say(con, "listen")                     # tapping Listen during consent must not decline it
-    assert out[0]["type"] == "audio" and "salt" in spoken[0][0]
+    assert out[0]["type"] == "audio" and "Do you agree" in spoken[0][0]
+    first = con.execute("SELECT MIN(id) FROM log WHERE kind='speak'").fetchone()[0]
+    say(con, f"listen:{first}")                  # the introduction's own button still reads the introduction
+    assert "salt in well water" in spoken[1][0]
     assert "join code" in say(con, "consent_yes")[0]["body"]
     assert con.execute("SELECT consent_at FROM users").fetchone()[0] is not None
 
@@ -198,9 +202,10 @@ def test_how_to_take_a_reading_sticker(con):
     # and when a message has no number in it.
     say(con, "hi"); say(con, "lang_en"); say(con, "consent_yes"); say(con, "LIWA1")
     say(con, "method_drip"); say(con, "40"); say(con, "pools_no")
-    out = say_all(con, "unit_ds_m")
+    say(con, "unit_ds_m")
+    out = say_all(con, "role_worker")
     assert any(m["type"] == "sticker" and m["name"] == "meter.webp" for m in out)
-    assert any(m["type"] == "sticker" and m["name"] == "meter.webp" for m in say_all(con, "help"))
+    assert any(m["type"] == "sticker" and m["name"] == "meter.webp" for m in say_all(con, "cmd_read"))
     assert any(m["type"] == "sticker" and m["name"] == "meter.webp" for m in say_all(con, "the water looks fine"))
     assert (Path(__file__).resolve().parents[1] / "src/advisor/bot/media/meter.webp").stat().st_size < 500 * 1024
 
@@ -238,7 +243,7 @@ def test_everyday_replies_are_understood(con):
 
 
 def command_of_ok(con, t):
-    return any(m.get("name") == "meter.webp" for m in say_all(con, t))
+    return any(m["type"] == "list" and m["rows"][0][0] == "cmd_read" for m in say_all(con, t))
 
 
 def test_stickers_follow_the_reading(con):
@@ -259,7 +264,7 @@ def test_forgiving_inputs(con):
     assert say(con, "drip")[0]["body"]                                  # method typed, not tapped
     say(con, "1 hour")
     assert con.execute("SELECT usual_minutes FROM farms WHERE join_code='LIWA1'").fetchone()[0] == 60
-    say(con, "pools_no"); say(con, "µS")                                # unit typed, not tapped
+    say(con, "pools_no"); say(con, "µS"); say(con, "1")                 # unit and job typed, not tapped
     assert "6200 µS/cm = 6.2 dS/m" in say(con, "6,200")[0]["body"]      # thousands comma in µS/cm
     say(con, "r_no")
     assert "CANCEL" in say(con, "flow")[0]["body"] or True
@@ -313,7 +318,7 @@ def test_hi_after_joining_shows_language_unit_and_switch_buttons(con):
     assert say(con, "lang_ar")[0]["body"] == strings_("ar")["lang_changed"]
     out = say(con, "مرحبا")[0]
     assert "العربية" in out["body"] and "ppm (TDS)" in out["body"]
-    assert "UNITS" in say(con, "cmd_help")[0]["body"]
+    assert "cmd_units" in dict(say(con, "cmd_help")[0]["rows"])
     # the loop: number -> checked -> confirmed -> advice, then the next number
     for typed in ("2600", "3000"):
         out = say(con, typed)
@@ -336,4 +341,4 @@ def test_plural_and_everyday_command_words(con):
     # found in user testing: a tester typed "Languages" and got "no number"
     join(con)
     assert say(con, "Languages")[0]["type"] == "list"
-    assert "UNITS" in say(con, "options")[0]["body"]
+    assert "cmd_units" in dict(say(con, "options")[0]["rows"])

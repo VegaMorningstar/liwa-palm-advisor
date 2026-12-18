@@ -20,11 +20,13 @@ dependencies = [
   "matplotlib",
   "pyyaml",
   "python-dotenv",
+  "pypdf",             # FAO locust bulletin (sources/locust.py)
   "edge-tts",          # natural voice notes (bot/voice.py); falls back to macOS say without it
 ]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "jupyter", "nbformat", "playwright"]
+map = ["duckdb", "rasterio", "scikit-image", "scikit-learn", "scipy"]   # only to rebuild the field map and its risk model (scripts/farmwatch)
 
 [tool.setuptools.packages.find]
 where = ["src"]

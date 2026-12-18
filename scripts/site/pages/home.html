@@ -8,7 +8,11 @@
     <p class="eyebrow">{{hero.eyebrow}}</p>
     <h1>{{hero.title}}</h1>
     <p class="lede">{{home.lede}}</p>
-    <p class="hero-one">{{hero.one}}</p>
+    <ol class="hero-three" aria-label="{{three.title}}">
+      <li class="t1"><a href="#three"><b aria-hidden="true">1</b>{{three.a_t}}</a></li>
+      <li class="t2"><a href="#three"><b aria-hidden="true">2</b>{{three.b_t}}</a></li>
+      <li class="t3"><a href="#three"><b aria-hidden="true">3</b>{{three.c_t}} <small>{{three.c_tag}}</small></a></li>
+    </ol>
     <div class="cta">
       <a class="btn btn-primary" href="{{root}}use/#try">{{hero.cta1}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
@@ -23,9 +27,65 @@
   </a>
 </section>
 
+<!-- The three-part solution: what a judge, an agency or a farmer should understand in ten seconds -->
+<section class="three" id="three" aria-labelledby="three-t" data-s>
+  <div class="wrap">
+    <h2 id="three-t">{{three.title}}</h2>
+    <p class="three-sub">{{three.sub}}</p>
+    <ol class="three-grid">
+      <li class="t1"><span class="t-n" aria-hidden="true">1</span><h3>{{three.a_t}}</h3><p>{{three.a_p}}</p>
+        <p class="t-proof"><b>11</b> {{three.a_n}}</p><a class="more-link" href="{{root}}use/#try">{{three.a_go}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li class="t2"><span class="t-n" aria-hidden="true">2</span><h3>{{three.b_t}}</h3><p>{{three.b_p}}</p>
+        <p class="t-proof"><b>{{st_fields}}</b> {{three.b_n}}</p><a class="more-link" href="{{root}}dashboard/">{{three.b_go}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      <li class="t3"><span class="t-n" aria-hidden="true">3</span><h3>{{three.c_t}} <small>{{three.c_tag}}</small></h3><p>{{three.c_p}}</p>
+        <p class="t-proof"><b>1</b> {{three.c_n}}</p><a class="more-link" href="{{root}}partners/#community">{{three.c_go}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    </ol>
+    <p class="three-loop">{{three.loop}} <a href="{{root}}partners/#analytics">{{imp.an.t}}</a></p>
+    <dl class="three-ev">
+      <div><dt>{{st_still}}%</dt><dd>{{three.e1}}</dd></div>
+      <div><dt>{{st_times}}×</dt><dd>{{three.e2}}</dd></div>
+      <div><dt>{{st_heat}}%</dt><dd>{{three.e3}}</dd></div>
+    </dl>
+    <p class="three-go"><a class="btn btn-primary" href="{{root}}partners/#environment">{{imp.home}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    <p class="three-src"><a href="{{root}}dashboard/#trust">{{three.src}}</a></p>
+  </div>
+</section>
+
+<!-- Every feature, one line each -->
+<section class="section feats" id="features" aria-labelledby="feats-t" data-s>
+  <div class="wrap">
+    <h2 id="feats-t">{{feat.t}}</h2>
+    <p class="sub">{{feat.p}}</p>
+    <ul class="feat-grid">
+      <li><a href="{{root}}use/#try"><svg aria-hidden="true"><use href="#i-drop"/></svg><h3>{{feat.x.0.0}}</h3><p>{{feat.x.0.1}}</p></a></li>
+      <li><a href="{{root}}use/#get"><svg aria-hidden="true"><use href="#i-audio"/></svg><h3>{{feat.x.1.0}}</h3><p>{{feat.x.1.1}}</p></a></li>
+      <li><a href="{{root}}dashboard/"><svg aria-hidden="true"><use href="#i-sat"/></svg><h3>{{feat.x.2.0}}</h3><p>{{feat.x.2.1}}</p></a></li>
+      <li><a href="{{root}}use/#advice"><svg aria-hidden="true"><use href="#i-sun"/></svg><h3>{{feat.x.3.0}}</h3><p>{{feat.x.3.1}}</p></a></li>
+      <li><a href="{{root}}use/#advice"><svg aria-hidden="true"><use href="#i-leaf"/></svg><h3>{{feat.x.4.0}}</h3><p>{{feat.x.4.1}}</p></a></li>
+      <li><a href="{{root}}dashboard/"><svg aria-hidden="true"><use href="#i-globe"/></svg><h3>{{feat.x.5.0}}</h3><p>{{feat.x.5.1}}</p></a></li>
+      <li class="is-new"><a href="{{root}}partners/#draw"><svg class="pen2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 8 7l9 3 3 7-9 3Z"/><circle cx="4" cy="18" r="2"/><circle cx="8" cy="7" r="2"/><circle cx="17" cy="10" r="2"/><circle cx="20" cy="17" r="2"/><circle cx="11" cy="20" r="2"/></svg><h3>{{feat.x.6.0}} <small>{{feat.new}}</small></h3><p>{{feat.x.6.1}}</p></a></li>
+      <li><a href="{{root}}partners/#analytics"><svg aria-hidden="true"><use href="#i-meter"/></svg><h3>{{feat.x.7.0}}</h3><p>{{feat.x.7.1}}</p></a></li>
+    </ul>
+  </div>
+</section>
+
 <div class="acts" role="group" aria-label="{{acts.aria}}">
 
 <!-- 1. The problem -->
+<section class="section wk wk-home" id="languages" aria-labelledby="lg-t" data-s>
+  <div class="wrap">
+    <p class="wk-kick">{{wkr.kick}}</p>
+    <h2 id="lg-t">{{lg.t}}</h2>
+    <p class="wk-lead">{{lg.sub}} {{wkr.p}}</p>
+    <div class="wk-langs">
+      <div class="wk-count"><b dir="ltr">{{n_bot_langs}}</b><span>{{lg.n_bot}}</span></div>
+      <div class="wk-chips">{{lang_chips}}</div>
+      <p class="wk-grow">{{lg.grow}}</p>
+    </div>
+    <p class="wk-links"><a class="more-link" href="{{root}}use/#advice">{{lg.see}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="more-link" href="{{root}}partners/#workers">{{wkr.why_t}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
 <section class="act act-1" id="problem" aria-labelledby="act-1-t" data-s>
   <div class="wrap">
     <p class="act-k">{{acts.a1.t}}</p>
@@ -37,7 +97,7 @@
       <summary>{{acts.a1.det}}</summary>
       <p>{{acts.a1.det_p}}</p>
     </details>
-    <p class="act-go"><a href="{{root}}proof/#map">{{acts.a1.more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    <p class="act-go"><a href="{{root}}dashboard/#region">{{acts.a1.more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 

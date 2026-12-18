@@ -69,6 +69,10 @@ design_parameters:
   heat_change_threshold_pct: 15    # HEAT_UP / HEAT_DOWN trigger, spec 4.7
   hot_day_tmax_c: 42               # early-morning watering hint, spec 4.7
   no_reading_days: 10              # ASK_READING trigger, spec 4.7
+  remind_days: 7                   # weekly reminder to test the water (jobs/weekly.py)
+  follow_min_days: 5               # ask "did you try last week's advice?" only when there was time to try it
+  trend_min_readings: 3            # fewer readings say nothing about a trend
+  trend_change_pct: 10             # salt trend shown as rising or falling from this change over the last 8 readings
   stress:
     min_cloud_free_pct: 70
     baseline_window_days: 15
@@ -113,3 +117,25 @@ concentration_factors:
     - { lf: 0.60, applied_pct_of_et: 250.0, x: 0.7 }
     - { lf: 0.70, applied_pct_of_et: 333.3, x: 0.6 }
     - { lf: 0.80, applied_pct_of_et: 500.0, x: 0.6 }
+
+# Weather and pest warnings (engine/hazards.py). "published" = from the source; "local" = set from Liwa's own 2016-2026 weather record.
+hazards:
+  lead_days: 2
+  animals_thi_day: 86       # published: extreme heat stress for sheep and goats. Animals 2021, 11:3539, Table 1; SDSU Extension
+  animals_thi_night: 81     # published: nights below this let sheep and goats recover. SDSU Extension, Heat Stress in Small Ruminants
+  heat_tmax_c: 46           # local: about the 31 hottest days of a year in Liwa. Not a palm limit: FAO gives 56 C for irrigated palms
+  rain_mm: 2                # both models agree on average. FAO Date Palm Cultivation, ch. IV: pollination within 4 to 6 hours of rain must be repeated
+  wind_show_kmh: 35         # only coloured on the map, never sent: see weather_check.py
+  # Warn a little before the line: catches 90% instead of 78% of the 46 C days at the inland stations, and 95% of those
+  # warnings still end within 1 C of the line. Degrees for heat, index points for animals. weather_check.py prints both.
+  margin: {heat: 0.3, animals: 0.5}
+  # What each model reads too high (+) or too low (-), two days ahead, May to September 2024 to 2026, mean of five
+  # stations (Al Ain, Sunaynah, Zayed International, Al Bateen, Al Maktoum). scripts/farmwatch/weather_check.py prints these.
+  models:
+    ecmwf_ifs025: {day: -0.70, night: -0.68, tmax: -0.14}
+    icon_global:  {day: 0.22, night: 1.47, tmax: -0.22}
+  # How much more the models miss in Liwa than at those stations, in the same hours: readings of the Liwa air base, 2017
+  # and 2019, against the ECMWF analysis (weather_check.py). Summer afternoons there are about 1 C hotter than they say.
+  liwa: {day: 0.0, night: 0.9, tmax: -1.1}
+pests:
+  palm_check_days: 60       # published: inspect every palm every two months. FAO, Red Palm Weevil: Guidelines on management practices (2020), 3.4

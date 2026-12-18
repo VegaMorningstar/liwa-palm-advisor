@@ -44,3 +44,6 @@ milestone3_proof/
 
 # Translation review pages for native speakers (local; rebuilt by scripts/build_site.py)
 review/
+# Field check sheets and photos: places and people (local only)
+field_visit/
+partner_boundaries.geojson

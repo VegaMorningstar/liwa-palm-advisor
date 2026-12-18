@@ -3,6 +3,8 @@
 Reflectance = DN * scale + offset, with scale/offset read from EACH item's
 raster:bands metadata (2018 scenes declare offset 0; 2019+ declare -0.1, the
 processing-baseline 04.00 BOA offset). Never hard-coded.
+WARNING: the archive has already removed that offset from most scenes while the metadata still declares it, so this
+reader subtracts it twice there. Use scripts/farmwatch/cube.py, which decides from bare sand.
 Data: Copernicus Sentinel data, free, full and open (Copernicus Sentinel data legal notice).
 """
 from __future__ import annotations

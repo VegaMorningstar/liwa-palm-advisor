@@ -33,8 +33,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="{{pwa.short}}">
   <!-- Theme and Lite mode are set before the page paints, so there is no flash of the wrong look.
-       Lite mode: the reader's choice, or automatically when the browser asks to save data. -->
-  <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme"),l=localStorage.getItem("lite"),c=navigator.connection||{};if(t==="night"){d.setAttribute("data-theme","night");document.querySelector('meta[name="theme-color"]').content="#14163A"}if(l==="1"||(l===null&&c.saveData))d.classList.add("lite")}catch(e){}})();</script>
+       Lite mode: the reader's choice, or automatically on a very small device (2 cores or 2 GB of memory, or less),
+       a 2G connection, or when the browser asks to save data.
+       __gpu() is asked by the 3D scenes and the maps: "ok", "soft" (drawn by the processor: too slow for 3D) or "none". -->
+  <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme"),l=localStorage.getItem("lite"),c=navigator.connection||{};if(t==="night"){d.setAttribute("data-theme","night");document.querySelector('meta[name="theme-color"]').content="#14163A"}if(l==="1"||(l===null&&(c.saveData||/2g/.test(c.effectiveType||"")||(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2)))d.classList.add("lite")}catch(e){}var g;window.__gpu=function(){if(g)return g;try{var x=document.createElement("canvas"),k=x.getContext("webgl2")||x.getContext("webgl");if(!k)return g="none";var i=k.getExtension("WEBGL_debug_renderer_info"),r=String(k.getParameter(i?i.UNMASKED_RENDERER_WEBGL:k.RENDERER));g=/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r)?"soft":"ok";var z=k.getExtension("WEBGL_lose_context");if(z)z.loseContext();if(g==="soft"&&localStorage.getItem("gpu-check")==="off")g="ok"}catch(e){g=g||"none"}return g}})();</script>
   <link rel="stylesheet" href="{{base}}assets/style.css?v={{v}}">
   {{page_styles}}
   <noscript><style>.js-only { display: none !important; }</style></noscript>

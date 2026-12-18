@@ -25,9 +25,9 @@ def typed(ds: str, unit: str) -> str:
 def con(tmp_path, monkeypatch):
     monkeypatch.setenv("PHONE_SALT", "test-salt")
     c = db.connect(tmp_path / "t.db")
-    # Exactly the DEMO1 farm Priority 13 was checked on: drip, 40 min, 4 drippers of 8 L/h, no pools.
+    # Exactly the LIWA1 farm Priority 13 was checked on: drip, 40 min, 4 drippers of 8 L/h, no pools.
     c.execute("INSERT INTO farms(farm_id, join_code, irrigation_method, usual_minutes, pools, flow_lpm, emitters_per_palm) "
-              "VALUES ('farm_demo', 'DEMO1', 'drip', 40, 0, ?, 4)", (8 / 60,))
+              "VALUES ('farm_demo', 'LIWA1', 'drip', 40, 0, ?, 4)", (8 / 60,))
     for i in range(14):  # flat weather, 38 °C: no heat change, no hot-day line
         d = (TODAY - timedelta(days=7) + timedelta(days=i)).isoformat()
         c.execute("INSERT INTO weather VALUES ('farm_demo', ?, 6.0, 38, 5)", (d,))
@@ -36,15 +36,16 @@ def con(tmp_path, monkeypatch):
 
 
 def send(con, msg, phone=PHONE):
-    m = Inbound(kind="button", id=msg) if msg.startswith(("lang_", "consent_", "r_", "unit_")) else Inbound(text=msg)
+    m = Inbound(kind="button", id=msg) if msg.startswith(("lang_", "consent_", "r_", "unit_", "role_")) else Inbound(text=msg)
     return [o for o in handle(con, phone, m, TODAY) if o["type"] != "sticker"]
 
 
 def join(con, unit, lang="en", phone=PHONE):
     send(con, "hi", phone); send(con, f"lang_{lang}", phone); send(con, "consent_yes", phone)
-    q = send(con, "DEMO1", phone)[0]
+    q = send(con, "LIWA1", phone)[0]
     assert q["type"] == "buttons" and [b[0] for b in q["buttons"]] == ["unit_ds_m", "unit_us_cm", "unit_ppm"]
-    return send(con, f"unit_{unit}", phone)[0]["body"]
+    assert send(con, f"unit_{unit}", phone)[0]["buttons"][0][0] == "role_worker"
+    return send(con, "role_worker", phone)[0]["body"]
 
 
 def advice_for(con, text, phone=PHONE):
@@ -103,7 +104,7 @@ def test_a_same_water_same_advice_in_every_unit(con):
     assert got["ds_m"][0] == "Got it: 5.2 dS/m. Is that right?"
     assert got["us_cm"][0] == "Got it: 5200 µS/cm = 5.2 dS/m. Is that right?"
     assert got["ppm"][0] == "Got it: 2600 ppm = 5.2 dS/m. Is that right?"
-    # Priority 13 for 5.2 on DEMO1: +10%, 44 minutes, 23 litres per palm. Identical text from all three units.
+    # Priority 13 for 5.2 on LIWA1: +10%, 44 minutes, 23 litres per palm. Identical text from all three units.
     assert got["ds_m"][1] == got["us_cm"][1] == got["ppm"][1]
     assert "10% longer" in got["ds_m"][1] and "44 minutes" in got["ds_m"][1] and "23 litres" in got["ds_m"][1]
     rows = con.execute("SELECT ec_ms_cm, raw_value, raw_unit FROM readings ORDER BY id").fetchall()
@@ -210,7 +211,7 @@ def test_c_units_command_changes_the_unit(con):
     assert con.execute("SELECT meter_unit FROM farms").fetchone()[0] == "us_cm"
     send(con, "UNITS")
     assert "CANCEL" in send(con, "what?")[0]["body"]                  # unclear: asked again, told how to leave
-    assert "UNITS" in send(con, "help")[0]["body"]                    # HELP still works in the middle
+    assert "cmd_units" in dict(send(con, "help")[0]["rows"])                    # HELP still works in the middle
 
 
 def test_c_garbage_still_handled(con):
@@ -255,9 +256,10 @@ def test_c_local_digits_and_hot_day_still_work(con):
 ])
 def test_d_languages(con, lang, ask, saved, echo, high):
     send(con, "hi"); send(con, f"lang_{lang}"); send(con, "consent_yes")
-    q = send(con, "DEMO1")[0]
+    q = send(con, "LIWA1")[0]
     assert q["body"].startswith(ask) and all(len(b[1]) <= 20 for b in q["buttons"])
-    assert saved in send(con, "unit_us_cm")[0]["body"]
+    send(con, "unit_us_cm")
+    assert saved in send(con, "role_worker")[0]["body"]
     assert send(con, "5200")[0]["body"] == echo
     send(con, "r_no")
     assert send(con, "52000")[0]["body"].startswith(high)

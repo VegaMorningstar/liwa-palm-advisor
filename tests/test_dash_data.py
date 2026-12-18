@@ -20,14 +20,15 @@ GEOD = pyproj.Geod(ellps="WGS84")
 
 blocks = json.loads((DASH / "blocks.json").read_text(encoding="utf-8"))["features"]
 meta = json.loads((DASH / "meta.json").read_text(encoding="utf-8"))
-region = json.loads((DASH / "region.json").read_text(encoding="utf-8"))
+fields = json.loads((DASH / "fields.json").read_text(encoding="utf-8"))["features"]
+analytics = json.loads((DASH / "analytics.json").read_text(encoding="utf-8"))
 mmeta = json.loads((MAPS / "meta.json").read_text(encoding="utf-8"))
 
 
 def test_every_block_is_a_valid_polygon_inside_the_study_area():
     w, s, e, n = meta["bbox"]
     ids = [f["properties"]["id"] for f in blocks]
-    assert len(ids) == len(set(ids)) == meta["blocks"] == 132
+    assert len(ids) == len(set(ids)) == 132
     for f in blocks:
         g = shape(f["geometry"])
         assert g.is_valid and not g.is_empty and g.area > 0, f["properties"]["id"]
@@ -53,7 +54,7 @@ RANGE = {"ndvi": (-1, 1), "ndmi": (-1, 1), "ndre": (-1, 1), "si": (0, 1)}
 def test_every_index_value_is_physically_possible():
     for f in blocks:
         for k, (lo, hi) in RANGE.items():
-            v = f["properties"][k]
+            v = f["properties"].get(k)
             assert v is None or lo <= v <= hi, (f["properties"]["id"], k, v)
         rec = json.loads((DASH / "block" / f"{f['properties']['id']}.json").read_text(encoding="utf-8"))
         for o in rec["series"]:
@@ -61,24 +62,84 @@ def test_every_index_value_is_physically_possible():
                 assert o.get(k) is None or lo <= o[k] <= hi, (rec["id"], o["date"], k, o[k])
 
 
-def test_scores_are_finite_and_flags_follow_the_rule():
-    counts = {"normal": 0, "flag": 0, "unknown": 0}
-    for f in blocks:
-        p = f["properties"]
-        counts[p["status"]] += 1
-        for k, z in (p.get("z") or {}).items():
-            assert z is None or (math.isfinite(z) and abs(z) < 25), (p["id"], k, z)   # the spread floor keeps scores sane
+STATUSES = {"flag", "watch", "normal", "crop", "gone", "unknown"}
+
+
+def test_every_field_is_a_valid_shape_with_a_status_and_possible_numbers():
+    ids = [f["properties"]["id"] for f in fields]
+    assert len(ids) == len(set(ids)) == meta["blocks"] > 7000
+    w, s, e, n = meta["bbox"]
+    for f in fields:
+        p, g = f["properties"], shape(f["geometry"])
+        assert g.is_valid and g.area > 0, p["id"]
+        assert w - .03 <= p["lon"] <= e + .03 and s - .03 <= p["lat"] <= n + .03, p["id"]
+        assert p["status"] in STATUSES and p["src"] in {"official", "traced", "part"} and p["ha"] > 0
+        assert p.get("risk") is None or 0 <= p["risk"] <= 1
+        assert len(p["yr"]) == len(analytics["years"])
         if p["status"] == "flag":
-            assert p["z"]["ndvi"] is not None and p["z"]["ndvi"] <= -1.5 or p["flags"], p["id"]
-    assert counts == meta["status_counts"]
+            assert p["since"], p["id"]
 
 
-def test_the_change_numbers_add_up():
-    for f in blocks:
+def test_counts_and_hectares_add_up():
+    for s in STATUSES:
+        mine = [f["properties"]["ha"] for f in fields if f["properties"]["status"] == s]
+        assert len(mine) == meta["status_counts"][s] == analytics["counts"][s]
+        assert abs(sum(mine) - analytics["ha"][s]) < 1.5
+
+
+def test_traced_hectares_match_an_independent_geodesic_area():
+    traced = [f for f in fields if f["properties"]["src"] != "official"]
+    stated = sum(f["properties"]["ha"] for f in traced)
+    measured = sum(abs(GEOD.geometry_area_perimeter(shape(f["geometry"]))[0]) for f in traced) / 1e4
+    assert abs(measured - stated) / stated < 0.03
+
+
+def test_series_files_hold_every_field_and_stay_in_range():
+    n = len(analytics["dates"])
+    for f in fields:
         p = f["properties"]
-        if "chg" in p:
-            assert abs((p["chg_gain"] - p["chg_loss"]) - p["chg"]) <= 0.11, p["id"]
-            assert 0 <= p["chg_loss"] <= 100 and 0 <= p["chg_gain"] <= 100 and p["chg_loss"] + p["chg_gain"] <= 100.2
+        pack = _pack(p["k"])[p["id"]]
+        assert len(pack["d"]) == len(pack["v"]) == len(pack["u"]) == len(pack["f"])
+        assert all(0 <= j < n for j in pack["d"]) and all(-150 <= v <= 950 for v in pack["v"])
+
+
+def test_the_farm_report_has_possible_numbers_and_every_village_is_on_the_map():
+    w, s, e, n = meta["bbox"]
+    sides = {None, "n", "ne", "e", "se", "s", "sw", "w", "nw"}
+    for f in fields:
+        pack = _pack(f["properties"]["k"])[f["properties"]["id"]]
+        if "in" in pack:
+            weak, green, side = pack["in"]
+            assert 0 <= weak and 0 <= green and weak + green <= 101 and side in sides
+        if "rk" in pack:
+            assert pack["rk"][0] is None or 0 <= pack["rk"][0] <= 100
+        if "ht" in pack:
+            assert all(v is None or abs(v) < 15 for v in pack["ht"])
+        p = f["properties"]
+        assert shape(f["geometry"]).buffer(1e-5).contains(shapely.geometry.Point(p["lon"], p["lat"])), p["id"]      # the label stands on its field
+    for q in json.loads((DASH / "places.json").read_text(encoding="utf-8")):
+        assert w <= q["lon"] <= e and s <= q["lat"] <= n and q["en"] and q["ar"]
+
+
+_packs = {}
+
+
+def _pack(k):
+    if k not in _packs:
+        _packs[k] = json.loads((DASH / "series" / f"{k}.json").read_text(encoding="utf-8"))
+    return _packs[k]
+
+
+def test_the_backtest_is_complete_and_the_desert_is_steady():
+    b = analytics["backtest"]
+    assert b["cases"] > 5000 and 0 < b["base_rate"] < 1 and 0.5 < b["auc"] <= 1
+    assert "2024" <= b["from"][:4] and b["to"] < analytics["last"]
+    kept = [(int(p[0][5:7]), p[2]) for p in analytics["qc"]["points"] if p[3]]
+    mean = sum(v for _, v in kept) / len(kept)
+    assert (sum((v - mean) ** 2 for _, v in kept) / len(kept)) ** 0.5 / mean < 0.05
+    for month, v in kept:       # the high summer sun makes the dunes read a little darker every year, so compare like with like
+        near = [x for m, x in kept if min((m - month) % 12, (month - m) % 12) <= 1]
+        assert abs(v - sum(near) / len(near)) / mean < 0.12
 
 
 def _tile_range(z):
@@ -95,31 +156,3 @@ def test_the_tile_pyramid_has_no_gaps(layer, ext, zmax):
         x0, y0, x1, y1 = _tile_range(z)
         missing += [f"{z}/{x}/{y}" for x in range(x0, x1 + 1) for y in range(y0, y1 + 1) if not (MAPS / layer / str(z) / str(x) / f"{y}.{ext}").exists()]
     assert not missing, f"{layer}: {len(missing)} tiles missing, first {missing[:3]}"
-
-
-def test_the_region_file_is_consistent_with_the_blocks():
-    nD, nB = len(region["dates"]), len(region["ids"])
-    assert nB == 132 and region["dates"] == sorted(region["dates"])
-    assert len(region["ndvi"]) == len(region["z"]) == len(region["low"]) == nD
-    assert all(len(r) == nB for r in region["ndvi"] + region["z"])
-    for row, zrow, (lo, m) in zip(region["ndvi"], region["z"], region["low"]):
-        assert m == sum(z is not None for z in zrow) and lo == sum(z is not None and z <= region["alert_z"] for z in zrow)
-        assert all(v is None or -1 <= v <= 1 for v in row)
-    for k in ("then", "now"):
-        assert set(region["green"][k]["used"]) <= set(region["green"][k]["km2"])
-
-
-def test_estimated_patches_are_marked_as_estimates_and_stay_off_the_official_blocks():
-    est = json.loads((DASH / "estimated.json").read_text(encoding="utf-8"))
-    assert "Not an official boundary" in est["note"]
-    official = [shape(f["geometry"]) for f in blocks]
-    from shapely.strtree import STRtree
-    tree = STRtree(official)
-    for f in est["features"]:
-        p = f["properties"]
-        assert set(p) == {"id", "ha", "kind"}, p                  # nothing that looks like a reading or a status
-        assert p["id"].startswith("e") and p["kind"] in {"patch", "area"} and p["ha"] >= 3
-        g = shape(f["geometry"])
-        assert g.is_valid and not g.is_empty
-        for i in tree.query(g):
-            assert g.intersection(official[i]).area <= 0.05 * official[i].area, p["id"]   # not drawn over an official block

@@ -1,4 +1,5 @@
-<!-- ============ OFFICERS, RESEARCHERS AND PARTNERS ============ -->
+<!-- ============ IMPACT AND COMMUNITY: the problem, the farm workers who solve it, what changes, the environment, the shared record, partner farms, the future ============
+     Every outside number links to its entry on the sources page (ids r-...). Change a number here only together with its source. -->
 <header class="page-head d-partners" id="top" data-s>
   <div class="wrap">
     <h1>{{pg.partners.title}}</h1>
@@ -6,10 +7,226 @@
   </div>
   {{scene_band}}
 </header>
-<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#involved">{{pg.partners.j1}}</a><a href="#data">{{pg.partners.j2}}</a><a href="#sources">{{pg.partners.j3}}</a><a href="#awareness">{{pg.how.j4}}</a><a href="#community">{{pg.partners.j4}}</a></div></nav>
+<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#problem">{{imp.j.0}}</a><a href="#workers">{{wkr.j}}</a><a href="#impact">{{imp.j.1}}</a><a href="#environment">{{imp.j.2}}</a><a href="#community">{{imp.j.4}}</a><a href="#draw">{{wkr.pf_j}}</a><a href="#future">{{imp.fut.j}}</a><a href="#involved">{{pg.partners.j1}}</a><a href="#data">{{imp.j.6}}</a></div></nav>
 
+<section class="section" id="problem" data-s>
+  <div class="wrap">
+    <h2>{{imp.p_t}}</h2>
+    <p class="sub">{{imp.q.p_s}}</p>
+    <dl class="im-nums">
+      <div><dt dir="ltr">{{imp.n.0.0}}</dt><dd>{{imp.q.n.0}}</dd></div>
+      <div><dt dir="ltr">{{imp.n.1.0}}</dt><dd>{{imp.q.n.1}}</dd></div>
+      <div><dt dir="ltr">{{imp.n.2.0}}</dt><dd>{{imp.q.n.2}}</dd></div>
+      <div><dt dir="ltr">{{imp.n.3.0}}</dt><dd>{{imp.q.n.3}}</dd></div>
+    </dl>
+    <details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.p_p}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-iwmi"><bdi dir="ltr" lang="en">Fragaszy &amp; McDonnell 2016</bdi></a></span></p><ul><li><b dir="ltr">{{imp.n.0.0}}</b> {{imp.n.0.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-ead25"><bdi dir="ltr" lang="en">EAD 2025</bdi></a></span></li><li><b dir="ltr">{{imp.n.1.0}}</b> {{imp.n.1.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-ead25"><bdi dir="ltr" lang="en">EAD 2025</bdi></a></span></li><li><b dir="ltr">{{imp.n.2.0}}</b> {{imp.n.2.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-muaini"><bdi dir="ltr" lang="en">Al-Muaini et al. 2019</bdi></a></span></li><li><b dir="ltr">{{imp.n.3.0}}</b> {{imp.n.3.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-ilo"><bdi dir="ltr" lang="en">ILO 2024</bdi></a></span></li></ul></details>
+    <h3 class="h3-gap">{{imp.c_t}}</h3>
+    <ol class="im-chain">
+      <li><p><b>{{imp.q.c.0}}</b></p></li>
+      <li><p><b>{{imp.q.c.1}}</b></p></li>
+      <li><p><b>{{imp.q.c.2}}</b></p></li>
+      <li><p><b>{{imp.q.c.3}}</b></p></li>
+    </ol>
+    <details class="xp im-d"><summary>{{imp.q.more}}</summary><ol><li>{{imp.c.0}}</li><li>{{imp.c.1}}</li><li>{{imp.c.2}}</li><li>{{imp.c.3}}</li></ol><p><span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-iwmi"><bdi dir="ltr" lang="en">Fragaszy &amp; McDonnell 2016</bdi></a></span></p></details>
+  </div>
+</section>
 
-<section class="section" id="involved" data-s>
+<section class="section wk" id="workers" aria-labelledby="wk-t" data-s>
+  <div class="wrap">
+    <span id="awareness"></span>
+    <p class="wk-kick">{{wkr.kick}}</p>
+    <h2 id="wk-t">{{wkr.t}}</h2>
+    <p class="wk-lead">{{wkr.p}}</p>
+    <div class="wk-langs" id="languages">
+      <div class="wk-count"><b dir="ltr">{{n_bot_langs}}</b><span>{{lg.n_bot}}</span></div>
+      <div class="wk-chips">{{lang_chips}}</div>
+      <p class="wk-grow">{{lg.grow}} <a class="more-link" href="{{root}}use/#advice">{{lg.see}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+    <div class="wk-two">
+      <div>
+        <h3>{{wkr.why_t}}</h3>
+        <ul class="wk-ev">
+          <li><b class="wk-n">{{wkr.ev.0.0}}</b><p>{{wkr.ev.0.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-iwmi"><bdi dir="ltr" lang="en">Fragaszy &amp; McDonnell 2016</bdi></a></span></p></li>
+          <li><b class="wk-n">{{wkr.ev.1.0}}</b><p>{{wkr.ev.1.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-icarda"><bdi dir="ltr" lang="en">ICARDA 2016</bdi></a></span></p></li>
+          <li><b class="wk-n">{{wkr.ev.2.0}}</b><p>{{wkr.ev.2.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-adafsa"><bdi dir="ltr" lang="en">ADAFSA 2022</bdi></a></span></p></li>
+          <li><b class="wk-n">{{wkr.ev.3.0}}</b><p>{{wkr.ev.3.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-iwmi"><bdi dir="ltr" lang="en">Fragaszy &amp; McDonnell 2016</bdi></a></span></p></li>
+        </ul>
+      </div>
+      <div>
+        <h3>{{wkr.res_t}}</h3>
+        <ul class="wk-ev wk-res">
+          <li><b class="wk-n">{{wkr.res.0.0}}</b><p>{{wkr.res.0.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-vas"><bdi dir="ltr" lang="en">Vasilaky et al. 2023</bdi></a></span></p></li>
+          <li><b class="wk-n">{{wkr.res.1.0}}</b><p>{{wkr.res.1.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-gour"><bdi dir="ltr" lang="en">Gouroubera et al. 2025</bdi></a></span></p></li>
+          <li><b class="wk-n">{{wkr.res.2.0}}</b><p>{{wkr.res.2.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-gupta"><bdi dir="ltr" lang="en">Gupta et al. 2024</bdi></a></span></p></li>
+          <li><b class="wk-n" dir="ltr">{{wkr.res.3.0}}</b><p>{{wkr.res.3.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-fab"><bdi dir="ltr" lang="en">Fabregas et al. 2025</bdi></a></span></p></li>
+        </ul>
+        <p class="wk-so">{{wkr.so}}</p>
+        <p class="im-ev">{{imp.g_ev2}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-ffs"><bdi dir="ltr" lang="en">Waddington et al. 2014</bdi></a></span></p>
+      </div>
+    </div>
+    <h3 class="h3-gap">{{wkr.spread_t}}</h3>
+    <ol class="wk-steps">
+      <li><h4>{{wkr.steps.0.0}}</h4><p>{{wkr.steps.0.1}}</p></li>
+      <li><h4>{{wkr.steps.1.0}}</h4><p>{{wkr.steps.1.1}}</p></li>
+      <li><h4>{{wkr.steps.2.0}}</h4><p>{{wkr.steps.2.1}}</p></li>
+      <li><h4>{{wkr.steps.3.0}}</h4><p>{{wkr.steps.3.1}}</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section alt" id="lead" data-s>
+  <div class="wrap im-leadbox">
+    <div><h2>{{imp.l_t}}</h2><p class="im-lead">{{imp.l_p}}</p><p class="plan-tag">{{imp.l_tag}}</p></div>
+    <div class="im-leadlist"><ul class="ticks"><li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>{{imp.q.l.0}}</b></span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>{{imp.q.l.1}}</b></span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>{{imp.q.l.2}}</b></span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>{{imp.q.l.3}}</b></span></li></ul><details class="xp im-d"><summary>{{ui.details}}</summary><ul><li>{{imp.l.0}}</li><li>{{imp.l.1}}</li><li>{{imp.l.2}}</li><li>{{imp.l.3}}</li></ul></details></div>
+  </div>
+</section>
+
+<section class="section" id="impact" data-s>
+  <div class="wrap">
+    <h2>{{imp.i_t}}</h2>
+    <div class="im-two">
+      <article class="card im-a"><h3>{{imp.a_t}}</h3>
+        <p class="im-big"><b dir="ltr">{{imp.q.a_big}}</b> <span>{{imp.q.a_bigt}}</span></p>
+        <ul class="ticks"><li><svg aria-hidden="true"><use href="#i-check"/></svg><span>{{imp.q.a.0}}</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><span>{{imp.q.a.1}}</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><span>{{imp.q.a.2}}</span></li></ul>
+        <details class="xp im-d"><summary>{{imp.q.more}}</summary><ul><li>{{imp.a.0}}</li><li>{{imp.a.1}}</li><li>{{imp.a.2}}</li></ul><p class="im-ev">{{imp.a_ev}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-muaini"><bdi dir="ltr" lang="en">Al-Muaini et al. 2019</bdi></a></span></p></details></article>
+      <article class="card im-b"><h3>{{imp.b_t}}</h3>
+        <p class="im-big"><b dir="ltr">{{imp.q.b_big}}</b> <span>{{imp.q.b_bigt}}</span></p>
+        <ul class="ticks"><li><svg aria-hidden="true"><use href="#i-check"/></svg><span>{{imp.q.b.0}}</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><span>{{imp.q.b.1}}</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><span>{{imp.q.b.2}}</span></li></ul>
+        <details class="xp im-d"><summary>{{imp.q.more}}</summary><ul><li>{{imp.b.0}}</li><li>{{imp.b.1}}</li><li>{{imp.b.2}}</li></ul><p class="im-ev">{{imp.b_ev}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-wmo"><bdi dir="ltr" lang="en">WMO 2025</bdi></a></span></p>
+<p class="im-ev">{{imp.b_own}} <span class="im-src"><a href="{{root}}dashboard/#trust">{{imp.own}}</a></span></p></details></article>
+    </div>
+  </div>
+</section>
+
+<section class="section im-env" id="environment" data-s>
+  <div class="wrap">
+    <h2>{{imp.e_t}}</h2>
+    <p class="sub">{{imp.e_p}}</p>
+    <ul class="im-env-grid">
+      <li><svg aria-hidden="true"><use href="#i-drop"/></svg><h3>{{imp.e.0.0}}</h3><p class="im-short">{{imp.q.e.0}}</p><details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.e.0.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-doe"><bdi dir="ltr" lang="en">DoE Abu Dhabi 2026</bdi></a></span> · <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-ead"><bdi dir="ltr" lang="en">EAD 2022</bdi></a></span></p></details></li>
+      <li><svg aria-hidden="true"><use href="#i-rinse"/></svg><h3>{{imp.e.1.0}}</h3><p class="im-short">{{imp.q.e.1}}</p><details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.e.1.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-iwmi"><bdi dir="ltr" lang="en">Fragaszy &amp; McDonnell 2016</bdi></a> · <a href="{{root}}sources/#r-ead"><bdi dir="ltr" lang="en">EAD 2022</bdi></a></span></p></details></li>
+      <li><svg aria-hidden="true"><use href="#i-leaf"/></svg><h3>{{imp.e.2.0}}</h3><p class="im-short">{{imp.q.e.2}}</p><details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.e.2.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-ead23"><bdi dir="ltr" lang="en">EAD 2023</bdi></a></span> · <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-iwmi"><bdi dir="ltr" lang="en">Fragaszy &amp; McDonnell 2016</bdi></a></span></p></details></li>
+      <li><svg aria-hidden="true"><use href="#i-sun"/></svg><h3>{{imp.e.3.0}}</h3><p class="im-short">{{imp.q.e.3}}</p><details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.e.3.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-ead"><bdi dir="ltr" lang="en">EAD 2022</bdi></a></span></p></details></li>
+      <li><svg aria-hidden="true"><use href="#i-flag"/></svg><h3>{{imp.e.4.0}}</h3><p class="im-short">{{imp.q.e.4}}</p><details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.e.4.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-ead"><bdi dir="ltr" lang="en">EAD 2022</bdi></a></span></p></details></li>
+      <li><svg aria-hidden="true"><use href="#i-book"/></svg><h3>{{imp.e.5.0}}</h3><p class="im-short">{{imp.q.e.5}}</p><details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.e.5.1}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-giahs"><bdi dir="ltr" lang="en">FAO</bdi></a></span></p></details></li>
+    </ul>
+    <p class="im-note">{{imp.e_note}}</p>
+  </div>
+</section>
+
+<section class="section alt" id="community" data-s>
+  <div class="wrap">
+    <p class="wk-kick">{{wkr.cs_kick}}</p>
+    <h2>{{wkr.cs_t}}</h2>
+    <p class="plan-tag">{{offer.tag}}</p>
+    <p class="sub">{{imp.g_p}} {{offer.why}}</p>
+    <div class="offer" id="offer">
+      <div class="card"><h3>{{offer.give_t}}</h3><ul class="ticks">
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{offer.give.0}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{offer.give.1}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{offer.give.2}}</li></ul></div>
+      <div class="card"><h3>{{offer.get_t}}</h3><ul class="ticks">
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{offer.get.0}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{offer.get.1}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{offer.get.2}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{offer.get.3}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{offer.get.4}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{offer.get.5}}</li></ul></div>
+    </div>
+    <details class="xp im-d"><summary>{{offer.org_t}}</summary>
+    <div><p>{{offer.org_p}}</p><ul class="ticks">
+      <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{offer.org.0}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{offer.org.1}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{offer.org.2}}</li></ul></div>
+    <div class="cs-grid">
+      <div class="prose">
+        <p>{{community.p1}}</p>
+        <p>{{community.p2}}</p>
+        <p class="illus">{{community.note}}</p>
+      </div>
+      <div class="card">
+        <h3>{{community.ready_t}}</h3>
+        <ul class="ticks">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.0}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.1}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.2}}</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.3}}</li>
+        </ul>
+      </div>
+    </div>
+    </details>
+  </div>
+</section>
+
+<section class="section" id="draw" data-s>
+  <div class="wrap">
+    <p class="wk-kick" id="partner-farms">{{wkr.pf_t}}</p>
+    <h2>{{drw.t}}</h2>
+    <p class="sub">{{drw.p}}</p>
+    <div class="dd" id="dd" data-src="{{base}}dash/demo.json" data-ha="{{drw.ha}}" data-est="{{drw.est}}" data-step="0">
+      <ol class="dd-steps">
+        <li><button type="button" data-s="0"><b>{{drw.s.0.0}}</b><span>{{drw.s.0.1}}</span></button></li>
+        <li><button type="button" data-s="1"><b>{{drw.s.1.0}}</b><span>{{drw.s.1.1}}</span></button></li>
+        <li><button type="button" data-s="2"><b>{{drw.s.2.0}}</b><span>{{drw.s.2.1}}</span></button></li>
+        <li><button type="button" data-s="3"><b>{{drw.s.3.0}}</b><span>{{drw.s.3.1}}</span></button></li>
+      </ol>
+      <figure class="dd-stage">
+        <div class="dd-view" dir="ltr"><div class="dd-ground" aria-hidden="true"></div><svg aria-hidden="true"></svg></div>
+        <p class="dd-ha" aria-live="off"></p>
+        <div class="dd-card"><div><b class="dd-weak"></b><span>{{drw.weak}}</span></div><div><b class="dd-green"></b><span>{{drw.green}}</span></div><p>{{drw.bars}}</p><div class="dd-bars" role="img" dir="ltr"></div></div>
+        <button type="button" class="dd-play js-only" data-play="{{drw.play}}" data-pause="{{drw.pause}}"></button>
+      </figure>
+    </div>
+    <ul class="ticks dd-pts"><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{drw.pts.0}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{drw.pts.1}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{drw.pts.2}}</li></ul>
+    <p class="three-go dd-go"><a class="btn btn-primary" href="{{root}}dashboard/#draw">{{drw.go}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost" href="{{root}}dashboard/">{{drw.find}}</a></p>
+    <p class="illus">{{drw.note}}</p>
+  </div>
+</section>
+
+<section class="section alt" id="analytics" data-s>
+  <div class="wrap">
+    <h2>{{imp.an.t}}</h2>
+    <p class="sub">{{imp.an.p}}</p>
+    <ul class="an-src">
+      <li><svg aria-hidden="true"><use href="#i-meter"/></svg><div><h3>{{imp.an.src3.0.0}}</h3><p>{{imp.an.src3.0.1}}</p></div></li>
+      <li><svg aria-hidden="true"><use href="#i-sun"/></svg><div><h3>{{imp.an.src3.1.0}}</h3><p>{{imp.an.src3.1.1}}</p></div></li>
+      <li><svg aria-hidden="true"><use href="#i-sat"/></svg><div><h3>{{imp.an.src3.2.0}}</h3><p>{{imp.an.src3.2.1}}</p></div></li>
+    </ul>
+    <h3 class="h3-gap">{{imp.an.m_t}}</h3>
+    <ul class="an-mix">
+      <li><h4>{{imp.an.m.0.0}}</h4><p>{{imp.an.m.0.1}}</p><span class="an-tag on">{{imp.an.now}}</span></li>
+      <li><h4>{{imp.an.m.1.0}}</h4><p>{{imp.an.m.1.1}}</p><span class="an-tag on">{{imp.an.now}}</span></li>
+      <li><h4>{{imp.an.m.2.0}}</h4><p>{{imp.an.m.2.1}}</p><span class="an-tag">{{imp.an.nxt}}</span></li>
+      <li><h4>{{imp.an.m.3.0}}</h4><p>{{imp.an.m.3.1}}</p><span class="an-tag">{{imp.an.nxt}}</span></li>
+    </ul>
+    <div class="im-two">
+      <article class="card im-a"><h3>{{imp.an.f_t}}</h3>
+      <ol class="an-time">
+        <li><b>{{imp.an.f.0.0}}</b> <span class="an-tag on">{{imp.an.now}}</span><p>{{imp.an.f.0.1}}</p></li>
+        <li><b>{{imp.an.f.1.0}}</b> <span class="an-tag on">{{imp.an.now}}</span><p>{{imp.an.f.1.1}}</p></li>
+        <li><b>{{imp.an.f.2.0}}</b> <span class="an-tag">{{imp.an.nxt}}</span><p>{{imp.an.f.2.1}}</p></li>
+        <li><b>{{imp.an.f.3.0}}</b> <span class="an-tag">{{imp.an.nxt}}</span><p>{{imp.an.f.3.1}}</p></li>
+      </ol></article>
+      <article class="card im-b"><h3>{{imp.an.r_t}}</h3>
+      <ol class="an-time">
+        <li><b>{{imp.an.r.0.0}}</b> <span class="an-tag on">{{imp.an.now}}</span><p>{{imp.an.r.0.1}}</p></li>
+        <li><b>{{imp.an.r.1.0}}</b> <span class="an-tag">{{imp.an.nxt}}</span><p>{{imp.an.r.1.1}}</p></li>
+        <li><b>{{imp.an.r.2.0}}</b> <span class="an-tag">{{imp.an.nxt}}</span><p>{{imp.an.r.2.1}}</p></li>
+        <li><b>{{imp.an.r.3.0}}</b> <span class="an-tag">{{imp.an.nxt}}</span><p>{{imp.an.r.3.1}}</p></li>
+      </ol><p class="im-ev">{{imp.an.rule}}</p></article>
+    </div>
+    <details class="xp im-d"><summary>{{imp.an.d}}</summary><ul><li>{{imp.an.dl.0}}</li><li>{{imp.an.dl.1}}</li><li>{{imp.an.dl.2}}</li><li>{{imp.an.dl.3}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-cs"><bdi dir="ltr" lang="en">Nath &amp; Kirschke 2023</bdi></a></span></li></ul></details>
+  </div>
+</section>
+
+<section class="section" id="future" data-s>
+  <div class="wrap">
+    <h2>{{imp.fut.t}}</h2>
+    <p class="plan-tag">{{imp.fut.tag}}</p>
+    <p class="sub">{{imp.fut.p}}</p>
+    <ul class="im-fut">
+      <li><svg aria-hidden="true"><use href="#i-people"/></svg><h3>{{imp.fut.x.0.0}}</h3><p class="im-short">{{imp.fut.x.0.1}}</p><details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.fut.x.0.2}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-farms"><bdi dir="ltr" lang="en">Aletihad 2024</bdi></a></span></p></details></li>
+      <li><svg aria-hidden="true"><use href="#i-drop"/></svg><h3>{{imp.fut.x.1.0}}</h3><p class="im-short">{{imp.fut.x.1.1}}</p><details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.fut.x.1.2}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-cs"><bdi dir="ltr" lang="en">Nath &amp; Kirschke 2023</bdi></a></span></p></details></li>
+      <li><svg aria-hidden="true"><use href="#i-sun"/></svg><h3>{{imp.fut.x.2.0}}</h3><p class="im-short">{{imp.fut.x.2.1}}</p><details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.fut.x.2.2}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-live"><bdi dir="ltr" lang="en">SCAD 2020</bdi></a></span></p></details></li>
+      <li><svg aria-hidden="true"><use href="#i-sprout"/></svg><h3>{{imp.fut.x.3.0}}</h3><p class="im-short">{{imp.fut.x.3.1}}</p><details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.fut.x.3.2}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-ead"><bdi dir="ltr" lang="en">EAD 2022</bdi></a></span></p></details></li>
+      <li><svg aria-hidden="true"><use href="#i-leaf"/></svg><h3>{{imp.fut.x.4.0}}</h3><p class="im-short">{{imp.fut.x.4.1}}</p><details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.fut.x.4.2}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-carb"><bdi dir="ltr" lang="en">Issa et al. 2020</bdi></a></span></p></details></li>
+      <li><svg aria-hidden="true"><use href="#i-globe"/></svg><h3>{{imp.fut.x.5.0}}</h3><p class="im-short">{{imp.fut.x.5.1}}</p><details class="xp im-d"><summary>{{imp.q.more}}</summary><p>{{imp.fut.x.5.2}} <span class="im-src"><span class="sr-only">{{imp.src}}: </span><a href="{{root}}sources/#r-arab"><bdi dir="ltr" lang="en">Hammami et al. 2024</bdi></a> · <a href="{{root}}sources/#r-salt"><bdi dir="ltr" lang="en">FAO 2024</bdi></a></span></p></details></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section alt" id="involved" data-s>
   <div class="wrap">
     <h2>{{involved.title}}</h2>
     <p class="sub">{{involved.sub}}</p>
@@ -32,7 +249,7 @@
   </div>
 </section>
 
-<section class="section alt" id="data" data-s>
+<section class="section" id="data" data-s>
   <div class="wrap">
     <h2>{{data.title}}</h2>
     <div class="use-grid">
@@ -62,47 +279,7 @@
   </div>
 </section>
 
-<section class="section alt" id="awareness" data-s>
-  <div class="wrap">
-    <h2>{{awareness.title}}</h2>
-    <p class="sub">{{awareness.sub_short}}</p>
-    <ul class="aw-links">
-      <li><a class="more-link" href="{{root}}use/#get">{{awareness.l_owner}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-      <li><a class="more-link" href="{{root}}use/#weekly">{{awareness.l_worker}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-    </ul>
-    <details class="xp xp-block" id="community-aw">
-      <summary>{{awareness.l_comm}}</summary>
-      <p>{{awareness.community_p}}</p>
-      <p class="aw-do"><b>{{awareness.do}}</b>{{awareness.community_do}}</p>
-      <h3>{{awareness.how_t}}</h3>
-      <p>{{awareness.how_p}}</p>
-      <p class="aw-langs"><span lang="ar" dir="rtl">العربية</span><span lang="hi">हिन्दी</span><span lang="ur" dir="rtl">اردو</span><span lang="en">English</span></p>
-    </details>
-    <p class="illus">{{awareness.status_note}}</p>
-  </div>
-</section>
 
-<section class="section" id="community" data-s>
-  <div class="wrap">
-    <h2>{{community.title}}</h2>
-    <div class="cs-grid">
-      <div class="prose">
-        <p>{{community.p1}}</p>
-        <p>{{community.p2}}</p>
-        <p class="illus">{{community.note}}</p>
-      </div>
-      <div class="card">
-        <h3>{{community.ready_t}}</h3>
-        <ul class="ticks">
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.0}}</li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.1}}</li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.2}}</li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{community.ready.3}}</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
 
 <aside class="next-step wrap" aria-labelledby="next-partners">
   <h2 id="next-partners">{{ui.next_step}}</h2>

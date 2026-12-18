@@ -20,12 +20,13 @@ def main() -> None:
     alerts.sync(con, alerts.read_blocks())
     template = os.environ.get("WA_ALERT_TEMPLATE")
     for a in alerts.pending(con):
-        how = "message" if a.in_window else "template" if template else "skipped: needs WA_ALERT_TEMPLATE"
-        print(f"{a.user_id} block {a.label} [{a.lang}] {how}")
+        how = "message" if a.in_window else "skipped: good news waits for the next chat" if a.recovered else "template" if template else "skipped: needs WA_ALERT_TEMPLATE"
+        print(f"{a.user_id} {'recovered' if a.recovered else 'ALERT'} field {a.label} [{a.lang}] {how}")
         if not args.send or how.startswith("skipped"):
             continue
         try:
             if a.in_window:
+                whatsapp.send(a.phone, {"type": "sticker", "name": "happy.webp" if a.recovered else "careful.webp", "body": "[sticker]"})
                 whatsapp.send(a.phone, a.message())
             else:
                 whatsapp.send_template(a.phone, template, a.lang, [a.label])

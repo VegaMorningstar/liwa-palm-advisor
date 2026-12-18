@@ -27,7 +27,7 @@ NAMES = {"hi": "Hindi", "ar": "Arabic", "ur": "Urdu", "bn": "Bengali", "ps": "Pa
 RTL = {"ar", "ur", "ps"}
 # The messages that tell a worker what to do come first: a mistake there costs the most.
 BOT_GROUPS = [
-    ("1. Alert and weekly advice (most important)", ("alert", "advice", "dose", "hot_day", "test_note")),
+    ("1. Alert and weekly advice (most important)", ("alert", "w_", "recovered", "sat_", "field_", "no_fields", "advice", "dose", "hot_day", "test_note")),
     ("2. Sending a reading", ("confirm", "maybe_decimal", "ask_again", "out_of_range", "not_a_number", "reading_zero", "unit", "ask_unit")),
     ("3. Joining", ("intro", "consent", "yes", "no", "agree", "disagree", "declined", "ask_", "bad_", "method", "joined", "pick_lang", "lang_")),
     ("4. Tests: water flow, drippers, soil", ("flow", "even", "soil")),
