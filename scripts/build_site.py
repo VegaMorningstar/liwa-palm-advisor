@@ -357,10 +357,10 @@ def main() -> int:
                     f'<img src="{base}assets/mvp/film.webp?v={v}" alt="" width="1280" height="720">'
                     f'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>{vid["play"]}</span></a>') if DEMO_VIDEO else (
                     f'<div class="dv-wait"><svg aria-hidden="true"><use href="#palm"/></svg><p>{vid["soon"]}</p></div>')
-            call = (f'<a class="dv-call" href="https://www.youtube.com/watch?v={DEMO_VIDEO}" target="_blank" rel="noopener">{vid["call"]}</a>') if DEMO_VIDEO else ""
+            call = (f'<a class="dv-call" href="https://www.youtube.com/watch?v={DEMO_VIDEO}" target="_blank" rel="noopener" aria-label="{html.escape(vid["call"], quote=True)}"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M17 3h14v18h13L24 41 4 21h13z"/></svg></a>') if DEMO_VIDEO else ""
             video = (f'<section class="demo-video" id="video" aria-labelledby="video-t"><h2 id="video-t">{vid["t"]}</h2><p>{vid["p"]}</p>'
                      f'{call}<div class="dv-frame">{film}</div></section>')
-            special = {"video": video, "lang": code, "dir": direction, "base": base, "root": root, "page": pid,
+            special = {"video": video, "film_url": f"https://www.youtube.com/watch?v={DEMO_VIDEO}" if DEMO_VIDEO else "#video", "lang": code, "dir": direction, "base": base, "root": root, "page": pid,
                        "switcher": switcher, "nav_links": "\n    ".join(nav_links), "crumbs": crumbs,
                        "page_title": html.escape(re.sub(r"<[^>]+>", "", title), quote=False),
                        "page_desc": html.escape(desc, quote=True),

@@ -3,10 +3,11 @@
 // The film: pressing play swaps the still picture for YouTube's player. Without JavaScript the link opens YouTube.
 {
   const a = document.querySelector(".dv-play");
-  // "Watch the film" and the note above the carpet start it too
+  // the arrow above the carpet starts it too. "Watch the film" opens YouTube when the film is already in view beside it; where the film is stacked below, it plays here
   const go = [a, document.querySelector(".dv-call"), ...document.querySelectorAll("[data-film]")].filter(Boolean);
   if (a) go.forEach((el) => el.addEventListener("click", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (el.matches("[data-film]") && matchMedia("(min-width: 1000px)").matches) return;
     const frame = document.querySelector(".dv-frame"), box = frame.getBoundingClientRect();
     e.preventDefault();
     if (box.top < 0 || box.bottom > innerHeight) frame.scrollIntoView({ block: "center" });
