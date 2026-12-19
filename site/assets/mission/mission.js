@@ -1,8 +1,8 @@
 /* The farmer mission (proof page): a short game that shows what the bot is like to use, in six moves.
    1 an alert arrives · 2 test the water · 3 send the number · 4 set the pump · 5 six weeks go by · 6 a heat warning.
    - The farm fills the screen. The story runs along the top, one short instruction under it, small view buttons at the bottom.
-   - While the story asks for the farm, the bot's messages show as a small notice. Once the pump has started the player gets the phone:
-     a button opens and closes it, and walking works with it open or closed.
+   - The phone is closed while the player looks at the farm: the bot's messages show as a notice. Its button is in the top panel and glows
+     when the reading has to be sent. It opens on a home screen: WhatsApp, the chat, Hi, the number, Yes, and the minutes come back.
    - There is one phone: the live demo phone of the Use the bot page (app.js, LiwaPhone), with the real bot's texts, buttons and
      stickers. Nothing the bot says is written here, and the pump minutes come from the bot's own answer.
    - 3D is the way to play: it is the journey's own scene.js (same terrain, palms, well house and camera) in its "mission" mode.
@@ -457,20 +457,32 @@ function init() {
     chatWait.catch(() => { chatWait = null; });
     return chatWait;
   }
-  // The phone opens only when the player asks for it, and only once the pump has started (st.phone).
+  // The phone opens only when the player taps its button in the top panel. st.app is the screen it is on: home, list (WhatsApp's chats) or chat.
+  const LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#25B865"/><path d="M24 11a13 13 0 0 0-11 19.6L11 38l7.6-2A13 13 0 1 0 24 11Z" fill="none" stroke="#fff" stroke-width="3"/><path d="M19 18c0 6 5 11 11 11l2-3-4-2-2 1.5a9 9 0 0 1-3.5-3.5L24 20l-2-4Z" fill="#fff"/></svg>';
+  const APPS = [["#3aa657", "M7 4h3l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 5 6a2 2 0 0 1 2-2Z"], ["#4a86c8", "M4 6h16v12H4ZM4 7l8 6 8-6"], ["#6b7078", "M4 8h4l1.5-2.5h5L16 8h4v11H4ZM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"], ["#d97b4a", "M4 5h16v14H4ZM4 16l5-5 4 4 2-2 5 4M15.5 9h.01"],
+    ["#3f9fc0", "M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7Z"], ["#e2574c", "M12 21c-4-5-6-8-6-11a6 6 0 0 1 12 0c0 3-2 6-6 11ZM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"], ["#33302c", "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 8v4l3 2"]];
+  const os = el("div", { class: "ms-os" });
+  function showApp(app) {
+    st.app = app; os.hidden = app === "chat"; os.dataset.app = app;
+    if (app === "home") os.replaceChildren(el("p", { class: "ms-clock", "aria-hidden": "true", text: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) }),
+      el("div", { class: "ms-apps" }, ...APPS.map(([c, d]) => el("i", { "aria-hidden": "true", style: `background:${c}`, html: ic(d) })), el("button", { type: "button", class: "ms-wa ms-glow", "aria-label": "WhatsApp", html: `${LOGO}<em aria-hidden="true">1</em><span lang="en">WhatsApp</span>`, onclick: () => { sfx.tick(); showApp("list"); } })));
+    else if (app === "list") os.replaceChildren(el("h4", { text: S.chats }), el("button", { type: "button", class: "ms-chatrow ms-glow", onclick: () => { sfx.tick(); showApp("chat"); } }, el("span", { class: "ms-note-i", "aria-hidden": "true", html: '<svg><use href="#palm"/></svg>' }), el("span", {}, el("b", { text: S.ph_name }), el("small", { text: S.g.o_alert })), el("em", { "aria-hidden": "true", text: "1" })), ...[0, 1, 2, 3].map(() => el("div", { class: "ms-ghost", "aria-hidden": "true" })));
+    if (app === "chat" && chatApi) { chatApi.suggest(); chatApi.scroll(); } else { const h = os.querySelector(".ms-glow"); if (h && !phoneBox.hidden) h.focus({ preventScroll: true }); }
+    guide();
+  }
   function syncPhone() {
     const open = !phoneBox.hidden, t = open ? S.ph_close : S.ph_open;
-    phBtn.hidden = !st.phone; phBtn.innerHTML = `${IC.phone}<span>${t}</span>`; phBtn.setAttribute("aria-label", t); phBtn.title = t; phBtn.setAttribute("aria-expanded", String(open)); root.classList.toggle("has-phone", open);
+    phBtn.hidden = st.step < 1; phBtn.innerHTML = `${IC.phone}<span>${t}</span>`; phBtn.setAttribute("aria-label", t); phBtn.title = t; phBtn.setAttribute("aria-expanded", String(open)); root.classList.toggle("has-phone", open);
   }
   async function openPhone() {
     phoneBox.hidden = false; note.hidden = true; phBtn.classList.remove("new"); syncPhone();
-    const p = await phone(); chips = () => ["5.2", "14", "HELP"]; onBot = () => sfx.reply(); p.suggest(); p.scroll();
+    await phone(); phoneBox.querySelector(".ph-screen").append(os); showApp(st.app || "home");
   }
-  function hidePhone() { phoneBox.hidden = true; syncPhone(); }
+  function hidePhone() { phoneBox.hidden = true; syncPhone(); guide(); }
   function notify(text) {
     if (!phoneBox.hidden) return;                          // the phone is open: the message is already in the chat
-    note.replaceChildren(el("span", { class: "ms-note-i", "aria-hidden": "true", html: '<svg><use href="#palm"/></svg>' }), el("div", {}, el("b", { text: S.ph_name }), el("p", { text: text.replace(/\*/g, "").replace(/\s*\n+\s*/g, " ") })));
-    note.hidden = false; phBtn.classList.add("new");
+    note.replaceChildren(el("span", { class: "ms-note-i", "aria-hidden": "true", html: '<svg><use href="#palm"/></svg>' }), el("div", {}, el("b", { text: S.ph_name }), el("p", { text: text.replace(/\*/g, "") })));
+    note.hidden = false;
   }
 
   /* ---------- the story ---------- */
@@ -483,7 +495,7 @@ function init() {
     const run = st.run = (st.run || 0) + 1;
     st.step = n; root.dataset.step = n; st.far = Math.max(st.far || 0, n);
     if (gl) { gl.mission.act(""); gl.mission.pose("rest"); gl.mission.setCue(""); }
-    setRunning(false); meter.hidden = dial.hidden = score.hidden = true; note.hidden = true; if (n < 5) hidePhone();
+    setRunning(false); meter.hidden = dial.hidden = score.hidden = true; note.hidden = true; phBtn.classList.remove("new"); chips = () => (n > 3 ? ["5.2", "14", "HELP"] : []); onBot = () => sfx.reply(); st.answer = null; if (n < 5) hidePhone(); else syncPhone();
     farmer({ 2: "ready", 3: "phone" }[n] || "rest", "0.0");
     storyBtns.forEach((b, i) => { b.classList.toggle("done", i + 1 < n); b.disabled = i + 1 > st.far; if (i + 1 === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
     [title, alertStep, test, send, water, result, heat, done][n](run);
@@ -510,25 +522,33 @@ function init() {
     }));
   }
 
-  // The number goes through the real demo bot, and the player reads its answer as a notice. The whole chat is in the phone later.
-  function send(run) {
-    setCam("phone"); if (gl && want3d && !reduced()) gl.mission.act("pickup");
-    const ask = () => tell(fill(G.o_send, { ec: READ }), big(S.send, go1));
-    const go1 = async () => {
-      acts.replaceChildren(); sfx.send(); notify("…");
-      const p = await phone(); if (!same(run)) return;
-      let out = []; onBot = (bot, o) => { out = o; };
-      await p.send({ text: READ }, READ); if (!same(run)) return;
-      if (p.bot.st.state === "confirm") { const yes = out.flatMap((m) => m.buttons || []).find(([id]) => id === "r_yes"); await p.send({ id: "r_yes" }, yes ? yes[1] : "✓"); if (!same(run)) return; }
-      const a = p.bot.st.lastAdvice, say1 = out.find((m) => m.body);
-      onBot = null; sfx.reply(); note.hidden = true; if (say1) notify(say1.body);
-      if (!a) { ask(); return; }
-      st.advice = a;
-      if (a.minutes) { st.advMin = a.minutes; tell(fill(G.o_answer, { min: a.minutes, usual: a.usual }), big(G.b_answer, () => go(4))); }
-      else if (a.code === "STEADY") { st.advMin = a.usual; tell(fill(G.o_steady, { usual: a.usual }), big(G.b_answer, () => go(4))); }
+  // The player does it as on a real phone. guide() keeps the line at the top one tap ahead; the bot's own answer gives the minutes.
+  function guide() {
+    if (st.step !== 3) return;
+    const bot = chatApi && chatApi.bot, a = st.answer;
+    if (a) {
+      if (a.minutes) tell(fill(G.o_answer, { min: a.minutes, usual: a.usual }), big(G.b_answer, () => go(4)));
+      else if (a.code === "STEADY") tell(fill(G.o_steady, { usual: a.usual }), big(G.b_answer, () => go(4)));
       else tell(fill(G.o_refer, { ec: READ }));
+    } else if (phoneBox.hidden) tell(G.o_open);
+    else if (st.app !== "chat") tell(st.app === "list" ? G.o_chat : G.o_wa);
+    else if (bot && bot.st.state === "confirm") tell(G.o_confirm);
+    else tell(st.hi ? fill(G.o_send, { ec: READ }) : G.o_hi);
+    phBtn.classList.toggle("new", !a && phoneBox.hidden);
+  }
+  async function send(run) {
+    const drawn = !gl || !want3d; setCam(drawn ? "phone" : "pump"); if (!drawn && !reduced()) gl.mission.act("pickup");
+    st.hi = false; st.app = "home"; guide();
+    const p = await phone(); if (!same(run)) return;
+    let before = p.bot.st.lastAdvice;
+    chips = (bot) => (bot.st.state === "confirm" || (st.answer && st.answer.code !== "REFER") ? [] : [st.hi ? READ : "Hi"]);
+    onBot = (bot) => {
+      if (!same(run)) return;
+      sfx.reply(); st.hi = true;
+      const a = bot.st.lastAdvice;
+      if (a && a !== before) { before = a; st.answer = st.advice = a; st.advMin = a.minutes || a.usual || st.advMin; }
+      p.suggest(); guide();
     };
-    ask();
   }
 
   function water(run) {
@@ -540,8 +560,7 @@ function init() {
     dial.replaceChildren(el("button", { type: "button", "aria-label": S.mins_less, text: "−", onclick: () => step(-1) }), el("div", {}, out, el("small", { text: G.min })), el("button", { type: "button", "aria-label": S.mins_more, text: "+", onclick: () => step(1) }));
     dial.classList.toggle("hit", st.minutes === want); dial.hidden = false; show(st.minutes, "set");
     tell(fill(G.o_water, { min: want }), big(G.b_water, () => {
-      sfx.pump(); dial.hidden = true; setRunning(true); st.phone = true; phBtn.classList.add("new"); syncPhone();   // the phone is the player's from here on
-      tell(G.running);
+      sfx.pump(); dial.hidden = true; setRunning(true);  tell(G.running);
       const T = reduced() ? 600 : 3600, t0 = performance.now(), m = st.minutes;
       st.tick = setInterval(() => show(m * Math.max(0, 1 - (performance.now() - t0) / T), "run"), 120);
       st.wait = setTimeout(() => { clearInterval(st.tick); if (same(run)) go(5); }, T);
@@ -575,7 +594,7 @@ function init() {
     setCam("yours"); sfx.good(); storyBtns.forEach((b) => b.classList.add("done"));
     tell(G.done_t, big(S.ph_open, openPhone), el("a", { class: "ms-go alt", href: ST.root + "use/#try", text: G.done_b }), el("button", { type: "button", class: "ms-go alt", text: G.again, onclick: restart }));
   }
-  function restart() { st.advice = null; st.alerted = st.heated = false; st.far = 0; if (chatApi) { chatApi.start(); } go(1); }
+  function restart() { st.advice = null; st.alerted = st.heated = false; st.far = 0; st.app = "home"; if (chatApi) { chatApi.start(); } go(1); }
 
   new IntersectionObserver((es) => { seen = es[0].isIntersecting; ambSync(); }, { threshold: 0.4 }).observe(fig);
   go(0); applyMode(); // maybeLoad() fires when the mission comes near the screen

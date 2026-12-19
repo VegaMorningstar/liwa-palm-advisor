@@ -55,9 +55,9 @@
 .ms-story i { display: grid; place-items: center; inline-size: 30px; block-size: 30px; border-radius: 50%; background: #fff3; font: 700 .95rem/1 var(--sans); }
 .ms-story button:disabled { opacity: .75; cursor: default; } .ms-story .done i { background: #2f9e5f; font-size: 0; } .ms-story .done i::after { content: "✓"; font-size: 1rem; }
 .ms-story [aria-current] { background: #fff; color: #2a1609; text-shadow: none; opacity: 1; } .ms-story [aria-current] i { background: #c8472f; color: #fff; }
-.ms-ph { display: flex; align-items: center; gap: 8px; min-block-size: 44px; padding: 0 18px 0 12px; border: 0; border-radius: 99px; background: #fff; color: #2a1609; font-weight: 700 !important; white-space: nowrap; } [dir="rtl"] .ms-ph { padding: 0 12px 0 18px; } .ms-ph[hidden] { display: none; } .ms-ph svg { inline-size: 22px; block-size: 22px; } .ms-ph.new { animation: ms-pulse 2.2s ease-out infinite; }
-.ms-note { display: flex; align-items: center; gap: 12px; inline-size: min(440px, 100%); padding: 10px 16px 10px 12px; border-radius: 18px; background: #fffffff2; color: #1b1512; text-align: start; box-shadow: 0 10px 30px #0006; animation: ms-note .4s ease-out; } .ms-note[hidden] { display: none; } @keyframes ms-note { from { transform: translateY(-14px); opacity: 0; } }
-.ms-note-i { flex: none; display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 50%; background: #F6EAD5; } .ms-note-i svg { inline-size: 22px; block-size: 34px; fill: #2F6B3A; } .ms-note b { font-size: .92rem; } .ms-note p { margin: 0; font-size: .95rem; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } html[lang="ur"] .ms-note p { line-height: 1.9; }
+.ms-ph { display: flex; align-items: center; gap: 8px; min-block-size: 44px; padding: 0 18px 0 12px; border: 0; border-radius: 99px; background: #fff; color: #2a1609; font-weight: 700 !important; white-space: nowrap; } [dir="rtl"] .ms-ph { padding: 0 12px 0 18px; } .ms-ph[hidden] { display: none; } .ms-ph svg { inline-size: 22px; block-size: 22px; } .ms-ph.new, .ms-glow { animation: ms-glow 1.3s ease-in-out infinite; } .ms-ph.new { background: #ffd866; } @keyframes ms-glow { 0%, 100% { box-shadow: 0 0 0 3px #ffd866, 0 0 10px 2px #ffd86680; } 50% { box-shadow: 0 0 0 6px #ffd866cc, 0 0 30px 12px #ffd866b0; } }
+.ms-note { pointer-events: auto; max-block-size: calc(var(--gh) - 250px); overflow: auto; display: flex; align-items: flex-start; gap: 12px; inline-size: min(440px, 100%); padding: 10px 16px 10px 12px; border-radius: 18px; background: #fffffff2; color: #1b1512; text-align: start; box-shadow: 0 10px 30px #0006; animation: ms-note .4s ease-out; } .ms-note[hidden] { display: none; } @keyframes ms-note { from { transform: translateY(-14px); opacity: 0; } }
+.ms-note-i { flex: none; display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 50%; background: #F6EAD5; } .ms-note-i svg { inline-size: 22px; block-size: 34px; fill: #2F6B3A; } .ms-note b { font-size: .92rem; } .ms-note p { margin: 0; font-size: .95rem; line-height: 1.35; white-space: pre-line; } html[lang="ur"] .ms-note p { line-height: 1.9; }
 .ms-phone .ms-ph-x { position: absolute; inset-block-start: -6px; inset-inline-start: -16px; z-index: 2; background: #c8472f; box-shadow: 0 4px 14px #0007; } .ms-phone .ms-ph-x:hover { background: #ad3a25; }
 .ms-tools { display: flex; gap: 6px; } .ms-ic { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: #0006; color: #fff; } .ms-ic svg { inline-size: 22px; } .ms-ic:hover { background: #0009; }
 .ms-mid { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 20px 0; text-align: center; }
@@ -82,6 +82,17 @@
 .ms-phone .quick button { box-shadow: 0 0 0 4px #ffd86666; font-weight: 700; }
 @media (min-width: 900px) { .has-phone .ms-mid { margin-inline-end: 400px; } .has-phone .ms-story { justify-content: flex-start; } .has-phone .ms-tools { order: -1; } .has-phone .ms-score { inset-inline-start: calc(50% - 200px); } .has-phone .ms-pad { inset-inline-end: 430px; }
   .ms[data-step="2"] .ms-stage:not(.is-3d) + .ms-hud .ms-meter { inset-inline-start: 76%; } }
+
+@media (min-width: 900px) { .ms-note { position: absolute; inset-block-start: 84px; inset-inline-end: 18px; inline-size: 340px; } }
+/* the phone before the chat: the apps, then WhatsApp's list of chats */
+.ms-phone .ph-screen { position: relative; } .ms-phone :is(.ph-status, .ph-home) { z-index: 3; }
+.ms-os { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; padding: 56px 18px 34px; border-radius: inherit; background: #fff; overflow: hidden; } .ms-os[hidden] { display: none; }
+.ms-os[data-app="home"] { justify-content: space-between; padding-block-end: 64px; background: linear-gradient(#9cc3cf, #e9c795 62%, #b9744a); } .ms-clock { margin: 18px 0 0; text-align: center; color: #fff; font: 300 3.6rem/1 var(--sans); text-shadow: 0 2px 10px #0006; }
+.ms-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 10px; justify-items: center; align-items: start; } .ms-apps i { display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: 13px; color: #fff; box-shadow: 0 2px 6px #0004; } .ms-apps i svg { inline-size: 28px; }
+.ms-wa { position: relative; inline-size: 52px; block-size: 52px; padding: 0; border: 0; border-radius: 13px; background: none; } .ms-wa svg { display: block; inline-size: 52px; block-size: 52px; } .ms-wa span { position: absolute; inset-block-start: calc(100% + 8px); left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 99px; background: #140c06a8; color: #fff; font-size: .75rem; }
+.ms-wa em { position: absolute; inset-block-start: -7px; inset-inline-end: -7px; display: grid; place-items: center; inline-size: 21px; block-size: 21px; border-radius: 50%; background: #d3302a; color: #fff; font: 700 .78rem/1 var(--sans); }
+.ms-os h4 { margin: 4px 0 14px; font: 700 1.5rem/1.3 var(--sans); color: #111; } .ms-chatrow { display: flex; align-items: center; gap: 12px; inline-size: 100%; padding: 12px 10px; border: 0; border-radius: 16px; background: #f3faf5; color: #111; text-align: start; } .ms-chatrow > span:nth-child(2) { flex: 1; min-inline-size: 0; } .ms-chatrow b { display: block; } .ms-chatrow small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #54605a; font-size: .85rem; } .ms-chatrow em { display: grid; place-items: center; flex: none; inline-size: 22px; block-size: 22px; border-radius: 50%; background: #1d8f4e; color: #fff; font: 700 .78rem/1 var(--sans); }
+.ms-ghost { block-size: 46px; margin-block-start: 16px; border-radius: 14px; background: linear-gradient(90deg, #e9ecea 46px, #fff 46px 58px, #f0f2f1 58px); }
 
 /* With the phone open, everything else makes room: nothing may lie over or under it (checked by playing the game at four sizes). */
 .has-phone .ms-ph, [dir="rtl"] .has-phone .ms-ph, [dir="rtl"].has-phone .ms-ph { inline-size: 44px; padding: 0; justify-content: center; border-radius: 50%; } .has-phone .ms-ph span { display: none; }
@@ -118,6 +129,7 @@
   .has-phone .ms-views { display: none; } .ms-views { inset-inline: 6px; justify-content: space-between; } .ms-v { flex: 1; min-inline-size: 0; padding-inline: 2px; }
   .ms-go { min-block-size: 48px; padding: 0 22px; font-size: 1.05rem !important; } .ms-acts { min-block-size: 48px; } .ms-dial button { inline-size: 56px; block-size: 56px; } .ms-bar { grid-template-columns: 6rem 1fr; }
 }
+@media (max-width: 480px) { .ms-story li:has(button:disabled) { display: none; } }
 @media (max-width: 420px) { .ms-story { min-inline-size: 0; } .ms-story button, [dir="rtl"] .ms-story button { padding: 0 2px; background: none; } .ms-do { font-size: 1.25rem; } .ms-tools { gap: 2px; } }
 /* phones held sideways */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -125,6 +137,6 @@
   .ms-phone { inset-inline-end: 10px; inset-block-end: 0; } .ms-phone .phone { height: calc(var(--gh) - 8px); } .has-phone .ms-mid { margin-inline-end: 310px; } .has-phone .ms-top { margin-inline-end: 310px; }
   .ms-phone .ph-status { display: none; } .ms-score, .ms-dial, .ms-meter { inset-block-end: 66px; } .ms-meter { font-size: 2rem; padding: 6px 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .ms-go, .ms-phone, .ms-note, .ms-ph { animation: none; } .ms-bar i { transition: none; } } html.lite :is(.ms-go, .ms-phone, .ms-note, .ms-ph) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ms-go, .ms-phone, .ms-note, .ms-ph, .ms-ph.new, .ms-glow { animation: none; } .ms-ph.new, .ms-glow { box-shadow: 0 0 0 4px #ffd866; } .ms-bar i { transition: none; } } html.lite :is(.ms-go, .ms-phone, .ms-note, .ms-ph, .ms-glow) { animation: none; } html.lite :is(.ms-ph.new, .ms-glow) { box-shadow: 0 0 0 4px #ffd866; }
 @media (forced-colors: active) { .ms-hud button, .ms-go { border: 1px solid; } }
 @media print { .ms-hud, .ms-gl, .ms-look { display: none !important; } .ms-stage.is-3d .ms-svg { visibility: visible; } }

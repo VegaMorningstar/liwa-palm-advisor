@@ -1494,7 +1494,7 @@
   },
   "ms": {
     "title": "Be the farmer: one reading, one decision",
-    "sub": "Play one week on the farm. Follow the line at the top. Once the pump has started, open the phone to try the bot, or walk around.",
+    "sub": "Play one week on the farm. Follow the line at the top. When the phone glows, open it and talk to the bot.",
     "noscript": "The mission needs JavaScript. The same advice, without the story, is in Try a reading.",
     "noscript_link": "Open Try a reading",
     "scene_alt": "Drawing: one farm with tall orange sand dunes behind it. On the left, a neighbour's palm block with yellowing palms and white salt on the ground. In the middle, your own block of green palms with drip lines. On the right, a plain concrete well house, a water tank, a pump and a pickup truck.",
@@ -1576,10 +1576,16 @@
       "b_heat": "Give shade and water",
       "done_t": "Well done! Farm and animals are safe.",
       "done_b": "Try the bot yourself",
-      "again": "Play again"
+      "again": "Play again",
+      "o_open": "Tap the glowing phone at the top.",
+      "o_wa": "Tap WhatsApp.",
+      "o_chat": "Open the chat with Palm Water Advisor.",
+      "o_hi": "Say Hi to the bot.",
+      "o_confirm": "Is the number right? Tap Yes."
     },
     "ph_open": "Open the phone",
-    "ph_close": "Close the phone"
+    "ph_close": "Close the phone",
+    "chats": "Chats"
   },
   "stats": {
     "aria": "The map, in numbers",
