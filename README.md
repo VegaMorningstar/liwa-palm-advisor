@@ -28,7 +28,9 @@ Working test version:
 - Pests: workers can report red palm weevil signs with words or a photo, get a reminder to inspect, and are warned if the FAO desert locust bulletin raises the level for the region. A photo is stored as a report for a person to look at; nothing diagnoses it automatically.
 - `python scripts/demo_parity.py` plays one conversation through the real bot and the website's phone in all 11 languages and fails if any reply differs.
 
-Not done yet: the alert job is not scheduled, the alert has not been sent over live WhatsApp, and nobody has checked the satellite result on the ground.
+Tested on a working farm on 18 December 2026: [docs/FIELD_TEST.md](docs/FIELD_TEST.md). AI tools used: [AI_TOOLS.md](AI_TOOLS.md).
+
+Not done yet: the alert job is not scheduled, no automatic alert has been sent over live WhatsApp, and nobody has checked the satellite result on the ground.
 
 ## Setup
 
@@ -39,6 +41,22 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env        # then fill in values
+```
+
+## Run the bot
+
+Without a WhatsApp account, try it in the browser at http://127.0.0.1:8010/sim:
+
+```bash
+PYTHONPATH=src python -m uvicorn advisor.bot.app:app --port 8010
+```
+
+On real WhatsApp: put the Meta keys in `.env`, install `ffmpeg` (voice notes) and put `cloudflared` in `.cache/tools/`. Then:
+
+```bash
+python -m advisor.jobs.voices     # once: makes the common voice notes
+python scripts/live.py --check    # looks only, changes nothing
+python scripts/live.py            # starts the bot and tells Meta its address
 ```
 
 ## Website
@@ -108,7 +126,7 @@ python scripts/audit_site.py --base https://vegamorningstar.github.io/liwa-palm-
 
 ## Privacy
 
-There is no personal data in this repo. Farms use anonymised IDs (`farm_01`, `block_01a`). Real farm polygons live in `data/farms.geojson`, which is git-ignored. Phone numbers are stored only as salted hashes.
+There is no personal data in this repo. Farms use anonymised IDs (`farm_01`, `block_01a`). Real farm polygons live in `data/farms.geojson`, which is git-ignored. The bot's records use a salted hash instead of the phone number. The number itself is kept only in a separate table in the bot's private database (git-ignored, never exported), because the bot needs it to reply; sending STOP deletes it.
 
 ## Credits
 
