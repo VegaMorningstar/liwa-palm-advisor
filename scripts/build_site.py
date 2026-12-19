@@ -110,7 +110,7 @@ PAGE_SCRIPTS = {
 }
 # Extra stylesheets per page (kept out of style.css so other pages do not download them).
 # The film of the live bot on MVP & Proof: the YouTube id (the part after v= or youtu.be/). Empty shows a placeholder.
-DEMO_VIDEO = ""
+DEMO_VIDEO = "rxCESQ7iYmc"
 PAGE_STYLES = {"home": ["assets/hero/home.css"], "use": ["assets/start/start.css"], "dashboard": ["assets/dash/watch.css"], "community": ["assets/mission/mission.css"],
                "growth": ["assets/mvp/mvp.css"],
                "mvp": ["assets/start/start.css", "assets/mission/mission.css", "assets/mvp/mvp.css"]}
@@ -354,7 +354,7 @@ def main() -> int:
             scripts = "\n".join(f'<script type="module" src="{base}{s}?v={v}"></script>' for s in PAGE_SCRIPTS.get(pid, []))
             vid = d["vid"]
             film = (f'<a class="dv-play" href="https://www.youtube.com/watch?v={DEMO_VIDEO}" data-video="{DEMO_VIDEO}" data-title="{html.escape(vid["t"], quote=True)}" target="_blank" rel="noopener">'
-                    f'<img src="https://i.ytimg.com/vi/{DEMO_VIDEO}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy">'
+                    f'<img src="{base}assets/mvp/film.webp?v={v}" alt="" width="1280" height="720">'
                     f'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>{vid["play"]}</span></a>') if DEMO_VIDEO else (
                     f'<div class="dv-wait"><svg aria-hidden="true"><use href="#palm"/></svg><p>{vid["soon"]}</p></div>')
             video = (f'<section class="demo-video" id="video" aria-labelledby="video-t"><h2 id="video-t">{vid["t"]}</h2><p>{vid["p"]}</p>'
@@ -467,7 +467,7 @@ def precache_list(v):
         # Not cached on purpose: map tiles, the map library, the 3D files and the per-block detail files.
         f"./assets/dash/watch.js?v={v}", "./assets/dash/charts.js", "./assets/dash/report.js", "./assets/dash/draw.js", "./dash/places.json", "./assets/dash/flat.js", f"./assets/dash/watch.css?v={v}", "./dash/blocks.json", "./dash/meta.json",
         f"./assets/hero/moon.js?v={v}", f"./assets/hero/home.css?v={v}", f"./assets/mission/mission.js?v={v}", f"./assets/mission/mission.css?v={v}", "./assets/mission/advise.js",
-        f"./assets/mvp/mvp.js?v={v}", f"./assets/mvp/mvp.css?v={v}", "./assets/mvp/dashboard.jpg", "./assets/start/carpet.webp", f"./assets/msgs.js?v={v}",
+        f"./assets/mvp/mvp.js?v={v}", f"./assets/mvp/mvp.css?v={v}", "./assets/mvp/dashboard.jpg", f"./assets/mvp/film.webp?v={v}", "./assets/start/carpet.webp", f"./assets/msgs.js?v={v}",
         f"./assets/start/start.css?v={v}", f"./assets/start/setup.js?v={v}", "./assets/bot/bot.json", f"./assets/draw-demo.js?v={v}", "./dash/demo.json",
         "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/apple-touch-icon.png",
         "./manifest-en.webmanifest", "./manifest-hi.webmanifest", "./manifest-ar.webmanifest", "./manifest-ur.webmanifest",
