@@ -36,19 +36,43 @@
         <p class="phone-note">{{phone.note}}</p>
       </div>
       <div class="try-cta">
-        <p class="st-cta"><a class="btn btn-primary" href="https://wa.me/15551310511?text=hi" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#i-chat"/></svg>{{start.open_btn}}</a></p>
+        <p class="st-test" role="note">{{start.test_note}}</p>
+        <p class="st-cta"><a class="btn btn-ghost" href="https://wa.me/15551310511?text=hi" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#i-chat"/></svg>{{start.open_btn}}</a></p>
         <ul class="need-chips" aria-label="{{start.need_lbl}}">
           <li><svg aria-hidden="true"><use href="#i-phone"/></svg>{{start.need1_t}}</li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg>{{start.need2_s}}</li>
           <li><svg aria-hidden="true"><use href="#i-meter"/></svg>{{start.need3_t}}</li>
         </ul>
-        <p class="st-test" role="note">{{start.test_note}}</p>
         <noscript><p class="not-box">{{try.noscript}}</p></noscript>
       </div>
   </div>
   {{scene_band}}
 </header>
-<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#try">{{pg.worker.j2}}</a><a href="#bot">{{pg.how.j2}}</a><a href="#weekly">{{pg.worker.j1}}</a><a href="#check">{{calc.title}}</a><a href="#advice">{{pg.proof.j3}}</a><a href="#words">{{pg.start.j3}}</a><a href="#get">{{pg.owner.j1}}</a><a href="#privacy">{{pg.owner.j3}}</a><a href="#trouble">{{pg.start.j5}}</a></div></nav>
+<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#try">{{pg.worker.j2}}</a><a href="#glance">{{mv.nav}}</a><a href="#bot">{{pg.how.j2}}</a><a href="#weekly">{{pg.worker.j1}}</a><a href="#check">{{calc.title}}</a><a href="#advice">{{pg.proof.j3}}</a><a href="#words">{{pg.start.j3}}</a><a href="#get">{{pg.owner.j1}}</a><a href="#privacy">{{pg.owner.j3}}</a><a href="#trouble">{{pg.start.j5}}</a></div></nav>
+
+<!-- The submission form's own questions, answered in one screen. The farm test's numbers come from docs/FIELD_TEST.md. -->
+<section class="section" id="glance" data-s>
+  <div class="wrap">
+    <h2>{{mv.t}}</h2>
+    <div class="mv-cards">
+      <div class="card"><h3>{{mv.c.0.0}}</h3><p>{{mv.c.0.1}}</p></div>
+      <div class="card"><h3>{{mv.c.1.0}}</h3><p>{{mv.c.1.1}}</p></div>
+      <div class="card"><h3>{{mv.c.2.0}}</h3><p>{{mv.c.2.1}}</p></div>
+      <div class="card"><h3>{{mv.c.3.0}}</h3><p>{{mv.c.3.1}}</p></div>
+    </div>
+    <div class="card mv-real">
+      <h3>{{mv.r_t}}</h3>
+      <p>{{mv.r_p}}</p>
+      <ul class="mv-facts">
+        <li><b><bdi>{{mv.f.0.0}}</bdi></b><span>{{mv.f.0.1}}</span></li>
+        <li><b><bdi>{{mv.f.1.0}}</bdi></b><span>{{mv.f.1.1}}</span></li>
+        <li><b><bdi>{{mv.f.2.0}}</bdi></b><span>{{mv.f.2.1}}</span></li>
+      </ul>
+      <p class="mv-lim"><b>{{mv.l_t}}:</b> {{mv.l}}</p>
+      <p class="mv-links"><a class="btn btn-primary" href="https://github.com/VegaMorningstar/liwa-palm-advisor/blob/main/docs/FIELD_TEST.md" target="_blank" rel="noopener">{{mv.a1}}</a><a class="btn btn-ghost" href="https://github.com/VegaMorningstar/liwa-palm-advisor" target="_blank" rel="noopener">{{mv.a2}}</a></p>
+    </div>
+  </div>
+</section>
 
 <section class="section alt" id="bot" data-s>
   <!-- Moved here from how.html on 15 Dec, so everything about using the bot is on one page. -->

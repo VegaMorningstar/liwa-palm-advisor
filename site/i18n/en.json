@@ -50,7 +50,7 @@
     "eyebrow": "Al Dhafra · Liwa Oasis",
     "title": "Know your water.<br>Protect your palms.",
     "cta1": "Try the demo",
-    "badge": "Pilot with Liwa farms: December 2026",
+    "badge": "Next: a season-long pilot with Al Dhafra farms",
     "cta2": "Play the farmer mission",
     "hose": "Built for the person who holds the hose.",
     "one": "One number, one message, one decision.",
@@ -134,14 +134,14 @@
     "not": "<strong>What it does not do:</strong> satellites cannot see salt in the soil. They only show how healthy the palms look. The salt number comes only from the worker's meter."
   },
   "vid": {
-    "t": "Watch it working on a farm.",
-    "p": "The live WhatsApp bot, used on a date palm farm in Abu Dhabi.",
+    "t": "Working proof",
+    "p": "A farmer using the live WhatsApp bot on a date palm farm in Abu Dhabi, 18 December 2026.",
     "play": "Play the video",
     "soon": "The farm video is coming soon."
   },
   "try": {
-    "title": "Try the real bot.",
-    "sub": "It runs right here in your browser. Tap Hi, or type a meter number like 5.2.",
+    "title": "Try the bot",
+    "sub": "The same messages as on WhatsApp, running in your browser. Tap Hi, or type a meter number like 5.2.",
     "noscript": "The salt check and chat demo need JavaScript. The rest of this page works without it."
   },
   "calc": {
@@ -582,14 +582,14 @@
     "works": [
       "This website in four languages, installable and usable offline (checked in desktop Chrome; phones still to be checked).",
       "The advice engine: FAO salt limits and extra water, the weekly water need from the forecast, and satellite flags, checked by automated tests.",
-      "The WhatsApp conversation (join, send a reading, confirm, advice, STOP) in 11 languages, on a test simulator. Not yet on real phones.",
+      "The WhatsApp conversation (join, send a reading, confirm, advice, STOP) in 11 languages. Used live on real phones in English, Arabic and Urdu, once by a farmer on a working farm.",
       "A health map of every field since 2017, tested against past years, and the 3D root-zone model.",
       "The farm report and the boundary tool on the map: draw a farm and get its own numbers, in four languages."
     ],
     "next_t": "Next",
     "next": [
-      "The live WhatsApp bot on real phones.",
-      "Satellite, weather and pest alerts sent over live WhatsApp.",
+      "A business WhatsApp number, so that anyone can message the bot.",
+      "Satellite, weather and pest alerts sent automatically over WhatsApp.",
       "A first check of ten fields on the ground.",
       "Native-speaker review of every language except English.",
       "A pilot with at least two Liwa farms.",
@@ -788,7 +788,7 @@
       "next_a": "Your weekly steps"
     },
     "use": {
-      "title": "Use the bot",
+      "title": "Working MVP: use the bot",
       "answer": "One number a week in. One clear action back, in the worker's own language."
     },
     "sources": {
@@ -1394,6 +1394,13 @@
         "t": "ICON",
         "alt": "ICON",
         "d": "The weather model of Germany's national weather service. It is averaged with the European model, because two models together were more accurate than either alone."
+      },
+      {
+        "id": "mvp",
+        "g": "org",
+        "t": "MVP",
+        "alt": "MVP",
+        "d": "Minimum viable product: the first version that really works, so people can test it."
       }
     ]
   },
@@ -2692,5 +2699,47 @@
     "pf_t": "What a partner farm gets",
     "pf_p": "Farms that join the pilot get their own boundary, their own report and their own history. Here is how it works.",
     "pf_j": "Partner farms"
+  },
+  "mv": {
+    "t": "Working MVP at a glance",
+    "nav": "At a glance",
+    "c": [
+      [
+        "Problem",
+        "Salt from well water builds up at the palm roots, where nobody sees it. Too little water leaves it there. Too much wastes groundwater."
+      ],
+      [
+        "Who it is for",
+        "Farm workers who water the palms, and farm owners."
+      ],
+      [
+        "What I built",
+        "A WhatsApp bot with voice notes in 11 languages, a satellite map of 7,204 fields, and this website."
+      ],
+      [
+        "How it works",
+        "The worker sends one salt reading a week. FAO rules and the weather forecast turn it into minutes per valve. No AI writes the advice."
+      ]
+    ],
+    "r_t": "Tested by real people",
+    "r_p": "On 18 December 2026, about three farmers tried it with a translator on a working date palm farm in Abu Dhabi, outside Al Dhafra. One used it live on WhatsApp in Urdu.",
+    "f": [
+      [
+        "2.5 min",
+        "from “Hi” to clear advice"
+      ],
+      [
+        "6892",
+        "typed from the meter. The bot saw it was too high for dS/m, asked for the unit, and read it as <bdi dir=\"ltr\">6.892 dS/m</bdi>"
+      ],
+      [
+        "44 min",
+        "per valve instead of 40: the advice it gave"
+      ]
+    ],
+    "l_t": "What it does not do yet",
+    "l": "The farm advice used demo settings. Alerts are built, but not sent automatically yet. Water savings have not been measured.",
+    "a1": "Read the farm test record",
+    "a2": "See the code on GitHub"
   }
 }
