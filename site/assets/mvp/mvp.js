@@ -3,15 +3,20 @@
 // The film: pressing play swaps the still picture for YouTube's player. Without JavaScript the link opens YouTube.
 {
   const a = document.querySelector(".dv-play");
-  if (a) a.addEventListener("click", (e) => {
+  // "Watch the film" and the note above the carpet start it too
+  const go = [a, document.querySelector(".dv-call"), ...document.querySelectorAll("[data-film]")].filter(Boolean);
+  if (a) go.forEach((el) => el.addEventListener("click", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const frame = document.querySelector(".dv-frame"), box = frame.getBoundingClientRect();
     e.preventDefault();
+    if (box.top < 0 || box.bottom > innerHeight) frame.scrollIntoView({ block: "center" });
+    if (!a.isConnected) return;
     const f = document.createElement("iframe");
     f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.video}?autoplay=1&rel=0`;
     f.title = a.dataset.title; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
     f.referrerPolicy = "strict-origin-when-cross-origin";
-    a.replaceWith(f); f.focus();
-  });
+    a.replaceWith(f); f.focus({ preventScroll: true }); document.querySelector(".dv-call")?.remove();
+  }));
 }
 
 // The bot: pick a language and a test. Each test starts a fresh chat, so a judge always sees it from the beginning.

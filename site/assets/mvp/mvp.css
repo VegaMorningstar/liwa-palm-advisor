@@ -39,6 +39,14 @@ div.mvp-part { padding-block: clamp(34px, 5vw, 60px) 6px; } div.mvp-part + .sect
 .mvp-hero .demo-video h2, .mvp-hero .demo-video p:not(.dv-wait p) { box-sizing: border-box; margin: 0 auto; inline-size: fit-content; max-inline-size: 94%; text-align: center; background: var(--white); }
 .mvp-hero .demo-video h2 { position: relative; z-index: 1; margin-block: 12px -1px; padding: 5px 20px 0; border-radius: 14px 14px 0 0; font-size: 1.15rem; line-height: 1.35; } .mvp-hero .demo-video p:not(.dv-wait p) { padding: 5px 16px 7px; border-radius: 14px; font-size: .9rem; line-height: 1.45; max-width: none; text-wrap: balance; }
 .mvp-hero .dv-wait p { font-size: 1.15rem; }
+/* the film must not be taken for part of the carpet: a note above it, and a play button in a yellow the rug does not have */
+.mvp-hero .dv-call { order: -2; position: relative; margin: 0 auto 18px; padding: 9px 20px; border-radius: 14px; background: #24170F; color: #fff; font: 700 1.08rem/1.4 var(--sans); text-align: center; text-decoration: none; box-shadow: 0 5px 14px rgba(60,30,8,.4); }
+.mvp-hero .dv-call::after { content: ""; position: absolute; inset-block-start: 100%; left: calc(50% - 11px); border: 11px solid transparent; border-block-start-color: #24170F; border-block-end: 0; } :lang(ur) .mvp-hero .dv-call { line-height: 1.9; }
+.mvp-hero .dv-play span { inset-inline: auto; left: 14px; bottom: 14px; gap: 10px; padding: 13px 24px 13px 18px; background: #FFD028; color: #1c120a; font-size: 1.22rem; font-weight: 800; border: 3px solid #fff; animation: dv-pulse 1.6s ease-out infinite; }
+.mvp-hero .dv-play svg { width: 30px; height: 30px; flex: none; } .mvp-hero .dv-play:hover span { background: #FFE070; }
+@keyframes dv-pulse { 0% { box-shadow: 0 4px 14px rgba(0,0,0,.6), 0 0 0 0 rgba(255,208,40,.75); } 80%, 100% { box-shadow: 0 4px 14px rgba(0,0,0,.6), 0 0 0 20px rgba(255,208,40,0); } }
+@media (prefers-reduced-motion: reduce) { .mvp-hero .dv-play span { animation: none; box-shadow: 0 4px 14px rgba(0,0,0,.6), 0 0 0 6px rgba(255,208,40,.4); } } .lite .mvp-hero .dv-play span { animation: none; box-shadow: 0 4px 14px rgba(0,0,0,.6), 0 0 0 6px rgba(255,208,40,.4); }
+@media (max-width: 640px) { .mvp-hero .dv-play span { left: 8px; bottom: 8px; padding: 8px 16px 8px 11px; font-size: 1.02rem; } .mvp-hero .dv-play svg { width: 26px; height: 26px; } .mvp-hero .dv-call { font-size: 1rem; } }
 .mh-trail { position: relative; z-index: 2; max-width: 1400px; margin: 20px auto 0; padding: 0 clamp(16px, 3vw, 40px); }
 .mvp-stops { position: relative; list-style: none; margin: 0; padding: 0; } .mvp-stops li { margin: 0; }
 .mvp-stops a { display: flex; align-items: center; gap: 12px; min-block-size: 48px; color: var(--ink); font-weight: 700; text-decoration: none; }
@@ -60,7 +68,7 @@ div.mvp-part { padding-block: clamp(34px, 5vw, 60px) 6px; } div.mvp-part + .sect
 @media (min-width: 1000px) {
   .mvp-hero { --note: 0px; --room: calc(100svh - var(--hero-top, 114px) - var(--note)); display: flex; flex-direction: column; justify-content: space-between; min-height: min(var(--room), 860px); padding-block-end: 14px; } .mvp-hero > .hero-art, .mvp-hero > .orion { flex: none; }
   .mh-in { inline-size: 100%; box-sizing: border-box; align-items: center; margin-block: auto; padding-block: 14px 0; } .mh-trail { inline-size: 100%; box-sizing: border-box; margin-block-start: 12px; }
-  .mvp-hero .demo-video { inline-size: min(100%, calc((var(--room) - 245px) * 1.7)); min-inline-size: 300px; justify-self: center; } .mvp-hero h1 { white-space: nowrap; }
+  .mvp-hero .demo-video { inline-size: min(100%, calc((var(--room) - 305px) * 1.7)); min-inline-size: 300px; justify-self: center; } .mvp-hero h1 { white-space: nowrap; }
   .mvp-stops a { gap: 8px; } .mvp-stops a span { white-space: nowrap; font-size: .9rem; padding-inline: 11px; }
   .mvp-seen { position: absolute; inset-block-start: -8px; inset-inline-end: 12px; margin: 0; font-size: .86rem; }
 }
