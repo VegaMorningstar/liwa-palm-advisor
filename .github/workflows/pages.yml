@@ -31,7 +31,7 @@ jobs:
           python-version: "3.11"
       - name: Install the project's packages
         run: python -m pip install .
-      - name: Build English, Hindi and Arabic pages
+      - name: Build the pages in all four languages
         run: python scripts/build_site.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
