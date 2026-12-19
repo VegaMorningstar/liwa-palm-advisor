@@ -69,7 +69,7 @@ button.su-row { background: #f3faf5; }
 
 /* the film of the live bot: a still picture until it is played, so YouTube loads nothing before that. The carpet frame
    (scripts/carpet_frame.py) and the film are both sized in percent, so they grow and shrink together. */
-.demo-video { width: 100%; margin: 14px 0 24px; } .demo-video h2 { margin: 0 0 4px; } .demo-video p { margin: 0 0 12px; }
+.demo-video { width: 100%; } .demo-video h2 { margin: 0 0 4px; } .demo-video p { margin: 0 0 12px; }
 .dv-frame { position: relative; width: 100%; aspect-ratio: 1632 / 960; background: url(carpet.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 10px 14px rgba(50,25,8,.34)); }
 .dv-play, .dv-wait, .dv-frame iframe { position: absolute; inset: 12.5% 10.784%; display: block; width: 78.432%; height: 75%; border: 0; overflow: hidden; background: #181210; }
 .dv-play img { width: 100%; height: 100%; object-fit: cover; display: block; }

@@ -441,11 +441,18 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 .page-head .try-hero .sub { margin: 0 0 8px; }
 .page-head .try-hero .answer { font-size: clamp(1rem, 1.6vw, 1.15rem); }
 @media (min-width: 700px) {
-  .try-hero { grid-template-columns: minmax(0, 1fr) max(296px, 18.5rem); grid-template-rows: auto 1fr; }
-  .try-hero .try-intro { grid-area: 1 / 1; }
-  .try-hero .try-cta { grid-area: 2 / 1; }
-  .try-hero .try-phone { grid-area: 1 / 2 / 3 / 3; padding-block-end: 14px; }
   .try-hero .phone { height: clamp(500px, calc(100svh - var(--top) - 70px), max(620px, 38.75rem)); }
+}
+.try-hero .try-phone > :is(h2, .sub) { text-align: center; margin-inline: auto; }
+.try-hero .try-phone { scroll-margin-top: calc(var(--top) + 12px); }
+.try-hero .demo-video { margin-block: 4px 20px; }
+/* wide screens: the phone first, then the film with the WhatsApp button under it */
+@media (min-width: 900px) {
+  .try-hero { grid-template-columns: max(330px, 20.6rem) minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+  .try-hero .try-intro { grid-area: 1 / 1 / 2 / 3; }
+  .try-hero .try-phone { grid-area: 2 / 1 / 4 / 2; padding-block: 0 14px; }
+  .try-hero .demo-video { grid-area: 2 / 2; margin-block: 0 20px; }
+  .try-hero .try-cta { grid-area: 3 / 2; }
 }
 
 /* ---------- use ---------- */

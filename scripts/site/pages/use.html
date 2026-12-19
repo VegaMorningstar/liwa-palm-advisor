@@ -1,16 +1,17 @@
 <!-- ============ USE THE BOT: first-time setup, the weekly steps, a reading to try, every reply, owners and privacy.
      Merged on 15 Dec from the old Farm workers, Start the bot and Farm owners pages and the proof page's message list
      (originals in archive/site/pages-before-merge/). ============ -->
-<!-- The bot to try comes first: the phone sits in the page head, so it is on screen before any scrolling (16 Dec). -->
+<!-- The page head holds the phone to try and the farm film: side by side on wide screens, the film first on small ones (19 Dec). -->
 <header class="page-head d-worker" id="top" data-s>
-  <div class="wrap try-hero" id="try">
+  <div class="wrap try-hero">
       <div class="try-intro">
         <h1>{{pg.use.title}}</h1>
         <p class="answer">{{pg.use.answer}}</p>
+      </div>
+      {{video}}
+      <div class="try-phone" id="try">
         <h2>{{try.title}}</h2>
         <p class="sub">{{try.sub}}</p>
-      </div>
-      <div class="try-phone">
         <div class="phone" aria-label="{{phone.aria}}" role="region">
           <div class="ph-screen">
           <div class="ph-status" dir="ltr" aria-hidden="true"><span class="ph-time">9:41</span><i class="ph-island"></i><span class="ph-sys"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 17 12"><path d="M8.5 2.3c2.3 0 4.4.9 6 2.4l1.2-1.3A10.5 10.5 0 0 0 8.5.5C5.7.5 3.2 1.6 1.3 3.4l1.2 1.3a8.7 8.7 0 0 1 6-2.4Zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.3a6.8 6.8 0 0 0-9.4 0l1.3 1.3c.9-.8 2.1-1.3 3.4-1.3Zm0 3.5L6.4 9.900l2.1 2.1 2.1-2.1a3 3 0 0 0-4.2 0Z"/></svg><svg viewBox="0 0 27 12" class="ph-bat"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2"/><path d="M24 4v4c.9-.3 1.5-1.1 1.5-2S24.900 4.3 24 4Z" opacity=".6"/></svg></span></div>
@@ -35,7 +36,6 @@
         <p class="phone-note">{{phone.note}}</p>
       </div>
       <div class="try-cta">
-        {{video}}
         <p class="st-cta"><a class="btn btn-primary" href="https://wa.me/15551310511?text=hi" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#i-chat"/></svg>{{start.open_btn}}</a></p>
         <ul class="need-chips" aria-label="{{start.need_lbl}}">
           <li><svg aria-hidden="true"><use href="#i-phone"/></svg>{{start.need1_t}}</li>
