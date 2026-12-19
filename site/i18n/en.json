@@ -133,6 +133,12 @@
     "palms_src": "Copernicus Sentinel-2",
     "not": "<strong>What it does not do:</strong> satellites cannot see salt in the soil. They only show how healthy the palms look. The salt number comes only from the worker's meter."
   },
+  "vid": {
+    "t": "Watch it working on a farm.",
+    "p": "The live WhatsApp bot, used on a date palm farm in Abu Dhabi.",
+    "play": "Play the video",
+    "soon": "The farm video is coming soon."
+  },
   "try": {
     "title": "Try the real bot.",
     "sub": "It runs right here in your browser. Tap Hi, or type a meter number like 5.2.",

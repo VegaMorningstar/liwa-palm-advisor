@@ -80,3 +80,17 @@ function init() {
   // The chat comes first: a judge or a farmer sees the bot at once. The setup guide is one tap away (the button under the phone).
   open(); first = false;
 }
+
+// The film: pressing play swaps the still picture for YouTube's player. Without JavaScript the link opens YouTube.
+{
+  const a = document.querySelector(".dv-play");
+  if (a) a.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.video}?autoplay=1&rel=0`;
+    f.title = a.dataset.title; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    a.replaceWith(f); f.focus();
+  });
+}

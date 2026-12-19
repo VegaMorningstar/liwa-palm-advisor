@@ -98,6 +98,8 @@ PAGE_SCRIPTS = {
     "proof": ["assets/rz/ui.js", "assets/map/map.js", "assets/journey/journey.js", "assets/mission/mission.js"],
 }
 # Extra stylesheets per page (kept out of style.css so other pages do not download them).
+# The film of the live bot on the Use page: the YouTube id (the part after v= or youtu.be/). Empty shows a placeholder.
+DEMO_VIDEO = ""
 PAGE_STYLES = {"use": ["assets/start/start.css"], "dashboard": ["assets/dash/watch.css"], "proof": ["assets/mission/mission.css"]}
 OG_LOCALE = {"en": "en_US", "hi": "hi_IN", "ar": "ar_AE", "ur": "ur_PK"}
 
@@ -318,7 +320,14 @@ def main() -> int:
                 page_strings["bot"], page_strings["botcfg"] = BOT_TEXTS, BOT_CFG   # the real bot, for both demos
             strings = json.dumps(page_strings, ensure_ascii=False).replace("</", "<\\/")
             scripts = "\n".join(f'<script type="module" src="{base}{s}?v={v}"></script>' for s in PAGE_SCRIPTS.get(pid, []))
-            special = {"lang": code, "dir": direction, "base": base, "root": root, "page": pid,
+            vid = d["vid"]
+            film = (f'<a class="dv-play" href="https://www.youtube.com/watch?v={DEMO_VIDEO}" data-video="{DEMO_VIDEO}" data-title="{html.escape(vid["t"], quote=True)}" target="_blank" rel="noopener">'
+                    f'<img src="https://i.ytimg.com/vi/{DEMO_VIDEO}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy">'
+                    f'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>{vid["play"]}</span></a>') if DEMO_VIDEO else (
+                    f'<div class="dv-wait"><svg aria-hidden="true"><use href="#palm"/></svg><p>{vid["soon"]}</p></div>')
+            video = (f'<section class="demo-video" id="video" aria-labelledby="video-t"><h2 id="video-t">{vid["t"]}</h2><p>{vid["p"]}</p>'
+                     f'<div class="dv-frame">{film}</div></section>')
+            special = {"video": video, "lang": code, "dir": direction, "base": base, "root": root, "page": pid,
                        "switcher": switcher, "nav_links": "\n    ".join(nav_links), "crumbs": crumbs,
                        "page_title": html.escape(re.sub(r"<[^>]+>", "", title), quote=False),
                        "page_desc": html.escape(desc, quote=True),
