@@ -50,12 +50,16 @@
 <section class="fr" id="farm" aria-live="off" hidden></section>
 
 <div class="fw-more">
-<section class="section" id="list" data-s>
+<section class="section fw-risk" id="list" data-s>
   <div class="wrap fw-wrap">
-    <div class="fw-head"><div><h2>{{fw.first_t}}</h2><p class="sub">{{fw.first_p}}</p></div>
-      <p class="fw-dl"><a class="btn-small" href="{{base}}dash/liwa-fields.csv" download>{{fw.dl_csv}}</a> <a class="btn-small" href="{{base}}dash/fields.json" download="liwa-fields.geojson">{{fw.dl_geo}}</a></p></div>
-    <div class="fw-scroll" tabindex="0" role="region" aria-label="{{fw.first_t}}"><table class="fw-table" id="fw-table"></table></div>
-    <button type="button" class="btn-small js-only" id="fw-all" hidden></button>
+    <div class="fw-head"><div><h2><b>{{st_risk}}</b> {{fw.rk_t}}</h2><p class="sub">{{fw.rk_p}}</p></div>
+      <button type="button" class="btn btn-primary js-only" id="fw-risk">{{fw.rk_b}}</button></div>
+    <details class="xp" id="fw-list"><summary>{{fw.rk_l}}</summary>
+      <div class="fw-head"><p class="sub">{{fw.first_p}}</p>
+        <p class="fw-dl"><a class="btn-small" href="{{base}}dash/liwa-fields.csv" download>{{fw.dl_csv}}</a> <a class="btn-small" href="{{base}}dash/fields.json" download="liwa-fields.geojson">{{fw.dl_geo}}</a></p></div>
+      <div class="fw-scroll" tabindex="0" role="region" aria-label="{{fw.rk_l}}"><table class="fw-table" id="fw-table"></table></div>
+      <button type="button" class="btn-small js-only" id="fw-all" hidden></button>
+    </details>
   </div>
 </section>
 
@@ -86,6 +90,9 @@
     </details>
     <details class="xp"><summary>{{fw.lim_t}}</summary>
       <ul class="fw-how"><li>{{fw.lim.0}}</li><li>{{fw.lim.1}}</li><li>{{fw.lim.2}}</li><li>{{fw.lim.3}}</li></ul>
+    </details>
+    <details class="xp" id="from-space"><summary>{{lm.title}}</summary>
+      <p>{{lm.sub}}</p><p>{{lm.method}}</p><p>{{lm.not_salt}}</p><p>{{lm.limits}}</p><p>{{lm.credit_s2}} {{lm.credit_dem}} {{lm.credit_ml}}</p>
     </details>
     <details class="xp"><summary>{{fw.src_t}}</summary>
       <ul class="fw-how"><li>{{fw.src.0}}</li><li>{{fw.src.1}}</li><li>{{fw.src.2}}</li><li>{{fw.src.3}}</li><li>{{fw.src.4}}</li></ul>

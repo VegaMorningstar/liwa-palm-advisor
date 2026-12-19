@@ -6,7 +6,7 @@
   </div>
   {{scene_band}}
 </header>
-<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#how">{{pg.how.j1}}</a><a href="#behind">{{pg.proof.j4}}</a></div></nav>
+<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#how">{{pg.how.j1}}</a><a href="#meter">{{met.j}}</a><a href="#science">{{sci.j.0}}</a><a href="#alerts">{{sci.j.1}}</a><a href="#behind">{{pg.proof.j4}}</a></div></nav>
 
 
 <!-- Built for Liwa specifically: what is local in the advice -->
@@ -27,7 +27,7 @@
 <section class="section" id="how" data-s>
   <div class="wrap">
     <h2>{{how.title}}</h2>
-    <p class="sub">{{how.sub}}</p>
+    <p class="sub">{{how.reads}} {{how.sub}}</p>
     <div class="inputs">
       <article class="card input" id="check-water" data-s>
         <div class="ic ic-water" aria-hidden="true"><svg><use href="#i-drop"/></svg></div>
@@ -66,7 +66,77 @@
 
 <!-- The WhatsApp bot walkthrough -->
 
-<section class="section alt" id="behind" data-s>
+<!-- The salt meter: why it is needed, how to use it (drawn and moving; still with reduced motion, in Lite mode or when paused), and its units. The steps are the texts of the Use page. -->
+<section class="section alt met" id="meter" data-s>
+  <div class="wrap">
+    <h2>{{met.t}}</h2>
+    <p class="sub">{{met.p}}</p>
+    <div class="not-box">{{met.must}}</div>
+    <div class="met-head"><h3>{{met.how}}</h3><label class="met-pause"><input type="checkbox" id="met-p"> {{js.anim.pause}}</label></div>
+    <ol class="met-steps">
+      <li class="card"><svg viewBox="0 0 180 160" aria-hidden="true"><path d="M0 34h74a10 10 0 0 1 10 10v10H66V48H0Z" fill="#6b7780"/><rect class="m-fall" x="70" y="54" width="10" height="90" rx="5" fill="#5E9CC0"/><g><clipPath id="met-c1"><path d="M62 92h56l-6 58H68Z"/></clipPath><rect class="m-rise" x="58" y="104" width="64" height="50" fill="#5E9CC0" clip-path="url(#met-c1)"/></g><path d="M62 92h56l-6 58H68Z" fill="#dff1f866" stroke="#5f87a8" stroke-width="3" stroke-linejoin="round"/></svg><p>{{use.w2}}</p></li>
+      <li class="card"><svg viewBox="0 0 180 160" aria-hidden="true"><path d="M62 92h56l-6 58H68Z" fill="#dff1f8" stroke="#5f87a8" stroke-width="3" stroke-linejoin="round"/><path d="M64.5 106h51l-4.5 44H69Z" fill="#8cc4e0"/><g transform="translate(90 84)"><g class="m-dip"><rect x="-13" y="-58" width="26" height="62" rx="8" fill="#F2B632" stroke="#8a5f0c" stroke-width="2"/><rect x="-10" y="-52" width="20" height="17" rx="3" fill="#DCE9C2"/><text y="-41" text-anchor="middle" font-size="8.2" font-weight="700" fill="#17240f" font-family="ui-monospace,Consolas,monospace" class="m-n0">- - -</text><text y="-41" text-anchor="middle" font-size="8.2" font-weight="700" fill="#17240f" font-family="ui-monospace,Consolas,monospace" class="m-n1">6892</text><path d="M-11 8h22M-11 -4h22" stroke="#8a5f0c" stroke-width="1.5"/><rect x="-5" y="4" width="10" height="30" rx="4" fill="#8A949C"/><path d="M-5 18h10" stroke="#8e1b1f" stroke-width="2.5"/></g></g><path d="M64.5 106h51l-4.5 44H69Z" fill="#5E9CC0" opacity=".55"/></svg><p>{{use.w3}}</p></li>
+      <li class="card"><svg viewBox="0 0 180 160" aria-hidden="true"><rect x="52" y="14" width="76" height="136" rx="12" fill="#1b1512"/><rect x="57" y="20" width="66" height="124" rx="8" fill="#e9e2d6"/><rect x="57" y="20" width="66" height="18" rx="8" fill="#0b7a5c"/><g class="m-send"><rect x="72" y="104" width="46" height="22" rx="8" fill="#d9fdd3"/><text x="95" y="119" text-anchor="middle" font-size="12" font-weight="700" fill="#111">6892</text></g><g transform="translate(26 112) scale(.86)"><rect x="-13" y="-58" width="26" height="62" rx="8" fill="#F2B632" stroke="#8a5f0c" stroke-width="2"/><rect x="-10" y="-52" width="20" height="17" rx="3" fill="#DCE9C2"/><text y="-41" text-anchor="middle" font-size="8.2" font-weight="700" fill="#17240f" font-family="ui-monospace,Consolas,monospace">6892</text><path d="M-11 8h22M-11 -4h22" stroke="#8a5f0c" stroke-width="1.5"/><rect x="-5" y="4" width="10" height="30" rx="4" fill="#8A949C"/><path d="M-5 18h10" stroke="#8e1b1f" stroke-width="2.5"/></g></svg><p>{{use.w4}}</p></li>
+      <li class="card"><svg viewBox="0 0 180 160" aria-hidden="true"><rect x="52" y="14" width="76" height="136" rx="12" fill="#1b1512"/><rect x="57" y="20" width="66" height="124" rx="8" fill="#e9e2d6"/><rect x="57" y="20" width="66" height="18" rx="8" fill="#0b7a5c"/><rect x="62" y="48" width="56" height="34" rx="7" fill="#fff"/><text x="90" y="62" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111">6.892</text><text x="90" y="75" text-anchor="middle" font-size="9" fill="#444">dS/m ?</text><rect class="m-yes" x="62" y="88" width="56" height="24" rx="8" fill="#1d8f4e"/><path d="M82 100l6 6 11-12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path class="m-tap" d="M100 112c0-5 7-5 7 0v12l12 4c5 2 4 8 2 14l-3 10h-17l-10-17c-2-4 3-7 6-4l3 3Z" fill="#C98F63" stroke="#5d3a20" stroke-width="2" stroke-linejoin="round"/></svg><p>{{use.w5}}</p></li>
+      <li class="card"><svg viewBox="0 0 180 160" aria-hidden="true"><path d="M44 22h56a10 10 0 0 1 10 10v8H90v-4H44Z" fill="#6b7780"/><g class="m-drops" fill="#5E9CC0"><path d="M100 48c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12Z"/><path d="M100 48c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12Z"/><path d="M100 48c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12Z"/></g><g transform="translate(100 100) rotate(180) translate(0 -30)"><g class="m-shake"><rect x="-13" y="-58" width="26" height="62" rx="8" fill="#F2B632" stroke="#8a5f0c" stroke-width="2"/><rect x="-10" y="-52" width="20" height="17" rx="3" fill="#DCE9C2"/><path d="M-11 8h22M-11 -4h22" stroke="#8a5f0c" stroke-width="1.5"/><rect x="-5" y="4" width="10" height="30" rx="4" fill="#8A949C"/><path d="M-5 18h10" stroke="#8e1b1f" stroke-width="2.5"/></g></g></svg><p>{{use.w6}}</p></li>
+    </ol>
+    <h3 class="h3-gap">{{met.un_t}}</h3>
+    <p>{{met.un_p}}</p>
+    <div class="sci-tb" tabindex="0" role="region" aria-label="{{met.un_t}}"><table>
+      <thead><tr><th scope="col">{{met.th.0}}</th><th scope="col">{{met.th.1}}</th><th scope="col">{{met.th.2}}</th></tr></thead>
+      <tbody><tr><th scope="row" dir="ltr">dS/m</th><td dir="ltr"><b>6.892</b></td><td dir="ltr">= dS/m</td></tr><tr><th scope="row" dir="ltr">mS/cm</th><td dir="ltr"><b>6.892</b></td><td dir="ltr">= dS/m</td></tr><tr><th scope="row" dir="ltr">µS/cm</th><td dir="ltr"><b>6892</b></td><td dir="ltr">÷ 1000</td></tr><tr><th scope="row" dir="ltr">ppm (TDS)</th><td dir="ltr"><b>3446</b></td><td dir="ltr">× 2 ÷ 1000</td></tr></tbody></table></div>
+    <p class="help">{{met.un_n}}</p>
+  </div>
+</section>
+
+<!-- The maths, step by step. Every number is the engine's own (src/advisor/engine, data/fao_constants.yaml); the example is the farm reading in docs/FIELD_TEST.md. -->
+<section class="section" id="science" data-s>
+  <div class="wrap">
+    <h2>{{sci.t}}</h2>
+    <p class="sub">{{sci.p}}</p>
+    <ol class="sci-steps">
+      <li><div><h3>{{sci.s.0.0}}</h3><p>{{sci.s.0.1}}</p></div><div class="sci-f"><code dir="ltr">6892 µS/cm ÷ 1000 = 6.892 dS/m</code><code dir="ltr">ppm × 2 ÷ 1000 = dS/m</code></div></li>
+      <li><div><h3>{{sci.s.1.0}}</h3><p>{{sci.s.1.1}}</p></div><div class="sci-f"><code dir="ltr">4.5 ≤ 6.892 &lt; 7.3</code></div></li>
+      <li><div><h3>{{sci.s.2.0}}</h3><p>{{sci.s.2.1}}</p></div><div class="sci-f"><code dir="ltr">LR = ECw ÷ (2 × 32)</code><small>{{sci.m1}}</small><code dir="ltr">LR = ECw ÷ (5 × 4 − ECw)</code><small>{{sci.m2}}</small></div></li>
+      <li><div><h3>{{sci.s.3.0}}</h3><p>{{sci.s.3.1}}</p></div><div class="sci-f"><code dir="ltr">ETc = ET₀ × 0.95</code></div></li>
+      <li><div><h3>{{sci.s.4.0}}</h3><p>{{sci.s.4.1}}</p></div><div class="sci-f"><code dir="ltr">ETc ÷ (1 − LR), max +30%</code></div></li>
+      <li><div><h3>{{sci.s.5.0}}</h3><p>{{sci.s.5.1}}</p></div><div class="sci-f"><code dir="ltr">40 × 1.10 = 44</code></div></li>
+    </ol>
+    <div class="card sci-ex">
+      <h3>{{sci.ex_t}}</h3>
+      <ol><li><b dir="ltr">6.892 dS/m</b><span>{{sci.ex.0}}</span></li><li><b dir="ltr">10.8%</b><span>{{sci.ex.1}}</span></li><li><b dir="ltr">+12%</b><span>{{sci.ex.2}}</span></li><li><b dir="ltr">44</b><span>{{sci.ex.3}}</span></li></ol>
+      <p class="illus">{{sci.ex_n}}</p>
+    </div>
+    <p class="src">FAO Irrigation and Drainage Papers 29 &amp; 56 · <a href="{{root}}sources/">{{nav.sources}}</a></p>
+  </div>
+</section>
+
+<section class="section alt" id="alerts" data-s>
+  <div class="wrap">
+    <h2>{{sci.at}}</h2>
+    <p class="sub">{{sci.ap}}</p>
+    <ol class="sci-al">
+      <li class="card"><h3>{{sci.a.0.0}}</h3><p>{{sci.a.0.1}}</p></li>
+      <li class="card"><h3>{{sci.a.1.0}}</h3><p>{{sci.a.1.1}}</p></li>
+      <li class="card"><h3>{{sci.a.2.0}}</h3><p>{{sci.a.2.1}}</p></li>
+      <li class="card"><h3>{{sci.a.3.0}}</h3><p>{{sci.a.3.1}}</p></li>
+    </ol>
+    <p class="sci-thi"><code dir="ltr">0.8 × T + RH ÷ 100 × (T − 14.4) + 46.4</code> <span>{{sci.ex2}}</span></p>
+    <div class="sci-tb" tabindex="0" role="region" aria-label="{{sci.at}}">
+      <table>
+        <thead><tr><th scope="col">{{sci.tb.0}}</th><th scope="col">{{sci.tb.1}}</th><th scope="col">{{sci.tb.2}}</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">{{sci.r.0.0}}</th><td>{{sci.r.0.1}}</td><td>{{sci.r.0.2}}</td></tr>
+          <tr><th scope="row">{{sci.r.1.0}}</th><td>{{sci.r.1.1}}</td><td>{{sci.r.1.2}}</td></tr>
+          <tr><th scope="row">{{sci.r.2.0}}</th><td>{{sci.r.2.1}}</td><td>{{sci.r.2.2}}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="not-box"><strong>{{sci.chk_t}}.</strong> {{sci.chk}} {{sci.now}}</div>
+  </div>
+</section>
+
+<section class="section" id="behind" data-s>
   <div class="wrap">
     <h2>{{pg.proof.behind_t}}</h2>
     <div class="use-grid">
@@ -107,31 +177,6 @@
 <aside class="next-step wrap" aria-labelledby="next-how">
   <h2 id="next-how">{{ui.next_step}}</h2>
   <p>{{pg.how.next_p}}</p>
-  <a class="btn btn-primary" href="{{root}}proof/">{{pg.how.next_a}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  <a class="btn btn-primary" href="{{root}}mvp/">{{pg.how.next_a}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
 </aside>
 
-<!-- Assistant: design preview only. Answers are written in advance; nothing is sent anywhere. -->
-<div class="mc js-only" id="mc">
-  <button type="button" class="mc-launch" id="mc-launch" aria-label="{{mc.launch_aria}}" aria-expanded="false" aria-controls="mc-panel">
-    {{mascot_svg}}<span class="mc-launch-t">{{mc.launch}}</span>
-  </button>
-  <section class="mc-panel" id="mc-panel" aria-labelledby="mc-title" hidden>
-    <header class="mc-head">
-      <span class="mc-avatar">{{mascot_svg}}</span>
-      <div><h2 id="mc-title">{{mc.name}}</h2><p>{{mc.status}}</p></div>
-      <button type="button" class="icon-btn mc-close" id="mc-close" aria-label="{{ui.close}}"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
-    </header>
-    <div class="mc-chat" id="mc-chat" role="log" aria-live="polite">
-      <p class="mc-msg">{{mc.hello}}</p>
-    </div>
-    <div class="mc-qs" role="group" aria-label="{{mc.qs_aria}}">
-      <button type="button" data-q="0">{{mc.faq.0.q}}</button>
-      <button type="button" data-q="1">{{mc.faq.1.q}}</button>
-      <button type="button" data-q="2">{{mc.faq.2.q}}</button>
-      <button type="button" data-q="3">{{mc.faq.3.q}}</button>
-      <button type="button" data-q="4">{{mc.faq.4.q}}</button>
-      <button type="button" data-q="5">{{mc.faq.5.q}}</button>
-    </div>
-    <p class="mc-note">{{mc.note}}</p>
-  </section>
-</div>

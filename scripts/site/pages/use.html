@@ -1,17 +1,16 @@
 <!-- ============ USE THE BOT: first-time setup, the weekly steps, a reading to try, every reply, owners and privacy.
      Merged on 15 Dec from the old Farm workers, Start the bot and Farm owners pages and the proof page's message list
      (originals in archive/site/pages-before-merge/). ============ -->
-<!-- The page head holds the phone to try and the farm film: side by side on wide screens, the film first on small ones (19 Dec). -->
+<!-- The page head holds the phone to try. The farm film is on MVP & Proof (mvp.html), one tap away (19 Dec). -->
 <header class="page-head d-worker" id="top" data-s>
   <div class="wrap try-hero">
       <div class="try-intro">
         <h1>{{pg.use.title}}</h1>
         <p class="answer">{{pg.use.answer}}</p>
+        <p class="try-how">{{try.sub}}</p>
+        <div id="su-guide"></div>
       </div>
-      {{video}}
       <div class="try-phone" id="try">
-        <h2>{{try.title}}</h2>
-        <p class="sub">{{try.sub}}</p>
         <div class="phone" aria-label="{{phone.aria}}" role="region">
           <div class="ph-screen">
           <div class="ph-status" dir="ltr" aria-hidden="true"><span class="ph-time">9:41</span><i class="ph-island"></i><span class="ph-sys"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 17 12"><path d="M8.5 2.3c2.3 0 4.4.9 6 2.4l1.2-1.3A10.5 10.5 0 0 0 8.5.5C5.7.5 3.2 1.6 1.3 3.4l1.2 1.3a8.7 8.7 0 0 1 6-2.4Zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.3a6.8 6.8 0 0 0-9.4 0l1.3 1.3c.9-.8 2.1-1.3 3.4-1.3Zm0 3.5L6.4 9.900l2.1 2.1 2.1-2.1a3 3 0 0 0-4.2 0Z"/></svg><svg viewBox="0 0 27 12" class="ph-bat"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2"/><path d="M24 4v4c.9-.3 1.5-1.1 1.5-2S24.900 4.3 24 4Z" opacity=".6"/></svg></span></div>
@@ -36,7 +35,8 @@
         <p class="phone-note">{{phone.note}}</p>
       </div>
       <div class="try-cta">
-        <p class="st-test" role="note">{{start.test_note}}</p>
+        <div class="st-test" role="note"><p>{{try.demo}}</p><p>{{start.test_note}}</p></div>
+        <a class="film-link" href="{{root}}mvp/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span><b>{{vid.t}}</b>{{vid.p}}</span></a>
         <p class="st-cta"><a class="btn btn-ghost" href="https://wa.me/15551310511?text=hi" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#i-chat"/></svg>{{start.open_btn}}</a></p>
         <ul class="need-chips" aria-label="{{start.need_lbl}}">
           <li><svg aria-hidden="true"><use href="#i-phone"/></svg>{{start.need1_t}}</li>
@@ -48,31 +48,11 @@
   </div>
   {{scene_band}}
 </header>
-<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#try">{{pg.worker.j2}}</a><a href="#glance">{{mv.nav}}</a><a href="#bot">{{pg.how.j2}}</a><a href="#weekly">{{pg.worker.j1}}</a><a href="#check">{{calc.title}}</a><a href="#advice">{{pg.proof.j3}}</a><a href="#words">{{pg.start.j3}}</a><a href="#get">{{pg.owner.j1}}</a><a href="#privacy">{{pg.owner.j3}}</a><a href="#trouble">{{pg.start.j5}}</a></div></nav>
+<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#try">{{pg.worker.j2}}</a><a href="#two">{{du.j}}</a><a href="#glance">{{mv.nav}}</a><a href="#bot">{{pg.how.j2}}</a><a href="#weekly">{{pg.worker.j1}}</a><a href="#check">{{calc.title}}</a><a href="#advice">{{pg.proof.j3}}</a><a href="#words">{{pg.start.j3}}</a><a href="#get">{{pg.owner.j1}}</a><a href="#privacy">{{pg.owner.j3}}</a><a href="#trouble">{{pg.start.j5}}</a></div></nav>
 
-<!-- The submission form's own questions, answered in one screen. The farm test's numbers come from docs/FIELD_TEST.md. -->
-<section class="section" id="glance" data-s>
-  <div class="wrap">
-    <h2>{{mv.t}}</h2>
-    <div class="mv-cards">
-      <div class="card"><h3>{{mv.c.0.0}}</h3><p>{{mv.c.0.1}}</p></div>
-      <div class="card"><h3>{{mv.c.1.0}}</h3><p>{{mv.c.1.1}}</p></div>
-      <div class="card"><h3>{{mv.c.2.0}}</h3><p>{{mv.c.2.1}}</p></div>
-      <div class="card"><h3>{{mv.c.3.0}}</h3><p>{{mv.c.3.1}}</p></div>
-    </div>
-    <div class="card mv-real">
-      <h3>{{mv.r_t}}</h3>
-      <p>{{mv.r_p}}</p>
-      <ul class="mv-facts">
-        <li><b><bdi>{{mv.f.0.0}}</bdi></b><span>{{mv.f.0.1}}</span></li>
-        <li><b><bdi>{{mv.f.1.0}}</bdi></b><span>{{mv.f.1.1}}</span></li>
-        <li><b><bdi>{{mv.f.2.0}}</bdi></b><span>{{mv.f.2.1}}</span></li>
-      </ul>
-      <p class="mv-lim"><b>{{mv.l_t}}:</b> {{mv.l}}</p>
-      <p class="mv-links"><a class="btn btn-primary" href="https://github.com/VegaMorningstar/liwa-palm-advisor/blob/main/docs/FIELD_TEST.md" target="_blank" rel="noopener">{{mv.a1}}</a><a class="btn btn-ghost" href="https://github.com/VegaMorningstar/liwa-palm-advisor" target="_blank" rel="noopener">{{mv.a2}}</a></p>
-    </div>
-  </div>
-</section>
+{{> duo}}
+
+{{> glance}}
 
 <section class="section alt" id="bot" data-s>
   <!-- Moved here from how.html on 15 Dec, so everything about using the bot is on one page. -->
@@ -313,7 +293,7 @@
       <li>{{data.p3}}</li>
       <li>{{data.p4}}</li>
     </ul>
-    <p><a class="more-link" href="{{root}}partners/#data">{{pg.owner.privacy_more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    <p><a class="more-link" href="{{root}}community/#data">{{pg.owner.privacy_more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 

@@ -129,7 +129,7 @@ figcaption > b { font: 650 1rem/1.35 var(--sans); } figcaption > span { font-siz
 .fw .maplibregl-ctrl-attrib, .fw .maplibregl-ctrl-attrib.maplibregl-compact-show { background: #12181be6; color: var(--dim); } .fw .maplibregl-ctrl-attrib a { color: var(--tx); } .fw .maplibregl-ctrl-attrib-button { filter: invert(1); inline-size: 44px; block-size: 44px; background-color: transparent; }
 @media (min-width: 900px) { .fw .maplibregl-ctrl-bottom-right { inset-inline-end: calc(24.25rem + 16px); right: auto; } [dir="ltr"] .fw .maplibregl-ctrl-bottom-right { right: calc(24.25rem + 16px); } [dir="rtl"] .fw .maplibregl-ctrl-bottom-left { left: calc(24.25rem + 16px); } }
 /* Ask Jamal would sit on the panel: on this page it starts as the small round button, under the map */
-[data-page="dashboard"] .mc { display: none; }
+
 
 @media (min-width: 900px) and (max-width: 1240px) { .fw-tools { inset-block-start: 130px; } .fw-side { inline-size: 350px; } .fw-legend, .fw-year { inset-inline-end: 374px; } .fw-layers { max-inline-size: calc(100% - 390px); } }
 /* phone: the map on top, the panel under it */
@@ -289,3 +289,5 @@ figcaption > b { font: 650 1rem/1.35 var(--sans); } figcaption > span { font-siz
 .dr-more { display: grid; gap: 8px; margin-block-start: 16px; } .dr-more .btn-small { justify-content: center; } .dr-key:not(:focus-visible) { position: absolute; inline-size: 1px; block-size: 1px; min-block-size: 0 !important; padding: 0 !important; overflow: hidden; clip-path: inset(50%); }
 @media (min-width: 900px) and (max-width: 1240px) { .dr-bar { inset-inline-end: 374px; } }
 @media (max-width: 899px) { .fw.drawing .fw-map { block-size: calc(100svh - var(--top) - 8px); max-block-size: 80svh; } .dr-bar { inset-block: auto; inset-block-start: calc(min(80svh, 100svh - var(--top) - 8px) - 132px); inset-inline: 8px; align-content: end; block-size: 124px; } .dr-bar button { padding: 0 14px; } .dr-say { font-size: .92rem; padding: 8px 14px; } .fw.drawing .maplibregl-ctrl-bottom-left, .fw.drawing .maplibregl-ctrl-bottom-right, .fw.drawing .fw-zoom { display: none; } }
+/* the risky plots: one line under the map, the list only when asked for */
+.fw-risk { padding-block: 26px; } .fw-risk h2 { margin: 0; font-size: clamp(1.3rem, 2.2vw, 1.8rem); } .fw-risk h2 b { color: var(--sadu-red); } [data-theme="night"] .fw-risk h2 b { color: #ff9b8f; } .fw-risk .sub { margin: 4px 0 0; } .fw-risk .fw-head { align-items: center; } .fw-risk .xp { margin-block-start: 14px; }

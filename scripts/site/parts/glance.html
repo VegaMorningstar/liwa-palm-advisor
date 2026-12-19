@@ -1,0 +1,23 @@
+<!-- The submission form's own questions, answered in one screen. The farm test's numbers come from docs/FIELD_TEST.md. -->
+<section class="section" id="glance" data-s>
+  <div class="wrap">
+    <h2>{{mv.t}}</h2>
+    <div class="mv-cards">
+      <div class="card"><h3>{{mv.c.0.0}}</h3><p>{{mv.c.0.1}}</p></div>
+      <div class="card"><h3>{{mv.c.1.0}}</h3><p>{{mv.c.1.1}}</p></div>
+      <div class="card"><h3>{{mv.c.2.0}}</h3><p>{{mv.c.2.1}}</p></div>
+      <div class="card"><h3>{{mv.c.3.0}}</h3><p>{{mv.c.3.1}}</p></div>
+    </div>
+    <div class="card mv-real">
+      <h3>{{mv.r_t}}</h3>
+      <p>{{mv.r_p}}</p>
+      <ul class="mv-facts">
+        <li><b><bdi>{{mv.f.0.0}}</bdi></b><span>{{mv.f.0.1}}</span></li>
+        <li><b><bdi>{{mv.f.1.0}}</bdi></b><span>{{mv.f.1.1}}</span></li>
+        <li><b><bdi>{{mv.f.2.0}}</bdi></b><span>{{mv.f.2.1}}</span></li>
+      </ul>
+      <p class="mv-lim"><b>{{mv.l_t}}:</b> {{mv.l}}</p>
+      <p class="mv-links"><a class="btn btn-primary" href="https://github.com/VegaMorningstar/liwa-palm-advisor/blob/main/docs/FIELD_TEST.md" target="_blank" rel="noopener">{{mv.a1}}</a><a class="btn btn-ghost" href="https://github.com/VegaMorningstar/liwa-palm-advisor" target="_blank" rel="noopener">{{mv.a2}}</a></p>
+    </div>
+  </div>
+</section>

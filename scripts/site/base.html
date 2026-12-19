@@ -36,7 +36,7 @@
        Lite mode: the reader's choice, or automatically on a very small device (2 cores or 2 GB of memory, or less),
        a 2G connection, or when the browser asks to save data.
        __gpu() is asked by the 3D scenes and the maps: "ok", "soft" (drawn by the processor: too slow for 3D) or "none". -->
-  <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme"),l=localStorage.getItem("lite"),c=navigator.connection||{};if(t==="night"){d.setAttribute("data-theme","night");document.querySelector('meta[name="theme-color"]').content="#14163A"}if(l==="1"||(l===null&&(c.saveData||/2g/.test(c.effectiveType||"")||(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2)))d.classList.add("lite")}catch(e){}var g;window.__gpu=function(){if(g)return g;try{var x=document.createElement("canvas"),k=x.getContext("webgl2")||x.getContext("webgl");if(!k)return g="none";var i=k.getExtension("WEBGL_debug_renderer_info"),r=String(k.getParameter(i?i.UNMASKED_RENDERER_WEBGL:k.RENDERER));g=/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r)?"soft":"ok";var z=k.getExtension("WEBGL_lose_context");if(z)z.loseContext();if(g==="soft"&&localStorage.getItem("gpu-check")==="off")g="ok"}catch(e){g=g||"none"}return g}})();</script>
+  <script>(function(){var d=document.documentElement;d.classList.add("js");if(window.self!==window.top)d.classList.add("embed");try{var t=localStorage.getItem("theme"),l=localStorage.getItem("lite"),c=navigator.connection||{};if(t==="night"){d.setAttribute("data-theme","night");document.querySelector('meta[name="theme-color"]').content="#14163A"}if(l==="1"||(l===null&&(c.saveData||/2g/.test(c.effectiveType||"")||(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2)))d.classList.add("lite")}catch(e){}var g;window.__gpu=function(){if(g)return g;try{var x=document.createElement("canvas"),k=x.getContext("webgl2")||x.getContext("webgl");if(!k)return g="none";var i=k.getExtension("WEBGL_debug_renderer_info"),r=String(k.getParameter(i?i.UNMASKED_RENDERER_WEBGL:k.RENDERER));g=/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r)?"soft":"ok";var z=k.getExtension("WEBGL_lose_context");if(z)z.loseContext();if(g==="soft"&&localStorage.getItem("gpu-check")==="off")g="ok"}catch(e){g=g||"none"}return g}})();</script>
   <link rel="stylesheet" href="{{base}}assets/style.css?v={{v}}">
   {{page_styles}}
   <noscript><style>.js-only { display: none !important; }</style></noscript>
@@ -132,17 +132,21 @@
 {{page_body}}
 </main>
 
+{{> jamal}}
+
 <footer class="footer">
   {{scene_band}}
   <div class="sadu thin foot-sadu" aria-hidden="true"></div>
   <div class="wrap foot">
     <nav class="foot-nav" aria-label="{{ui.foot_nav}}">
       <a href="{{root}}">{{ui.home}}</a>
+      <a href="{{root}}mvp/">{{nav.mvp}}</a>
       <a href="{{root}}use/">{{nav.use}}</a>
-      <a href="{{root}}how/">{{nav.how}}</a>
-      <a href="{{root}}proof/">{{nav.proof}}</a>
       <a href="{{root}}dashboard/">{{nav.dashboard}}</a>
       <a href="{{root}}partners/">{{nav.partners}}</a>
+      <a href="{{root}}community/">{{nav.community}}</a>
+      <a href="{{root}}how/">{{nav.how}}</a>
+      <a href="{{root}}growth/">{{nav.growth}}</a>
       <a href="{{root}}sources/#refs">{{nav.citations}}</a>
       <a href="{{root}}sources/#terms">{{nav.glossary}}</a>
       <a href="{{root}}sources/#status">{{nav.status}}</a>

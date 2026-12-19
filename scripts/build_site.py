@@ -79,28 +79,41 @@ LANGS = [
 # page id, folder, nav key (None: not in the top menu)
 PAGES = [
     ("home", "", None),
+    ("mvp", "mvp/", "mvp"),            # the film, then every part to test: the page given to the judges
     ("use", "use/", "use"),            # first-time setup, weekly steps, try a reading, every reply, owners and privacy
-    ("how", "how/", "how"),
-    ("proof", "proof/", "proof"),
     ("dashboard", "dashboard/", "dashboard"),
     ("partners", "partners/", "partners"),
+    ("community", "community/", "community"),  # split from partners on 19 Dec
+    ("how", "how/", "how"),            # the maths and science of the advice and the alerts
+    ("growth", "growth/", "growth"),   # from registration to a real farm, and what comes next
     ("sources", "sources/", "sources"),  # citations, glossary and build status on one page
 ]
 # Pages merged on 15 Dec: the old address sends visitors (and the part of the page they asked for) to the new one.
 REDIRECTS = {"worker/": "use/#weekly", "start/": "use/#try", "owner/": "use/#get",
+             "proof/": "mvp/#top",         # 19 Dec: its parts moved, see MOVED
              "citations/": "sources/#refs", "glossary/": "sources/#terms", "status/": "sources/#status"}
+# Jamal's questions by topic: (index in mc.faq, where the answer leads, the name of that page in nav)
+FAQ = [[(6, "mvp/#features", "mvp"), (7, "mvp/", "mvp"), (8, "use/", "use"), (9, "community/#mission", "community")],
+       [(1, "how/#science", "how"), (10, "how/#alerts", "how"), (11, "how/#meter", "how"), (5, "use/#advice", "use")],
+       [(3, "community/#involved", "community"), (12, "community/#draw", "community"), (13, "dashboard/", "dashboard"), (2, "community/#data", "community")],
+       [(4, "how/#behind", "how"), (14, "partners/#impact", "partners"), (15, "sources/", "sources"), (0, "growth/#next", "growth")]]
+# Parts of a redirected page that went somewhere else than the page itself.
+MOVED = {"proof/": {"journey": "partners/#journey", "j-": "partners/#j-", "rootzone": "partners/#rootzone", "rz": "partners/#rz", "map": "dashboard/", "lm": "dashboard/"}}
 # Extra scripts per page (ES modules). app.js runs on every page.
 PAGE_SCRIPTS = {
     "home": ["assets/hero/moon.js"],
     "use": ["assets/start/setup.js", "assets/msgs.js"],
     "dashboard": ["assets/dash/watch.js"],
-    "partners": ["assets/draw-demo.js"],
-    "proof": ["assets/rz/ui.js", "assets/map/map.js", "assets/journey/journey.js", "assets/mission/mission.js"],
+    "partners": ["assets/rz/ui.js", "assets/journey/journey.js"],
+    "community": ["assets/mission/mission.js", "assets/draw-demo.js"],
+    "mvp": ["assets/hero/moon.js", "assets/mvp/mvp.js", "assets/mission/mission.js", "assets/draw-demo.js"],
 }
 # Extra stylesheets per page (kept out of style.css so other pages do not download them).
-# The film of the live bot on the Use page: the YouTube id (the part after v= or youtu.be/). Empty shows a placeholder.
+# The film of the live bot on MVP & Proof: the YouTube id (the part after v= or youtu.be/). Empty shows a placeholder.
 DEMO_VIDEO = ""
-PAGE_STYLES = {"use": ["assets/start/start.css"], "dashboard": ["assets/dash/watch.css"], "proof": ["assets/mission/mission.css"]}
+PAGE_STYLES = {"use": ["assets/start/start.css"], "dashboard": ["assets/dash/watch.css"], "community": ["assets/mission/mission.css"],
+               "growth": ["assets/mvp/mvp.css"],
+               "mvp": ["assets/start/start.css", "assets/mission/mission.css", "assets/mvp/mvp.css"]}
 OG_LOCALE = {"en": "en_US", "hi": "hi_IN", "ar": "ar_AE", "ur": "ur_PK"}
 
 
@@ -128,6 +141,22 @@ def lookup(data, dotted):
     if not isinstance(cur, str):
         raise KeyError(f"{dotted} is not a string")
     return cur
+
+
+# The words a hurried reader should catch, per text and language. Kept out of the i18n files, so alt texts, audio and search stay plain.
+HIGHLIGHT = json.loads((TPL / "highlight.json").read_text("utf-8"))
+
+
+def highlighted(key: str, text: str, code: str) -> str:
+    """Mark the key phrases of one text. Not inside tags or attributes (the caller checks). A phrase that is gone stops the build."""
+    marks = HIGHLIGHT.get(key)
+    if not marks:
+        return text
+    for phrase in marks[code]:
+        if phrase not in text:
+            raise SystemExit(f"highlight.json: {code} {key}: not in the text any more: {phrase}")
+        text = text.replace(phrase, f'<strong class="hl">{phrase}</strong>', 1)
+    return f"<span>{text}</span>" if key.startswith(("offer.", "hero.")) else text          # these stand in a flex row: keep them one item
 
 
 MONTHS = {
@@ -233,13 +262,16 @@ def main() -> int:
 
     base_tpl = (TPL / "base.html").read_text("utf-8")
     page_tpl = {pid: (TPL / "pages" / f"{pid}.html").read_text("utf-8") for pid, *_ in PAGES}
+    parts = {p.stem: p.read_text("utf-8") for p in (TPL / "parts").glob("*.html")}          # pieces that stand on two pages: {{> name}}
+    page_tpl = {k: re.sub(r"\{\{> ([\w-]+)\}\}", lambda m: parts[m.group(1)], t) for k, t in page_tpl.items()}
+    base_tpl = base_tpl.replace("{{> jamal}}", parts["jamal"])
     v = asset_version()
     chat_all = {code: data[code]["chat"] for code, *_ in LANGS}
     global BOT_TEXTS, BOT_CFG
     BOT_TEXTS, BOT_CFG = bot_for_site()
     wa_all = {code: data[code]["wa"] for code, *_ in LANGS}
     ad_man = audio_desc.manifest()
-    art = {"art_defs": art_defs(), "hero_art": hero_art(), "scene_band": scene_band(), "orion_svg": orion(), "mascot_svg": mascot(), "ridge": ridge()}
+    art = {"art_defs": art_defs(), "hero_art": hero_art(), "scene_band": scene_band(), "orion_svg": orion(), "mascot_svg": mascot(), "mascot_svg2": re.sub(r'((?:id="|#))m-', r"\1m2-", mascot()), "ridge": ridge()}
     # Act I number: read from the satellite map data so the home page and the map always agree.
     _m = json.loads((SITE / "maps/liwa/meta.json").read_text(encoding="utf-8"))
     _dm = json.loads((SITE / "dash/meta.json").read_text(encoding="utf-8"))
@@ -255,7 +287,7 @@ def main() -> int:
     art["act1_year0"] = _m["then"]["dates"][0][:4]
     # The strip of sourced numbers on the home page: all read from the dashboard's own data file, never typed in.
     _dm = json.loads((SITE / "dash/meta.json").read_text(encoding="utf-8"))
-    art["st_blocks"] = art["st_fields"]; art["st_flag"] = str(_dm["status_counts"]["flag"]); art["st_date"] = _dm["satellite"]["dates"].split(",")[-1].strip()
+    art["st_blocks"] = art["st_fields"]; art["st_flag"] = str(_dm["status_counts"]["flag"]); art["st_risk"] = str(_dm["status_counts"]["flag"] + _dm["status_counts"]["watch"]); art["st_date"] = _dm["satellite"]["dates"].split(",")[-1].strip()
     index = []
     written = []
 
@@ -309,10 +341,10 @@ def main() -> int:
                 + [f'  <link rel="alternate" hreflang="x-default" href="{PUBLIC_URL}{pfolder}">'])
             og_alt = "\n".join(f'  <meta property="og:locale:alternate" content="{OG_LOCALE[c2]}">' for c2, *_ in LANGS if c2 != code)
             page_strings = {"lang": code, "page": pid, "js": d["js"], "chat": chat_all, "wa": wa_all,
-                            "gl": glossary, "mc": d["mc"]["faq"], "root": root, "base": base}
+                            "gl": glossary, "mc": {str(i): {**d["mc"]["faq"][i], "u": root + u, "p": d["mc"]["go"].replace("{p}", d["nav"][n])} for g in FAQ for i, u, n in g}, "root": root, "base": base, "mcback": d["mc"]["back"]}
             if pid == "dashboard":
                 page_strings["fw"] = d["fw"]       # only this page downloads the dashboard strings
-            if pid == "proof":
+            if pid in ("community", "mvp"):
                 page_strings["ms"] = d["ms"]           # the farmer mission's strings
             if pid == "use":
                 page_strings["setup"] = d["setup"]     # saving the number and opening the chat
@@ -332,6 +364,9 @@ def main() -> int:
                        "page_title": html.escape(re.sub(r"<[^>]+>", "", title), quote=False),
                        "page_desc": html.escape(desc, quote=True),
                        "alternates": alternates, "strings_json": strings, "v": v,
+                       "bot_lang_btns": "".join(f'<button type="button" data-l="{l}" lang="{l}"' + (' dir="rtl"' if l in ("ar", "ur", "ps") else "") + f' aria-pressed="{str(l == code).lower()}">{html.escape(t["lang_name"])}</button>' for l, t in BOT_TEXTS.items()),
+                       "mc_topics": "".join(f'<details name="mc-topic"{" open" if t == 0 else ""}><summary>{html.escape(d["mc"]["groups"][t])}</summary><ul>' + "".join(f'<li><button type="button" data-q="{i}">{html.escape(d["mc"]["faq"][i]["q"])}</button></li>' for i, _, _ in g) + "</ul></details>" for t, g in enumerate(FAQ)),
+                       "alert_msg": html.escape(BOT_TEXTS[code]["w_animals"].replace("{day}", "18/7").replace("{v}", "46")).replace("\n", "<br>"),
                        "n_bot_langs": str(len(BOT_TEXTS)),
                        "lang_chips": "".join(f'<span class="wk-chip" lang="{l}"' + (' dir="rtl"' if l in ("ar", "ur", "ps") else "") + f'>{html.escape(t["lang_name"])}</span>' for l, t in BOT_TEXTS.items()),
                        "page_url": PUBLIC_URL + here, "og_image": f"{PUBLIC_URL}assets/og/og-{code}.png",
@@ -346,7 +381,7 @@ def main() -> int:
                 if key in special:
                     return special[key]
                 try:
-                    return lookup(d, key)
+                    return highlighted(key, lookup(d, key), code) if m.string.rfind("<", 0, m.start()) <= m.string.rfind(">", 0, m.start()) else lookup(d, key)
                 except KeyError:
                     missing.append(key)
                     return ""
@@ -366,11 +401,13 @@ def main() -> int:
             depth = (1 if lfolder else 0) + 1
             target = "../" * depth + lfolder + new
             path_, _, frag = target.partition("#")
+            moved = json.dumps({k: "../" * depth + lfolder + t for k, t in MOVED.get(old, {}).items()})
             stub = (f'<!DOCTYPE html><html lang="{code}" dir="{direction}"><head><meta charset="utf-8">'
                     f'<title>{html.escape(d["meta"]["title"])}</title><meta name="robots" content="noindex">'
                     f'<link rel="canonical" href="{PUBLIC_URL}{lfolder}{new.split("#")[0]}">'
                     f'<meta http-equiv="refresh" content="0; url={target}">'
-                    f'<script>location.replace("{path_}" + (location.hash || "#{frag}"));</script></head>'
+                    f'<script>(function(){{var h=location.hash.slice(1),m={moved},k=Object.keys(m).find(function(k){{return k===h||(k.slice(-1)==="-"&&h.indexOf(k)===0)}});'
+                    f'location.replace(k?(k.slice(-1)==="-"?m[k]+h.slice(k.length):m[k]):"{path_}"+(location.hash||"#{frag}"))}})()</script></head>'
                     f'<body><p><a href="{target}">{html.escape(d["meta"]["title"])}</a></p></body></html>\n')
             write_atomic(SITE / lfolder / old / "index.html", stub)
 
@@ -413,7 +450,7 @@ def asset_version() -> str:
         h.update((SITE / f).read_bytes())
     # every script and stylesheet the pages load with ?v= must be in here, or a changed file keeps its old URL
     # and visitors (and the service worker) go on running the old copy
-    extra = sorted((SITE / "assets" / "dash").glob("*")) + sorted((SITE / "assets" / "mission").glob("*")) + sorted((SITE / "assets" / "hero").glob("*")) + sorted((SITE / "assets" / "start").glob("*")) + [SITE / "assets/bot/bot.json", SITE / "assets/draw-demo.js"]
+    extra = sorted((SITE / "assets" / "dash").glob("*")) + sorted((SITE / "assets" / "mission").glob("*")) + sorted((SITE / "assets" / "hero").glob("*")) + sorted((SITE / "assets" / "start").glob("*")) + sorted((SITE / "assets" / "mvp").glob("*.*s")) + [SITE / "assets/bot/bot.json", SITE / "assets/draw-demo.js"]
     for f in extra:
         h.update(f.read_bytes())
     for f in sorted((SITE / "assets" / "journey").glob("*.js")) + [SITE / "assets/rz/ui.js", SITE / "assets/rz/fork2d.js", SITE / "assets/rz/model.js", SITE / "assets/map/map.js"]:
@@ -430,6 +467,7 @@ def precache_list(v):
         # Not cached on purpose: map tiles, the map library, the 3D files and the per-block detail files.
         f"./assets/dash/watch.js?v={v}", "./assets/dash/charts.js", "./assets/dash/report.js", "./assets/dash/draw.js", "./dash/places.json", "./assets/dash/flat.js", f"./assets/dash/watch.css?v={v}", "./dash/blocks.json", "./dash/meta.json",
         f"./assets/hero/moon.js?v={v}", f"./assets/mission/mission.js?v={v}", f"./assets/mission/mission.css?v={v}", "./assets/mission/advise.js",
+        f"./assets/mvp/mvp.js?v={v}", f"./assets/mvp/mvp.css?v={v}", "./assets/mvp/dashboard.jpg", "./assets/start/carpet.webp", f"./assets/msgs.js?v={v}",
         f"./assets/start/start.css?v={v}", f"./assets/start/setup.js?v={v}", "./assets/bot/bot.json", f"./assets/draw-demo.js?v={v}", "./dash/demo.json",
         "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/apple-touch-icon.png",
         "./manifest-en.webmanifest", "./manifest-hi.webmanifest", "./manifest-ar.webmanifest", "./manifest-ur.webmanifest",

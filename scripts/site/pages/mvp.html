@@ -1,0 +1,162 @@
+<!-- ============ MVP & PROOF: the page judges open. The film of the live bot first, then every part to test on this page:
+     the bot in all its languages, the training game, drawing a farm, the dashboard. Shared pieces come from scripts/site/parts/. ============ -->
+<header class="hero mvp-hero" id="top" data-s>
+  {{hero_art}}
+  {{orion_svg}}
+  <div class="mh-in">
+    <div class="hero-copy">
+      <p class="eyebrow">{{gr.k}}</p>
+      <h1>{{mh.t}}</h1>
+      <p class="mh-what">{{gr.t}}</p>
+      <p class="mh-p">{{gr.p}}</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#video">{{gr.s.0}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="#bot">{{gr.s.2}}</a>
+      </div>
+      <ul class="mh-proof">
+        <li><b><bdi>{{n_bot_langs}}</bdi></b><span>{{mh.n.0}}</span></li>
+        <li><b><bdi>260</bdi></b><span>{{mh.n.1}}</span></li>
+        <li><b><bdi>{{st_fields}}</bdi></b><span>{{mh.n.2}}</span></li>
+      </ul>
+    </div>
+    {{video}}
+  </div>
+  <!-- the seven parts, as a trail of stops across the sand -->
+  <div class="mh-trail">
+    <svg class="mh-path" viewBox="0 0 700 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M50 14 C85 14 115 46 150 46 S215 14 250 14 S315 46 350 46 S415 14 450 14 S515 46 550 46 S615 14 650 14"/></svg>
+    <ol class="mvp-stops" id="stops" data-seen="{{gr.seen}}">
+    <li><a href="#video" data-stop="video"><b aria-hidden="true">1</b><span>{{gr.s.0}}</span></a></li>
+    <li><a href="#results" data-stop="results"><b aria-hidden="true">2</b><span>{{gr.s.1}}</span></a></li>
+    <li><a href="#bot" data-stop="bot"><b aria-hidden="true">3</b><span>{{gr.s.2}}</span></a></li>
+    <li><a href="#game" data-stop="game"><b aria-hidden="true">4</b><span>{{gr.s.3}}</span></a></li>
+    <li><a href="#onboard" data-stop="onboard"><b aria-hidden="true">5</b><span>{{gr.s.4}}</span></a></li>
+    <li><a href="#dashboard" data-stop="dashboard"><b aria-hidden="true">6</b><span>{{gr.s.5}}</span></a></li>
+    <li><a href="#growth" data-stop="growth"><b aria-hidden="true">7</b><span>{{gr.s.6}}</span></a></li>
+    </ol>
+    <p class="mvp-seen js-only" id="mvp-seen" role="status"></p>
+  </div>
+</header>
+<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#video">{{gr.s.0}}</a><a href="#results">{{gr.s.1}}</a><a href="#bot">{{gr.s.2}}</a><a href="#game">{{gr.s.3}}</a><a href="#onboard">{{gr.s.4}}</a><a href="#dashboard">{{gr.s.5}}</a><a href="#growth">{{gr.s.6}}</a></div></nav>
+
+{{> duo}}
+
+{{> glance}}
+
+<!-- Every result, with the way to how it was tested -->
+<section class="section alt mvp-res" id="results" data-s>
+  <div class="wrap mvp-band"><b class="mvp-n" aria-hidden="true">2</b><div><h2>{{gr.rt}}</h2><p>{{gr.rp}}</p></div></div>
+  <div class="wrap"><ul class="res-grid">
+    <li><a href="https://github.com/VegaMorningstar/liwa-palm-advisor/tree/main/tests" target="_blank" rel="noopener"><b><bdi>260</bdi></b><span>{{gr.r.0}}</span></a></li>
+    <li><a href="https://github.com/VegaMorningstar/liwa-palm-advisor/blob/main/scripts/demo_parity.py" target="_blank" rel="noopener"><b><bdi>660</bdi></b><span>{{gr.r.1}}</span></a></li>
+    <li><a href="https://github.com/VegaMorningstar/liwa-palm-advisor/blob/main/docs/FIELD_TEST.md" target="_blank" rel="noopener"><b><bdi>{{mv.f.0.0}}</bdi></b><span>{{mv.f.0.1}}</span></a></li>
+    <li><a href="{{root}}how/#alerts"><b><bdi>87%</bdi></b><span>{{gr.r.2}}</span></a></li>
+    <li><a href="{{root}}how/#alerts"><b><bdi>{{st_heat}}%</bdi></b><span>{{three.e3}}</span></a></li>
+    <li><a href="{{root}}dashboard/#trust"><b><bdi>{{st_still}}%</bdi></b><span>{{three.e1}}</span></a></li>
+    <li><a href="{{root}}dashboard/#trust"><b><bdi>{{st_times}}×</bdi></b><span>{{three.e2}}</span></a></li>
+    <li><a href="{{root}}dashboard/"><b><bdi>{{st_fields}}</bdi></b><span>{{three.b_n}}</span></a></li>
+  </ul></div>
+</section>
+
+{{> feats}}
+
+<section class="section alt mvp-part" id="bot" data-s>
+  <div class="wrap mvp-band"><b class="mvp-n" aria-hidden="true">3</b><div><h2>{{kv.bot_t}}</h2><p>{{kv.bot_p}}</p></div></div>
+  <div class="wrap mvp-bot" id="mvp-bot">
+    <div class="mvp-ctl js-only">
+      <p class="mvp-lbl" id="mvp-ll">{{kv.lang}}</p>
+      <div class="mvp-langs" role="group" aria-labelledby="mvp-ll">{{bot_lang_btns}}</div>
+      <ul class="mvp-tests">
+        <li><button type="button" data-run="advice"><svg aria-hidden="true"><use href="#i-drop"/></svg><span><b>{{kv.a_t}}</b>{{kv.a_p}}</span></button></li>
+        <li><button type="button" data-run="weather"><svg aria-hidden="true"><use href="#i-sun"/></svg><span><b>{{kv.w_t}}</b>{{kv.w_p}}</span></button></li>
+        <li><button type="button" data-run="sat"><svg aria-hidden="true"><use href="#i-sat"/></svg><span><b>{{kv.sat_t}}</b>{{kv.sat_p}}</span></button></li>
+        <li><button type="button" data-run="join"><svg aria-hidden="true"><use href="#i-people"/></svg><span><b>{{kv.j_t}}</b>{{kv.j_p}}</span></button></li>
+      </ul>
+      <p class="mvp-more"><a class="more-link" href="{{root}}use/">{{kv.more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <p class="mvp-deep"><b>{{du.deep}}</b> <a href="{{root}}how/#science">{{sci.j.0}}</a> <a href="{{root}}how/#alerts">{{sci.j.1}}</a> <a href="{{root}}use/#advice">{{pg.proof.j3}}</a></p>
+    </div>
+    <div class="mvp-phone">
+        <div class="phone" aria-label="{{phone.aria}}" role="region">
+          <div class="ph-screen">
+          <div class="ph-status" dir="ltr" aria-hidden="true"><span class="ph-time">9:41</span><i class="ph-island"></i><span class="ph-sys"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 17 12"><path d="M8.5 2.3c2.3 0 4.4.9 6 2.4l1.2-1.3A10.5 10.5 0 0 0 8.5.5C5.7.5 3.2 1.6 1.3 3.4l1.2 1.3a8.7 8.7 0 0 1 6-2.4Zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.3a6.8 6.8 0 0 0-9.4 0l1.3 1.3c.9-.8 2.1-1.3 3.4-1.3Zm0 3.5L6.4 9.900l2.1 2.1 2.1-2.1a3 3 0 0 0-4.2 0Z"/></svg><svg viewBox="0 0 27 12" class="ph-bat"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2"/><path d="M24 4v4c.9-.3 1.5-1.1 1.5-2S24.900 4.3 24 4Z" opacity=".6"/></svg></span></div>
+          <div class="phone-top">
+            <svg class="ph-back" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>
+            <div class="avatar" aria-hidden="true"><svg><use href="#palm"/></svg></div>
+            <div class="ph-who"><b>{{phone.name}}</b><small>{{phone.status}}</small></div>
+            <svg class="ph-act" viewBox="0 0 24 16" aria-hidden="true"><rect x="1" y="1.5" width="14" height="13" rx="3.5"/><path d="m16 7 6-4v10l-6-4Z"/></svg>
+            <svg class="ph-act ph-call" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2 8 6.5 6.3 8.3a11 11 0 0 0 5.400 5.400L13.5 12 18 14.5c-.3 2-1.6 3.5-3.5 3.5C8 17.5 2.5 12 2 5.5 2 3.6 3.5 2.3 5.5 2Z"/></svg>
+          </div>
+          <div class="chat" role="log" aria-live="polite"></div>
+          <div class="quick"></div>
+          <form class="composer" autocomplete="off">
+            <input type="text" aria-label="{{phone.msg_aria}}" disabled>
+            <button type="submit" aria-label="{{phone.send}}" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg>
+            </button>
+          </form>
+          <i class="ph-home" aria-hidden="true"></i>
+          </div>
+        </div>
+        <p class="phone-note">{{phone.note}}</p>
+    </div>
+    <noscript><p class="not-box">{{try.noscript}}</p></noscript>
+  </div>
+</section>
+
+<div class="mvp-part" id="game">
+  <div class="wrap mvp-band"><b class="mvp-n" aria-hidden="true">4</b><div><h2>{{kv.g_t}}</h2><p>{{kv.g_p}}</p></div></div>
+</div>
+{{> mission}}
+<div class="wrap"><p class="mvp-deep"><b>{{du.deep}}</b> <a href="{{root}}community/#programme">{{pg.community.title}}</a> <a href="{{root}}community/#workers">{{wkr.j}}</a></p></div>
+
+<div class="mvp-part" id="onboard">
+  <div class="wrap mvp-band"><b class="mvp-n" aria-hidden="true">5</b><div><h2>{{kv.d_t}}</h2><p>{{kv.d_p}}</p></div></div>
+</div>
+{{> draw}}
+<div class="wrap"><p class="mvp-deep"><b>{{du.deep}}</b> <a href="{{root}}community/#community">{{wkr.cs_t}}</a> <a href="{{root}}community/#analytics">{{kv.an_j}}</a> <a href="{{root}}community/#involved">{{pg.partners.j1}}</a></p></div>
+
+<section class="section alt mvp-part" id="dashboard" data-s>
+  <div class="wrap mvp-band"><b class="mvp-n" aria-hidden="true">6</b><div><h2>{{kv.db_t}}</h2><p>{{kv.db_p}}</p></div></div>
+  <div class="wrap">
+    <div class="mvp-dash" id="mvp-dash" data-src="{{root}}dashboard/" data-title="{{pg.dashboard.title}}">
+      <a href="{{root}}dashboard/"><img src="{{base}}assets/mvp/dashboard.jpg" width="1360" height="765" alt="{{pg.dashboard.answer}}" loading="lazy" decoding="async"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>{{kv.db_open}}</span></a>
+    </div>
+    <p class="mvp-links"><a class="btn btn-primary" href="{{root}}dashboard/">{{kv.db_full}}</a><a class="btn btn-ghost" href="{{root}}dashboard/#draw">{{kv.db_draw}}</a></p>
+    <p class="mvp-deep"><b>{{du.deep}}</b> <a href="{{root}}dashboard/#region">{{fw.reg_t}}</a> <a href="{{root}}dashboard/#trust">{{fw.tr_t}}</a> <a href="{{root}}partners/#journey">{{jr.title}}</a></p>
+  </div>
+</section>
+
+<!-- From registration to today. Dates and numbers from the git history, docs/FIELD_TEST.md and the Milestone 3 report. -->
+<section class="section alt mvp-grow" id="growth" data-s>
+  <div class="wrap mvp-band"><b class="mvp-n" aria-hidden="true">7</b><div><h2>{{gr.gt}}</h2><p>{{gr.gp}}</p></div></div>
+  <div class="wrap">
+    <ul class="gr-nums">
+      <li><span>{{gr.nt.0}}</span><p><b><bdi>{{gr.nv.0.0}}</bdi></b><svg aria-hidden="true"><use href="#i-arrow"/></svg><b class="to"><bdi>{{gr.nv.0.1}}</bdi></b></p></li>
+      <li><span>{{gr.nt.1}}</span><p><b><bdi>{{gr.nv.1.0}}</bdi></b><svg aria-hidden="true"><use href="#i-arrow"/></svg><b class="to"><bdi>{{gr.nv.1.1}}</bdi></b></p></li>
+      <li><span>{{gr.nt.2}}</span><p><b><bdi>{{gr.nv.2.0}}</bdi></b><svg aria-hidden="true"><use href="#i-arrow"/></svg><b class="to"><bdi>{{gr.nv.2.1}}</bdi></b></p></li>
+    </ul>
+    <p class="mvp-links"><a class="btn btn-primary" href="{{root}}growth/">{{gp.more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+<!-- Every page, so a reader can follow any part to its full story -->
+<section class="section feats" id="pages" aria-labelledby="pages-t" data-s>
+  <div class="wrap">
+    <h2 id="pages-t">{{du.all_t}}</h2>
+    <p class="sub">{{du.all_p}}</p>
+    <ul class="feat-grid mvp-pages">
+      <li><a href="{{root}}use/"><svg aria-hidden="true"><use href="#i-chat"/></svg><h3>{{nav.use}}</h3><p>{{pg.use.answer}}</p></a></li>
+      <li><a href="{{root}}dashboard/"><svg aria-hidden="true"><use href="#i-sat"/></svg><h3>{{nav.dashboard}}</h3><p>{{pg.dashboard.answer}}</p></a></li>
+      <li><a href="{{root}}partners/"><svg aria-hidden="true"><use href="#i-drop"/></svg><h3>{{nav.partners}}</h3><p>{{pg.partners.answer}}</p></a></li>
+      <li><a href="{{root}}community/"><svg aria-hidden="true"><use href="#i-people"/></svg><h3>{{nav.community}}</h3><p>{{pg.community.answer}}</p></a></li>
+      <li><a href="{{root}}how/"><svg aria-hidden="true"><use href="#i-sun"/></svg><h3>{{nav.how}}</h3><p>{{pg.how.answer}}</p></a></li>
+      <li><a href="{{root}}growth/"><svg aria-hidden="true"><use href="#i-sprout"/></svg><h3>{{nav.growth}}</h3><p>{{pg.growth.answer}}</p></a></li>
+      <li><a href="{{root}}sources/"><svg aria-hidden="true"><use href="#i-book"/></svg><h3>{{nav.sources}}</h3><p>{{pg.sources.answer}}</p></a></li>
+    </ul>
+  </div>
+</section>
+
+<aside class="next-step wrap" aria-labelledby="next-mvp">
+  <h2 id="next-mvp">{{kv.end_t}}</h2>
+  <p>{{kv.end_p}}</p>
+  <p class="mvp-links"><a class="btn btn-primary" href="https://github.com/VegaMorningstar/liwa-palm-advisor/blob/main/docs/FIELD_TEST.md" target="_blank" rel="noopener">{{mv.a1}}</a><a class="btn btn-ghost" href="https://github.com/VegaMorningstar/liwa-palm-advisor" target="_blank" rel="noopener">{{mv.a2}}</a><a class="btn btn-ghost" href="{{root}}sources/">{{nav.sources}}</a></p>
+</aside>

@@ -26,7 +26,7 @@ function init() {
   const osBtns = [["iphone", "iPhone"], ["android", "Android"]].map(([k, t]) => el("button", { type: "button", "data-os": k, "aria-pressed": "false", text: t, lang: "en", onclick: () => setOs(k) }));
   const skip = el("button", { type: "button", class: "su-skip", onclick: () => (st.step < STEPS ? open() : restart()) });
   const head = el("div", { class: "su-head" }, el("div", { class: "su-os", role: "group", "aria-label": S.choose }, el("span", { text: S.choose }), ...osBtns), tip);
-  phone.before(head);
+  (document.getElementById("su-guide") || phone.parentNode).prepend(head);      // with the guidelines, beside the phone: nothing pushes the phone down
   phone.after(skip);
   screen.append(box);
 
@@ -79,18 +79,4 @@ function init() {
   setOs(st.os);
   // The chat comes first: a judge or a farmer sees the bot at once. The setup guide is one tap away (the button under the phone).
   open(); first = false;
-}
-
-// The film: pressing play swaps the still picture for YouTube's player. Without JavaScript the link opens YouTube.
-{
-  const a = document.querySelector(".dv-play");
-  if (a) a.addEventListener("click", (e) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    const f = document.createElement("iframe");
-    f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.video}?autoplay=1&rel=0`;
-    f.title = a.dataset.title; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
-    f.referrerPolicy = "strict-origin-when-cross-origin";
-    a.replaceWith(f); f.focus();
-  });
 }

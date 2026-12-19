@@ -111,17 +111,20 @@ def main() -> int:
             shot(pg, "flat_" + name.split()[0])
             check(f"{name}: no errors on the map page", not pg.errs, "; ".join(pg.errs))
             b.close()
-            b, pg = opened(args, "proof/")
+            b, pg = opened(args, "partners/")
             pg.evaluate(near.format("journey"))
             pg.wait_for_timeout(2500)
             check(f"{name}: journey shows pictures", pg.evaluate("!document.querySelector('#journey').classList.contains('jr-3d') && [...document.querySelectorAll('#journey img')].filter(i => i.complete && i.naturalWidth).length >= 3"))
+            check(f"{name}: no errors on the impact page", not pg.errs, "; ".join(pg.errs))
+            b.close()
+            b, pg = opened(args, "mvp/")
             pg.evaluate(near.format("mission"))
             pg.wait_for_timeout(1500)
             check(f"{name}: mission shows the drawing", pg.evaluate("!!document.querySelector('.ms-svg') && !document.querySelector('.ms-stage.is-3d')"))
-            pg.evaluate(near.format("lm"))
+            pg.evaluate(near.format("mvp-dash"))
             pg.wait_for_timeout(1500)
-            check(f"{name}: satellite card shows a picture", pg.evaluate("document.querySelector('#lm').classList.contains('lm-img') && document.querySelector('.lm-still').naturalWidth > 0"))
-            check(f"{name}: no errors on the proof page", not pg.errs, "; ".join(pg.errs))
+            check(f"{name}: dashboard panel shows its picture", pg.evaluate("document.querySelector('#mvp-dash img').naturalWidth > 0"))
+            check(f"{name}: no errors on the MVP page", not pg.errs, "; ".join(pg.errs))
             b.close()
 
         # 3. the graphics driver crashes while the page is open
@@ -131,7 +134,7 @@ def main() -> int:
         pg.eval_on_selector(".maplibregl-canvas", lose)
         check("driver crash: simple map takes over", wait(pg, FLAT, 8000) and not pg.errs, "; ".join(pg.errs))
         b.close()
-        b, pg = opened(SOFT, "proof/", REAL + ";localStorage.setItem('jr-mode', JSON.stringify({m:'3d',t:Date.now()}))")
+        b, pg = opened(SOFT, "partners/", REAL + ";localStorage.setItem('jr-mode', JSON.stringify({m:'3d',t:Date.now()}))")
         pg.evaluate(near.format("journey"))
         check("driver crash: 3D journey was running", wait(pg, "!!window.__jr", 80000))
         # a jump over several chapters must leave one picture on the stage, never the globe or the map over the drawing (seen on 19 Dec)
@@ -149,13 +152,13 @@ def main() -> int:
         b.close()
 
         # 4. 3D that runs, but far too slowly (software graphics taken for a real chip, processor 6x slower)
-        b, pg = opened(SOFT, "proof/", REAL, slow=6)
+        b, pg = opened(SOFT, "partners/", REAL, slow=6)
         pg.evaluate(near.format("journey"))
         check("too slow: journey changes to pictures by itself", wait(pg, "document.querySelector('#journey').dataset.tier === 'light' && !document.querySelector('#journey').classList.contains('jr-3d')", 90000))
         b.close()
 
         # 5. a slow processor and a slow line: how long until the words can be read
-        for name, path in (("home", ""), ("use", "use/"), ("dashboard", "dashboard/")):
+        for name, path in (("home", ""), ("mvp", "mvp/"), ("use", "use/"), ("dashboard", "dashboard/")):
             b, pg = opened(SOFT, path, slow=6, net=(1600, 150), size=(390, 844))
             pg.wait_for_load_state("load", timeout=90000)
             wait(pg, "performance.getEntriesByName('first-contentful-paint').length", 20000)
@@ -175,7 +178,7 @@ def main() -> int:
         b.close()
 
         # 7. no scripts
-        for path in ("", "use/", "proof/", "dashboard/"):
+        for path in ("", "mvp/", "use/", "partners/", "community/", "dashboard/"):
             b, pg = opened(SOFT, path, js=False)
             check(f"no scripts: /{path} has a heading and text", pg.locator("h1").count() == 1 and len(pg.locator("main").inner_text()) > 400)
             b.close()

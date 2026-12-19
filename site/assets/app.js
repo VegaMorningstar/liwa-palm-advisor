@@ -1081,11 +1081,14 @@
      ------------------------------------------------------------------ */
   // The bot demo moved from How it works to Use the bot (15 Dec).
   if (S.page === "how" && (location.hash === "#bot" || location.hash === "#wa-demo")) location.replace(S.root + "use/#bot");
+  // The Impact page was split on 19 Dec: these parts are on the community page now.
+  if (S.page === "partners" && /^#(workers|awareness|languages|lead|community|offer|draw|partner-farms|analytics|involved|data|privacy|sources)$/.test(location.hash)) location.replace(S.root + "community/" + location.hash);
+  if (S.page === "partners" && location.hash === "#future") location.replace(S.root + "growth/#future");
   if (S.page === "home" && location.hash) {
     const moved = { problem: "#problem", how: "how/#how", bot: "use/#bot", "wa-demo": "use/#bot", anim: "#problem", with: "how/#with",
-      awareness: "partners/#awareness", try: "use/#try", use: "use/", advice: "use/#advice", behind: "how/#behind",
-      rootzone: "proof/#j-roots", rz: "proof/#j-roots", map: "proof/#map", lm: "proof/#map", involved: "partners/#involved",
-      data: "partners/#data", community: "partners/#community", status: "sources/#status" }[location.hash.slice(1)];
+      awareness: "community/#awareness", try: "use/#try", use: "use/", advice: "use/#advice", behind: "how/#behind",
+      rootzone: "partners/#j-roots", rz: "partners/#j-roots", map: "dashboard/", lm: "dashboard/", involved: "community/#involved",
+      data: "community/#data", community: "community/#community", status: "sources/#status" }[location.hash.slice(1)];
     if (moved) location.replace(S.root + moved);
   }
 
@@ -1363,30 +1366,44 @@
   })();
 
   /* ------------------------------------------------------------------
-     Assistant preview (camel mascot). Answers are written in advance;
-     nothing is sent anywhere. Not a live AI.
+     Jamal, the guide on every page (scripts/site/parts/jamal.html). One answer at a time, with the way to the page that shows it.
+     Answers are written in advance; nothing is sent anywhere. Not a live AI.
      ------------------------------------------------------------------ */
   (function assistant() {
-    const launch = $("#mc-launch"), panel = $("#mc-panel"), chat = $("#mc-chat");
+    const launch = $("#mc-launch"), panel = $("#mc-panel");
     if (!launch || !panel || !S.mc) return;
-    const set = (open) => {
-      launch.setAttribute("aria-expanded", String(open)); panel.hidden = !open;
-      if (open) $("#mc-close").focus(); else launch.focus();
-    };
+    const host = launch.closest(".mc"), list = $("#mc-list"), answer = $("#mc-answer"), grip = $("#mc-grip"), tall = $("#mc-tall"), body = panel.querySelector(".mc-body");
+    const make = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+    const set = (open) => { launch.setAttribute("aria-expanded", String(open)); panel.hidden = !open; host.classList.toggle("mc-open", open); if (open) { size(height); $("#mc-close").focus(); } else launch.focus(); };
+    // height: dragged by the top edge, with the arrow keys on it, or with the button; remembered on this device
+    const least = 340, most = () => innerHeight - 24;
+    let height = 480; try { height = +localStorage.getItem("mc-h") || 480; } catch (_) { /* private mode: fine */ }
+    function size(h, keep) {
+      const m = most(), v = Math.max(Math.min(least, m), Math.min(m, h)); panel.style.blockSize = v + "px";
+      const p = Math.round((v - Math.min(least, m)) / Math.max(1, m - least) * 100), big = v > m - 30; grip.setAttribute("aria-valuenow", p);
+      tall.setAttribute("aria-pressed", String(big)); const t = big ? tall.dataset.less : tall.dataset.more; tall.setAttribute("aria-label", t); tall.title = t;
+      if (keep) { height = v; try { localStorage.setItem("mc-h", Math.round(v)); } catch (_) { /* fine */ } }
+    }
+    let from = null;
+    grip.addEventListener("pointerdown", (e) => { from = { y: e.clientY, h: panel.offsetHeight }; grip.setPointerCapture(e.pointerId); e.preventDefault(); });
+    grip.addEventListener("pointermove", (e) => { if (from) size(from.h + from.y - e.clientY, true); });
+    ["pointerup", "pointercancel"].forEach((k) => grip.addEventListener(k, () => { from = null; }));
+    grip.addEventListener("keydown", (e) => { const d = { ArrowUp: 50, ArrowDown: -50 }[e.key]; if (d) { e.preventDefault(); size(panel.offsetHeight + d, true); } });
+    tall.addEventListener("click", () => size(tall.getAttribute("aria-pressed") === "true" ? 480 : most(), true));
+    addEventListener("resize", () => { if (!panel.hidden) size(height); });
     // Once the reader scrolls, the label folds away so only the round mascot covers the page.
-    const host = launch.closest(".mc");
     let mini = false;
     const onScroll = () => { const m = window.scrollY > 120 && panel.hidden; if (m !== mini) { mini = m; host.classList.toggle("mc-mini", m); } };
     window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
     launch.addEventListener("click", () => set(panel.hidden));
     $("#mc-close").addEventListener("click", () => set(false));
     panel.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+    const back = (focus) => { answer.hidden = true; list.hidden = false; if (focus) focus.focus(); };
     $$("[data-q]", panel).forEach((b) => b.addEventListener("click", () => {
-      const f = S.mc[+b.dataset.q];
-      const me = document.createElement("p"); me.className = "mc-msg me"; me.textContent = f.q;
-      const bot = document.createElement("p"); bot.className = "mc-msg"; bot.textContent = f.a;
-      chat.append(me, bot);
-      chat.scrollTop = chat.scrollHeight;
+      const f = S.mc[b.dataset.q], home = make("button", "mc-back", S.mcback), go = make("a", "btn btn-primary mc-go", f.p);
+      home.type = "button"; home.addEventListener("click", () => back(b)); go.href = f.u; go.addEventListener("click", () => { back(); set(false); });
+      answer.replaceChildren(home, make("p", "mc-msg me", f.q), make("p", "mc-msg", f.a), go);
+      list.hidden = true; answer.hidden = false; body.scrollTop = 0; home.focus();
     }));
   })();
 })();

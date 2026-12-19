@@ -113,7 +113,7 @@ function init() {
         night: html.dataset.theme === "night",
         ecw: +($("#rz") || {}).dataset?.ecw || 6.2, row: +(($("#rz") || {}).dataset?.row ?? 1),
         onTrouble: trouble, paused: false, stills,
-        text: { usual: J.fork_usual, advisor: J.fork_adv, refer: J.fork_refer, sent: "6.2", back: J.back },
+        text: { usual: J.fork_usual, advisor: J.fork_adv, refer: J.fork_refer, harvest: S.js.rz.harvest, sent: "6.2", back: J.back },
       }))
       .then((s) => {
         clearTimeout(late); root.classList.remove("jr-loading");

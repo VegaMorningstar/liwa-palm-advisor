@@ -1,0 +1,24 @@
+<section class="section" id="draw" data-s>
+  <div class="wrap">
+    <p class="wk-kick" id="partner-farms">{{wkr.pf_t}}</p>
+    <h2>{{drw.t}}</h2>
+    <p class="sub">{{drw.p}}</p>
+    <div class="dd" id="dd" data-src="{{base}}dash/demo.json" data-ha="{{drw.ha}}" data-est="{{drw.est}}" data-step="0">
+      <ol class="dd-steps">
+        <li><button type="button" data-s="0"><b>{{drw.s.0.0}}</b><span>{{drw.s.0.1}}</span></button></li>
+        <li><button type="button" data-s="1"><b>{{drw.s.1.0}}</b><span>{{drw.s.1.1}}</span></button></li>
+        <li><button type="button" data-s="2"><b>{{drw.s.2.0}}</b><span>{{drw.s.2.1}}</span></button></li>
+        <li><button type="button" data-s="3"><b>{{drw.s.3.0}}</b><span>{{drw.s.3.1}}</span></button></li>
+      </ol>
+      <figure class="dd-stage">
+        <div class="dd-view" dir="ltr"><div class="dd-ground" aria-hidden="true"></div><svg aria-hidden="true"></svg></div>
+        <p class="dd-ha" aria-live="off"></p>
+        <div class="dd-card"><div><b class="dd-weak"></b><span>{{drw.weak}}</span></div><div><b class="dd-green"></b><span>{{drw.green}}</span></div><p>{{drw.bars}}</p><div class="dd-bars" role="img" dir="ltr"></div></div>
+        <button type="button" class="dd-play js-only" data-play="{{drw.play}}" data-pause="{{drw.pause}}"></button>
+      </figure>
+    </div>
+    <ul class="ticks dd-pts"><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{drw.pts.0}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{drw.pts.1}}</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>{{drw.pts.2}}</li></ul>
+    <p class="three-go dd-go"><a class="btn btn-primary" href="{{root}}dashboard/#draw">{{drw.go}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a> <a class="btn btn-ghost" href="{{root}}dashboard/">{{drw.find}}</a></p>
+    <p class="illus">{{drw.note}}</p>
+  </div>
+</section>

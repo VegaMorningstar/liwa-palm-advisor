@@ -10,6 +10,9 @@ import {
 export const W = 7, RZ = 3.2, BELOW = 1.1, Q = RZ / 4; // root zone 0..-3.2, drainage to -4.3
 export const BOTTOM = -(RZ + BELOW);
 
+// How much salt to draw for a soil salt (ECe, dS/m), 0..1: little up to about 6, where palms hardly suffer, then quickly more.
+export const saltLook = (e) => Math.pow(MathUtils.clamp((e - 2) / 22, 0, 1), 1.5);
+
 export function soilCanvas() {
   // Base: sandy soil, slightly darker and redder with depth, with grains. Drawn once.
   const w = 1024, h = Math.round(w * (RZ + BELOW) / W);
@@ -29,8 +32,7 @@ export function soilCanvas() {
   function paintSalt(layers) {
     f.drawImage(base, 0, 0);
     layers.forEach((e, i) => {
-      // White haze grows with the quarter's ECe (0 at ECe 0, full at the FAO-29 maximum, 32).
-      const a = Math.min(0.62, (e / 32) * 0.75);
+      const a = 0.03 + saltLook(e) * 0.8;      // white haze grows with the quarter's salt
       f.fillStyle = `rgba(255,252,240,${a.toFixed(3)})`;
       f.fillRect(0, i * qH, w, qH);
     });
@@ -121,11 +123,17 @@ export function buildPalm(lite) {
     crown.add(bg); bunches.push(bg);
   }
 
-  const GREEN = new Color(0x5f9442), BROWN = new Color(0xb08a4c);
+  // h: the model's harvest, 0..1. The drawing spreads 50..90 % over the whole range from dry to green, so that a difference a
+  // farmer would care about (68 % against 86 %) can be seen at a glance: colour, droop, bare lower fronds and fewer dates.
+  const GREEN = new Color(0x4c9a34), YELLOW = new Color(0xd0a53a), DRY = new Color(0x8c5a2b), full = n;
   g.userData.setHealth = (h) => {
-    frondMat.color.copy(GREEN).lerp(BROWN, MathUtils.clamp((1 - h) * 1.6, 0, 1));
-    bunches.forEach((b, i) => (b.visible = i < Math.round(h * bunches.length)));
-    crown.rotation.x = (1 - h) * 0.12;
+    const v = MathUtils.clamp((h - 0.5) / 0.4, 0, 1), c = v > 0.5 ? YELLOW.clone().lerp(GREEN, (v - 0.5) * 2) : DRY.clone().lerp(YELLOW, v * 2);
+    frondMat.color.copy(c); frondMat.emissive.copy(c); frondMat.emissiveIntensity = 0.42;          // some light of its own: the sun stands behind the palms
+    spineMat.color.copy(c).multiplyScalar(0.85);
+    leaves.count = Math.round(full * (0.6 + 0.4 * v));                                               // the lowest fronds lose their leaves first
+    const s = 0.84 + 0.16 * v; crown.scale.set(s, s * (0.72 + 0.28 * v), s);
+    bunches.forEach((b, i) => (b.visible = i < Math.round(v * bunches.length)));
+    crown.rotation.x = (1 - v) * 0.1;
   };
   g.userData.sway = (t) => { crown.rotation.z = Math.sin(t * 0.8) * 0.025; crown.rotation.y = Math.sin(t * 0.35) * 0.05; };
   return g;

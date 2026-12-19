@@ -44,7 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 SHOTS = ROOT / "docs" / "screenshots"
 LANGS = {"en": "", "hi": "hi/", "ar": "ar/", "ur": "ur/"}
-PAGES = {"home": "", "use": "use/", "how": "how/", "proof": "proof/", "dashboard": "dashboard/",
+PAGES = {"home": "", "use": "use/", "how": "how/", "mvp": "mvp/", "dashboard": "dashboard/", "community": "community/", "growth": "growth/",
          "partners": "partners/", "sources": "sources/"}
 THEMES = ["day", "night"]
 VIEWPORTS = ["360x640", "390x844", "768x1024", "1366x768", "1920x1080"]

@@ -29,7 +29,7 @@ import {
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { model, UPTAKE, advisorWater } from "./model.js";
 import { buildFarmer, buildPump, buildTruck, buildCat, buildKit, buildBucket, buildPhone3d } from "./mission-parts.js";
-import { soilCanvas, label, buildPalm, buildRoots, W, RZ, BELOW, Q, BOTTOM, sandNormalTexture, barkTexture, frondTexture, blobTexture, textSprite } from "./parts.js";
+import { soilCanvas, label, buildPalm, buildRoots, W, RZ, BELOW, Q, BOTTOM, sandNormalTexture, barkTexture, frondTexture, blobTexture, textSprite, saltLook } from "./parts.js";
 
 const SPLIT = 0.75; // u where the real pictures hand over to the drawing (inside the haze)
 
@@ -887,9 +887,12 @@ export async function mount(stage, opts) {
   // ---------------- root zone: water drops and salt crystals, one set per side of the fork ----------------
   const MAXC = lite ? 400 : 1000, N = lite ? 160 : 480;
   const WATER = new Color(0x2f8fc4), DRAIN = new Color(0xe9eef2);
-  const saltGeo = new OctahedronGeometry(0.045, 0);
-  const saltMat = new MeshStandardMaterial({ color: 0xfffdf6, roughness: 0.3, emissive: 0x3a3226, emissiveIntensity: 0.15 });
+  const saltGeo = new OctahedronGeometry(0.062, 0);
+  const saltMat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, emissive: 0xfff4e0, emissiveIntensity: 0.35 });
   sides.forEach((sd) => {
+    // the white crust that salty ground shows around the palm
+    sd.crust = new MeshStandardMaterial({ color: 0xfffaf0, roughness: 1, transparent: true, opacity: 0, depthWrite: false });
+    for (let k = 0; k < 16; k++) { const m = new Mesh(new CircleGeometry(0.16 + R() * 0.3, 9), sd.crust); m.rotation.x = -Math.PI / 2; m.scale.x = 1.7; m.position.set(sd.xc + (R() * 2 - 1) * 1.9, 0.035 + k * 0.0006, -0.18 - R() * 1.7); cutG.add(m); }
     sd.salt = new InstancedMesh(saltGeo, saltMat, MAXC); sd.salt.count = 0; cutG.add(sd.salt);
     sd.slots = [];
     for (let q = 0; q < 4; q++) {
@@ -916,7 +919,7 @@ export async function mount(stage, opts) {
     sd.drops[i * 3 + 2] = 0.06 + Math.random() * 0.06;
     sd.fate[i] = newFate(sd); sd.speed[i] = 0.55 + Math.random() * 0.4; colour(sd, i);
   }
-  const targets = (sd) => sd.state.layers.map((e) => Math.round(Math.min(1, e / 32) * (MAXC / 4)));
+  const targets = (sd) => sd.state.layers.map((e) => Math.round(saltLook(e) * (MAXC / 4)));
   function drawCrystals(sd) {
     let n = 0;
     for (let q = 0; q < 4; q++) for (let k = 0; k < sd.shown[q]; k++) {
@@ -945,21 +948,31 @@ export async function mount(stage, opts) {
     lblSent = textSprite(TXT.sent, { bg: "rgba(18,110,72,.95)" }); lblBack = textSprite(TXT.back, { bg: "rgba(16,18,47,.92)", dir: document.dir });
     lblSent.position.set(at[0] - 0.95, 2.25, at[1]); lblBack.position.set(at[0] - 0.2, 2.72, at[1]); farm.add(lblSent, lblBack);
   }
+  // the harvest of each palm, on the palm: the same number as in the card
+  const hv = [null, null]; let lh = 0.05;
+  function harvest(k, pct) {
+    const old = hv[k]; if (old) { if (old.userData.pct === pct && old.userData.tall === camera.aspect < 1) return; cutG.remove(old); old.material.map.dispose(); old.material.dispose(); }
+    const bg = pct >= 80 ? "rgba(28,120,58,.96)" : pct >= 60 ? "rgba(168,44,30,.96)" : "rgba(112,20,16,.96)";
+    const sp = textSprite(camera.aspect < 1 || !TXT.harvest ? `${pct}%` : TXT.harvest.replace("{pct}", pct), { bg, dir: document.dir });
+    sp.userData.pct = pct; sp.userData.tall = camera.aspect < 1; sp.position.set(XC[k], 1.2, 0.6); sp.scale.set(lh * sp.userData.aspect, lh, 1); cutG.add(sp); hv[k] = sp;
+  }
+  function look(k, m) {
+    const sd = sides[k]; sd.state = m; sd.soil.paintSalt(m.layers); sd.tex.needsUpdate = true;
+    sd.palm.userData.setHealth(m.yieldPct / 100); sd.crust.opacity = MathUtils.clamp((m.ece - 7) / 8, 0, 0.9);
+    harvest(k, Math.round(m.yieldPct)); hv[k].visible = !(k === 1 && adv.refer);
+  }
   let adv = advisorWater(opts.ecw ?? 6.2);
   function setRZ(ecw, row) {
     adv = advisorWater(ecw);
     [model(ecw, row), model(ecw, adv.row)].forEach((m, k) => {
-      const sd = sides[k]; sd.state = m;
-      sd.soil.paintSalt(m.layers); sd.tex.needsUpdate = true;
-      sd.palm.userData.setHealth(m.yieldPct / 100);
+      const sd = sides[k]; look(k, m);
       if (paused) { sd.shown = targets(sd); drawCrystals(sd); }
     });
     lblAdv.visible = !adv.refer; lblRefer.visible = adv.refer;
     requestFrame();
   }
   [model(opts.ecw ?? 6.2, opts.row ?? 1), model(opts.ecw ?? 6.2, adv.row)].forEach((m, k) => {
-    const sd = sides[k]; sd.state = m;
-    sd.soil.paintSalt(m.layers); sd.palm.userData.setHealth(m.yieldPct / 100);
+    const sd = sides[k]; look(k, m);
     for (let i = 0; i < N; i++) seedDrop(sd, i, false);
     sd.shown = targets(sd); drawCrystals(sd);
   });
@@ -1088,6 +1101,7 @@ export async function mount(stage, opts) {
     const showFork = u > 2.55;
     if (lblSent) lblSent.visible = lblBack.visible = u > 1.75 && u < 2.3;
     lblUsual.visible = showFork; lblAdv.visible = showFork && !adv.refer; lblRefer.visible = showFork && adv.refer;
+    hv.forEach((l, k) => { if (l) l.visible = showFork && !(k === 1 && adv.refer); });
     // keep the sun's shadow box on what the camera sees in the farm
     { sun.target.position.set(T.x, 0, Math.min(T.z, -6)); sun.position.copy(sun.target.position).add(night ? SUN_NIGHT : SUN_DAY); }
   }
@@ -1188,8 +1202,9 @@ export async function mount(stage, opts) {
     camera.fov = camera.aspect < 1 ? 62 : 48;
     fitFork(camera.aspect, camera.fov);
     // fork labels: about 5 % of the picture's height whatever the screen (sprites ignore distance)
-    const lh = (camera.aspect < 1 ? 0.075 : 0.1) * Math.tan(MathUtils.degToRad(camera.fov / 2));
-    [lblUsual, lblAdv, lblRefer, lblSent, lblBack].forEach((l) => l && l.scale.set(lh * l.userData.aspect, lh, 1));
+    lh = (camera.aspect < 1 ? 0.075 : 0.1) * Math.tan(MathUtils.degToRad(camera.fov / 2));
+    hv.forEach((l, k) => { if (l) harvest(k, l.userData.pct); });      // upright pictures get the short label
+    [lblUsual, lblAdv, lblRefer, lblSent, lblBack, ...hv].forEach((l) => l && l.scale.set(lh * l.userData.aspect, lh, 1));
     if (mission) mission.labels.forEach((l) => l.scale.set(lh * l.userData.aspect * 1.25, lh * 1.25, 1));
     if (mission) mission.cuePhone.scale.set(lh * 1.9 * mission.cuePhone.userData.aspect, lh * 1.9, 1);
     camera.updateProjectionMatrix();

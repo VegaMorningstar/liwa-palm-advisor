@@ -499,6 +499,7 @@ function find(e) {
 function controls() {
   const rs = $$("[data-l]", $("#fw-layers"));
   const pick = (b) => { layer = b.dataset.l; rs.forEach((x) => { x.setAttribute("aria-checked", x === b); x.tabIndex = x === b ? 0 : -1; }); apply(); live.textContent = b.textContent; };
+  $("#fw-risk").addEventListener("click", () => { only = null; pick(rs.find((b) => b.dataset.l === "risk")); root.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); });
   rs.forEach((b, i) => {
     b.tabIndex = i ? -1 : 0;
     b.addEventListener("click", () => pick(b));

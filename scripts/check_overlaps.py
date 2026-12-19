@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 from usability_test import serve
 
 LANGS = {"en": "", "hi": "hi/", "ar": "ar/", "ur": "ur/"}
-PAGES = {"home": "", "use": "use/", "how": "how/", "proof": "proof/", "dashboard": "dashboard/", "farm": "dashboard/#f3284+f3349+f3238", "partners": "partners/", "sources": "sources/"}
+PAGES = {"home": "", "use": "use/", "how": "how/", "mvp": "mvp/", "community": "community/", "growth": "growth/", "dashboard": "dashboard/", "farm": "dashboard/#f3284+f3349+f3238", "partners": "partners/", "sources": "sources/"}
 # Pictures with words drawn over them on purpose, and the chat phones, which scroll inside themselves.
 SKIP = "svg, canvas, .sr-only, [aria-hidden='true'], .phone, .st-chat, .maplibregl-map, .ms-stage, .jr-stage, .anim-stage, #fw-map, .gl-pop, .wa-chat, .su"
 JS = """(skip) => {

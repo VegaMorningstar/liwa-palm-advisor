@@ -1,0 +1,21 @@
+<!-- Jamal, the guide on every page: 16 questions in four topics, one answer at a time, each with the way to the page that shows it.
+     Answers are written in advance (mc in the i18n files; where they lead: FAQ in build_site.py); nothing is sent anywhere. -->
+<div class="mc js-only" id="mc">
+  <button type="button" class="mc-launch" id="mc-launch" aria-label="{{mc.launch_aria}}" aria-expanded="false" aria-controls="mc-panel">
+    {{mascot_svg}}<span class="mc-launch-t">{{mc.launch}}</span>
+  </button>
+  <section class="mc-panel" id="mc-panel" aria-labelledby="mc-title" hidden>
+    <div class="mc-grip" id="mc-grip" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="{{mc.size}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
+    <header class="mc-head">
+      <span class="mc-avatar">{{mascot_svg2}}</span>
+      <div><h2 id="mc-title">{{mc.name}}</h2><p>{{mc.status}}</p></div>
+      <button type="button" class="icon-btn mc-close" id="mc-tall" aria-pressed="false" aria-label="{{mc.taller}}" title="{{mc.taller}}" data-less="{{mc.shorter}}" data-more="{{mc.taller}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5M12 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="icon-btn mc-close" id="mc-close" aria-label="{{ui.close}}"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="mc-body">
+      <div id="mc-list"><p class="mc-hello">{{mc.hello}}</p>{{mc_topics}}</div>
+      <div id="mc-answer" aria-live="polite" hidden></div>
+    </div>
+    <p class="mc-note">{{mc.note}}</p>
+  </section>
+</div>

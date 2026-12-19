@@ -44,7 +44,10 @@
     "citations": "Citations",
     "start": "Start the bot",
     "use": "Use the bot",
-    "sources": "Sources"
+    "sources": "Sources",
+    "mvp": "MVP & Proof",
+    "community": "Community",
+    "growth": "Growth"
   },
   "hero": {
     "eyebrow": "Al Dhafra · Liwa Oasis",
@@ -112,7 +115,8 @@
     "enough_t": "Just enough, not more",
     "enough_p": "Too little water lets salt build up around the roots. Too much wastes groundwater and carries salt back down to the aquifer. The advisor uses each farm's own water reading to suggest just enough extra water to keep salt away from the roots, and none at all where the soil doesn't drain. This protects both the soil and the groundwater.",
     "approx_t": "What is approximate in this demo",
-    "approx_p": "This recommendation uses FAO-56 and FAO-29 irrigation science. For this demo, the safety margins and your farm's baseline watering time are approximate; both get refined with real measurements as farms sign up. Today the advisor covers drip, bubbler, basin and flood irrigation. Watering by hose is not covered yet."
+    "approx_p": "This recommendation uses FAO-56 and FAO-29 irrigation science. For this demo, the safety margins and your farm's baseline watering time are approximate; both get refined with real measurements as farms sign up. Today the advisor covers drip, bubbler, basin and flood irrigation. Watering by hose is not covered yet.",
+    "reads": "The advisor reads three things, the water's salt, the weather and satellite pictures of the palms, and sends back the one most important action for the week."
   },
   "loop": {
     "aria": "The four weekly steps",
@@ -141,8 +145,9 @@
   },
   "try": {
     "title": "Try the bot",
-    "sub": "The same messages as on WhatsApp, running in your browser. Tap Hi, or type a meter number like 5.2.",
-    "noscript": "The salt check and chat demo need JavaScript. The rest of this page works without it."
+    "sub": "Tap Hi to start, or type a meter number like 5.2. Then follow the bot's questions.",
+    "noscript": "The salt check and chat demo need JavaScript. The rest of this page works without it.",
+    "demo": "This demo works just like the real bot: the same messages and the same answers. The real bot has been tested on WhatsApp, also by a farmer."
   },
   "calc": {
     "title": "Water salt check",
@@ -677,7 +682,7 @@
     "cap": "Real satellite data, not a drawing. Totals are for the whole area; no single farm is picked out."
   },
   "home": {
-    "lede": "A WhatsApp helper for Liwa's date palm farms: test the water once a week, send the number, and get one clear action back.",
+    "lede": "A WhatsApp helper for Liwa's date palm farms: test the water once a week, send the number, and get one clear action back. It also warns you before dangerous weather.",
     "doors_t": "What are you here for?"
   },
   "doors": {
@@ -721,13 +726,13 @@
     },
     "how": {
       "kicker": "The engine, the data, the science",
-      "title": "How the bot works",
-      "answer": "The advisor reads three things, the water's salt, the weather and satellite pictures of the palms, and sends back the one most important action for the week.",
+      "title": "How it works: the maths and science",
+      "answer": "The exact steps that turn one salt reading into watering minutes, and a forecast into a weather alert. Every rule here is the one the bot runs.",
       "j1": "What it checks",
       "j2": "Bot demo",
       "j3": "The problem",
       "j4": "Awareness",
-      "next_p": "Want evidence? See real satellite data, the soil model and every rule.",
+      "next_p": "Want evidence? Watch it work on a farm and test every part.",
       "next_a": "See the proof"
     },
     "proof": {
@@ -747,8 +752,8 @@
     },
     "partners": {
       "kicker": "Work with the pilot",
-      "title": "Impact and community",
-      "answer": "The problem, the farm workers who can solve it, what changes for farms, animals and the environment, and how it spreads. Every number links to its source.",
+      "title": "Impact",
+      "answer": "The problem, what changes for farms, animals and the environment, and where it can grow. Every number links to its source.",
       "j1": "Get involved",
       "j2": "Data and privacy",
       "j3": "Sources",
@@ -788,18 +793,30 @@
       "next_a": "Your weekly steps"
     },
     "use": {
-      "title": "Working MVP: use the bot",
-      "answer": "One number a week in. One clear action back, in the worker's own language."
+      "title": "Test the bot",
+      "answer": "One number a week in, one clear action back. And a warning before dangerous weather. All in the worker's own language."
     },
     "sources": {
       "title": "Sources",
       "answer": "Every citation, the plain-word glossary and the build status, on one page."
+    },
+    "mvp": {
+      "title": "MVP & Proof",
+      "answer": "Watch it work on a real farm. Then test every part yourself, on this page."
+    },
+    "community": {
+      "title": "Community science and awareness",
+      "answer": "Train the farm workers who can solve it, see how it spreads, and build one shared record with every farm. Every number links to its source."
+    },
+    "growth": {
+      "title": "Growth and next steps",
+      "answer": "How the project grew from registration to a real farm, what changed because people spoke up, and where it goes next."
     }
   },
   "jr": {
     "title": "From space to the roots",
     "sub": "Scroll to fly from Earth, down to the farms of Liwa, and under the palms.",
-    "skip": "Skip the journey, go to the map",
+    "skip": "Skip the journey",
     "nav": "Journey chapters and view",
     "c0_t": "Liwa: farms in the sand",
     "c0_p": "fields, all mapped from satellite pictures. Each gold dot is one.",
@@ -828,11 +845,10 @@
   "mc": {
     "launch": "Ask Jamal",
     "launch_aria": "Ask Jamal, project helper chat",
-    "name": "Jamal, the project helper",
-    "status": "Preview, not live yet",
-    "hello": "Marhaba! I'm Jamal. I can answer simple questions about this project. Pick one:",
-    "qs_aria": "Questions you can ask",
-    "note": "Design preview. The answers are written in advance from this website. Nothing you tap here is sent anywhere.",
+    "name": "Jamal",
+    "status": "Your guide to this website",
+    "hello": "Marhaba! I'm Jamal. Pick a topic, and I will show you the right page.",
+    "note": "Answers are written in advance. Nothing is sent.",
     "faq": [
       {
         "q": "What is the pilot?",
@@ -857,8 +873,59 @@
       {
         "q": "Which languages?",
         "a": "English, Hindi, Arabic, Urdu, Bengali, Pashto, Malayalam, Nepali, Tamil, Telugu and Tagalog. You can also type your reading in your own digits."
+      },
+      {
+        "q": "What does it do?",
+        "a": "It gives watering advice and weather alerts on WhatsApp, warns about weak palms seen by satellite, and gives each farm a dashboard and a report."
+      },
+      {
+        "q": "Where is the proof that it works?",
+        "a": "On MVP & Proof: the farm test, with everything else on the same page to test yourself."
+      },
+      {
+        "q": "Can I test the bot?",
+        "a": "Yes, right on this website, in all 11 languages. On WhatsApp, the project lead has to add you first."
+      },
+      {
+        "q": "What is the game for?",
+        "a": "It trains farm workers and spreads awareness. You play one week on a farm, from the first alert to the pump."
+      },
+      {
+        "q": "Which weather alerts are there?",
+        "a": "Dangerous heat for animals, extreme heat and rain, up to two days ahead. They are built and tested, but not sent automatically yet."
+      },
+      {
+        "q": "Do I need a salt meter?",
+        "a": "Yes. Each farm needs one small meter and one reading a week. The page shows how to use it and explains the units."
+      },
+      {
+        "q": "What does a farm get?",
+        "a": "Weekly advice, warnings, its exact boundary on the map, and a report of its own fields over ten years."
+      },
+      {
+        "q": "What does the dashboard show?",
+        "a": "Every field around Liwa since 2017: which ones look weak, which are at risk, and directions to each."
+      },
+      {
+        "q": "What is the impact?",
+        "a": "Less groundwater wasted, less salt in the soil, and earlier warnings for palms, animals and people."
+      },
+      {
+        "q": "Where do the numbers come from?",
+        "a": "Every outside number links to its source. They are all listed on one page, with a glossary."
       }
-    ]
+    ],
+    "groups": [
+      "The proof",
+      "The bot",
+      "For farms",
+      "Science and impact"
+    ],
+    "back": "All questions",
+    "go": "Show me: {p}",
+    "taller": "Make taller",
+    "shorter": "Make shorter",
+    "size": "Drag to change the height"
   },
   "gl": {
     "groups": {
@@ -1493,8 +1560,8 @@
     "u_fab": "what advice by text message changed for 128,000 farmers."
   },
   "ms": {
-    "title": "Be the farmer: one reading, one decision",
-    "sub": "Play one week on the farm. Follow the line at the top. When the phone glows, open it and talk to the bot.",
+    "title": "Learn by playing: the farmer training game",
+    "sub": "This game is how we will spread awareness and teach farmers to use the advisor, in a way that is fun to follow. Play one week on the farm: follow the line at the top, and when the phone glows, open it and talk to the bot.",
     "noscript": "The mission needs JavaScript. The same advice, without the story, is in Try a reading.",
     "noscript_link": "Open Try a reading",
     "scene_alt": "Drawing: one farm with tall orange sand dunes behind it. On the left, a neighbour's palm block with yellowing palms and white salt on the ground. In the middle, your own block of green palms with drip lines. On the right, a plain concrete well house, a water tank, a pump and a pickup truck.",
@@ -1606,7 +1673,7 @@
     "w": "I hold the meter",
     "o": "I own the farm",
     "j": "I am reviewing the project",
-    "j_p": "The evidence: the farmer mission, the real satellite map and every rule, each with its source.",
+    "j_p": "Everything on one page: the farm video, the bot, the training game and the dashboard.",
     "rev": "Reviewing the project? Every source is listed in one place."
   },
   "liwa": {
@@ -1623,7 +1690,7 @@
   },
   "start": {
     "open_btn": "Open the chat on WhatsApp",
-    "test_note": "🧪 Test version. The bot's test number is <bdi dir=\"ltr\">+1 555 131 0511</bdi>. During the test, the project lead must add your WhatsApp number first, or the bot cannot reply. The numbers it sends are examples.",
+    "test_note": "🧪 The real bot is a test version. Its WhatsApp number is <bdi dir=\"ltr\">+1 555 131 0511</bdi>. The project lead must add new users before it can reply to them. Until then, test it here in the demo. The numbers it sends are examples.",
     "need_t": "What you need",
     "need1_t": "A phone with WhatsApp",
     "need1_p": "Any phone that has WhatsApp. The bot works in 11 languages: English, Hindi, Arabic, Urdu, Bengali, Pashto, Malayalam, Nepali, Tamil, Telugu and Tagalog.",
@@ -2064,7 +2131,11 @@
       "none": "No palms or crops were seen inside this line since 2017, so there is nothing to report yet. You can still send the boundary.",
       "seen": "{p}% of this area has a green record. The rest was bare, or is roads and buildings.",
       "measured": "Drawn by you"
-    }
+    },
+    "rk_t": "plots look weak or at risk",
+    "rk_p": "See them on the map. Tap a plot for its condition, its risk and directions.",
+    "rk_b": "Show the risk on the map",
+    "rk_l": "See them as a list"
   },
   "three": {
     "title": "One farm, protected three ways.",
@@ -2721,7 +2792,7 @@
       ],
       [
         "What I built",
-        "A WhatsApp bot with voice notes in 11 languages, a satellite map of 7,204 fields, and this website."
+        "A WhatsApp bot that gives watering advice and weather alerts in 11 languages, with voice notes, a satellite map of 7,204 fields, and this website."
       ],
       [
         "How it works",
@@ -2748,5 +2819,327 @@
     "l": "The farm advice used demo settings. Alerts are built, but not sent automatically yet. Water savings have not been measured.",
     "a1": "Read the farm test record",
     "a2": "See the code on GitHub"
+  },
+  "kv": {
+    "s": [
+      "Try the bot",
+      "Play the training game",
+      "Draw a farm",
+      "Open the dashboard"
+    ],
+    "bot_t": "Try the bot",
+    "bot_p": "The same messages as on WhatsApp, running in your browser. Pick a language, then a test. You can also type.",
+    "lang": "Bot language",
+    "a_t": "Get water advice",
+    "a_p": "Sends the meter reading 6.2. The bot answers with one action: how many minutes to run each valve.",
+    "w_t": "Get weather alerts",
+    "w_p": "Examples of the heat warnings, for animals and for palms and workers.",
+    "sat_t": "Get a satellite alert",
+    "sat_p": "An example of the message when palms on a farm look weaker than usual.",
+    "j_t": "Join from the start",
+    "j_p": "Say Hi and choose a language, agree and open the demo farm, as a new farmer does.",
+    "more": "The weekly steps, every message and help: Use the bot",
+    "g_t": "Play the training game",
+    "g_p": "The game is part of the awareness programme: it trains farm workers. Play one week: read the alert, test the water, ask the bot and start the pump.",
+    "d_t": "Bring a farm on board",
+    "d_p": "The owner draws the farm's boundary once. After that, the numbers are for that farm only.",
+    "db_t": "Open the dashboard",
+    "db_p": "What owners see: every field since 2017, which ones look weak, and a report for each. Tap a field to open its report.",
+    "db_open": "Open the dashboard here",
+    "db_full": "Open it full size",
+    "db_draw": "Draw my own boundary",
+    "end_t": "Check the work",
+    "end_p": "The farm test record, the code and every source are public.",
+    "aw_k": "Awareness programme",
+    "aw_t": "Farmers are at the root, so the solution starts with them",
+    "aw_p": "Salt harms palms at the root, and farm workers are the people who water those roots. This game is part of the awareness programme: an engaging training session that shows the whole process, from the first alert to the pump. It puts the farmer at the centre of the solution.",
+    "an_j": "Shared record"
+  },
+  "sci": {
+    "j": [
+      "The water maths",
+      "Weather alerts"
+    ],
+    "t": "From one reading to watering minutes",
+    "p": "Six steps, worked through with a real reading: 6892, sent by a farmer on 18 December 2026.",
+    "s": [
+      [
+        "Read the number",
+        "The bot turns every unit into dS/m. If the result is outside 0.1 to 20, it asks the farmer to check the unit before it goes on."
+      ],
+      [
+        "Place it on the FAO scale",
+        "FAO Paper 29 lists how much harvest date palms lose at each salt level. 6.892 falls in the band from 4.5 to 7.3: salty."
+      ],
+      [
+        "Work out the water that washes salt down",
+        "Part of the water must pass below the roots and carry the salt with it. FAO calls this share the leaching requirement. It depends on how the farm waters."
+      ],
+      [
+        "Check what the weather takes",
+        "The forecast says how much water the air will draw this week. Date palms use 0.95 of it (FAO Paper 56). If this week needs at least 15% more or less than last week, the advice changes with it."
+      ],
+      [
+        "Apply the safety rules",
+        "The answer is rounded to 5% and never goes above 30% extra. No extra water where it stands and does not drain. At 12 dS/m or more, the bot says to call an expert. After 10 days without a reading, it asks for a new one."
+      ],
+      [
+        "Turn it into minutes",
+        "The farm's usual minutes are multiplied by the result. If the flow test was done, the bot also gives the litres for each palm."
+      ]
+    ],
+    "m1": "drip and bubbler",
+    "m2": "basin and flood",
+    "ex_t": "The real reading, step by step",
+    "ex": [
+      "The meter reading, in one unit",
+      "The share that must pass below the roots",
+      "Extra water needed, rounded to 10%",
+      "Minutes for each valve, instead of 40"
+    ],
+    "ex_n": "The 40 minutes are the demo farm's setting, not that farm's own.",
+    "at": "How a weather alert is decided",
+    "ap": "The bot looks up to two days ahead, while there is still time to prepare.",
+    "a": [
+      [
+        "Two forecasts, not one",
+        "It averages two world weather models, ECMWF and ICON. If any hour is missing, that day is skipped, never guessed."
+      ],
+      [
+        "Corrected for Liwa",
+        "Each model's usual error is taken off first, measured at five weather stations. Liwa's summer afternoons are about 1 °C hotter than the models say, so that is added."
+      ],
+      [
+        "Heat and humidity together",
+        "For sheep and goats, dry heat and damp heat are not the same. The bot joins temperature and humidity into one heat index."
+      ],
+      [
+        "Compared with a limit",
+        "An alert goes out only when a limit below is passed. It warns slightly early, because a missed day costs more than a near miss."
+      ]
+    ],
+    "tb": [
+      "Alert",
+      "When it is sent",
+      "Why this limit"
+    ],
+    "r": [
+      [
+        "Heat, animals",
+        "Index 86 or more by day, and 81 or more all night",
+        "Published limits for sheep and goats. Without a cool night, they cannot recover."
+      ],
+      [
+        "Extreme heat",
+        "46 °C or more",
+        "About the 31 hottest days of the year in Liwa"
+      ],
+      [
+        "Rain",
+        "2 mm or more",
+        "Rain soon after pollination means doing it again (FAO)"
+      ]
+    ],
+    "chk_t": "Tested against real thermometers",
+    "chk": "Two days ahead, it caught 90% of the days that really reached 46 °C at the inland stations. Strong wind is shown on the map but never sent: the forecast missed too many windy days.",
+    "ex2": "Example: 45 °C with 20% humidity gives 88.5, above the limit of 86.",
+    "now": "Alerts are built and tested. They are not yet sent automatically."
+  },
+  "du": {
+    "j": "Advice and alerts",
+    "t": "Watering advice and weather alerts",
+    "p": "The bot does two jobs for farmers and owners. It tells them how long to water, and it warns them before dangerous weather.",
+    "a": "Every week: send one salt reading, and get the minutes for each valve.",
+    "a_l": "See the weekly steps",
+    "w_t": "Weather alerts",
+    "w": "From the live forecast, up to two days ahead, with what to do before it comes.",
+    "k": [
+      "Dangerous heat for animals",
+      "Extreme heat for palms and workers",
+      "Rain, so nobody waters or pollinates for nothing"
+    ],
+    "ex": "The bot's own message",
+    "w_l": "How an alert is decided",
+    "st": "Built and tested. Sending them automatically is the next step.",
+    "deep": "More detail:",
+    "all_t": "Explore every page",
+    "all_p": "Each part above has its own page with the full picture."
+  },
+  "met": {
+    "j": "The salt meter",
+    "t": "You need a salt meter",
+    "p": "It is a small tool held in the hand, also called an EC or TDS meter. Dip it in the water and it shows how much salt is in it, in about one minute.",
+    "must": "<strong>No meter, no salt advice.</strong> Neither the bot nor a satellite can see salt in the water. Each farm needs one meter, and one reading a week.",
+    "how": "How to take a reading",
+    "un_t": "The same water in four units",
+    "un_p": "Meters do not all use the same unit. Look at the small letters beside the number. This is the farm's water from 18 December, in each unit:",
+    "th": [
+      "On the meter",
+      "The same water",
+      "To get dS/m"
+    ],
+    "un_n": "The farmer picks the unit once, when joining, and the bot converts every reading. For ppm it uses the common 0.5 factor. Some meters use up to 0.7."
+  },
+  "gr": {
+    "k": "For the judging committee",
+    "t": "The complete proof of the working MVP",
+    "p": "The film shows the live bot on a real farm. Then try each part yourself, in order.",
+    "s": [
+      "Watch the film",
+      "See the results",
+      "Try the bot",
+      "Play the training game",
+      "Draw a farm",
+      "Open the dashboard",
+      "See how it grew"
+    ],
+    "seen": "{n} of {m} parts seen",
+    "rt": "Results and tests",
+    "rp": "Measured, not estimated. Each number links to how it was tested.",
+    "r": [
+      "automated tests pass: the maths, the units, the alerts and the conversations",
+      "replies compared between this demo and the real bot, in 11 languages. None differ",
+      "of the days dangerous for animals were forecast two days ahead"
+    ],
+    "gt": "How it has grown",
+    "gp": "From registration to day 19 of December. Each step followed what real people told me.",
+    "d": [
+      "By 5 December",
+      "10 December",
+      "11 to 14 December",
+      "15 December",
+      "16 to 17 December",
+      "18 December",
+      "19 December"
+    ],
+    "e": [
+      [
+        "The problem",
+        "Registered in Track 1: Environment. The problem: salty groundwater, and advice that never reaches the person who opens the valve."
+      ],
+      [
+        "The plan",
+        "The plan, the FAO rules and the first website, in four languages."
+      ],
+      [
+        "From page to tools",
+        "A satellite map of Liwa, the journey from space to the roots, and the farmer game."
+      ],
+      [
+        "The bot goes live: Milestone 3 passed",
+        "The WhatsApp bot worked from start to finish. Two people outside the project tested it live."
+      ],
+      [
+        "Listening and improving",
+        "Clearer instructions, better Arabic and Hindi, seven more languages, and alerts for weak palms and dangerous weather."
+      ],
+      [
+        "On a real farm",
+        "About three farmers in Abu Dhabi tried it. One used it live in Urdu and got advice in 2.5 minutes."
+      ],
+      [
+        "One page of proof",
+        "The weather alerts farmers valued most now stand beside the watering advice, and everything is here to test."
+      ]
+    ],
+    "nt": [
+      "languages",
+      "on the satellite map",
+      "testers"
+    ],
+    "nv": [
+      [
+        "4",
+        "11"
+      ],
+      [
+        "132 blocks",
+        "7,204 fields"
+      ],
+      [
+        "2 people",
+        "a working farm"
+      ]
+    ],
+    "ft": "What people said, and what changed",
+    "f": [
+      [
+        "An engineer who farms in India",
+        "Train the workers.",
+        "The game became a training session for farm workers."
+      ],
+      [
+        "The same tester",
+        "Test more unusual cases.",
+        "260 automated tests, with every button pressed in all 11 languages."
+      ],
+      [
+        "A software engineer who speaks Arabic",
+        "Make the instructions clearer.",
+        "A step-by-step guide, and improved Arabic and Hindi."
+      ],
+      [
+        "Farmers in Abu Dhabi",
+        "The weather alerts are the most valuable part.",
+        "Alerts now come first, next to watering advice."
+      ]
+    ]
+  },
+  "gp": {
+    "more": "See the full story and the next steps",
+    "j": [
+      "How it grew",
+      "What people said",
+      "Next steps"
+    ],
+    "dt": [
+      [
+        "Entered alone, in Track 1: Environment.",
+        "The problem written down with sources from the Environment Agency and FAO."
+      ],
+      [
+        "Website in English, Hindi, Arabic and Urdu on the first day.",
+        "Every rule taken from FAO Papers 29 and 56."
+      ],
+      [
+        "11 December: the first satellite map, from Sentinel-2.",
+        "13 December: the dashboard, with 132 palm blocks, and the 3D journey.",
+        "14 December: the farmer game in 3D."
+      ],
+      [
+        "Voice notes, and one question about the meter's unit, so no reading is misread.",
+        "Testers typed “languages” and “menu”, so the bot learned those words the same day."
+      ],
+      [
+        "Security: the bot accepts only messages signed by Meta.",
+        "New languages: Bengali, Pashto, Malayalam, Nepali, Tamil, Telugu and Tagalog."
+      ],
+      [
+        "The bot caught a real mistake: 6892 was typed, and it asked for the unit.",
+        "The map grew to 7,204 fields, with up to ten years of history."
+      ],
+      [
+        "A training game with a phone that works like the real one.",
+        "The maths, the salt meter and the alert rules explained step by step."
+      ]
+    ],
+    "nt": "Next steps",
+    "np": "What comes first, in order. Nothing here is finished yet.",
+    "ph": [
+      "First: open it to everyone",
+      "Then: a season on real farms",
+      "Later: beyond Liwa"
+    ],
+    "m": "Measure the water saved, farm by farm.",
+    "l": "Use the same phone, satellites and method for more farms, animals and forests. The plans are below.",
+    "lt": "See the future plans"
+  },
+  "mh": {
+    "t": "Watch it work",
+    "n": [
+      "languages in the bot",
+      "automated tests passed",
+      "fields compared from space"
+    ]
   }
 }

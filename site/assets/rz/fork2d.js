@@ -62,6 +62,10 @@ export function fork2d(canvas, labels) {
       const cx = x + CW / 2;
       ctx.strokeStyle = night ? "#7a5a40" : "#6E4E33"; ctx.lineWidth = 5; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(cx, TOP); ctx.lineTo(cx, TOP - 16); ctx.stroke();
+      // the crown: green and full, or yellow-brown and hanging, by the model's harvest (50..90 % over the whole range, as in the 3D scene)
+      const v = Math.max(0, Math.min(1, (s.m.yieldPct / 100 - 0.5) / 0.4)), hue = v > 0.5 ? 42 + (v - 0.5) * 130 : 28 + v * 28;
+      ctx.lineWidth = 3.4; ctx.strokeStyle = `hsl(${hue} 55% ${night ? 50 : 38}%)`;
+      for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(cx, TOP - 16); ctx.quadraticCurveTo(cx + k * 7, TOP - 27 + (1 - v) * 5, cx + k * 11, TOP - 17 + Math.abs(k) * 2.4 + (1 - v) * 5); ctx.stroke(); }
       ctx.lineWidth = 1.6; ctx.strokeStyle = night ? "rgba(230,210,180,.6)" : "rgba(90,60,30,.55)";
       for (let k = -3; k <= 3; k++) {
         ctx.beginPath(); ctx.moveTo(cx, TOP + 2);
