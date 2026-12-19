@@ -139,8 +139,9 @@ def main() -> int:
         for a_, b_ in ((0, 5), (1, 4)):
             for ch in (a_, b_):
                 pg.evaluate("(n) => { const c = document.querySelectorAll('.jr-step .jr-card')[n]; scrollTo({ top: scrollY + c.getBoundingClientRect().top - innerHeight / 3, behavior: 'instant' }); }", ch)
-                pg.wait_for_timeout(700)
-            check(f"journey: jump from chapter {a_ + 1} to {b_ + 1} shows the drawing alone", wait(pg, one, 4000))
+                # drawn by the processor, the next frame can take seconds: judge the pictures only once the journey has got there
+                there = wait(pg, f"document.querySelector('.jr-ui [aria-current=true]').dataset.go === '{ch}'", 40000)
+            check(f"journey: jump from chapter {a_ + 1} to {b_ + 1} shows the drawing alone", there and wait(pg, one, 4000), "" if there else "never got there")
         shot(pg, "journey_3d")
         pg.eval_on_selector(".jr-stage canvas", lose)
         check("driver crash: journey falls back to pictures", wait(pg, "!document.querySelector('#journey').classList.contains('jr-3d')", 8000) and not pg.errs, "; ".join(pg.errs))
