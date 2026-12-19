@@ -1,6 +1,8 @@
 /* The farmer mission (proof page): a short game that shows what the bot is like to use, in six moves.
    1 an alert arrives · 2 test the water · 3 send the number · 4 set the pump · 5 six weeks go by · 6 a heat warning.
    - The farm fills the screen. The story runs along the top, one short instruction under it, small view buttons at the bottom.
+   - While the story asks for the farm, the bot's messages show as a small notice. Once the pump has started the player gets the phone:
+     a button opens and closes it, and walking works with it open or closed.
    - There is one phone: the live demo phone of the Use the bot page (app.js, LiwaPhone), with the real bot's texts, buttons and
      stickers. Nothing the bot says is written here, and the pump minutes come from the bot's own answer.
    - 3D is the way to play: it is the journey's own scene.js (same terrain, palms, well house and camera) in its "mission" mode.
@@ -164,18 +166,7 @@ function init() {
       </g>
       <g fill="var(--ms-dates)"><circle cx="47" cy="58" r="3.4"/><circle cx="54" cy="60" r="3.4"/><circle cx="50" cy="65" r="3.4"/></g>
     </symbol>
-    <symbol id="ms-person" viewBox="0 0 40 100" overflow="visible">
-      <!-- a farm worker in a long work tunic (kandura-style) and a red-and-white checked shemagh wrapped round the head -->
-      <rect x="13" y="88" width="6" height="12" rx="2" fill="var(--ms-skin)"/><rect x="21" y="88" width="6" height="12" rx="2" fill="var(--ms-skin)"/>
-      <path d="M9 30 C9 26 13 24 20 24 C27 24 31 26 31 30 L35 92 L5 92Z" fill="var(--ms-shirt)"/>
-      <path d="M20 26 L20 46" stroke="var(--ms-tunic-seam)" stroke-width="1.2"/>
-      <rect x="2" y="30" width="7" height="30" rx="3.5" fill="var(--ms-shirt)"/><rect x="31" y="30" width="7" height="30" rx="3.5" fill="var(--ms-shirt)"/>
-      <circle cx="20" cy="15" r="10.5" fill="var(--ms-skin)"/>
-      <path d="M8 15 C8 3 32 3 32 15 L32 13 C33 21 31 27 27 30 L25 22 L15 22 L13 30 C9 27 7 21 8 13Z" fill="url(#ms-shemagh)"/>
-      <path d="M8.5 11 C13 7 27 7 31.5 11" stroke="var(--ms-shemagh-red)" stroke-width="3" fill="none" stroke-linecap="round"/>
-    </symbol>
     <pattern id="ms-shemagh" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#F2ECE0"/><path d="M0 0H5M0 0V5" stroke="var(--ms-shemagh-red)" stroke-width="1.6"/></pattern>
-    </symbol>
   </defs>
   <rect width="1200" height="400" fill="url(#ms-sky)"/>
   <circle cx="1010" cy="92" r="34" fill="var(--ms-sun)"/>
@@ -205,13 +196,69 @@ function init() {
   <path d="M972 482 L1030 482" stroke="var(--ms-pipe)" stroke-width="5"/>
   <g class="ms-pump"><rect x="926" y="470" width="46" height="34" rx="4" fill="#4A5560"/><circle cx="942" cy="486" r="8" fill="#E8E2D4"/><circle class="led" cx="962" cy="480" r="4"/><rect x="950" y="496" width="16" height="5" rx="2" fill="#8E2A1E"/></g>
   <g><rect x="1090" y="500" width="104" height="34" rx="6" fill="var(--ms-truck)"/><rect x="1128" y="480" width="46" height="26" rx="6" fill="var(--ms-truck)"/><rect x="1134" y="485" width="30" height="16" fill="var(--ms-sky1)" opacity=".8"/><circle cx="1114" cy="536" r="11" fill="#2A2A2A"/><circle cx="1172" cy="536" r="11" fill="#2A2A2A"/></g>
-  <use href="#ms-person" x="984" y="420" width="34" height="85"/>`;
+  <!-- the farmer at the water drum: a long work tunic, a checked shemagh, arms that bend (reach() below), the salt meter and a phone -->
+  <g class="ms-worker" transform="translate(984 420) scale(.85)">
+    <ellipse cx="32" cy="100" rx="44" ry="4" fill="#000" opacity=".16"/>
+    <rect x="12" y="88" width="7" height="12" rx="2.5" fill="var(--ms-skin)"/><rect x="21" y="88" width="7" height="12" rx="2.5" fill="var(--ms-skin)"/>
+    <ellipse cx="54" cy="70" rx="14" ry="4.4" fill="#1D4F73"/><ellipse cx="54" cy="70.8" rx="12.4" ry="3.4" fill="var(--ms-wet)"/>
+    <path d="M9 31 C9 27 13 25 20 25 C27 25 31 27 31 31 L35 92 L5 92Z" fill="var(--ms-shirt)"/><path d="M20 27V52M15 60L13 91M26 62L28 91" stroke="var(--ms-tunic-seam)" stroke-width="1.1" fill="none"/>
+    <g class="wk-l"><rect x="-3.7" y="-3" width="7.4" height="23" rx="3.7" fill="var(--ms-shirt)" stroke="var(--ms-tunic-seam)" stroke-width=".7"/><g class="wk-l2"><rect x="-3.2" y="-3" width="6.4" height="17" rx="3" fill="var(--ms-shirt)" stroke="var(--ms-tunic-seam)" stroke-width=".7"/><circle cy="17" r="3.3" fill="var(--ms-skin)"/>
+      <g class="wk-hand wk-phone"><rect x="-4" y="-10" width="8" height="14" rx="1.6" fill="#16130f"/><rect x="-3.2" y="-9" width="6.4" height="11.6" rx=".8" fill="#E7F6E4"/><rect x="-2.4" y="-7.6" width="4" height="2" rx=".7" fill="#fff"/><rect x="-1.4" y="-4.6" width="3.8" height="2" rx=".7" fill="#6FCF7C"/><circle cx="2.6" cy="2.6" r="1.7" fill="var(--ms-skin)"/></g></g></g>
+    <g class="wk-head">
+      <path d="M9 16 C8 25 8 31 12 34 L28 34 C32 31 32 25 31 16Z" fill="url(#ms-shemagh)"/>
+      <ellipse cx="20" cy="17" rx="8.6" ry="10" fill="var(--ms-skin)"/>
+      <path d="M11.6 19 C12 27 16 29.6 20 29.6 C24 29.6 28 27 28.4 19 C26.5 22.5 24 22.4 20 22.4 C16 22.4 13.5 22.5 11.6 19Z" fill="#2C1E16"/>
+      <path d="M17.6 24.7 Q20 26.6 22.4 24.7" stroke="#F3D9C4" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path d="M20 17.5 L19 20.6 L21 20.6" stroke="#7d4f30" stroke-width=".8" fill="none" stroke-linejoin="round"/>
+      <ellipse cx="16.4" cy="16.4" rx="1.9" ry="1.5" fill="#fff"/><ellipse cx="23.6" cy="16.4" rx="1.9" ry="1.5" fill="#fff"/>
+      <g class="wk-eyes"><circle cx="16.4" cy="16.5" r="1" fill="#1b120c"/><circle cx="23.6" cy="16.5" r="1" fill="#1b120c"/></g>
+      <path d="M14 13.7 Q16.4 12.5 18.4 13.6M21.6 13.6 Q23.6 12.5 26 13.7" stroke="#2C1E16" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path d="M9 17 C7.5 3 32.5 3 31 17 C29 11.5 25 10.4 20 10.4 C15 10.4 11 11.5 9 17Z" fill="url(#ms-shemagh)"/>
+      <path d="M10 10.8 C14 7.4 26 7.4 30 10.8" stroke="#1d1714" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="wk-r"><rect x="-3.7" y="-3" width="7.4" height="23" rx="3.7" fill="var(--ms-shirt)" stroke="var(--ms-tunic-seam)" stroke-width=".7"/><g class="wk-r2"><rect x="-3.2" y="-3" width="6.4" height="17" rx="3" fill="var(--ms-shirt)" stroke="var(--ms-tunic-seam)" stroke-width=".7"/><circle cy="17" r="3.3" fill="var(--ms-skin)"/>
+      <g class="wk-hand wk-meter"><rect x="-1.4" y="8" width="2.8" height="10" rx="1" fill="#8A949C"/><rect x="-3.2" y="-9" width="6.4" height="18" rx="2" fill="#F2B632" stroke="#8a5f0c" stroke-width=".6"/><rect x="-2.5" y="-7.6" width="5" height="4.6" rx=".7" fill="#DCE9C2"/><text class="wk-lcd" y="-4.2" text-anchor="middle" font-size="3.2" font-weight="700" font-family="ui-monospace,Consolas,monospace" fill="#17240f">0.0</text><circle cx="2.8" cy="2.4" r="1.9" fill="var(--ms-skin)"/></g></g></g>
+    <path d="M40 70 C40 75.9 68 75.9 68 70 L66.5 98 C66.5 102.4 41.5 102.4 41.5 98Z" fill="#2F7DB1"/><path d="M40.6 80 C42 85 66 85 67.4 80M41.1 90 C43 95 65 95 66.9 90" stroke="#1D4F73" stroke-width="1.5" fill="none"/><path d="M44.5 77 L45.5 97" stroke="#8CC4E8" stroke-width="1.6" opacity=".6"/>
+    <g class="wk-rip" fill="none" stroke="#fff" stroke-width=".8"><ellipse cx="54" cy="71" rx="4" ry="1.1"/><ellipse cx="54" cy="71" rx="8" ry="2.2"/></g>
+  </g>`;
   const svg = document.createElementNS(NS, "svg");
   for (const [k, v] of Object.entries({ viewBox: "0 0 1200 600", preserveAspectRatio: "xMidYMax slice", class: "ms-svg", "aria-hidden": "true", focusable: "false" })) svg.setAttribute(k, v);
   svg.innerHTML = svgHtml;
   // The person stands at the pump, in front of the well house.
   const PRESETS = { all: [0, 0, 1200, 600], neighbour: [20, 270, 560, 280], yours: [500, 270, 500, 250], pump: matchMedia("(max-width: 640px)").matches ? [820, 340, 320, 160] : [880, 340, 320, 160] };
-  PRESETS.bucket = PRESETS.phone = PRESETS.pumppov = PRESETS.pump; // the drawing has one close view of the pump; the 3D scene has three (the drum, the phone, the timer)
+  PRESETS.bucket = PRESETS.phone = [882, 372, 260, 143];  // close to the farmer and the drum
+  PRESETS.pumppov = PRESETS.pump;                          // the 3D scene has its own close views of the drum, the phone and the timer
+
+  /* The drawn farmer. reach() bends one arm so its hand is at (x, y), in the farmer's own units (40 wide, 100 tall); what the hand holds stays upright. */
+  const wk = (q) => svg.querySelector(".ms-worker " + q), DEG = 180 / Math.PI;
+  function reach(side, x, y) {
+    const sx = side === "r" ? 30 : 10, sy = 33, A = 19, B = 17, dx = x - sx, dy = y - sy, d = Math.max(4, Math.min(A + B - 0.2, Math.hypot(dx, dy))), to = Math.atan2(dx, dy);
+    const up = to - Math.acos((A * A + d * d - B * B) / (2 * A * d)), low = Math.atan2(Math.sin(to) * d - A * Math.sin(up), Math.cos(to) * d - A * Math.cos(up));
+    wk(".wk-" + side).setAttribute("transform", `translate(${sx} ${sy}) rotate(${(-up * DEG).toFixed(2)})`);
+    wk(`.wk-${side}2`).setAttribute("transform", `translate(0 ${A}) rotate(${((up - low) * DEG).toFixed(2)})`);
+    wk(`.wk-${side}2 .wk-hand`).setAttribute("transform", `translate(0 ${B}) rotate(${(low * DEG).toFixed(2)})`);
+  }
+  let dipRaf = 0;
+  function farmer(pose, value) {                           // "rest" | "ready" (meter in hand) | "show" (reading it) | "phone"
+    cancelAnimationFrame(dipRaf); const hold = pose === "ready" || pose === "show";
+    wk(".wk-rip").classList.remove("on"); wk(".wk-meter").style.display = hold ? "" : "none"; wk(".wk-phone").style.display = pose === "phone" ? "" : "none";
+    reach("l", ...(pose === "phone" ? [15, 49] : [6, 68])); reach("r", ...({ ready: [42, 52], show: [43, 45] }[pose] || [34, 68]));
+    wk(".wk-eyes").setAttribute("transform", hold ? "translate(.7 .4)" : pose === "phone" ? "translate(-.4 .6)" : ""); wk(".wk-head").setAttribute("transform", hold ? "rotate(4 20 30)" : pose === "phone" ? "rotate(-4 20 30)" : "");
+    if (value) wk(".wk-lcd").textContent = value;
+  }
+  // Take the meter over the drum, lower it into the water, hold it there, lift it and read it.
+  function dip2d(value, end) {
+    const way = [[0, 42, 52], [600, 54, 43], [1300, 54, 60], [2900, 54, 60], [3500, 53, 44], [4000, 43, 45]], t0 = performance.now();
+    farmer("ready", "0.0"); let shown = false;
+    const tick = (t) => {
+      const ms = Math.max(0, t - t0), i = Math.min(way.length - 2, Math.max(0, way.findIndex((w) => w[0] > ms) - 1 + (ms >= 4000 ? way.length : 0))), a = way[i], b = way[i + 1], k = Math.min(1, (ms - a[0]) / (b[0] - a[0])), e = k * k * (3 - 2 * k);
+      reach("r", a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e);
+      wk(".wk-rip").classList.toggle("on", ms > 1100 && ms < 3100);
+      if (!shown && ms > 2300) { shown = true; wk(".wk-lcd").textContent = value; sfx.tick(); }
+      if (ms < 4000) dipRaf = requestAnimationFrame(tick); else { farmer("show", value); end(); }
+    };
+    dipRaf = requestAnimationFrame(tick);
+  }
   const CAMS = ["neighbour", "yours", "pump", "all"];
   let cam = [...PRESETS.all], raf = 0, camName = "all";
   const apply = () => svg.setAttribute("viewBox", cam.map((v) => v.toFixed(1)).join(" "));
@@ -348,7 +395,7 @@ function init() {
   const IC = {
     neighbour: ic("M7 21V11M7 11c-2-3-5-2-5-2s2-3 5-1c1-4 4-4 4-4s-1 3-3 5c4-1 5 2 5 2s-3-1-6 0M16 20h6M17 17h4"), yours: ic("M12 21V10M12 10C9 5 4 7 4 7s4-4 8-1c2-4 7-3 7-3s-3 2-5 5c4-1 7 2 7 2s-5-1-9 0"),
     pump: ic("M5 20V9a3 3 0 0 1 6 0v11M3 20h12M11 11h5a3 3 0 0 1 3 3v1M19 18v2"), all: ic("M3 20 9 9l4 6 3-4 5 9ZM16 5h.01"), walk: ic("M13 4h.01M10 21l2-6-3-3 2-5 4 3 3 1M9 12l-3 2M15 21l-1-5"),
-    sound: ic("M4 9v6h4l5 4V5L8 9ZM17 9a4 4 0 0 1 0 6"), mute: ic("M4 9v6h4l5 4V5L8 9ZM17 9l5 6M22 9l-5 6"), full: ic("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"), close: ic("M6 6l12 12M18 6 6 18"),
+    sound: ic("M4 9v6h4l5 4V5L8 9ZM17 9a4 4 0 0 1 0 6"), mute: ic("M4 9v6h4l5 4V5L8 9ZM17 9l5 6M22 9l-5 6"), full: ic("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"), close: ic("M6 6l12 12M18 6 6 18"), phone: ic("M8 3h8a1.5 1.5 0 0 1 1.5 1.500v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.500-1.500v-15A1.5 1.5 0 0 1 8 3ZM11 18h2"),
   };
   const iconBtn = (cls, icon, label, fn, extra = {}) => el("button", { type: "button", class: cls, "aria-label": label, title: label, html: icon, onclick: fn, ...extra });
   const story = el("ol", { class: "ms-story", "aria-label": G.story });
@@ -359,6 +406,7 @@ function init() {
   const soundLabel = () => { const t = st.sound ? S.sound_on : S.sound_off; soundBtn.innerHTML = st.sound ? IC.sound : IC.mute; soundBtn.setAttribute("aria-label", t); soundBtn.title = t; soundBtn.setAttribute("aria-pressed", String(st.sound)); };
   soundLabel();
   const fsBtn = iconBtn("ms-ic", IC.full, S.full_on, () => setFull(!root.classList.contains("ms-full")), { "aria-pressed": "false" });
+  const phBtn = el("button", { type: "button", class: "ms-ph", hidden: true, onclick: () => (phoneBox.hidden ? openPhone() : hidePhone()) });
   const view = (k, label) => el("button", { type: "button", class: "ms-v", "data-cam": k, "aria-pressed": "false", html: `${IC[k]}<span>${label}</span>`, onclick: () => { if (walking) stopWalk(true); setCam(k); } });
   const camBtns = CAMS.map((c, i) => view(c, G.views[i]));
   const walkBtn = el("button", { type: "button", class: "ms-v", hidden: true, "aria-pressed": "false", html: `${IC.walk}<span>${G.views[4]}</span>`, onclick: () => (walking ? stopWalk() : startWalk()) });
@@ -376,9 +424,10 @@ function init() {
   const dial = el("div", { class: "ms-dial", hidden: true, role: "group", "aria-label": S.mins });
   const score = el("div", { class: "ms-score", hidden: true });
   const phoneBox = el("div", { class: "ms-phone", hidden: true });
+  const note = el("div", { class: "ms-note", hidden: true, role: "status" });   // a message from the bot, as a phone shows it while it stays in the pocket
   const hud = el("div", { class: "ms-hud" },
-    el("div", { class: "ms-top" }, story, el("div", { class: "ms-tools" }, soundBtn, fsBtn)),
-    el("div", { class: "ms-mid" }, goal, acts), meter, dial, score, phoneBox, pad, tip, views);
+    el("div", { class: "ms-top" }, story, el("div", { class: "ms-tools" }, phBtn, soundBtn, fsBtn)),
+    el("div", { class: "ms-mid" }, goal, acts, note), meter, dial, score, phoneBox, pad, tip, views);
   const screen = el("div", { class: "ms-screen", tabindex: "-1" }, fig, hud);
   const live = el("p", { class: "sr-only", role: "status", "aria-live": "polite" });
   app.append(el("div", { class: "ms-look", role: "group", "aria-label": G.look }, el("span", { text: G.look }), ...modeBtns), screen, live);
@@ -400,6 +449,7 @@ function init() {
       <div class="chat" role="log" aria-live="polite"></div><div class="quick"></div>
       <form class="composer" autocomplete="off"><input type="text" aria-label="${S.meter}" disabled><button type="submit" aria-label="${S.send}" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 L21 12 L3 4 L3 10 L15 12 L3 14 Z"/></svg></button></form>
       <i class="ph-home" aria-hidden="true"></i></div></div>`;
+    phoneBox.append(iconBtn("ms-ic ms-ph-x", IC.close, S.ph_close, () => { hidePhone(); phBtn.focus(); }));
     const q = (s) => phoneBox.querySelector(s);
     chatWait = window.LiwaPhone.load().then(() => (chatApi = window.LiwaPhone.mount({
       chat: q(".chat"), quick: q(".quick"), form: q("form"), input: q("input"), joined: { lang: ST.lang, unit: "ds_m" }, chips: (bot) => chips(bot), onReply: (bot, out, msg) => onBot && onBot(bot, out, msg),
@@ -407,8 +457,21 @@ function init() {
     chatWait.catch(() => { chatWait = null; });
     return chatWait;
   }
-  async function showPhone() { phoneBox.hidden = false; root.classList.add("has-phone"); const p = await phone(); p.suggest(); return p; }
-  function hidePhone() { phoneBox.hidden = true; root.classList.remove("has-phone"); onBot = null; chips = () => []; }
+  // The phone opens only when the player asks for it, and only once the pump has started (st.phone).
+  function syncPhone() {
+    const open = !phoneBox.hidden, t = open ? S.ph_close : S.ph_open;
+    phBtn.hidden = !st.phone; phBtn.innerHTML = `${IC.phone}<span>${t}</span>`; phBtn.setAttribute("aria-label", t); phBtn.title = t; phBtn.setAttribute("aria-expanded", String(open)); root.classList.toggle("has-phone", open);
+  }
+  async function openPhone() {
+    phoneBox.hidden = false; note.hidden = true; phBtn.classList.remove("new"); syncPhone();
+    const p = await phone(); chips = () => ["5.2", "14", "HELP"]; onBot = () => sfx.reply(); p.suggest(); p.scroll();
+  }
+  function hidePhone() { phoneBox.hidden = true; syncPhone(); }
+  function notify(text) {
+    if (!phoneBox.hidden) return;                          // the phone is open: the message is already in the chat
+    note.replaceChildren(el("span", { class: "ms-note-i", "aria-hidden": "true", html: '<svg><use href="#palm"/></svg>' }), el("div", {}, el("b", { text: S.ph_name }), el("p", { text: text.replace(/\*/g, "").replace(/\s*\n+\s*/g, " ") })));
+    note.hidden = false; phBtn.classList.add("new");
+  }
 
   /* ---------- the story ---------- */
   const READ = "6.2";
@@ -420,7 +483,8 @@ function init() {
     const run = st.run = (st.run || 0) + 1;
     st.step = n; root.dataset.step = n; st.far = Math.max(st.far || 0, n);
     if (gl) { gl.mission.act(""); gl.mission.pose("rest"); gl.mission.setCue(""); }
-    setRunning(false); meter.hidden = dial.hidden = score.hidden = true; hidePhone();
+    setRunning(false); meter.hidden = dial.hidden = score.hidden = true; note.hidden = true; if (n < 5) hidePhone();
+    farmer({ 2: "ready", 3: "phone" }[n] || "rest", "0.0");
     storyBtns.forEach((b, i) => { b.classList.toggle("done", i + 1 < n); b.disabled = i + 1 > st.far; if (i + 1 === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
     [title, alertStep, test, send, water, result, heat, done][n](run);
   }
@@ -430,8 +494,9 @@ function init() {
 
   async function alertStep(run) {
     setCrowns(0.62, 0.45); setCam("yours"); tell(G.o_alert, big(G.b_alert, () => go(2)));
-    const p = await showPhone(); if (!same(run)) return;
+    const p = await phone(); if (!same(run)) return;
     if (!st.alerted) { p.start(); st.alerted = true; sfx.reply(); buzz([60, 40, 60]); p.push(p.bot.alert()[0]); }
+    notify(p.bot.alert()[0].body);
   }
 
   function test(run) {
@@ -439,29 +504,31 @@ function init() {
       acts.replaceChildren();
       let told = false;                          // the animation calls this when it ends; on a very slow device the clock does
       const after = () => { if (told || !same(run)) return; told = true; clearTimeout(st.wait); meter.hidden = false; meter.innerHTML = `${READ}<small>dS/m</small>`; sfx.good(); if (gl) gl.mission.pose("meter"); tell(fill(G.o_read, { ec: READ }), big(G.b_read, () => go(3))); };
-      if (!gl || !want3d || reduced()) { after(); return; }
+      if (reduced()) { farmer("show", READ); after(); return; }
+      if (!gl || !want3d) { dip2d(READ, after); st.wait = setTimeout(after, 7000); return; }
       gl.mission.setMeter(READ); gl.mission.act("dip", after); st.wait = setTimeout(after, 7000);
     }));
   }
 
-  async function send(run) {
-    setCam("pump"); if (gl && want3d && !reduced()) gl.mission.act("pickup");
-    tell(fill(G.o_send, { ec: READ }));
-    chips = (bot) => (bot.st.state === "confirm" || (bot.st.lastAdvice && bot.st.lastAdvice === st.advice && st.advice.code !== "REFER") ? [] : [READ]);
-    const p = await showPhone(); if (!same(run)) return;
-    p.suggest(); p.scroll();
-    onBot = (bot) => {
-      if (!same(run)) return;
-      sfx.reply();
-      const a = bot.st.lastAdvice;
-      if (bot.st.state === "confirm") { tell(G.o_confirm); return; }
-      if (!a || a.ec !== bot.st.last || a === st.advice) { tell(fill(G.o_send, { ec: READ })); return; }
+  // The number goes through the real demo bot, and the player reads its answer as a notice. The whole chat is in the phone later.
+  function send(run) {
+    setCam("phone"); if (gl && want3d && !reduced()) gl.mission.act("pickup");
+    const ask = () => tell(fill(G.o_send, { ec: READ }), big(S.send, go1));
+    const go1 = async () => {
+      acts.replaceChildren(); sfx.send(); notify("…");
+      const p = await phone(); if (!same(run)) return;
+      let out = []; onBot = (bot, o) => { out = o; };
+      await p.send({ text: READ }, READ); if (!same(run)) return;
+      if (p.bot.st.state === "confirm") { const yes = out.flatMap((m) => m.buttons || []).find(([id]) => id === "r_yes"); await p.send({ id: "r_yes" }, yes ? yes[1] : "✓"); if (!same(run)) return; }
+      const a = p.bot.st.lastAdvice, say1 = out.find((m) => m.body);
+      onBot = null; sfx.reply(); note.hidden = true; if (say1) notify(say1.body);
+      if (!a) { ask(); return; }
       st.advice = a;
       if (a.minutes) { st.advMin = a.minutes; tell(fill(G.o_answer, { min: a.minutes, usual: a.usual }), big(G.b_answer, () => go(4))); }
       else if (a.code === "STEADY") { st.advMin = a.usual; tell(fill(G.o_steady, { usual: a.usual }), big(G.b_answer, () => go(4))); }
       else tell(fill(G.o_refer, { ec: READ }));
-      p.suggest();
     };
+    ask();
   }
 
   function water(run) {
@@ -473,7 +540,8 @@ function init() {
     dial.replaceChildren(el("button", { type: "button", "aria-label": S.mins_less, text: "−", onclick: () => step(-1) }), el("div", {}, out, el("small", { text: G.min })), el("button", { type: "button", "aria-label": S.mins_more, text: "+", onclick: () => step(1) }));
     dial.classList.toggle("hit", st.minutes === want); dial.hidden = false; show(st.minutes, "set");
     tell(fill(G.o_water, { min: want }), big(G.b_water, () => {
-      sfx.pump(); dial.hidden = true; setRunning(true); tell(G.running);
+      sfx.pump(); dial.hidden = true; setRunning(true); st.phone = true; phBtn.classList.add("new"); syncPhone();   // the phone is the player's from here on
+      tell(G.running);
       const T = reduced() ? 600 : 3600, t0 = performance.now(), m = st.minutes;
       st.tick = setInterval(() => show(m * Math.max(0, 1 - (performance.now() - t0) / T), "run"), 120);
       st.wait = setTimeout(() => { clearInterval(st.tick); if (same(run)) go(5); }, T);
@@ -498,13 +566,14 @@ function init() {
 
   async function heat(run) {
     setCam("all"); tell(G.o_heat, big(G.b_heat, () => go(7)));
-    const p = await showPhone(); if (!same(run)) return;
-    if (!st.heated) { st.heated = true; sfx.reply(); buzz([60, 40, 60]); p.push(p.bot.alert()[1]); } else p.scroll();
+    const p = await phone(); if (!same(run)) return;
+    if (!st.heated) { st.heated = true; sfx.reply(); buzz([60, 40, 60]); p.push(p.bot.alert()[1]); }
+    notify(p.bot.alert()[1].body);
   }
 
   function done() {
     setCam("yours"); sfx.good(); storyBtns.forEach((b) => b.classList.add("done"));
-    tell(G.done_t, el("a", { class: "ms-go", href: ST.root + "use/#try", text: G.done_b }), el("button", { type: "button", class: "ms-go alt", text: G.again, onclick: restart }));
+    tell(G.done_t, big(S.ph_open, openPhone), el("a", { class: "ms-go alt", href: ST.root + "use/#try", text: G.done_b }), el("button", { type: "button", class: "ms-go alt", text: G.again, onclick: restart }));
   }
   function restart() { st.advice = null; st.alerted = st.heated = false; st.far = 0; if (chatApi) { chatApi.start(); } go(1); }
 

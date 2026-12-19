@@ -15,7 +15,8 @@ export async function mountGround(stage, o) {
     import(new URL("../map/vendor/maplibre-gl.mjs", import.meta.url).href),
     ...["assets/journey/earth/outlines.json", "assets/journey/earth/fields.json"].map((f) => fetch(o.base + f).then((r) => r.json())),
   ]);
-  const box = document.createElement("div"), el = document.createElement("div"); box.className = "jr-ground"; box.append(el); stage.prepend(box);
+  // Hidden until its own chapters (setVisible): otherwise a jump from chapter 1 to 6 leaves the map over the drawing.
+  const box = document.createElement("div"), el = document.createElement("div"); box.className = "jr-ground"; box.style.visibility = "hidden"; box.append(el); stage.prepend(box);
   const abs = new URL(o.base, location.href).href, dpr = Math.min(2, devicePixelRatio || 1);
   const own = (dir, min, max) => ({ type: "raster", tiles: [`${abs}maps/liwa/${dir}/{z}/{x}/{y}.webp`], tileSize: 256, minzoom: min, maxzoom: max, bounds: [53.25, 22.8, 54.4, 23.45] });
   const shape = (rings) => ({ type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: rings.map((r) => [r]) } });
