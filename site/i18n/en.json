@@ -3141,5 +3141,15 @@
       "automated tests passed",
       "fields compared from space"
     ]
+  },
+  "hm": {"space": "From space, some fields are losing their green.", 
+    "see": "What you see",
+    "not": "What you do not see",
+    "used": "Used",
+    "back": "Refilled by nature",
+    "miss": "The salt can be measured. The answer does not reach the valve.",
+    "next_t": "Now see the answer",
+    "next_p": "Each page takes the story one step further. Start with the proof.",
+    "alt": "Drawing: two date palms on the sand, one green and one turning yellow. Below the sand, the green palm's roots are clean. White salt is packed around the roots of the yellow one."
   }
 }

@@ -27,15 +27,15 @@ LANGS = {"en": "", "hi": "hi/", "ar": "ar/", "ur": "ur/"}
 # (number, short name, taps as CSS selectors, goal)
 # goal: ("visible", selector) | ("lang", code) | ("theme", name)
 TASKS = [
-    (1, "Try a reading", ["main .hero .btn-primary"], ("visible", "#try")),
-    (2, "Find the weekly steps for workers", [".door.d-worker", '.on-page a[href="#weekly"]'], ("visible", "#weekly")),
-    (3, "Find out what a reply means", [".door.d-worker", '.on-page a[href="#advice"]'], ("visible", "#advice")),
-    (4, "Find out how a farm joins", [".door.d-owner", '.on-page a[href="#join"]'], ("visible", "#join")),
-    (5, "Find out what data is kept", [".door.d-owner", '.on-page a[href="#privacy"]'], ("visible", "#privacy")),
-    (6, "Watch the bot demo", [".door.d-worker", '.on-page a[href="#bot"]'], ("visible", "#bot")),
+    (1, "Try a reading", ["main a.btn[href$='use/#try']"], ("visible", "#try")),
+    (2, "Find the weekly steps for workers", [".hm-pages a[href$='use/']", '.on-page a[href="#weekly"]'], ("visible", "#weekly")),
+    (3, "Find out what a reply means", [".hm-pages a[href$='use/']", '.on-page a[href="#advice"]'], ("visible", "#advice")),
+    (4, "Find out how a farm joins", [".hm-pages a[href$='use/']", '.on-page a[href="#join"]'], ("visible", "#join")),
+    (5, "Find out what data is kept", [".hm-pages a[href$='use/']", '.on-page a[href="#privacy"]'], ("visible", "#privacy")),
+    (6, "Watch the bot demo", [".hm-pages a[href$='use/']", '.on-page a[href="#bot"]'], ("visible", "#bot")),
     (7, "See the salt under a palm", ['.foot-nav a[href$="partners/"]', '.on-page a[href="#journey"]'], ("visible", "#journey")),
-    (8, "Find the data sources", ['.foot-nav a[href$="community/"]', '.on-page a[href="#data"]'], ("visible", "#sources")),
-    (9, "Look up the word SAVI", ['.foot-nav a[href$="sources/#terms"]', '.gl-jump a[href="#g-savi"]'], ("visible", "#g-savi")),
+    (8, "Find the data sources", ['.foot-nav a[href$="community/"]', '.on-page a[href="#data"]'], ("visible", "#data")),
+    (9, "Look up the word SAVI", ['.foot-nav a[href$="sources/#terms"]', '.gl-jump a[href="#gg-sat"]'], ("visible", "#gg-sat")),
     (10, "Check what works today", ['.foot-nav a[href$="sources/#status"]'], ("visible", "#status h2")),
     (11, "Switch to Arabic", ['.lang-menu summary', '.lang-menu-list a[hreflang="ar"]'], ("lang", "ar")),
     (12, "Turn on the night theme", [".foot-tools [data-theme-toggle]"], ("theme", "night")),
@@ -57,6 +57,7 @@ def run_task(browser, base: str, lang: str, task) -> str | None:
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True,
                               reduced_motion="reduce")
     page = ctx.new_page()
+    page.set_default_timeout(10000)   # static pages on this machine: a control not found by then is missing
     try:
         page.goto(base + LANGS[lang], wait_until="load")
         if len(taps) > 3:

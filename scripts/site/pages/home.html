@@ -1,62 +1,87 @@
-<!-- ============ HOME: problem -> the mission (hero video card) -> solution -> how it works -> sources ============
-     Round 23 (15 Dec 2026): the numbered act labels, extra door buttons and the footer-duplicate link row were cut.
-     The old markup is kept in archive/site/home-before-round23.html (archived, not deleted). -->
-<section class="hero" id="top" data-s>
+<!-- ============ HOME: the problem, told in pictures, as the way into every other page ============
+     what you cannot see -> the numbers -> how it happens -> seen from space -> what is missing -> the answer -> the pages.
+     The version before 19 Dec 2026 is kept in archive/site/home-before-problem-story.html. -->
+<section class="hero hm-hero" id="top" data-s>
   {{hero_art}}
   {{orion_svg}}
-  <div class="hero-copy">
-    <p class="eyebrow">{{hero.eyebrow}}</p>
-    <h1>{{hero.title}}</h1>
-    <p class="lede">{{home.lede}}</p>
-    <ol class="hero-three" aria-label="{{three.title}}">
-      <li class="t1"><a href="#three"><b aria-hidden="true">1</b>{{three.a_t}}</a></li>
-      <li class="t2"><a href="#three"><b aria-hidden="true">2</b>{{three.b_t}}</a></li>
-      <li class="t3"><a href="#three"><b aria-hidden="true">3</b>{{three.c_t}} <small>{{three.c_tag}}</small></a></li>
-    </ol>
-    <div class="cta">
-      <a class="btn btn-primary" href="{{root}}use/#try">{{hero.cta1}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      <a class="btn btn-ghost" href="{{root}}mvp/">{{nav.mvp}}</a>
+  <div class="hm-in">
+    <div class="hero-copy">
+      <p class="eyebrow">{{acts.a1.t}} · {{hero.eyebrow}}</p>
+      <h1>{{acts.a1.h}}</h1>
+      <p class="lede">{{problem.title}}</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#happens">{{anim.title}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="{{root}}mvp/">{{nav.mvp}}</a>
+      </div>
+      <p class="hero-scope"><svg aria-hidden="true"><use href="#i-sprout"/></svg>{{hero.scope}} <a href="{{root}}how/#liwa">{{hero.scope_more}}</a></p>
     </div>
-    <p class="hero-scope"><svg aria-hidden="true"><use href="#i-sprout"/></svg>{{hero.scope}} <a href="{{root}}how/#liwa">{{hero.scope_more}}</a></p>
+    <div class="hm-cut">
+      <svg viewBox="0 0 600 430" role="img" aria-label="{{hm.alt}}" focusable="false">
+        <defs><linearGradient id="hc-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9773F"/><stop offset="1" stop-color="#7A4824"/></linearGradient></defs>
+        <path d="M0 246C90 232 190 252 300 244S510 234 600 246V430H0Z" fill="url(#hc-soil)"/>
+        <path d="M0 246C90 232 190 252 300 244S510 234 600 246" fill="none" stroke="#E9B57C" stroke-width="7"/>
+        <path d="M0 402C70 394 150 410 230 402S380 394 460 402 560 408 600 400V430H0Z" fill="#4F93A8"/>
+        <g transform="translate(152 246)" fill="none" stroke="#E8C79A" stroke-width="3.4" stroke-linecap="round"><path d="M-3 0C-10 34-44 54-84 70M-2 0C-8 44-30 76-46 108M0 0C-2 50 2 84-4 124M2 0C10 44 26 76 44 110M3 0C14 34 48 52 86 66M-20 44C-40 52-52 72-74 92M20 44C42 54 56 76 78 94"/></g><g transform="translate(448 246)" fill="none" stroke="#5B3720" stroke-width="3.4" stroke-linecap="round"><path d="M-3 0C-10 34-44 54-84 70M-2 0C-8 44-30 76-46 108M0 0C-2 50 2 84-4 124M2 0C10 44 26 76 44 110M3 0C14 34 48 52 86 66M-20 44C-40 52-52 72-74 92M20 44C42 54 56 76 78 94"/></g>
+        <g class="hc-salt" fill="#FFFDF6" stroke="#D9C8AC" stroke-width=".7"><rect x="394" y="351" width="7.7" height="7.7" transform="rotate(83 394 351)"/><rect x="395" y="365" width="3.6" height="3.6" transform="rotate(59 395 365)"/><rect x="454" y="268" width="4.2" height="4.2" transform="rotate(47 454 268)"/><rect x="414" y="315" width="4.6" height="4.6" transform="rotate(69 414 315)"/><rect x="476" y="344" width="5.3" height="5.3" transform="rotate(23 476 344)"/><rect x="469" y="365" width="6.9" height="6.9" transform="rotate(20 469 365)"/><rect x="449" y="331" width="5.5" height="5.5" transform="rotate(16 449 331)"/><rect x="430" y="262" width="7.4" height="7.4" transform="rotate(26 430 262)"/><rect x="465" y="281" width="4.2" height="4.2" transform="rotate(40 465 281)"/><rect x="431" y="367" width="6.6" height="6.6" transform="rotate(49 431 367)"/><rect x="435" y="281" width="4.2" height="4.2" transform="rotate(8 435 281)"/><rect x="490" y="299" width="7.2" height="7.2" transform="rotate(75 490 299)"/><rect x="449" y="297" width="7.2" height="7.2" transform="rotate(61 449 297)"/><rect x="438" y="315" width="4.3" height="4.3" transform="rotate(32 438 315)"/><rect x="420" y="371" width="3.6" height="3.6" transform="rotate(45 420 371)"/><rect x="453" y="350" width="5.1" height="5.1" transform="rotate(74 453 350)"/><rect x="441" y="356" width="5.5" height="5.5" transform="rotate(23 441 356)"/><rect x="470" y="319" width="7.5" height="7.5" transform="rotate(32 470 319)"/><rect x="402" y="349" width="4.0" height="4.0" transform="rotate(47 402 349)"/><rect x="456" y="368" width="3.9" height="3.9" transform="rotate(43 456 368)"/><rect x="438" y="319" width="5.1" height="5.1" transform="rotate(18 438 319)"/><rect x="392" y="323" width="4.9" height="4.9" transform="rotate(40 392 323)"/><rect x="467" y="343" width="4.9" height="4.9" transform="rotate(61 467 343)"/><rect x="489" y="307" width="4.6" height="4.6" transform="rotate(76 489 307)"/><rect x="429" y="335" width="4.2" height="4.2" transform="rotate(81 429 335)"/><rect x="477" y="266" width="5.7" height="5.7" transform="rotate(26 477 266)"/><rect x="499" y="368" width="6.3" height="6.3" transform="rotate(52 499 368)"/><rect x="424" y="357" width="4.8" height="4.8" transform="rotate(58 424 357)"/><rect x="458" y="365" width="6.3" height="6.3" transform="rotate(21 458 365)"/><rect x="498" y="317" width="6.8" height="6.8" transform="rotate(61 498 317)"/><rect x="440" y="293" width="5.6" height="5.6" transform="rotate(18 440 293)"/><rect x="513" y="322" width="4.3" height="4.3" transform="rotate(63 513 322)"/><rect x="504" y="359" width="4.3" height="4.3" transform="rotate(62 504 359)"/><rect x="437" y="359" width="5.1" height="5.1" transform="rotate(45 437 359)"/><rect x="528" y="340" width="6.5" height="6.5" transform="rotate(39 528 340)"/><rect x="401" y="293" width="5.7" height="5.7" transform="rotate(88 401 293)"/><rect x="502" y="342" width="7.8" height="7.8" transform="rotate(43 502 342)"/><rect x="399" y="323" width="4.6" height="4.6" transform="rotate(85 399 323)"/><rect x="442" y="318" width="6.5" height="6.5" transform="rotate(45 442 318)"/><rect x="486" y="301" width="6.4" height="6.4" transform="rotate(52 486 301)"/><rect x="396" y="359" width="6.6" height="6.6" transform="rotate(46 396 359)"/><rect x="520" y="369" width="5.8" height="5.8" transform="rotate(67 520 369)"/><rect x="478" y="303" width="7.3" height="7.3" transform="rotate(36 478 303)"/><rect x="444" y="339" width="6.7" height="6.7" transform="rotate(53 444 339)"/><rect x="486" y="327" width="6.5" height="6.5" transform="rotate(53 486 327)"/><rect x="418" y="374" width="4.4" height="4.4" transform="rotate(75 418 374)"/><rect x="472" y="339" width="6.3" height="6.3" transform="rotate(5 472 339)"/><rect x="437" y="362" width="4.0" height="4.0" transform="rotate(23 437 362)"/><rect x="390" y="309" width="5.1" height="5.1" transform="rotate(84 390 309)"/><rect x="454" y="331" width="6.2" height="6.2" transform="rotate(30 454 331)"/><rect x="439" y="301" width="7.8" height="7.8" transform="rotate(52 439 301)"/><rect x="404" y="359" width="6.6" height="6.6" transform="rotate(70 404 359)"/><rect x="439" y="331" width="3.9" height="3.9" transform="rotate(69 439 331)"/><rect x="457" y="319" width="7.8" height="7.8" transform="rotate(37 457 319)"/><rect x="426" y="353" width="6.4" height="6.4" transform="rotate(47 426 353)"/><rect x="422" y="305" width="5.6" height="5.6" transform="rotate(25 422 305)"/><rect x="453" y="370" width="6.2" height="6.2" transform="rotate(44 453 370)"/><rect x="477" y="305" width="5.0" height="5.0" transform="rotate(78 477 305)"/><rect x="387" y="322" width="5.0" height="5.0" transform="rotate(72 387 322)"/><rect x="413" y="287" width="4.8" height="4.8" transform="rotate(48 413 287)"/><rect x="482" y="305" width="7.3" height="7.3" transform="rotate(20 482 305)"/><rect x="419" y="372" width="5.7" height="5.7" transform="rotate(53 419 372)"/><rect x="428" y="264" width="7.8" height="7.8" transform="rotate(39 428 264)"/><rect x="410" y="315" width="4.0" height="4.0" transform="rotate(79 410 315)"/><rect x="450" y="370" width="4.6" height="4.6" transform="rotate(5 450 370)"/><rect x="465" y="263" width="5.9" height="5.9" transform="rotate(35 465 263)"/><rect x="436" y="317" width="7.3" height="7.3" transform="rotate(36 436 317)"/><rect x="450" y="295" width="6.2" height="6.2" transform="rotate(60 450 295)"/><rect x="357" y="361" width="7.5" height="7.5" transform="rotate(2 357 361)"/><rect x="438" y="347" width="4.9" height="4.9" transform="rotate(68 438 347)"/><rect x="431" y="344" width="3.6" height="3.6" transform="rotate(44 431 344)"/><rect x="446" y="266" width="4.6" height="4.6" transform="rotate(58 446 266)"/><rect x="387" y="339" width="4.0" height="4.0" transform="rotate(87 387 339)"/><rect x="440" y="349" width="5.4" height="5.4" transform="rotate(73 440 349)"/><rect x="446" y="339" width="7.8" height="7.8" transform="rotate(83 446 339)"/><rect x="460" y="306" width="7.3" height="7.3" transform="rotate(25 460 306)"/><rect x="489" y="347" width="4.9" height="4.9" transform="rotate(0 489 347)"/><rect x="417" y="340" width="5.4" height="5.4" transform="rotate(36 417 340)"/><rect x="417" y="297" width="4.2" height="4.2" transform="rotate(88 417 297)"/><rect x="406" y="323" width="5.7" height="5.7" transform="rotate(42 406 323)"/><rect x="401" y="323" width="3.7" height="3.7" transform="rotate(29 401 323)"/><rect x="437" y="292" width="3.9" height="3.9" transform="rotate(8 437 292)"/><rect x="443" y="343" width="7.9" height="7.9" transform="rotate(51 443 343)"/><rect x="439" y="341" width="3.7" height="3.7" transform="rotate(15 439 341)"/><rect x="461" y="369" width="6.7" height="6.7" transform="rotate(17 461 369)"/><rect x="513" y="373" width="6.7" height="6.7" transform="rotate(56 513 373)"/><rect x="485" y="308" width="4.2" height="4.2" transform="rotate(79 485 308)"/><rect x="384" y="345" width="4.8" height="4.8" transform="rotate(73 384 345)"/><rect x="425" y="326" width="6.8" height="6.8" transform="rotate(79 425 326)"/><rect x="480" y="297" width="6.2" height="6.2" transform="rotate(62 480 297)"/><rect x="485" y="302" width="6.5" height="6.5" transform="rotate(7 485 302)"/><rect x="473" y="326" width="6.6" height="6.6" transform="rotate(37 473 326)"/><rect x="477" y="364" width="6.0" height="6.0" transform="rotate(79 477 364)"/><rect x="451" y="288" width="7.2" height="7.2" transform="rotate(36 451 288)"/><rect x="464" y="320" width="4.1" height="4.1" transform="rotate(30 464 320)"/><rect x="481" y="306" width="4.1" height="4.1" transform="rotate(2 481 306)"/><rect x="410" y="335" width="3.9" height="3.9" transform="rotate(85 410 335)"/><rect x="469" y="313" width="5.3" height="5.3" transform="rotate(59 469 313)"/><rect x="408" y="351" width="3.6" height="3.6" transform="rotate(49 408 351)"/><rect x="453" y="268" width="4.2" height="4.2" transform="rotate(54 453 268)"/><rect x="434" y="275" width="7.9" height="7.9" transform="rotate(85 434 275)"/><rect x="418" y="317" width="4.5" height="4.5" transform="rotate(89 418 317)"/><rect x="418" y="288" width="5.0" height="5.0" transform="rotate(78 418 288)"/><rect x="418" y="341" width="7.1" height="7.1" transform="rotate(48 418 341)"/><rect x="505" y="335" width="7.1" height="7.1" transform="rotate(55 505 335)"/><rect x="514" y="370" width="5.1" height="5.1" transform="rotate(4 514 370)"/><rect x="398" y="345" width="5.3" height="5.3" transform="rotate(12 398 345)"/><rect x="415" y="266" width="4.3" height="4.3" transform="rotate(25 415 266)"/><rect x="472" y="347" width="3.5" height="3.5" transform="rotate(60 472 347)"/><rect x="414" y="365" width="5.0" height="5.0" transform="rotate(59 414 365)"/><rect x="463" y="304" width="5.2" height="5.2" transform="rotate(60 463 304)"/><rect x="470" y="279" width="4.6" height="4.6" transform="rotate(35 470 279)"/><rect x="480" y="337" width="3.6" height="3.6" transform="rotate(4 480 337)"/><rect x="449" y="269" width="3.6" height="3.6" transform="rotate(58 449 269)"/><rect x="408" y="315" width="7.8" height="7.8" transform="rotate(15 408 315)"/><rect x="457" y="313" width="4.6" height="4.6" transform="rotate(20 457 313)"/><rect x="435" y="336" width="6.3" height="6.3" transform="rotate(46 435 336)"/><rect x="389" y="338" width="4.3" height="4.3" transform="rotate(46 389 338)"/><rect x="433" y="342" width="4.2" height="4.2" transform="rotate(30 433 342)"/><rect x="452" y="330" width="6.8" height="6.8" transform="rotate(34 452 330)"/></g>
+        <use href="#palm2" x="76" y="6" width="152" height="243"/><use class="hc-sick" href="#palm2" x="376" y="16" width="146" height="233"/>
+      </svg>
+      <span class="hc-l hc-a" aria-hidden="true">{{hm.see}}</span><span class="hc-l hc-b" aria-hidden="true">{{hm.not}}</span>
+    </div>
   </div>
-  <a class="hero-mission" href="{{root}}community/#mission">
-    <img src="{{base}}assets/journey/mission-preview.jpg" width="960" height="481" alt="" decoding="async" fetchpriority="high">
-    <span class="hm-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
-    <span class="hm-t">{{hero.cta2}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
-    <span class="hm-tag">{{hero.prev_tag}}</span>
-    <span class="sr-only">. {{hero.prev_alt}}</span>
-  </a>
 </section>
 
-<!-- The three-part solution: what a judge, an agency or a farmer should understand in ten seconds -->
-<section class="three" id="three" aria-labelledby="three-t" data-s>
+<!-- The numbers, each drawn -->
+<section class="section" id="problem" aria-labelledby="pn-t" data-s>
   <div class="wrap">
-    <h2 id="three-t">{{three.title}}</h2>
-    <p class="three-sub">{{three.sub}}</p>
-    <ol class="three-grid">
-      <li class="t1"><span class="t-n" aria-hidden="true">1</span><h3>{{three.a_t}}</h3><p>{{three.a_p}}</p>
-        <p class="t-proof"><b>11</b> {{three.a_n}}</p><a class="more-link" href="{{root}}use/#try">{{three.a_go}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-      <li class="t2"><span class="t-n" aria-hidden="true">2</span><h3>{{three.b_t}}</h3><p>{{three.b_p}}</p>
-        <p class="t-proof"><b>{{st_fields}}</b> {{three.b_n}}</p><a class="more-link" href="{{root}}dashboard/">{{three.b_go}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-      <li class="t3"><span class="t-n" aria-hidden="true">3</span><h3>{{three.c_t}} <small>{{three.c_tag}}</small></h3><p>{{three.c_p}}</p>
-        <p class="t-proof"><b>1</b> {{three.c_n}}</p><a class="more-link" href="{{root}}community/#community">{{three.c_go}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-    </ol>
-    <p class="three-loop">{{three.loop}} <a href="{{root}}community/#analytics">{{imp.an.t}}</a></p>
-    <dl class="three-ev">
-      <div><dt>{{st_still}}%</dt><dd>{{three.e1}}</dd></div>
-      <div><dt>{{st_times}}×</dt><dd>{{three.e2}}</dd></div>
-      <div><dt>{{st_heat}}%</dt><dd>{{three.e3}}</dd></div>
-    </dl>
-    <p class="three-go"><a class="btn btn-primary" href="{{root}}partners/#environment">{{imp.home}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    <p class="three-src"><a href="{{root}}dashboard/#trust">{{three.src}}</a></p>
+    <h2 id="pn-t">{{problem.numbers_t}}</h2>
+    <p class="sub">{{imp.p_t}}</p>
+    <ul class="pn-grid">
+      <li class="pn pn-0"><span class="pn-dots" aria-hidden="true"></span>
+        <b><bdi>{{problem.numbers.0.v}}</bdi></b><p>{{problem.numbers.0.t}}</p><small>{{problem.numbers.0.src}}</small></li>
+      <li class="pn pn-1"><span class="pn-bars" aria-hidden="true"><i>{{hm.used}}</i><u class="u1"></u><i>{{hm.back}}</i><u class="u2"></u></span>
+        <b><bdi>{{problem.numbers.1.v}}</bdi></b><p>{{problem.numbers.1.t}}</p><small>{{problem.numbers.1.src}}</small></li>
+      <li class="pn pn-2"><span class="pn-fill" aria-hidden="true"><u></u></span>
+        <b><bdi>{{problem.numbers.2.v}}</bdi></b><p>{{problem.numbers.2.t}}</p><small>{{problem.numbers.2.src}}</small></li>
+      <li class="pn pn-3"><span class="pn-fill" aria-hidden="true"><u></u></span>
+        <b><bdi>{{problem.numbers.3.v}}</bdi></b><p>{{problem.numbers.3.t}}</p><small>{{problem.numbers.3.src}}</small></li>
+    </ul>
+    <p class="pn-goal"><b>{{problem.goal_t}}</b> <span>{{problem.goal_p}}</span></p>
+    <p class="act-go"><a href="{{root}}partners/">{{imp.home}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>
 
-{{> feats}}
+<!-- How it happens -->
+<section class="section alt" id="happens" aria-label="{{anim.title}}" data-s>
+  <div class="wrap">
+    <p class="hm-lead">{{problem.p1}}</p>
+{{> problem-anim}}
+  </div>
+</section>
 
-<div class="acts" role="group" aria-label="{{acts.aria}}">
+<div class="acts">
+<!-- Seen from space -->
+<section class="act act-1" id="space" aria-labelledby="act-1-t" data-s>
+  <div class="wrap">
+    <p class="act-k">{{acts.a1.t}}</p>
+    <h2 id="act-1-t">{{hm.space}}</h2>
+    <p class="act-stat"><span class="act-pre">{{acts.a1.pre}}</span> <b>{{act1_n}}</b> <span class="act-unit">{{acts.a1.unit}}</span></p>
+    <p class="act-p">{{acts.a1.p}}</p>
+    <p class="act-note">{{acts.a1.note}}</p>
+    <details class="act-dive">
+      <summary>{{acts.a1.det}}</summary>
+      <p>{{acts.a1.det_p}}</p>
+    </details>
+    <p class="act-go"><a href="{{root}}dashboard/#region">{{acts.a1.more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
 
-<!-- 1. The problem -->
+<!-- What is missing, and the people it has to reach -->
+<section class="section" id="missing" aria-labelledby="ms-t" data-s>
+  <div class="wrap">
+    <h2 id="ms-t">{{hm.miss}}</h2>
+    <p class="hm-lead">{{problem.p3}}</p>
+  </div>
+</section>
 <section class="section wk wk-home" id="languages" aria-labelledby="lg-t" data-s>
   <div class="wrap">
     <p class="wk-kick">{{wkr.kick}}</p>
@@ -71,30 +96,12 @@
   </div>
 </section>
 
-<section class="act act-1" id="problem" aria-labelledby="act-1-t" data-s>
-  <div class="wrap">
-    <p class="act-k">{{acts.a1.t}}</p>
-    <h2 id="act-1-t">{{acts.a1.h}}</h2>
-    <p class="act-stat"><span class="act-pre">{{acts.a1.pre}}</span> <b>{{act1_n}}</b> <span class="act-unit">{{acts.a1.unit}}</span></p>
-    <p class="act-p">{{acts.a1.p}}</p>
-    <p class="act-note">{{acts.a1.note}}</p>
-    <details class="act-dive">
-      <summary>{{acts.a1.det}}</summary>
-      <p>{{acts.a1.det_p}}</p>
-    </details>
-    <p class="act-go"><a href="{{root}}dashboard/#region">{{acts.a1.more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-  </div>
-</section>
-
-{{ridge}}
-<div class="majlis" aria-hidden="true"></div>
-
-<!-- 2. The solution, and how it works -->
+<!-- The answer, in one screen -->
 <section class="act act-3" id="solution" aria-labelledby="act-3-t" data-s>
   <div class="wrap">
     <p class="act-k">{{acts.a3.t}}</p>
-    <h2 id="act-3-t">{{acts.a3.h}}</h2>
-    <p class="act-p">{{acts.a3.p}}</p>
+    <h2 id="act-3-t">{{hero.title}}</h2>
+    <p class="act-p">{{home.lede}}</p>
     <div class="ba" role="group" aria-label="{{ba.aria}}">
       <div class="ba-b"><h3>{{ba.b_t}}</h3><p>{{ba.b_p}}</p></div>
       <div class="ba-a"><h3>{{ba.a_t}}</h3><p>{{ba.a_p}}</p></div>
@@ -104,41 +111,25 @@
       <div class="fact" role="listitem"><svg class="fi" aria-hidden="true"><use href="#i-chat"/></svg><b>{{facts.n2}}</b><span>{{facts.t2}}</span></div>
       <div class="fact" role="listitem"><svg class="fi" aria-hidden="true"><use href="#i-sprout"/></svg><b>{{facts.n3}}</b><span>{{facts.t3}}</span></div>
     </div>
-    <p class="act-go"><a href="{{root}}how/">{{pg.how.title}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    <div class="cta"><a class="btn btn-primary" href="{{root}}use/#try">{{hero.cta1}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
   </div>
 </section>
-
-{{ridge}}
-<div class="majlis" aria-hidden="true"></div>
-
-<!-- 3. The sources, and what the advisor sees right now (the project's own logged data) -->
-<section class="act act-2" id="sources" aria-labelledby="act-2-t" data-s>
-  <div class="wrap">
-    <p class="act-k">{{acts.a2.t}}</p>
-    <h2 id="act-2-t">{{acts.a2.h}}</h2>
-    <p class="act-p">{{acts.a2.p}}</p>
-    <ul class="act-src"><li>{{acts.a2.s1}}</li><li>{{acts.a2.s2}}</li><li>{{acts.a2.s3}}</li></ul>
-    <p class="act-go"><a class="more-link" href="{{root}}sources/">{{acts.a2.cite}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    <div class="stats" role="list" aria-label="{{stats.aria}}">
-      <div class="stat" role="listitem"><b>{{st_blocks}}</b><span>{{stats.t1}}</span></div>
-      <div class="stat" role="listitem"><b>{{st_flag}}</b><span>{{stats.t2}}</span></div>
-      <div class="stat" role="listitem"><b dir="ltr">{{st_date}}</b><span>{{stats.t3}}</span></div>
-    </div>
-    <p class="stats-src">{{stats.src}} <a class="more-link" href="{{root}}dashboard/#dash">{{stats.more}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-  </div>
-</section>
-
 </div>
 
-<!-- Three readers, three paths: pick yours (end of the story) -->
-<section class="paths" aria-labelledby="paths-t" data-s>
+<!-- The way into every page -->
+<section class="section feats" id="pages" aria-labelledby="pages-t" data-s>
   <div class="wrap">
-    <h2 id="paths-t" class="paths-t">{{home.doors_t}}</h2>
-    <ul class="door-grid paths-grid">
-      <li><a class="door d-worker" href="{{root}}use/#weekly"><span class="door-ic" aria-hidden="true"><svg><use href="#i-meter"/></svg></span><span class="door-t">{{paths.w}}</span><span class="door-p">{{doors.worker}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-      <li><a class="door d-owner" href="{{root}}use/#get"><span class="door-ic" aria-hidden="true"><svg><use href="#i-leaf"/></svg></span><span class="door-t">{{paths.o}}</span><span class="door-p">{{doors.owner}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-      <li><a class="door d-proof" href="{{root}}mvp/"><span class="door-ic" aria-hidden="true"><svg><use href="#i-sat"/></svg></span><span class="door-t">{{paths.j}}</span><span class="door-p">{{paths.j_p}}</span><svg class="door-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+    <h2 id="pages-t">{{hm.next_t}}</h2>
+    <p class="sub">{{hm.next_p}}</p>
+    <ul class="feat-grid hm-pages">
+      <li class="hm-first"><a href="{{root}}mvp/"><svg aria-hidden="true"><use href="#i-check"/></svg><h3>{{nav.mvp}}</h3><p>{{paths.j_p}}</p></a></li>
+      <li><a href="{{root}}use/"><svg aria-hidden="true"><use href="#i-chat"/></svg><h3>{{nav.use}}</h3><p>{{pg.use.answer}}</p></a></li>
+      <li><a href="{{root}}dashboard/"><svg aria-hidden="true"><use href="#i-sat"/></svg><h3>{{nav.dashboard}}</h3><p>{{pg.dashboard.answer}}</p></a></li>
+      <li><a href="{{root}}partners/"><svg aria-hidden="true"><use href="#i-drop"/></svg><h3>{{nav.partners}}</h3><p>{{pg.partners.answer}}</p></a></li>
+      <li><a href="{{root}}community/"><svg aria-hidden="true"><use href="#i-people"/></svg><h3>{{nav.community}}</h3><p>{{pg.community.answer}}</p></a></li>
+      <li><a href="{{root}}how/"><svg aria-hidden="true"><use href="#i-sun"/></svg><h3>{{nav.how}}</h3><p>{{pg.how.answer}}</p></a></li>
+      <li><a href="{{root}}growth/"><svg aria-hidden="true"><use href="#i-sprout"/></svg><h3>{{nav.growth}}</h3><p>{{pg.growth.answer}}</p></a></li>
+      <li><a href="{{root}}sources/"><svg aria-hidden="true"><use href="#i-book"/></svg><h3>{{nav.sources}}</h3><p>{{pg.sources.answer}}</p></a></li>
     </ul>
-    <p class="paths-rev">{{paths.rev}} <a class="more-link" href="{{root}}sources/">{{acts.a2.cite}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
 </section>

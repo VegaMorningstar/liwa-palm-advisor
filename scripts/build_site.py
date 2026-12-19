@@ -111,7 +111,7 @@ PAGE_SCRIPTS = {
 # Extra stylesheets per page (kept out of style.css so other pages do not download them).
 # The film of the live bot on MVP & Proof: the YouTube id (the part after v= or youtu.be/). Empty shows a placeholder.
 DEMO_VIDEO = ""
-PAGE_STYLES = {"use": ["assets/start/start.css"], "dashboard": ["assets/dash/watch.css"], "community": ["assets/mission/mission.css"],
+PAGE_STYLES = {"home": ["assets/hero/home.css"], "use": ["assets/start/start.css"], "dashboard": ["assets/dash/watch.css"], "community": ["assets/mission/mission.css"],
                "growth": ["assets/mvp/mvp.css"],
                "mvp": ["assets/start/start.css", "assets/mission/mission.css", "assets/mvp/mvp.css"]}
 OG_LOCALE = {"en": "en_US", "hi": "hi_IN", "ar": "ar_AE", "ur": "ur_PK"}
@@ -466,7 +466,7 @@ def precache_list(v):
         # the dashboard and the farmer mission, so they work offline after the first visit.
         # Not cached on purpose: map tiles, the map library, the 3D files and the per-block detail files.
         f"./assets/dash/watch.js?v={v}", "./assets/dash/charts.js", "./assets/dash/report.js", "./assets/dash/draw.js", "./dash/places.json", "./assets/dash/flat.js", f"./assets/dash/watch.css?v={v}", "./dash/blocks.json", "./dash/meta.json",
-        f"./assets/hero/moon.js?v={v}", f"./assets/mission/mission.js?v={v}", f"./assets/mission/mission.css?v={v}", "./assets/mission/advise.js",
+        f"./assets/hero/moon.js?v={v}", f"./assets/hero/home.css?v={v}", f"./assets/mission/mission.js?v={v}", f"./assets/mission/mission.css?v={v}", "./assets/mission/advise.js",
         f"./assets/mvp/mvp.js?v={v}", f"./assets/mvp/mvp.css?v={v}", "./assets/mvp/dashboard.jpg", "./assets/start/carpet.webp", f"./assets/msgs.js?v={v}",
         f"./assets/start/start.css?v={v}", f"./assets/start/setup.js?v={v}", "./assets/bot/bot.json", f"./assets/draw-demo.js?v={v}", "./dash/demo.json",
         "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/apple-touch-icon.png",
