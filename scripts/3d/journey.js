@@ -1,5 +1,5 @@
 /* The journey on the proof page: from space to the roots.
-   Six chapters: Earth, the UAE (earth.js), Liwa, one real field (ground.js), the palms and the roots (a drawing, scene.js).
+   Six chapters: Earth, the UAE (earth.js), Liwa, many farms (ground.js), the palms and the roots (a drawing, scene.js).
    Without 3D (no WebGL, Lite mode, reduced motion, slow data, or the reader's choice) the chapters are
    plain cards with still pictures, and the root-zone controls still work (rz/ui.js).
    With 3D, this file:
@@ -73,7 +73,7 @@ function init() {
   // each picture only works while it can be seen
   function seen() {
     const on = want3d && near;
-    if (earth) earth.setVisible(on && v < 1.7);
+    if (earth) earth.setVisible(on && v < 1.7, !on || v > 2.2);
     if (ground) ground.setVisible(on && v > 0.8 && v < SWAP);
     if (scene) scene.setVisible(on && v > SWAP - 0.2);
   }

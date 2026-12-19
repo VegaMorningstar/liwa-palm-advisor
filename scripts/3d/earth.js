@@ -73,7 +73,7 @@ export async function mountEarth(stage, o) {
   Promise.all([picture("gulf", 1), picture("uae", 2)]).then(([a, b]) => { have.gulf = +a; have.uae = +b; ask(); });
   stage.prepend(box);
 
-  let w = 0, wT = 0, vw = 0, vh = 0, dpr = 1, raf = 0, on = false, paused = false, last = 0, clock = 0;
+  let w = 0, wT = 0, vw = 0, vh = 0, dpr = 1, raf = 0, on = false, gone = 0, paused = false, last = 0, clock = 0;
   const vec = (lon, lat) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   function camera() {
     const asp = vw / vh, e = view(w, asp), sway = o.still ? 0 : Math.sin(clock * 0.16) * 5 * (1 - step(0, 0.35, w)), lon = e.lon + sway, lat = e.lat, h = e.h, ty = e.ty, n = vec(lon, lat);
@@ -105,15 +105,20 @@ export async function mountEarth(stage, o) {
     name(cam, o.text.dhafra, 52.75, 23.62, unit * 1.25, reg); name(cam, o.text.liwa, 53.78, 23.12, unit, step(0.86, 1.05, w), -unit * 1.15);
   }
   function frame(t) {
-    raf = 0; const dt = Math.max(0, Math.min(0.05, (t - last) / 1000 || 0.016))   // the frame time can be older than "last" (set when shown): never negative; last = t; if (!paused) clock += dt;
+    raf = 0; const dt = Math.max(0, Math.min(0.05, (t - last) / 1000 || 0.016));   // never negative: the frame time can be older than "last" (set when shown)
+    last = t; if (!paused) clock += dt;
     const d = wT - w; w = Math.abs(d) < 1e-4 || o.stills ? wT : w + d * (1 - Math.exp(-7 * dt));
-    const gone = step(1.2, 1.45, w); box.style.opacity = 1 - gone; box.style.visibility = gone >= 1 ? "hidden" : "visible";
+    gone = step(1.2, 1.45, w); box.style.opacity = 1 - gone; box.style.visibility = gone >= 1 ? "hidden" : "visible";
     if (gone < 1) draw();
-    if (on && !document.hidden && (Math.abs(wT - w) > 1e-4 || (gone < 1 && !paused && !o.still))) ask();
+    if (!document.hidden && (Math.abs(wT - w) > 1e-4 || (gone < 1 && !paused && !o.still))) ask();
   }
-  function ask() { if (on && !raf) raf = requestAnimationFrame(frame); }
+  // Also works after it is switched off, until it has faded out: a half-faded globe must never stay on top of the next picture.
+  function ask() { if ((on || (gone < 1 && wT > 1.45)) && !raf) raf = requestAnimationFrame(frame); }
   function size() { const r = stage.getBoundingClientRect(); if (!r.width) return; vw = r.width; vh = r.height; dpr = Math.min(vw * vh > 1.6e6 ? 1.25 : 1.75, devicePixelRatio || 1); [cv, ov].forEach((e) => { e.width = Math.round(vw * dpr); e.height = Math.round(vh * dpr); }); ask(); }
   new ResizeObserver(size).observe(stage); size(); document.addEventListener("visibilitychange", ask);
   cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); on = false; box.remove(); });
-  return { set(v) { wT = v; ask(); }, setVisible(v) { on = v; last = performance.now(); ask(); }, pause(v) { paused = v; ask(); }, now() { w = wT; draw(); }, box, get w() { return w; } };
+  return { set(v) { wT = v; ask(); }, setVisible(v, cut) {          // cut: gone at once (a jump to a later chapter, or the journey is off the screen)
+    if (v !== on) { on = v; last = performance.now(); }
+    if (cut && !v) { w = wT; gone = 1; box.style.opacity = 0; box.style.visibility = "hidden"; } else ask();
+  }, pause(v) { paused = v; ask(); }, now() { w = wT; draw(); }, box, get w() { return w; } };
 }

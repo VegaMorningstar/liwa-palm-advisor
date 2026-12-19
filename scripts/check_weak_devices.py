@@ -134,6 +134,13 @@ def main() -> int:
         b, pg = opened(SOFT, "proof/", REAL + ";localStorage.setItem('jr-mode', JSON.stringify({m:'3d',t:Date.now()}))")
         pg.evaluate(near.format("journey"))
         check("driver crash: 3D journey was running", wait(pg, "!!window.__jr", 80000))
+        # a jump over several chapters must leave one picture on the stage, never the globe or the map over the drawing (seen on 19 Dec)
+        one = "(() => { const on = (q) => { const s = getComputedStyle(document.querySelector(q)); return s.visibility !== 'hidden' && +s.opacity > 0; }; return !on('.jr-earth') && !on('.jr-ground'); })()"
+        for a_, b_ in ((0, 5), (1, 4)):
+            for ch in (a_, b_):
+                pg.evaluate("(n) => { const c = document.querySelectorAll('.jr-step .jr-card')[n]; scrollTo({ top: scrollY + c.getBoundingClientRect().top - innerHeight / 3, behavior: 'instant' }); }", ch)
+                pg.wait_for_timeout(700)
+            check(f"journey: jump from chapter {a_ + 1} to {b_ + 1} shows the drawing alone", wait(pg, one, 4000))
         shot(pg, "journey_3d")
         pg.eval_on_selector(".jr-stage canvas", lose)
         check("driver crash: journey falls back to pictures", wait(pg, "!document.querySelector('#journey').classList.contains('jr-3d')", 8000) and not pg.errs, "; ".join(pg.errs))

@@ -406,7 +406,7 @@
         "Start in space",
         "Al Dhafra farms with groundwater",
         "Liwa: farms in the sand",
-        "One field is fading",
+        "Some fields are fading",
         "So a worker tests the water",
         "Where the salt goes"
       ],
@@ -421,7 +421,7 @@
         "Real picture: NASA",
         "Real picture: NASA and NOAA. Outline © OpenStreetMap",
         "Real picture: Esri, Maxar, Earthstar Geographics",
-        "Real picture: Esri, Maxar (2024 to 2025)"
+        "Demo view, no farm singled out · Real picture: Esri, Maxar (2024 to 2025)"
       ],
       "back": "Extra water: ⁦+30%⁩"
     },
@@ -798,15 +798,15 @@
   },
   "jr": {
     "title": "From space to the roots",
-    "sub": "Scroll to fly from Earth, down to one field in Liwa, and under its palms.",
+    "sub": "Scroll to fly from Earth, down to the farms of Liwa, and under the palms.",
     "skip": "Skip the journey, go to the map",
     "nav": "Journey chapters and view",
     "c0_t": "Liwa: farms in the sand",
     "c0_p": "fields, all mapped from satellite pictures. Each gold dot is one.",
     "c0_alt": "Liwa from above: a curved strip of farms between sand dunes, with a gold dot on every field.",
-    "c1_t": "One field is fading",
-    "c1_p": "of the green it had in 2022. The satellite sees that these palms got weaker. It cannot see why.",
-    "c1_alt": "Close picture of one palm field, with its edge drawn in gold.",
+    "c1_t": "Some fields are fading",
+    "c1_p": "of 6,566 fields are clearly weaker than in their own last three years. The satellite sees that palms got weaker. It cannot see why.",
+    "c1_alt": "Many farms in Liwa seen from above. No farm is marked.",
     "c2_t": "So a worker tests the water",
     "c2_p": "Once a week: dip the meter in the well water and send the number on WhatsApp. The answer is one clear action.",
     "c2_alt": "Drawing: a worker among rows of date palms, a meter in one hand and a phone in the other. The number 6.2 was sent, and the answer is extra water, 30%.",
@@ -821,8 +821,8 @@
     "e0_from": "Real picture: NASA",
     "e1_from": "Real picture: NASA and NOAA. Outline © OpenStreetMap",
     "c0_from": "Real picture: Esri, Maxar, Earthstar Geographics",
-    "c1_from": "Real picture: Esri, Maxar (2024 to 2025)",
-    "c1_src": "Green of the field each year, 2017 to 2026. Measured with Sentinel-2.",
+    "c1_from": "Demo view, no farm singled out · Real picture: Esri, Maxar (2024 to 2025)",
+    "c1_src": "Demo example, no farm named: one field's green each year, 2017 to 2026. Measured with Sentinel-2.",
     "e1_src": "Source: Environment Agency – Abu Dhabi"
   },
   "mc": {
