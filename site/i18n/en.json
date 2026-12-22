@@ -1159,6 +1159,7 @@
         "alt": "windbreak",
         "d": "A row of trees, such as ghaf, planted to slow the wind and stop blowing sand."
       },
+      {"id": "sms", "g": "farm", "t": "SMS", "alt": "SMS", "d": "Ordinary text messages that work on every mobile phone, even a basic one without internet."},
       {
         "id": "vigour",
         "g": "sat",
@@ -2427,8 +2428,8 @@
         ],
         [
           "More ways to reach the bot",
-          "Text messages, an app that works offline, and phone apps",
-          "The same bot, reached in more ways. First, SMS conversations, so a farmer with a basic phone can text a reading and get the advice back by text. Next, an app installed from this website that works online and offline: with signal it talks to the same bot as WhatsApp, and with no signal it still gives the weekly watering advice, then sends everything on once it is back online. In the longer run, dedicated iPhone and Android apps. WhatsApp stays the main way in, and every way in gives the same advice."
+          "SMS for every phone, and an app where someone helps install it",
+          "WhatsApp stays the main way in: farm workers already use it every day, and there is nothing to install. Next, SMS conversations, so any phone, even a basic one, can text a reading and get the advice back. An app that also works offline, and later iPhone and Android apps, would come only where they help, for example when the team or the farm owner installs one on a worker's phone at the farm. Every way in uses the same bot and gives the same advice."
         ]
       ]
     },
