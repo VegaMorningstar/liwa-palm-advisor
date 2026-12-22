@@ -37,30 +37,17 @@
   const put = (n, x, y) => { n.style.left = x + "px"; n.style.top = y + "px"; layer().append(n); return n; };
   const gone = (n, anim) => anim.finished.then(() => n.remove()).catch(() => n.remove());
 
-  // 1. the seal is pressed, cracks in two, and the halves fall away with a few crumbs of wax
-  function breakSeal() {
-    const seal = $("#seal"), r = seal.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const art = seal.querySelector("svg");
-    ["l", "r"].forEach((side) => {
-      const half = put(el("div", "half " + side), r.left, r.top), copy = art.cloneNode(true);
-      copy.querySelectorAll("defs").forEach((d) => d.remove()); half.append(copy);
-      const k = side === "l" ? -1 : 1;
-      gone(half, half.animate([
-        { transform: "none", opacity: 1 },
-        { transform: `translate(${k * 3}px, 0) rotate(${k * 2}deg)`, opacity: 1, offset: .12 },
-        { transform: `translate(${k * 26}px, 26px) rotate(${k * 22}deg)`, opacity: 1, offset: .5 },
-        { transform: `translate(${k * 46}px, ${innerHeight * .5}px) rotate(${k * 70}deg)`, opacity: 0 }], { duration: 1300, easing: ease.fall, fill: "forwards" }));
-    });
-    seal.style.visibility = "hidden";
-    const flash = put(el("div", "flash"), cx, cy);
-    gone(flash, flash.animate([{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .25 }, { transform: "scale(1.7)", opacity: 0 }], { duration: 750, easing: ease.out }));
-    for (let i = 0; i < 11; i++) {
-      const s = rnd(2.5, 6), c = put(el("div", "crumb"), cx - s / 2, cy - s / 2), a = rnd(0, Math.PI * 2), d = rnd(26, 64);
-      c.style.width = s + "px"; c.style.height = s * rnd(.7, 1.2) + "px"; c.style.borderRadius = `${rnd(30, 60)}% ${rnd(30, 60)}% ${rnd(30, 60)}% ${rnd(30, 60)}%`;
-      gone(c, c.animate([{ transform: "translate(0,0)", opacity: 1 },
-        { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d - 22}px) rotate(${rnd(-90, 90)}deg)`, opacity: 1, offset: .35 },
-        { transform: `translate(${Math.cos(a) * d * 1.3}px, ${Math.sin(a) * d + rnd(110, 200)}px) rotate(${rnd(-240, 240)}deg)`, opacity: 0 }], { duration: rnd(900, 1300), easing: ease.fall, fill: "forwards" }));
-    }
+  // 1. the seal lifts away whole: it rises off the paper, its shadow deepening, then floats up and fades as the flap opens
+  function liftSeal() {
+    const seal = $("#seal"), r = seal.getBoundingClientRect();
+    seal.animate([
+      { transform: "scale(.9)", opacity: 1, filter: "drop-shadow(0 3px 3px rgba(20,4,6,.55))" },
+      { transform: "translateY(-6px) scale(1.06)", opacity: 1, filter: "drop-shadow(0 14px 14px rgba(20,4,6,.45))", offset: .3 },
+      { transform: "translateY(-14px) scale(1.08) rotate(-4deg)", opacity: 1, filter: "drop-shadow(0 22px 18px rgba(20,4,6,.35))", offset: .55 },
+      { transform: `translateY(${-Math.min(140, r.top + 40)}px) scale(.8) rotate(-10deg)`, opacity: 0, filter: "drop-shadow(0 30px 24px rgba(20,4,6,0))" }],
+      { duration: 1250, easing: ease.inOut, fill: "forwards" });
+    const flash = put(el("div", "flash"), r.left + r.width / 2, r.top + r.height / 2);
+    gone(flash, flash.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1)", opacity: .55, offset: .3 }, { transform: "scale(1.5)", opacity: 0 }], { duration: 900, easing: ease.out }));
   }
   // 2. the flap folds back: its outside darkens as it turns away from the light, its lining brightens as it comes round
   function openFlap() {
@@ -108,7 +95,7 @@
     if (still) { invite.classList.add("revealed"); $("#ln").focus({ preventScroll: true }); return; }
     env.style.animation = "none";                                                            // stop the idle float
     $("#seal").animate([{ transform: "scale(1)" }, { transform: "scale(.9)" }], { duration: 150, easing: "ease-out", fill: "forwards" });
-    later(150, breakSeal); later(380, openFlap); later(1050, raiseLetter); later(2150, reveal);
+    later(150, liftSeal); later(520, openFlap); later(1200, raiseLetter); later(2300, reveal);
   };
   $("#seal").addEventListener("click", (e) => { e.stopPropagation(); openEnvelope(); });
   env.addEventListener("click", openEnvelope);
@@ -117,7 +104,7 @@
     opening.forEach(clearTimeout); opening = [];
     invite.getAnimations({ subtree: true }).forEach((x) => x.cancel());
     if (fx) fx.replaceChildren();
-    $("#seal").style.visibility = ""; $("#flap").style.zIndex = ""; env.style.animation = "";
+    $("#flap").style.zIndex = ""; env.style.animation = "";
     env.classList.remove("open"); invite.classList.remove("opened", "revealing", "revealed");
     if (still) openEnvelope();
   }
