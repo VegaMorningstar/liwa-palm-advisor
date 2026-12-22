@@ -1710,7 +1710,8 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
 .hero-one { margin: var(--s3) 0 0; font: 700 var(--fs-l)/1.35 var(--serif); color: var(--sadu-red); }
 .hero-scope { margin: var(--s3) 0 0; font-size: var(--fs-s); color: var(--ink-soft); max-width: 36em; }
 .hero-scope svg { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-inline-end: var(--s2); color: var(--palm); fill: currentColor; }
-.hero-scope a { font-weight: 600; display: inline-block; padding-block: 12px; margin-inline-start: var(--s1); }
+.hero-scope a { display: inline-block; padding-block: 12px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }   /* the whole line links to what is local (How page) */
+.hero-scope a:hover { text-decoration-color: currentColor; }
 .hero-mission { position: relative; z-index: 2; display: block; margin: var(--s4) clamp(20px, 6vw, 72px) var(--s5); max-width: 560px; border-radius: 18px; overflow: hidden; border: 2px solid var(--dune-deep); box-shadow: 0 14px 34px rgba(60,35,15,.22); text-decoration: none; color: #fff; transition: transform var(--t-fast), box-shadow var(--t-fast); }
 .hero-mission:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(60,35,15,.28); }
 .hero-mission img { width: 100%; height: auto; aspect-ratio: 960 / 481; object-fit: cover; }
@@ -1730,7 +1731,7 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
 @media (prefers-reduced-motion: reduce) { .hero-mission, .hm-play { transition: none; } .hero-mission:hover { transform: none; } }
 [data-theme="night"] .hero-one { color: #FFB59E; }
 [data-theme="night"] .hero-scope { color: #E4DDF2; }
-[data-theme="night"] .hero-scope svg, [data-theme="night"] .hero-scope a { color: #9FD8D3; }
+[data-theme="night"] .hero-scope svg { color: #9FD8D3; }
 
 .paths { padding: var(--s6) 0 var(--s5); }
 .paths-t { margin: 0 0 var(--s4); font-size: var(--fs-2xl); }
