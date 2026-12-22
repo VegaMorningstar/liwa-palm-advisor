@@ -2287,8 +2287,8 @@ html.embed { --top: 0px !important; } html.embed :is(.topbar, .footer, .review-n
 .sci-tb { overflow-x: auto; border-radius: 14px; margin-block: 4px 18px; } .sci-tb table { inline-size: 100%; border-collapse: collapse; background: var(--white); } .sci-tb :is(th, td) { padding: 12px 16px; text-align: start; vertical-align: top; border-block-end: 1px solid var(--sand-200); } .sci-tb thead th { font-size: .86rem; color: var(--ink-soft); }
 
 /* the words a hurried reader should catch (scripts/site/highlight.json): bold, with a soft marker line */
-.hl { font-weight: 750; color: var(--ink); padding-inline: .1em; margin-inline: -.1em; border-radius: 3px; background: linear-gradient(transparent 56%, rgba(242,193,78,.62) 56%, rgba(242,193,78,.62) 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-[data-theme="night"] .hl { background: linear-gradient(transparent 56%, rgba(242,193,78,.34) 56%, rgba(242,193,78,.34) 94%, transparent 94%); }
+.hl { font-weight: 700; color: var(--ink); padding-inline: .18em; margin-inline: -.18em; border-radius: .3em .5em .4em .6em; background: linear-gradient(100deg, rgba(242,193,78,.25), rgba(242,193,78,.7) 4%, rgba(242,193,78,.58) 50%, rgba(242,193,78,.72) 96%, rgba(242,193,78,.3)) 0 90% / 100% .46em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* a soft marker stroke under the lower half of the words, lighter at the ends */
+[data-theme="night"] .hl { color: inherit; background-image: linear-gradient(100deg, rgba(242,193,78,.2), rgba(242,193,78,.42) 4%, rgba(242,193,78,.36) 50%, rgba(242,193,78,.44) 96%, rgba(242,193,78,.22)); }
 @media (forced-colors: active) { .hl { background: none; text-decoration: underline; } } @media print { .hl { background: none; } }
 .three .three-loop a, [data-theme="night"] .three .three-loop a { color: #f2c14e; text-decoration: underline; }
 
