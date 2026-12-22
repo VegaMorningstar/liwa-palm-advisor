@@ -123,7 +123,7 @@ hazards:
   lead_days: 2
   animals_thi_day: 86       # published: extreme heat stress for sheep and goats. Animals 2021, 11:3539, Table 1; SDSU Extension
   animals_thi_night: 81     # published: nights below this let sheep and goats recover. SDSU Extension, Heat Stress in Small Ruminants
-  heat_tmax_c: 46           # local: about the 31 hottest days of a year in Liwa. Not a palm limit: FAO gives 56 C for irrigated palms
+  heat_tmax_c: 46           # local. With the model corrections and margin the rule fires on about 75-100 days a year at Liwa (measured: 74 in 2025, 97 in 2026, lead 2); the 7-day repeat rule keeps messages fewer. Not a palm limit: FAO gives 56 C for irrigated palms
   rain_mm: 2                # both models agree on average. FAO Date Palm Cultivation, ch. IV: pollination within 4 to 6 hours of rain must be repeated
   wind_show_kmh: 35         # only coloured on the map, never sent: see weather_check.py
   # Warn a little before the line: catches 90% instead of 78% of the 46 C days at the inland stations, and 95% of those

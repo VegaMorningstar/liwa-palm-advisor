@@ -75,6 +75,8 @@ def find(hours: list[dict], animals: bool, today: str) -> list[Hazard]:
             r = vals(m, d, "rain")
             return None if r is None else sum(r)
         top, peak, low, wet = (average(f) for f in (hottest, day_index, night_index, rain))
+        if top is None or wet is None:
+            print(f"hazards: {d} skipped, a weather model has missing hours")     # visible in the job log, never guessed
         if animals and None not in (top, peak, low) and peak >= h["animals_thi_day"] - margin["animals"] and low >= h["animals_thi_night"] - margin["animals"]:
             add("animals", d, top)
         if top is not None and top >= h["heat_tmax_c"] - margin["heat"]:

@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from functools import cache
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from advisor import boundary, db
 from advisor.bot import parse, voice
@@ -24,6 +25,8 @@ from advisor.constants import C
 from advisor.engine import advice as adv
 from advisor.engine import field_tests
 from advisor.engine.water_need import etc_week
+
+LIWA_TZ = ZoneInfo("Asia/Dubai")
 
 LANGS = ["en", "ar", "hi", "ur", "bn", "ps", "ml", "ne", "ta", "te", "fil"]   # order of the language list
 LIST_LANGS = 9                            # WhatsApp lists hold 10 rows: 9 languages and a row that opens the rest
@@ -156,7 +159,7 @@ def command_of(t: str) -> str | None:
 
 
 def handle(con, phone: str, msg: Inbound, today: date | None = None) -> list[dict]:
-    today = today or date.today()
+    today = today or datetime.now(LIWA_TZ).date()
     u = db.user_for(con, phone)
     con.execute("UPDATE users SET last_in_at=? WHERE user_id=?", (db.now(), u["user_id"]))
     con.execute("INSERT INTO log(user_id, direction, kind, body, at) VALUES (?,?,?,?,?)",
@@ -662,7 +665,9 @@ def short_day(iso: str) -> str:
 
 def weather_lines(con, farm_id: str, S: dict) -> list[str]:
     """One line per coming hazard, from the last forecast run."""
-    rows = con.execute("SELECT kind, day, value FROM hazards WHERE farm_id=? AND day>=? ORDER BY day", (farm_id, date.today().isoformat())).fetchall()
+    fresh = (datetime.now(UTC) - timedelta(hours=36)).isoformat(timespec="seconds")      # never show a hazard from an old forecast run
+    rows = con.execute("SELECT kind, day, value FROM hazards WHERE farm_id=? AND day>=? AND seen_at>=? ORDER BY day",
+                       (farm_id, datetime.now(LIWA_TZ).date().isoformat(), fresh)).fetchall()
     return [S["w_" + r["kind"]].format(day=short_day(r["day"]), v=round(r["value"])).split("\n")[0] for r in rows if r["kind"] != "pest"]
 
 

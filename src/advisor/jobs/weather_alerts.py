@@ -5,7 +5,6 @@ the people who switched alerts on. Also reminds them of the palm check FAO advis
 """
 import argparse
 import os
-from datetime import date
 
 from dotenv import load_dotenv
 
@@ -20,7 +19,7 @@ def main() -> None:
     args = ap.parse_args()
     load_dotenv(db.ROOT / ".env")
     con = db.connect()
-    today = date.today().isoformat()
+    today = alerts.liwa_today().isoformat()
     try:
         b = locust.latest()
         print(f"FAO locust bulletin {b.number}: Central Region {b.level}{', names the UAE' if b.names_uae else ''}")

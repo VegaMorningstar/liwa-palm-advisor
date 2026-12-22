@@ -13,6 +13,7 @@ import json
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from advisor import db
 from advisor.bot.flows import LANGS, listenable, short_day, strings
@@ -21,6 +22,13 @@ from advisor.engine import hazards
 
 BLOCKS = db.ROOT / "site" / "dash" / "fields.json"
 WINDOW = timedelta(hours=24)
+LIWA_TZ = ZoneInfo("Asia/Dubai")     # the forecast's days are Liwa's days (UTC+4, no daylight saving)
+FRESH = timedelta(hours=36)          # a hazard from an older forecast run is not sent or shown
+
+
+def liwa_today() -> date:
+    """Today in Liwa. The server may run in another time zone (a laptop in Chicago is 10 hours behind)."""
+    return datetime.now(LIWA_TZ).date()
 
 
 @dataclass
@@ -157,8 +165,8 @@ def pending_weather(con, today: str, now: datetime | None = None) -> list[Weathe
     rows = con.execute(
         "SELECT u.user_id, u.language, u.last_in_at, c.phone, h.kind, h.day, h.value FROM hazards h JOIN users u ON u.farm_id=h.farm_id"
         " JOIN contacts c ON c.phone_hash=u.phone_hash"
-        " WHERE h.day>=? AND u.alerts=1 AND u.consent_at IS NOT NULL AND u.state!='stopped'"
-        " ORDER BY u.user_id, h.day", (today,)).fetchall()
+        " WHERE h.day>=? AND h.seen_at>=? AND u.alerts=1 AND u.consent_at IS NOT NULL AND u.state!='stopped'"
+        " ORDER BY u.user_id, h.day", (today, (now - FRESH).isoformat(timespec="seconds"))).fetchall()
     last = {(r["user_id"], r["kind"]): r["d"] for r in con.execute("SELECT user_id, kind, MAX(day) AS d FROM weather_alerts GROUP BY user_id, kind")}
 
     def due(r) -> bool:

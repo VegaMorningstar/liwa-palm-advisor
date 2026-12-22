@@ -17,9 +17,10 @@ Satellite data shows palm stress, never soil salt.
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Query
 
@@ -146,7 +147,7 @@ def timeseries(block_id: str, days: int = Query(365, ge=7, le=2000)):
     if not block_id.isalnum() or not path.exists():
         raise HTTPException(404, "unknown block")
     rec = json.loads(path.read_text())
-    since = (date.today() - timedelta(days=days)).isoformat()
+    since = (datetime.now(ZoneInfo("Asia/Dubai")).date() - timedelta(days=days)).isoformat()   # Liwa's date, not the server's
     return {"id": block_id, "series": [o for o in rec["series"] if o["date"] >= since]}
 
 

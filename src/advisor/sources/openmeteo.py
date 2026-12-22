@@ -32,7 +32,11 @@ def refresh(con) -> dict[str, int]:
     """Store weather for every farm with a location. Returns rows stored per farm."""
     done = {}
     for f in con.execute("SELECT farm_id, lat, lon FROM farms WHERE lat IS NOT NULL"):
-        rows = daily(f["lat"], f["lon"])
+        try:
+            rows = daily(f["lat"], f["lon"])
+        except Exception as e:  # one farm's forecast failing must not stop the others
+            print(f"{f['farm_id']}: no forecast ({e})")
+            continue
         store(con, f["farm_id"], rows)
         done[f["farm_id"]] = len(rows)
     con.commit()
