@@ -156,3 +156,19 @@ def test_the_tile_pyramid_has_no_gaps(layer, ext, zmax):
         x0, y0, x1, y1 = _tile_range(z)
         missing += [f"{z}/{x}/{y}" for x in range(x0, x1 + 1) for y in range(y0, y1 + 1) if not (MAPS / layer / str(z) / str(x) / f"{y}.{ext}").exists()]
     assert not missing, f"{layer}: {len(missing)} tiles missing, first {missing[:3]}"
+
+
+def test_field_outlines_form_a_clean_map():
+    """No two fields claim the same ground (beyond the 10 cm rounding of the published coordinates), and every field's hectares
+    match its outline. scripts/farmwatch/refine.py makes this so; a reviewer checks it first."""
+    import numpy as np
+    tr = pyproj.Transformer.from_crs(4326, 32639, always_xy=True)
+    gs = [shapely.transform(shape(f["geometry"]), lambda c: np.column_stack(tr.transform(c[:, 0], c[:, 1]))) for f in fields]
+    tree = shapely.STRtree(gs)
+    i, j = tree.query(gs, predicate="intersects")
+    k = i < j
+    worst = max((gs[a].intersection(gs[b]).area for a, b in zip(i[k], j[k])), default=0.0)
+    assert worst < 10, f"two fields share {worst:.0f} m²"
+    for f, g in zip(fields, gs):
+        if f["properties"]["src"] == "traced":
+            assert abs(g.area / 1e4 - f["properties"]["ha"]) <= 0.06, f["properties"]["id"]

@@ -68,8 +68,11 @@ def test_the_tool_and_the_field_map_agree():
     assert "SAND = 0.10," in js and "SAND_NDVI = 0.10" in py
     n, errors = 2 ** 13 * 256, []
     feats = json.loads((ROOT / "site/dash/fields.json").read_text("utf-8"))["features"]
-    for f in [f for f in feats if f["properties"]["status"] == "normal" and f["properties"]["ha"] > 4 and f["geometry"]["type"] == "Polygon"][::60]:
-        g = shape({"type": "Polygon", "coordinates": [[((x + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(y))) / math.pi) / 2 * n) for x, y in r] for r in f["geometry"]["coordinates"]]})
+    px = lambda r: [((x + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(y))) / math.pi) / 2 * n) for x, y in r]  # noqa: E731
+    for f in [f for f in feats if f["properties"]["status"] == "normal" and f["properties"]["ha"] > 4][::60]:
+        gm = f["geometry"]
+        polys = [gm["coordinates"]] if gm["type"] == "Polygon" else gm["coordinates"]
+        g = shape({"type": "MultiPolygon", "coordinates": [[px(r) for r in poly] for poly in polys]})
         x0, y0, x1, y1 = map(int, g.bounds)
         got = [[] for _ in range(10)]
         for x in range(x0, x1 + 2):
