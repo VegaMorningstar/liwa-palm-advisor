@@ -23,6 +23,7 @@ from advisor import db
 from advisor.bot import flows, voice, whatsapp
 from advisor.bot.flows import Inbound, handle
 from advisor.dashboard_api import router as dashboard_router
+from advisor.owner import api as owner_api
 from advisor.sources import openmeteo
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -32,6 +33,7 @@ app = FastAPI(title="Liwa Palm Water Advisor bot")
 con = db.connect()
 db.ensure_demo(con)
 app.include_router(dashboard_router)   # read-only data for the farm dashboard
+owner_api.mount(app, con)              # the owner app at /owner/ (login; advisor.owner)
 
 
 @app.get("/webhook")

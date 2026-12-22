@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24452D">
+<meta name="robots" content="noindex">
+<title>Liwa Palm · Owner</title>
+<link rel="manifest" href="/owner/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/owner/apple-touch-icon.png">
+<link rel="stylesheet" href="/owner/owner.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <img src="/owner/hello.webp" alt="" width="42" height="42" id="face">
+    <div class="grow"><h1>Liwa Palm Advisor</h1><small id="sub">Farm owner</small></div>
+    <button type="button" id="out" hidden>Log out</button>
+  </header>
+  <div class="demo">Demo farm · example data</div>
+
+  <main>
+    <section id="login" class="login card" hidden>
+      <h2>Owner login</h2>
+      <p class="muted">See the advice and the weather warnings your farm's workers get, and chat with the bot.</p>
+      <form id="lf">
+        <label for="ln">Login name</label><input id="ln" autocomplete="username" required maxlength="64">
+        <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required maxlength="256">
+        <button class="btn">Log in</button>
+        <p class="err" id="lerr" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="v-farm" hidden>
+      <div class="card"><h2 id="fname">My farm</h2><div class="kpis" id="kpis"></div></div>
+      <div class="card"><h2>Water salt, from your workers' readings</h2><svg class="chart" id="chart" viewBox="0 0 320 140" role="img" aria-label="Salt readings over time"></svg><p class="muted" id="clabel"></p></div>
+      <div class="card"><h2>Fields, from the satellite</h2><ul class="fields" id="fields"></ul><p class="muted">Green: looks normal. Orange: weaker than usual, worth a check.</p></div>
+      <div class="card"><h2>Public map of Liwa</h2><p class="muted">Every planted area in Liwa, open to everyone.</p><a href="https://vegamorningstar.github.io/liwa-palm-advisor/dashboard/" target="_blank" rel="noopener">Open the map</a></div>
+    </section>
+
+    <section id="v-advice" hidden><div class="card"><h2>Watering advice given on your farm</h2><div id="advice"></div></div></section>
+
+    <section id="v-alerts" hidden>
+      <div class="card"><h2>Coming</h2><div id="coming"></div></div>
+      <div class="card"><h2>Sent to your farm</h2><div id="sent"></div></div>
+    </section>
+
+    <section id="v-chat" hidden>
+      <div class="chat"><div class="log" id="log" role="log" aria-live="polite"></div>
+        <form class="send" id="cf"><input id="ct" autocomplete="off" placeholder="Type a reading, e.g. 5.2, or hi" aria-label="Message"><button aria-label="Send">➤</button></form></div>
+    </section>
+  </main>
+
+  <nav class="tabs" id="tabs" hidden><div class="in">
+    <button type="button" data-v="farm" aria-current="page"><span>🌴</span>My farm</button>
+    <button type="button" data-v="advice"><span>💧</span>Advice</button>
+    <button type="button" data-v="alerts"><span>☀️</span>Alerts</button>
+    <button type="button" data-v="chat"><span>💬</span>Jamal</button>
+  </div></nav>
+</div>
+<script src="/owner/owner.js" defer></script>
+</body>
+</html>

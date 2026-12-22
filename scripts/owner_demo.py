@@ -1,0 +1,103 @@
+"""Make the owner-app demo database: one made-up demo farm with workers, readings, advice and weather warnings,
+and a second farm with its own owner, so the demo can show that one owner never sees another's farm.
+
+All of it is example data. No real farm, person or phone number: workers are random hashes with no contact row.
+
+  .venv/bin/python scripts/owner_demo.py [--db owner_demo.db] [--password PW]
+Then run the bot on it:  ADVISOR_DB=owner_demo.db .venv/bin/uvicorn advisor.bot.app:app --port 8000   → http://localhost:8000/owner/
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import secrets
+import sys
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from advisor import db  # noqa: E402
+from advisor.engine.advice import Advice  # noqa: E402
+from advisor.owner import store  # noqa: E402
+
+FARM, OTHER = "farm_demo", "farm_other"
+
+
+def at(d: date, hour: int = 7) -> str:
+    return datetime(d.year, d.month, d.day, hour, tzinfo=UTC).isoformat(timespec="seconds")
+
+
+def fake_hash() -> str:
+    return hashlib.sha256(secrets.token_bytes(32)).hexdigest()
+
+
+def build(path: Path, password: str) -> dict:
+    if path.exists():
+        path.unlink()
+    con = db.connect(path)
+    db.ensure_demo(con)                       # farm_demo, the same demo farm as the website and the DEMO1 code
+    con.execute("UPDATE farms SET livestock=1, meter_unit='ds_m', usual_minutes=40 WHERE farm_id=?", (FARM,))
+    con.execute("INSERT INTO farms(farm_id, join_code, irrigation_method, usual_minutes, lat, lon, created_at) VALUES (?,?,?,?,?,?,?)",
+                (OTHER, "OTHER1", "basin", 60, 23.10, 53.70, db.now()))
+    today = date.today()
+    for i in range(1, 5):
+        con.execute("INSERT INTO blocks VALUES (?,?,NULL)", (f"demo_{i}", FARM))
+    con.execute("INSERT INTO stress VALUES ('demo_3', 1, ?, ?)", (json.dumps({"why": "weaker than its last three years"}), db.now()))
+    con.execute("INSERT INTO blocks VALUES ('other_1', ?, NULL)", (OTHER,))
+
+    workers = []
+    for n, lang in enumerate(("hi", "ur", "bn"), 1):
+        uid = f"user_w{n}"
+        con.execute("INSERT INTO users(user_id, phone_hash, role, farm_id, language, consent_at, state, alerts) VALUES (?,?,?,?,?,?,?,1)",
+                    (uid, fake_hash(), "worker", FARM, lang, at(today - timedelta(days=90)), "ready"))
+        workers.append(uid)
+    con.execute("INSERT INTO users(user_id, phone_hash, role, farm_id, language, consent_at, state) VALUES ('user_x1', ?, 'worker', ?, 'ml', ?, 'ready')",
+                (fake_hash(), OTHER, at(today - timedelta(days=30))))
+
+    # twelve weeks of readings, salt creeping up, and the advice each one got (example numbers)
+    ecs = [4.2, 4.3, 4.1, 4.4, 4.6, 4.5, 4.8, 4.9, 5.1, 5.0, 5.3, 5.4]
+    for w, ec in enumerate(ecs):
+        d = today - timedelta(days=7 * (len(ecs) - 1 - w))
+        uid = workers[w % 3]
+        con.execute("INSERT INTO readings(farm_id, user_id, ec_ms_cm, source, confirmed, taken_at, raw_value, raw_unit) VALUES (?,?,?,?,1,?,?,?)",
+                    (FARM, uid, ec, "whatsapp", at(d), str(ec), "ds_m"))
+        if w == 9:
+            a = Advice("STRESS_CHECK", block="demo_3", ec=ec)
+        elif ec >= 4.8:
+            pct = 15 if ec < 5.2 else 20
+            a = Advice("LEACH", pct=pct, band=3, minutes=round(40 * (1 + pct / 100)), ec=ec, salt_pct=pct)
+        elif w in (4, 5):
+            a = Advice("HEAT_UP", pct=10, band=2, minutes=44, ec=ec, salt_pct=0)
+        else:
+            a = Advice("STEADY", band=2, ec=ec)
+        iso = d.isocalendar()
+        con.execute("INSERT INTO advice(farm_id, user_id, week, action_code, params_json, sent_at) VALUES (?,?,?,?,?,?)",
+                    (FARM, uid, f"{iso[0]}-W{iso[1]:02d}", a.code, json.dumps(a.__dict__), at(d, 8)))
+    con.execute("INSERT INTO readings(farm_id, user_id, ec_ms_cm, source, confirmed, taken_at) VALUES (?, 'user_x1', 3.1, 'whatsapp', 1, ?)", (OTHER, at(today)))
+
+    # weather warnings: heat for people and animals in two days, light rain in five (example forecast)
+    hot, wet = today + timedelta(days=2), today + timedelta(days=5)
+    for kind, d, v in (("heat", hot, 46.4), ("animals", hot, 46.4), ("rain", wet, 4.0)):
+        con.execute("INSERT INTO hazards VALUES (?,?,?,?,?)", (FARM, kind, d.isoformat(), v, db.now()))
+    for uid in workers:
+        for kind, d in (("animals", hot), ("rain", wet)):
+            con.execute("INSERT INTO weather_alerts VALUES (?,?,?,?)", (uid, kind, d.isoformat(), db.now()))
+    con.commit()
+
+    store.create_owner(con, "demo-owner", password, FARM, "en")
+    other_pw = secrets.token_urlsafe(12)
+    store.create_owner(con, "other-owner", other_pw, OTHER, "en")
+    con.close()
+    return {"db": str(path), "demo-owner": password, "other-owner": other_pw}
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--db", default=str(ROOT / "owner_demo.db"))
+    ap.add_argument("--password", default=None, help="the demo owner's password (default: a new random one, printed once)")
+    a = ap.parse_args()
+    out = build(Path(a.db), a.password or secrets.token_urlsafe(9))
+    print(f"demo database: {out['db']}\nlogin: demo-owner   password: {out['demo-owner']}\nlogin: other-owner  password: {out['other-owner']}  (a second farm, to show the separation)")
