@@ -1,9 +1,9 @@
 /* Liwa Owners' Circle: a desert estate, tailored. Ivory and camel cloth, hunter green and navy tartan, burgundy wax,
    brass hairlines and stitched edges; Didot-style serif for names, small spaced capitals for labels. */
 :root {
-  --ivory: #F7F1E3; --ivory-2: #EFE5CF; --paper: #FBF7EE; --camel: #C19A6B; --camel-d: #9C7449; --saddle: #7A4E2A;
+  --ivory: #F7F1E3; --ivory-2: #EFE5CF; --paper: #FBF7EE; --camel: #C19A6B; --camel-d: #82603A;   /* AA (4.5:1) for small labels on ivory and paper */ --saddle: #7A4E2A;
   --hunter: #1F3A2B; --hunter-2: #2C4E3A; --navy: #1B2A41; --burgundy: #6B1E26; --brass: #B8913A; --brass-l: #D9BC78;
-  --ink: #22180F; --ink-2: #5A4636; --ok: #4F7A4A; --watch: #C8962E; --flag: #B4532A;
+  --ink: #22180F; --ink-2: #5A4636; --ok: #4F7A4A; --watch: #C8962E; --flag: #A64B25;
   --serif: Didot, "Bodoni 72", "Bodoni MT", "Playfair Display", "Iowan Old Style", Georgia, serif;
   --sans: -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --ease: cubic-bezier(.22, .8, .24, 1);
