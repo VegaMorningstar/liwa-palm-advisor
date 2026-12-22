@@ -132,15 +132,21 @@ def _shape(g: str | None) -> dict:
 def advice(con, farm_id: str, lang: str, limit: int = 30) -> list[dict]:
     """The watering advice the farm's workers (and the owner) were given, newest first, in the owner's language."""
     S, f = flows.strings(_lang(lang)), con.execute("SELECT * FROM farms WHERE farm_id=?", (farm_id,)).fetchone()
+    # which worker got each message: "Worker 1, 2, 3" in the order they joined, with the language they read. No name or number:
+    # the app keeps none, and the owner knows his workers by language and by who reads the meter.
+    num = {r["user_id"]: (i, r["language"]) for i, r in enumerate(con.execute(
+        "SELECT user_id, language FROM users WHERE farm_id=? AND role='worker' ORDER BY consent_at, user_id", (farm_id,)), 1)}
     out = []
-    for r in con.execute("SELECT a.week, a.action_code, a.params_json, a.sent_at, u.role FROM advice a LEFT JOIN users u USING(user_id)"
+    for r in con.execute("SELECT a.week, a.action_code, a.params_json, a.sent_at, a.user_id, u.role FROM advice a LEFT JOIN users u USING(user_id)"
                          " WHERE a.farm_id=? ORDER BY a.sent_at DESC LIMIT ?", (farm_id, limit)):
         try:
             a = adv.Advice(**json.loads(r["params_json"]))
             msg = flows.render_advice(a, S, f)
         except (TypeError, KeyError, ValueError):
             msg = r["action_code"]
-        out.append({"week": r["week"], "date": r["sent_at"][:10], "to": r["role"] or "worker", "code": r["action_code"], "text": msg})
+        w = num.get(r["user_id"])
+        out.append({"week": r["week"], "date": r["sent_at"][:10], "to": r["role"] or "worker", "code": r["action_code"], "text": msg,
+                    "worker": w[0] if w else None, "reads": w[1] if w else None})
     return out
 
 

@@ -211,17 +211,21 @@
     </section>
 
     <section id="v-advice" hidden>
-      <div class="page-head"><p class="eyebrow">Watering advice</p><h2>What we advised your farm</h2><p class="note">Word for word, exactly as your workers received it.</p></div>
+      <div class="page-head"><p class="eyebrow">Watering advice</p><h2>What we advised your farm</h2><p class="note">Every message, and which worker it went to. Shown in your language; each worker got it in their own.</p></div>
+      <div class="who-bar" id="adv-who" role="group" aria-label="Show advice for"></div>
       <div id="advice"></div>
     </section>
 
     <section id="v-alerts" hidden>
       <div class="page-head"><p class="eyebrow">Weather</p><h2>Looking after your farm</h2><p class="note">The same warnings your workers receive, so you always know what is coming.</p></div>
-      <h3 class="sub-h">Coming</h3><div id="coming"></div>
-      <h3 class="sub-h">Sent to your farm</h3><div id="sent"></div>
+      <div class="alerts-grid">
+        <div><h3 class="al-h">Coming</h3><div id="coming"></div></div>
+        <div><h3 class="al-h">Sent to your farm</h3><div id="sent" class="tl"></div></div>
+      </div>
     </section>
 
     <section id="v-chat" class="v-chat" hidden>
+      <header class="chat-h"><img src="hello.webp" alt="" width="40" height="40"><div><b>Jamal</b><small>Your farm's advisor, as on WhatsApp</small></div></header>
       <div class="log" id="log" role="log" aria-live="polite"></div>
       <form class="send" id="cf"><input id="ct" autocomplete="off" enterkeyhint="send" placeholder="Send a reading, e.g. 5.2" aria-label="Message"><button aria-label="Send">➤</button></form>
     </section>

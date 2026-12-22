@@ -155,19 +155,40 @@
     setTimeout(showFarmSheet, still ? 0 : 1800);
   }
   // the same views, colours and pictures as the website dashboard (site/assets/dash/watch.js)
-// The farm pin: glossy dark-green enamel, lit from the upper left. A radial body gradient for the curve, a see-through
+// The farm pin: glossy red enamel, lit from the upper left. A radial body gradient for the curve, a see-through
 // hole with a bevelled rim, a long soft highlight down the left shoulder and a small glint on the right.
 const PIN_SVG = '<svg viewBox="0 0 40 52" aria-hidden="true"><defs>'
-  + '<radialGradient id="pin-body" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="#4FAE7A"/><stop offset=".32" stop-color="#1F6B45"/><stop offset=".72" stop-color="#0E3D26"/><stop offset="1" stop-color="#062014"/></radialGradient>'
-  + '<linearGradient id="pin-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03150C"/><stop offset=".55" stop-color="#145234"/><stop offset="1" stop-color="#7FD3A4"/></linearGradient>'
+  + '<radialGradient id="pin-body" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="#FF8A7A"/><stop offset=".32" stop-color="#D7262B"/><stop offset=".72" stop-color="#9A1015"/><stop offset="1" stop-color="#5A060A"/></radialGradient>'
+  + '<linearGradient id="pin-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#420407"/><stop offset=".55" stop-color="#A8151B"/><stop offset="1" stop-color="#FFA092"/></linearGradient>'
   + '<linearGradient id="pin-hl" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
   + '<mask id="pin-hole"><rect width="40" height="52" fill="#fff"/><circle cx="20" cy="19" r="6.4" fill="#000"/></mask></defs>'
-  + '<g mask="url(#pin-hole)"><path d="M20 51C20 51 38 31.5 38 19A18 18 0 0 0 2 19C2 31.5 20 51 20 51Z" fill="url(#pin-body)" stroke="#062A17" stroke-width=".55"/>'
+  + '<g mask="url(#pin-hole)"><path d="M20 51C20 51 38 31.5 38 19A18 18 0 0 0 2 19C2 31.5 20 51 20 51Z" fill="url(#pin-body)" stroke="#4A0508" stroke-width=".55"/>'
   + '<path d="M5.2 17.5C5.6 10.5 11 5 17.6 4.3C12.6 6.6 8.9 11.6 8.3 18.6C8 22.4 8.8 26 10.2 29.2C7.2 26 5 21.9 5.2 17.5Z" fill="url(#pin-hl)"/>'
   + '<ellipse cx="30.6" cy="10.6" rx="2.6" ry="1.4" transform="rotate(38 30.6 10.6)" fill="#fff" opacity=".7"/>'
-  + '<path d="M14 38.5C16 42.5 18.4 45.6 20 47.6" fill="none" stroke="#7FD3A4" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/></g>'
+  + '<path d="M14 38.5C16 42.5 18.4 45.6 20 47.6" fill="none" stroke="#FFA092" stroke-opacity=".4" stroke-width="1.1" stroke-linecap="round"/></g>'
   + '<circle cx="20" cy="19" r="6.9" fill="none" stroke="url(#pin-rim)" stroke-width="1.3"/></svg>';
 
+let compass = null;
+// the box around every public planted area (each carries its centre as lon/lat); trims the far 1% each side so a stray field
+// does not shrink the view
+function plantedBounds(fc) {
+  const lo = [], la = []; fc.features.forEach((f) => { lo.push(f.properties.lon); la.push(f.properties.lat); });
+  if (!lo.length) return [[53.45, 22.95], [54.05, 23.3]];
+  const q = (a, p) => { a.sort((x, y) => x - y); return a[Math.floor(p * (a.length - 1))]; };
+  return [[q(lo, .01), q(la, .01)], [q(lo, .99), q(la, .99)]];
+}
+// The first time a touch screen opens the map: a small two-finger card that says how to move about. Gone at the first
+// touch or after a few seconds, and never shown again on this device.
+function pinchHint() {
+  if (!matchMedia("(pointer: coarse)").matches || localStorage.getItem("liwa-pinch-seen")) return;
+  const h = el("div", "pinch"); h.setAttribute("role", "status");
+  h.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><g class="f1"><circle cx="25" cy="29" r="8.5"/></g><g class="f2"><circle cx="39" cy="35" r="8.5"/></g>'
+    + '<path d="M14 20l-5-5m0 0v5m0-5h5M50 44l5 5m0 0v-5m0 5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    + '<span>Pinch to zoom<small>Drag to move around</small></span>';
+  $("#v-map").appendChild(h);
+  const done = () => { localStorage.setItem("liwa-pinch-seen", "1"); h.classList.add("out"); setTimeout(() => h.remove(), 400); };
+  $("#map").addEventListener("touchstart", done, { once: true, passive: true }); h.addEventListener("click", done); setTimeout(done, 5000);
+}
 const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987e5", gone: "#d9d2c4", unknown: "#7d8a90" };
   const RAMP = {
     risk: [[0, "#243b40"], [0.1, "#5b4a52"], [0.25, "#a3514c"], [0.5, "#e34948"], [0.8, "#ffb3a7"]],
@@ -221,6 +242,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   $("#l-hill").addEventListener("change", (e) => map && map.setLayoutProperty("hill", "visibility", e.target.checked ? "visible" : "none"));
   $("#l-3d").addEventListener("change", (e) => {
     if (!map) return;
+    if (e.target.checked) map.addControl(compass, "bottom-left"); else if (compass._map) map.removeControl(compass);
     if (e.target.checked) { map.setTerrain({ source: "dem-t", exaggeration: 1.6 }); map.dragRotate.enable(); map.touchPitch.enable(); map.easeTo({ pitch: 58, bearing: -12, duration: still ? 0 : 1200 }); }
     else { map.setTerrain(null); map.easeTo({ pitch: 0, bearing: 0, duration: still ? 0 : 900 }); map.dragRotate.disable(); map.touchPitch.disable(); }
   });
@@ -245,7 +267,10 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     const zoomed = (far, near) => ["interpolate", ["linear"], ["zoom"], 9, far, 14, near];
     map = new ml.Map({
       container: "map", attributionControl: false, maxBounds: [[51.2, 21], [56.6, 25.2]],
-      center: [53.75, 23.12], zoom: 10.2, minZoom: 6, maxZoom: 17.5, maxPitch: 70, dragRotate: false, pitchWithRotate: false,
+      // open on the owner's own neighbourhood (his pin in view, the planted areas around it readable); without a farm,
+      // on the whole planted belt
+      ...(farmBounds() ? { center: farmBounds().reduce((a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), zoom: 12.4 }
+        : { bounds: plantedBounds(FJ), fitBoundsOptions: { padding: { top: 90, bottom: 70, left: 20, right: 20 } } }), minZoom: 6, maxZoom: 17.5, maxPitch: 70, dragRotate: false, pitchWithRotate: false,
       style: { version: 8, sources: {
         esri: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 17, attribution: "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community" },
         sat: { type: "raster", tiles: [abs + "satellite/{z}/{x}/{y}.webp"], tileSize: 256, minzoom: 8, maxzoom: 13, bounds: B, attribution: "Contains modified Copernicus Sentinel-2 data" },
@@ -268,17 +293,20 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
         ] },
     });
     map.dragRotate.disable(); map.touchPitch.disable();
-    map.addControl(new ml.NavigationControl({ visualizePitch: true }), "bottom-left");
-    map.addControl(new ml.ScaleControl({ unit: "metric" }), "bottom-left");
+    // phones and tablets pinch to zoom, so they get no buttons; a mouse gets small zoom buttons. No scale bar: an owner
+    // reads the map by his farm, not by kilometres. The compass appears only in 3D, where the map can turn.
+    if (matchMedia("(pointer: fine)").matches) map.addControl(new ml.NavigationControl({ showCompass: false }), "bottom-left");
+    compass = new ml.NavigationControl({ showZoom: false, visualizePitch: true });
     map.addControl(new ml.AttributionControl({ compact: true }), "bottom-right");
     map.on("error", () => {});
     map.on("load", () => {
       $("#map-count").textContent = FJ.features.length.toLocaleString() + " planted areas";
       const at = document.querySelector(".v-map .maplibregl-ctrl-attrib"); if (at) at.classList.remove("maplibregl-compact-show");   // credits folded until tapped
-      drawLegend(); if (matchMedia("(min-width: 1000px)").matches) togglePanel("key-btn", true);   // laptops: key open; phones: one tap away
+      drawLegend(); if (matchMedia("(min-width: 1000px)").matches) togglePanel("key-btn", true);
+      pinchHint();   // laptops: key open; phones: one tap away
       const b = farmBounds();
       if (b) {
-        // a map pin, as on everyday map apps, in green: stands on the middle of the farm; a tap opens the farm card
+        // a map pin, as on everyday map apps, in glossy red: stands on the middle of the farm; a tap opens the farm card
         const pin = el("button", "farm-pin"); pin.type = "button"; pin.setAttribute("aria-label", "Your farm");
         pin.innerHTML = PIN_SVG;
         pin.onclick = (e) => { e.stopPropagation(); flyHome(); };
@@ -369,10 +397,21 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     bgMap.on("load", () => {
       fitFarm();
       farm.fields.filter((f) => f.geometry).forEach((f) => {
-        const pin = el("div", "f-pin" + (f.weak ? " weak" : ""));
-        pin.append(el("span", "", f.weak ? `Field ${f.field} · Check this week` : `Field ${f.field}`), el("i"));
-        bgPins.push(new lib.Marker({ element: pin, anchor: "bottom" }).setLngLat(mid(f.geometry)).addTo(bgMap));
+        // a small numbered badge on each field; the field to check gets the words. Badges never pile up: see declutter
+        const pin = el("div", "f-pin" + (f.weak ? " weak" : "")); pin.title = "Field " + f.field;
+        pin.append(el("b", "", String(f.field)), f.weak ? el("span", "", "Check this week") : "");
+        bgPins.push(new lib.Marker({ element: pin, anchor: "left", offset: [-13, 0] }).setLngLat(mid(f.geometry)).addTo(bgMap));
       });
+      // the field to check is placed first; any other badge that would overlap one already placed waits until zoomed in
+      const declutter = () => {
+        const placed = [];
+        [...bgPins].sort((a, b) => b.getElement().classList.contains("weak") - a.getElement().classList.contains("weak")).forEach((m) => {
+          const e = m.getElement(); e.classList.remove("hid"); const r = e.getBoundingClientRect();
+          const hit = placed.some((q) => r.left < q.right + 4 && r.right > q.left - 4 && r.top < q.bottom + 4 && r.bottom > q.top - 4);
+          if (hit) e.classList.add("hid"); else placed.push(r);
+        });
+      };
+      bgMap.on("moveend", declutter); bgMap.on("resize", declutter); bgMap.once("idle", declutter);
     });
   }
 
@@ -461,7 +500,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     // latest messages: Jamal's advice and the weather warnings, newest first
     const jamal = () => { const a = el("span", "av"); const im = el("img"); im.src = "hello.webp"; im.alt = ""; a.append(im); return a; };
     const rows = [];
-    advice.slice(0, 2).forEach((a) => rows.push({ av: jamal(), who: "Jamal · advice", when: dshort(a.date), text: firstLine(a.text) }));
+    advice.slice(0, 2).forEach((a) => rows.push({ av: jamal(), who: a.worker ? "Jamal · to Worker " + a.worker : "Jamal · advice", when: dshort(a.date), text: firstLine(a.text) }));
     (al.coming || []).slice(0, 2).forEach((w) => rows.push({ av: el("span", "av w", "W"), who: "Weather · " + (KNAME[w.kind] || w.kind), when: dshort(w.day), text: firstLine(w.text) || "A warning for your farm." }));
     rows.sort((a, b) => (a.av.classList.contains("w") ? -1 : 0) - (b.av.classList.contains("w") ? -1 : 0));
     $("#msgs").replaceChildren(...(rows.length ? rows.slice(0, 4).map((r) => { const li = el("li"), m = el("div", "msg"), b = el("b", "", r.who);
@@ -495,7 +534,9 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
 
     // green through the seasons: every clear picture since 2017, one faint line per field, the farm in gold
     const svg = $("#land-ts"); svg.replaceChildren();
-    const W = 360, H = 130, L = 4, R = 4, T = 8, Bm = 18, t0 = Date.parse(dates[0]), t1 = Date.parse(dates[dates.length - 1]);
+    // as wide as the panel draws it (the panel is 300 px on a phone, 680 on an iPad), so the chart fills it at any size
+    const W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 360), H = 130, L = 4, R = 4, T = 8, Bm = 18, t0 = Date.parse(dates[0]), t1 = Date.parse(dates[dates.length - 1]);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const X = (iso) => L + ((Date.parse(iso) - t0) / (t1 - t0)) * (W - L - R);
     const series = fs.map((f) => { const p = packs[f.area]; return p ? p.d.map((di, j) => [dates[di], p.v[j] / 1000]) : []; });
     const all = series.flat().map((x) => x[1]); if (!all.length) { sec.hidden = true; return; }
@@ -564,17 +605,54 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     if (tag) m.append(el("span", "tag " + tag, KIND[tag] || tag));
     m.append(meta); d.append(m); if (text) d.append(el("p", "", text)); return d;
   };
+  // the advice ledger: every message with the worker who got it ("Worker 2 · reads Urdu"), and chips to see one worker at a time
+  const LANGS = { en: "English", ar: "Arabic", hi: "Hindi", ur: "Urdu", bn: "Bengali", ml: "Malayalam", ta: "Tamil", ne: "Nepali", pa: "Punjabi", te: "Telugu", tl: "Filipino" };
+  let advWho = 0;
   async function loadAdvice() {
     const { advice } = await api("advice");
-    $("#advice").replaceChildren(...(advice.length ? advice.map((a) => item(`${new Date(a.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · week ${a.week.split("-W")[1]} · to a ${a.to}`, a.text))
-      : [el("p", "empty", "No advice yet. It will appear here as soon as one of your workers sends a reading.")]));
+    const box = $("#advice"), bar = $("#adv-who");
+    if (!advice.length) { bar.replaceChildren(); return box.replaceChildren(el("p", "empty", "No advice yet. It will appear here as soon as one of your workers sends a reading.")); }
+    const people = [...new Map(advice.filter((a) => a.worker).map((a) => [a.worker, a.reads])).entries()].sort((a, b) => a[0] - b[0]);
+    const chip = (n, label, count) => {
+      const b = el("button", "who-chip"); b.type = "button"; b.setAttribute("aria-pressed", String(advWho === n));
+      b.append(n ? el("i", "who-av", String(n)) : "", el("span", "", label), el("small", "", String(count)));
+      b.onclick = () => { advWho = n; draw(); }; return b;
+    };
+    const draw = () => {
+      bar.replaceChildren(chip(0, "All workers", advice.length), ...people.map(([n, l]) => chip(n, "Worker " + n, advice.filter((a) => a.worker === n).length)));
+      box.replaceChildren(...advice.filter((a) => !advWho || a.worker === advWho).map((a) => {
+        const d = el("article", "item adv-item"), top = el("div", "adv-top");
+        const who = el("div", "adv-who");
+        who.append(el("i", "who-av", a.worker ? String(a.worker) : "·"),
+          el("div", "", "")); who.lastChild.append(el("b", "", a.worker ? "Worker " + a.worker : a.to === "owner" ? "You" : "A worker"),
+          el("small", "", a.reads ? "Reads " + (LANGS[a.reads] || a.reads.toUpperCase()) : ""));
+        top.append(who, el("span", "adv-when", `${dshort(a.date)} · week ${a.week.split("-W")[1]}`));
+        d.append(top, el("p", "", a.text)); return d;
+      }));
+    };
+    draw();
   }
+  // weather: what is coming as a large card (how many days away, the full warning); what was sent as a short timeline,
+  // one line each, the full message a tap away
   async function loadAlerts() {
     const a = await api("alerts");
-    const day = (d) => new Date(d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-    $("#coming").replaceChildren(...(a.coming.length ? a.coming.map((x) => item(day(x.day), x.text, x.kind)) : [el("p", "empty", "Clear skies ahead: nothing dangerous in the forecast.")]));
-    $("#sent").replaceChildren(...(a.sent.length ? a.sent.map((x) => item(`for ${day(x.day)} · sent to ${x.people} ${x.people === 1 ? "person" : "people"}`, x.text, x.kind))
-      : [el("p", "empty", "No warnings sent yet.")]));
+    const day = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    const away = (d) => { const n = Math.round((new Date(d + "T12:00:00") - new Date(new Date().toISOString().slice(0, 10) + "T12:00:00")) / 864e5);
+      return n <= 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`; };
+    $("#coming").replaceChildren(...(a.coming.length ? a.coming.map((x) => {
+      const c = el("article", "coming-card"), top = el("div", "cc-top");
+      top.append(el("span", "tag " + x.kind, KIND[x.kind] || x.kind), el("span", "cc-away", away(x.day)));
+      c.append(top, el("h3", "", day(x.day)), x.text ? el("p", "", x.text) : "");
+      return c;
+    }) : [el("div", "coming-card calm", "")]));
+    if (!a.coming.length) $("#coming .calm").append(el("h3", "", "Clear skies ahead"), el("p", "", "Nothing dangerous in the forecast for your farm."));
+    $("#sent").replaceChildren(...(a.sent.length ? a.sent.map((x) => {
+      const d = el("details", "tl-i"), s = el("summary");
+      const meta = el("div", "tl-meta"); meta.append(el("span", "tag " + x.kind, KIND[x.kind] || x.kind), el("span", "", `For ${day(x.day)}`));
+      s.append(meta, el("p", "tl-line", (x.text || "").split("\n")[0]), el("small", "", `Sent ${dshort(x.sent)} to ${x.people} ${x.people === 1 ? "person" : "people"}`));
+      d.append(s, x.text ? el("p", "tl-full", x.text.split("\n").slice(1).join("\n")) : "");
+      return d;
+    }) : [el("p", "empty", "No warnings sent yet.")]));
   }
 
   // ---------- Jamal: the same bot as WhatsApp, for this farm ----------

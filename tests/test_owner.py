@@ -115,3 +115,11 @@ def test_parallel_requests_share_the_connection_safely(demo):
     with ThreadPoolExecutor(8) as ex:
         codes = list(ex.map(lambda p: c.get(f"/owner/api/{p}").status_code, ["advice", "alerts", "farm", "me"] * 15))
     assert set(codes) == {200}
+
+
+def test_advice_names_the_worker_by_number_only(demo):
+    c, pw = demo
+    login(c, "demo", pw["demo"])
+    adv = c.get("/owner/api/advice").json()["advice"]
+    assert {a["worker"] for a in adv} == {1, 2, 3} and {a["reads"] for a in adv} == {"hi", "ur", "bn"}
+    assert not any(k in a for a in adv for k in ("user_id", "phone_hash", "phone"))
