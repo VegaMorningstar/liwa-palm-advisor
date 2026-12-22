@@ -25,7 +25,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "jupyter", "nbformat", "playwright"]
+dev = ["pytest", "ruff", "jupyter", "nbformat", "playwright", "pymupdf"]   # pymupdf: fillable boxes in the translation review PDFs
 map = ["duckdb", "rasterio", "scikit-image", "scikit-learn", "scipy"]   # only to rebuild the field map and its risk model (scripts/farmwatch)
 
 [tool.setuptools.packages.find]
