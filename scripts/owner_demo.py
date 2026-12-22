@@ -49,7 +49,7 @@ def build(path: Path, password: str) -> dict:
     pub = {f["properties"]["id"]: f for f in json.load(open(ROOT / "site" / "dash" / "fields.json"))["features"]}
     for i, src in enumerate(DEMO_FIELDS, 1):
         f = pub[src]
-        keep = {k: f["properties"].get(k) for k in ("ha", "yr", "trend", "status")}
+        keep = {k: f["properties"].get(k) for k in ("ha", "yr", "trend", "status", "risk", "hot", "gi", "loss", "k")}
         con.execute("INSERT INTO blocks VALUES (?,?,?)", (f"demo_{i}", FARM, json.dumps({"geometry": f["geometry"], "src": src, **keep})))
     con.execute("INSERT INTO stress VALUES ('demo_3', 1, ?, ?)", (json.dumps({"why": "weaker than its last three years"}), db.now()))
     con.execute("INSERT INTO blocks VALUES ('other_1', ?, NULL)", (OTHER,))

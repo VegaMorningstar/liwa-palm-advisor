@@ -137,7 +137,7 @@
   <main id="main">
     <section id="v-map" class="v-map" hidden>
       <div id="map" class="map" role="region" aria-label="Map of Liwa's planted areas"></div>
-      <div class="map-pill"><span class="eyebrow">The Liwa map</span><b id="map-count">Public planted areas</b></div>
+      <div class="map-pill"><span class="eyebrow">The Liwa map · public</span><b id="map-count">Planted areas</b></div>
       <button type="button" class="map-btn" id="layers-btn" aria-expanded="false" aria-controls="layers"><i class="ti ti-layers" aria-hidden="true"></i><span>Layers</span></button>
       <div class="layers" id="layers" hidden>
         <p class="eyebrow">What the map shows</p>
@@ -161,7 +161,8 @@
         <label class="tog"><input type="checkbox" id="l-hill" checked><span>Terrain shading</span></label>
         <label class="tog"><input type="checkbox" id="l-3d"><span>3D view</span></label>
       </div>
-      <div class="map-legend" id="map-legend" aria-live="polite"></div>
+      <button type="button" class="map-btn key-btn" id="key-btn" aria-expanded="false" aria-controls="map-legend"><i class="ti ti-key" aria-hidden="true"></i><span>Key</span></button>
+      <div class="map-legend" id="map-legend" aria-live="polite" hidden></div>
       <button type="button" class="fab" id="go-farm"><svg aria-hidden="true"><use href="#palm"/></svg><span>My farm</span></button>
       <div class="sheet" id="sheet" hidden><button type="button" class="sheet-x" id="sheet-x" aria-label="Close">×</button><div id="sheet-body"></div></div>
     </section>
@@ -180,6 +181,16 @@
           <div class="tiles" id="tiles"></div>
         </section>
         <section class="glass panel adv" id="adv-card" aria-label="This week's advice"></section>
+        <section class="glass panel land" aria-labelledby="land-h">
+          <div class="ph"><h3 id="land-h">Your land from space</h3><span class="ph-note">Sentinel-2 · since 2017</span></div>
+          <p class="land-sum" id="land-sum"></p>
+          <p class="sub-h">Green through the seasons</p>
+          <svg id="land-ts" viewBox="0 0 360 130" role="img" aria-label="How green your fields have been since 2017"></svg>
+          <p class="sub-h">Year by year <span>compared with each field's best year</span></p>
+          <div class="yr-grid" id="land-yr"></div>
+          <table class="land-t" id="land-t"></table>
+          <p class="ph-note">From free satellite pictures. Each field is compared only with its own past; the same open data as the public dashboard.</p>
+        </section>
         <section class="glass panel" aria-labelledby="msg-h">
           <div class="ph"><h3 id="msg-h">Latest messages</h3><button type="button" class="ph-link" data-go="advice">View all</button></div>
           <ul class="msgs" id="msgs"></ul>

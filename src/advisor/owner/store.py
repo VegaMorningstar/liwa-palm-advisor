@@ -123,7 +123,10 @@ def _shape(g: str | None) -> dict:
     if not g or not g.lstrip().startswith("{"):
         return {}
     d = json.loads(g)
-    return {k: d.get(k) for k in ("geometry", "ha", "yr", "trend", "status") if d.get(k) is not None}
+    out = {k: d.get(k) for k in ("geometry", "ha", "yr", "trend", "status", "risk", "hot", "gi", "loss", "k") if d.get(k) is not None}
+    if d.get("src"):
+        out["area"] = d["src"]          # the public planted area it sits on (open data), so its satellite history can be shown
+    return out
 
 
 def advice(con, farm_id: str, lang: str, limit: int = 30) -> list[dict]:

@@ -211,7 +211,13 @@
     if (e.target.checked) { map.setTerrain({ source: "dem-t", exaggeration: 1.6 }); map.dragRotate.enable(); map.touchPitch.enable(); map.easeTo({ pitch: 58, bearing: -12, duration: still ? 0 : 1200 }); }
     else { map.setTerrain(null); map.easeTo({ pitch: 0, bearing: 0, duration: still ? 0 : 900 }); map.dragRotate.disable(); map.touchPitch.disable(); }
   });
-  $("#layers-btn").addEventListener("click", () => { const p = $("#layers"), open = p.hidden; p.hidden = !open; $("#layers-btn").setAttribute("aria-expanded", String(open)); });
+  // the layer choices and the key fold away; one open at a time, so the map stays clear
+  const panels = { "layers-btn": "layers", "key-btn": "map-legend" };
+  const togglePanel = (btn, force) => {
+    const open = force ?? $("#" + panels[btn]).hidden;
+    Object.entries(panels).forEach(([b, p]) => { const on = b === btn && open; $("#" + p).hidden = !on; $("#" + b).setAttribute("aria-expanded", String(on)); });
+  };
+  Object.keys(panels).forEach((b) => $("#" + b).addEventListener("click", () => togglePanel(b)));
 
   async function openMap() {
     if (map) { map.resize(); return; }
@@ -254,9 +260,9 @@
     map.addControl(new ml.AttributionControl({ compact: true }), "bottom-right");
     map.on("error", () => {});
     map.on("load", () => {
-      $("#map-count").textContent = FJ.features.length.toLocaleString() + " planted areas · public";
+      $("#map-count").textContent = FJ.features.length.toLocaleString() + " planted areas";
       const at = document.querySelector(".v-map .maplibregl-ctrl-attrib"); if (at) at.classList.remove("maplibregl-compact-show");   // credits folded until tapped
-      drawLegend();
+      drawLegend(); if (matchMedia("(min-width: 1000px)").matches) togglePanel("key-btn", true);   // laptops: key open; phones: one tap away
       const b = farmBounds();
       if (b) {
         const lab = el("div", "farm-label", "Your farm");
@@ -268,7 +274,7 @@
       if (map.queryRenderedFeatures(box, { layers: ["m-fill"] }).length) return showFarmSheet();
       const f = map.queryRenderedFeatures(box, { layers: ["f-fill"] })[0];
       if (f) showFieldSheet(fieldById.get(f.properties.id) || f.properties); else closeSheet();
-      $("#layers").hidden = true; $("#layers-btn").setAttribute("aria-expanded", "false");
+      if (!$("#layers").hidden) togglePanel("layers-btn", false);
     });
     ["f-fill", "m-fill"].forEach((l) => { map.on("mouseenter", l, () => (map.getCanvas().style.cursor = "pointer")); map.on("mouseleave", l, () => (map.getCanvas().style.cursor = "")); });
   }
@@ -446,6 +452,62 @@
       b.append(el("time", "", r.when)); m.append(b, el("p", "", r.text)); li.append(r.av, m); return li; }) : [el("li", "ph-note", "Messages to your farm will appear here.")]));
 
     drawDonut(ha); drawBars(rs);
+    drawLand().catch((e) => console.error("land", e));
+  }
+  // ---- the land from space: the farm's fields in the public satellite record (site/dash: series/<k>.json, analytics.json) ----
+  const YRAMP = [[0, "#f4ead2"], [0.25, "#d8cf8a"], [0.5, "#86b65a"], [0.75, "#2f8a4d"], [1, "#0c5a3a"]];
+  const lerpC = (stops, v) => {
+    if (v == null) return "rgba(255,255,255,.06)";
+    let i = 1; while (i < stops.length - 1 && v > stops[i][0]) i++;
+    const [a, ca] = stops[i - 1], [b, cb] = stops[i], t = Math.max(0, Math.min(1, (v - a) / (b - a))), h = (c, k) => parseInt(c.slice(1 + 2 * k, 3 + 2 * k), 16);
+    return "rgb(" + [0, 1, 2].map((k) => Math.round(h(ca, k) + (h(cb, k) - h(ca, k)) * t)).join(",") + ")";
+  };
+  let landAN = null;
+  async function drawLand() {
+    const fs = farm.fields.filter((f) => f.area && f.yr), sec = $(".land");
+    if (!fs.length) { sec.hidden = true; return; }
+    landAN = landAN || await fetch("/owner/public/dash/analytics.json", { cache: "force-cache" }).then((r) => r.json());
+    const years = landAN.years.map((y) => y.y), dates = landAN.dates;
+    const packs = {};
+    await Promise.all([...new Set(fs.map((f) => f.k))].map((k) => fetch(`/owner/public/dash/series/${k}.json`, { cache: "force-cache" }).then((r) => r.json()).then((j) => Object.assign(packs, j)).catch(() => {})));
+    const tot = fs.reduce((t, f) => t + (f.ha || 0), 0);
+    // one line for the whole farm: each year's green, weighted by field size
+    const farmYr = years.map((_, i) => { let s = 0, w = 0; fs.forEach((f) => { const v = f.yr[i]; if (v != null) { s += v * (f.ha || 1); w += f.ha || 1; } }); return w ? s / w : null; });
+    const best = farmYr.reduce((b, v, i) => (v != null && (b < 0 || v > farmYr[b]) ? i : b), -1), last = farmYr.length - 1;
+    $("#land-sum").textContent = best >= 0 && farmYr[last] != null
+      ? (best === last ? `Your land is as green as it has been since ${years[0]}.` : `Your land was greenest in ${years[best]}. In ${years[last]} it was at ${Math.round((farmYr[last] / farmYr[best]) * 100)}% of that.`) : "";
+
+    // green through the seasons: every clear picture since 2017, one faint line per field, the farm in gold
+    const svg = $("#land-ts"); svg.replaceChildren();
+    const W = 360, H = 130, L = 4, R = 4, T = 8, Bm = 18, t0 = Date.parse(dates[0]), t1 = Date.parse(dates[dates.length - 1]);
+    const X = (iso) => L + ((Date.parse(iso) - t0) / (t1 - t0)) * (W - L - R);
+    const series = fs.map((f) => { const p = packs[f.area]; return p ? p.d.map((di, j) => [dates[di], p.v[j] / 1000]) : []; });
+    const all = series.flat().map((x) => x[1]); if (!all.length) { sec.hidden = true; return; }
+    const lo = Math.min(...all) - .02, hi = Math.max(...all) + .02, Y = (v) => H - Bm - ((v - lo) / (hi - lo)) * (H - Bm - T);
+    years.forEach((y) => { const x = X(y + "-01-01"); if (x < L || x > W - R) return;
+      svg.append(svgEl("line", { x1: x, x2: x, y1: T, y2: H - Bm, stroke: "rgba(255,255,255,.07)" }));
+      const t = svgEl("text", { x: x + 2, y: H - 5 }); t.textContent = "'" + String(y).slice(2); svg.append(t); });
+    series.forEach((sr, i) => { if (sr.length < 2) return;
+      svg.append(svgEl("path", { d: sr.map(([d, v], j) => (j ? "L" : "M") + X(d).toFixed(1) + " " + Y(v).toFixed(1)).join(" "), fill: "none", stroke: FIELD_COL[i % FIELD_COL.length], "stroke-opacity": .35, "stroke-width": .9 })); });
+    // the farm: a running mean of the fields' pictures, size-weighted
+    const pts = series.flatMap((sr, i) => sr.map(([d, v]) => [Date.parse(d), v, fs[i].ha || 1])).sort((a, b) => a[0] - b[0]);
+    const win = 75 * 864e5, smooth = [];
+    for (let i = 0; i < pts.length; i += 3) { const c = pts[i][0]; let s = 0, w = 0; for (const [t, v, k] of pts) if (Math.abs(t - c) <= win) { s += v * k; w += k; } smooth.push([c, s / w]); }
+    const Xt = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R), d = smooth.map(([t, v], j) => (j ? "L" : "M") + Xt(t).toFixed(1) + " " + Y(v).toFixed(1)).join(" ");
+    svg.append(svgEl("path", { d: d + ` L${Xt(smooth[smooth.length - 1][0])} ${H - Bm} L${Xt(smooth[0][0])} ${H - Bm} Z`, fill: grad(svg, "#ECD7A0", "#ECD7A0", .22, 0) }),
+      svgEl("path", { d, fill: "none", stroke: "#ECD7A0", "stroke-width": 2, "stroke-linejoin": "round" }));
+
+    // year by year: each field against its own best year
+    const grid = $("#land-yr"); grid.style.setProperty("--n", years.length);
+    const head = [el("span", "")].concat(years.map((y) => el("span", "yh", "'" + String(y).slice(2))));
+    const rows = fs.flatMap((f, i) => [el("span", "yl", "Field " + f.field)].concat(f.yr.map((v, j) => { const c = el("i"); c.style.background = lerpC(YRAMP, v); c.title = `Field ${f.field}, ${years[j]}: ${v == null ? "no clear picture" : Math.round(v * 100) + "% of its best year"}`; return c; })));
+    grid.replaceChildren(...head, ...rows);
+
+    // the numbers the public map colours by
+    const sg = (v, dgt, u) => (v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(dgt) + u);
+    const tr = (cells, tag = "td") => { const r = el("tr"); cells.forEach((c) => r.append(el(tag, "", c))); return r; };
+    $("#land-t").replaceChildren(tr(["", "Trend / yr", "Risk 12 mo", "Thirsty?"], "th"),
+      ...fs.map((f) => tr(["Field " + f.field, sg(f.trend, 1, "%"), f.risk == null ? "–" : Math.round(f.risk * 100) + "%", f.hot == null ? "–" : sg(f.hot, 1, " °C")])));
   }
   const FIELD_COL = ["#ECD7A0", "#A3B58E", "#C9B98A", "#6F8A5B", "#E0A47C", "#8FA39A"];
   function drawDonut(total) {
