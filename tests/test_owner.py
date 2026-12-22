@@ -39,8 +39,8 @@ def test_needs_login(demo):
 
 def test_login_and_farm(demo):
     c, pw = demo
-    assert login(c, "demo-owner", "wrong").status_code == 401
-    r = login(c, "Demo-Owner ", pw["demo-owner"])
+    assert login(c, "demo", "wrong").status_code == 401
+    r = login(c, "Demo ", pw["demo"])
     assert r.status_code == 200
     ck = r.headers["set-cookie"].lower()
     assert "httponly" in ck and "samesite=strict" in ck and "path=/owner" in ck
@@ -67,7 +67,7 @@ def test_owners_are_separate(demo):
 
 def test_nothing_personal_comes_back(demo):
     c, pw = demo
-    login(c, "demo-owner", pw["demo-owner"])
+    login(c, "demo", pw["demo"])
     blob = json.dumps([c.get("/owner/api/" + p).json() for p in ("me", "farm", "advice", "alerts")])
     for bad in ("user_", "phone", "hash", "contact", "pw_", "scrypt"):
         assert bad not in blob
@@ -75,8 +75,8 @@ def test_nothing_personal_comes_back(demo):
 
 def test_post_needs_app_header_and_logout_ends_session(demo):
     c, pw = demo
-    assert c.post("/owner/api/login", json={"login": "demo-owner", "password": pw["demo-owner"]}).status_code == 403
-    login(c, "demo-owner", pw["demo-owner"])
+    assert c.post("/owner/api/login", json={"login": "demo", "password": pw["demo"]}).status_code == 403
+    login(c, "demo", pw["demo"])
     assert c.get("/owner/api/me").status_code == 200
     c.post("/owner/api/logout", headers=H)
     assert c.get("/owner/api/me").status_code == 401
@@ -85,13 +85,13 @@ def test_post_needs_app_header_and_logout_ends_session(demo):
 def test_wrong_passwords_lock_the_login(demo):
     c, pw = demo
     for _ in range(5):
-        login(c, "demo-owner", "nope")
-    assert login(c, "demo-owner", pw["demo-owner"]).status_code == 401
+        login(c, "demo", "nope")
+    assert login(c, "demo", pw["demo"]).status_code == 401
 
 
 def test_chat_runs_the_bot_for_the_owners_farm(demo):
     c, pw = demo
-    login(c, "demo-owner", pw["demo-owner"])
+    login(c, "demo", pw["demo"])
     r = c.post("/owner/api/chat", json={"kind": "text", "text": "5.2"}, headers=H).json()["replies"]
     assert r and all("path" not in m and "speak" not in m for m in r)
     assert any("5.2" in m.get("body", "") for m in r)

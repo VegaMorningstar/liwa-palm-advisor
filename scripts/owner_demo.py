@@ -93,17 +93,17 @@ def build(path: Path, password: str) -> dict:
             con.execute("INSERT INTO weather_alerts VALUES (?,?,?,?)", (uid, kind, d.isoformat(), db.now()))
     con.commit()
 
-    store.create_owner(con, "demo-owner", password, FARM, "en")
+    store.create_owner(con, "demo", password, FARM, "en")
     other_pw = secrets.token_urlsafe(12)
     store.create_owner(con, "other-owner", other_pw, OTHER, "en")
     con.close()
-    return {"db": str(path), "demo-owner": password, "other-owner": other_pw}
+    return {"db": str(path), "demo": password, "other-owner": other_pw}
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default=str(ROOT / "owner_demo.db"))
-    ap.add_argument("--password", default=None, help="the demo owner's password (default: a new random one, printed once)")
+    ap.add_argument("--password", default=None, help="the demo owner's password (default: demo; local demos only)")
     a = ap.parse_args()
-    out = build(Path(a.db), a.password or secrets.token_urlsafe(9))
-    print(f"demo database: {out['db']}\nlogin: demo-owner   password: {out['demo-owner']}\nlogin: other-owner  password: {out['other-owner']}  (a second farm, to show the separation)")
+    out = build(Path(a.db), a.password or "demo")
+    print(f"demo database: {out['db']}\nlogin: demo         password: {out['demo']}\nlogin: other-owner  password: {out['other-owner']}  (a second farm, to show the separation)")

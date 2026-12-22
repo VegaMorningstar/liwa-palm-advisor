@@ -30,6 +30,8 @@
 
 <!-- ============ the invitation (login) ============ -->
 <section id="login" class="invite" hidden>
+  <div class="stage">
+  <div class="closed" id="closed">
   <div class="invite-top">
     <svg class="crest-lg" aria-hidden="true"><use href="#crest"/></svg>
     <p class="eyebrow light">The Liwa Palm Water Advisor</p>
@@ -37,16 +39,12 @@
   </div>
   <div class="env" id="env">
     <div class="env-back"></div>
-    <form class="env-card" id="lf" autocomplete="on">
-      <p class="eyebrow">A private invitation</p>
-      <h2>Welcome to your farm</h2>
-      <p class="card-note">Everything about your farm, in one place: this week's watering advice, the weather ahead, and your land from above.</p>
-      <label class="fld"><span>Your login</span><input id="ln" autocomplete="username" required maxlength="64" autocapitalize="none" spellcheck="false" tabindex="-1"></label>
-      <label class="fld"><span>Password</span><input id="pw" type="password" autocomplete="current-password" required maxlength="256" tabindex="-1"></label>
-      <button class="btn-enter" tabindex="-1">Enter your farm</button>
-      <p class="err" id="lerr" role="alert"></p>
-    </form>
-    <div class="env-front"></div>
+      <div class="env-letter" id="letter" aria-hidden="true">
+        <svg class="letter-crest"><use href="#crest"/></svg>
+        <p class="eyebrow">A private invitation</p>
+        <p class="letter-h">Welcome to your farm</p>
+      </div>
+    <div class="env-front"><p class="env-to">For the owner · Liwa</p></div>
     <div class="env-flap"><div class="flap-out"></div><div class="flap-in"></div></div>
     <button type="button" class="seal" id="seal" aria-label="Open your invitation">
       <!-- a real-looking wax seal: an uneven poured edge (turbulence), wine-red wax lit from the top left, a pressed centre, a gold palm -->
@@ -95,6 +93,18 @@
     </button>
   </div>
   <p class="invite-hint" id="hint">Tap the seal to open your invitation</p>
+  </div>
+  <form class="invite-card" id="lf" autocomplete="on">
+    <svg class="card-crest" aria-hidden="true"><use href="#crest"/></svg>
+    <p class="eyebrow">A private invitation</p>
+    <h2>Welcome to your farm</h2>
+    <p class="card-note">Everything about your farm, in one place: this week's watering advice, the weather ahead, and your land from above.</p>
+    <label class="fld"><span>Your login</span><input id="ln" autocomplete="username" required maxlength="64" autocapitalize="none" spellcheck="false"></label>
+    <label class="fld"><span>Password</span><input id="pw" type="password" autocomplete="current-password" required maxlength="256"></label>
+    <button class="btn-enter">Enter your farm</button>
+    <p class="err" id="lerr" role="alert"></p>
+  </form>
+  </div>
   <p class="invite-foot">Demonstration · example farm data</p>
 </section>
 

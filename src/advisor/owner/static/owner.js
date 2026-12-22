@@ -2,6 +2,7 @@
    the farm, the advice ledger, the weather warnings, and Jamal (the bot). Farm data comes only from /owner/api. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => r.querySelectorAll(s);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const NS = "http://www.w3.org/2000/svg";
   const svgEl = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
@@ -27,20 +28,30 @@
   let farm = null;
 
   // ---------- the invitation ----------
-  const invite = $("#login"), env = $("#env");
+  const invite = $("#login"), env = $("#env"), card = $("#lf");
+  let opening = 0;
+  // the letter in the envelope grows into the login card (FLIP): the card starts exactly where the letter is, then settles in the centre
+  const reveal = () => {
+    const a = $("#letter").getBoundingClientRect();
+    invite.classList.add("revealed");
+    const b = card.getBoundingClientRect(), s = a.width / b.width;
+    if (!still && s > 0) card.animate([
+      { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${s})`, clipPath: `inset(0 0 ${Math.max(0, b.height - a.height / s)}px 0)` },
+      { transform: "none", clipPath: "inset(0 0 0 0)" }], { duration: 950, easing: "cubic-bezier(.22,1,.36,1)" });
+    setTimeout(() => $("#ln").focus({ preventScroll: true }), still ? 0 : 900);
+  };
   const openEnvelope = () => {
     if (env.classList.contains("open")) return;
     env.classList.add("open"); invite.classList.add("opened");
-    $$("#lf input, #lf button").forEach((n) => n.removeAttribute("tabindex"));
-    setTimeout(() => $("#ln").focus({ preventScroll: true }), still ? 0 : 1300);
+    if (still) return reveal();
+    opening = setTimeout(reveal, 1550);   // seal off, flap back, letter up; then the card
   };
-  const $$ = (s) => document.querySelectorAll(s);
-  $("#seal").addEventListener("click", openEnvelope);
-  env.addEventListener("click", (e) => { if (!e.target.closest("form")) openEnvelope(); });
+  $("#seal").addEventListener("click", (e) => { e.stopPropagation(); openEnvelope(); });
+  env.addEventListener("click", openEnvelope);
   function toLogin() {
-    $("#app").hidden = true; invite.hidden = false;
-    env.classList.remove("open"); invite.classList.remove("opened");
-    $$("#lf input, #lf button").forEach((n) => n.setAttribute("tabindex", "-1"));
+    $("#app").hidden = true; invite.hidden = false; clearTimeout(opening);
+    card.getAnimations().forEach((x) => x.cancel());
+    env.classList.remove("open"); invite.classList.remove("opened", "revealed");
     if (still) openEnvelope();
   }
   $("#lf").onsubmit = async (e) => {
