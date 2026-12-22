@@ -10,6 +10,8 @@ Used by scripts/build_site.py. Strings in {{...}} are filled in by the build, pe
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 
 def _rng(seed: int):
     s = seed
@@ -307,102 +309,143 @@ def orion() -> str:
   </div>"""
 
 
-def mascot(size_class: str = "", full: bool = False) -> str:
-    """The assistant's mascot: a camel in aviator sunglasses, head and shoulders, drawn as a
-    glossy, dimensional illustration: one key light from the upper left, soft shadow and a
-    rim light on the right, fur texture, a desert reflected in the lenses. A design preview."""
-    head = ("M128 38 C150 38 170 50 176 72 C182 92 180 108 172 124 C166 136 166 146 170 160 "
-            "C176 182 166 204 128 206 C90 204 80 182 86 160 C90 146 90 136 84 124 C76 108 74 92 80 72 C86 50 106 38 128 38 Z")
-    lens_l = "M83 86 C83 78 91 75 105 75 C119 75 126 79 125 88 C124 103 115 113 103 113 C91 113 83 101 83 86 Z"
-    lens_r = "M173 86 C173 78 165 75 151 75 C137 75 130 79 131 88 C132 103 141 113 153 113 C165 113 173 101 173 86 Z"
-    def lens(d, side):
-        return (f'<path d="{d}" fill="url(#m-lens)"/>'
-                f'<g clip-path="url(#m-clip-{side})">'
-                f'<path d="M70 104 C86 96 100 100 112 96 C126 92 140 98 186 94 L186 120 L70 120 Z" fill="#8A4A24" opacity=".75"/>'
-                f'<circle cx="{118 if side == "l" else 164}" cy="95" r="3.2" fill="#FFE2A6" opacity=".9"/>'
-                f'<path d="M{88 if side == "l" else 136} 92 L{104 if side == "l" else 152} 76 L{112 if side == "l" else 160} 76 L{94 if side == "l" else 142} 96 Z" fill="#fff" opacity=".55"/>'
-                f'<path d="M{97 if side == "l" else 145} 100 L{116 if side == "l" else 164} 80 L{119 if side == "l" else 167} 81 L{100 if side == "l" else 148} 102 Z" fill="#fff" opacity=".3"/>'
-                f'</g><path d="{d}" fill="none" stroke="url(#m-gold)" stroke-width="3"/>')
-    # The page shows Jamal small (launcher, chat avatar): crop to the head so the face reads.
-    return f"""<svg class="mascot {size_class}" viewBox="{'0 0 240 240' if full else '34 16 190 190'}" aria-hidden="true" focusable="false">
+JAMAL_ART = Path(__file__).parent / "site" / "art"
+JAMAL_PIC = JAMAL_ART / "jamal.png"
+
+
+def jamal_webp(src: Path, box=(200, 200)) -> bytes:
+    """A rendered Jamal picture, made small for the page: the soft fringe left by background removal is pulled in by a
+    pixel so no coloured halo shows round his ears."""
+    import io
+    from PIL import Image, ImageFilter
+    im = Image.open(src).convert("RGBA")
+    r, g, b, a = im.split()
+    a = a.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.6))
+    im = Image.merge("RGBA", (r, g, b, a))
+    im.thumbnail(box, Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "WEBP", quality=80, method=6)
+    return buf.getvalue()
+
+
+def jamal_moods() -> list[str]:
+    """Moods that have their own picture: scripts/site/art/jamal-<mood>.png. The rest use the main picture and move."""
+    return sorted(p.stem.split("-", 1)[1] for p in JAMAL_ART.glob("jamal-*.png"))
+
+
+def mascot_pic(size_class: str, pop: bool) -> str:
+    """Jamal from the rendered picture (scripts/site/art/jamal.png). Same disc and gold ring as the drawing: below the
+    ring's middle he is cut to the circle, above it his head and ears lean out. He sits in a group (.mc-j) that the page
+    moves for his moods (sinking into the circle, peeking, hopping, tilting); a mood with its own picture swaps it in.
+    Embedded as a small WebP so the launcher shows with the page, with no extra request."""
+    import base64
+    href = "data:image/webp;base64," + base64.b64encode(jamal_webp(JAMAL_PIC)).decode()
+    iw, ih, x, y = 240, 240, -20, -40          # square canvas (jamal_art.py), a little wider than the disc so his head clears the rim
+    vb = "0 0 200 200" if pop else "-30 -40 260 260"
+    return (f'<svg class="mascot {size_class}" viewBox="{vb}" overflow="visible" aria-hidden="true" focusable="false" data-moods="{",".join(jamal_moods())}"><defs>'
+            '<radialGradient id="m-disc" cx=".42" cy=".32" r=".75"><stop offset="0" stop-color="#FCE6BE"/><stop offset=".6" stop-color="#EDB979"/><stop offset="1" stop-color="#C9843F"/></radialGradient>'
+            '<clipPath id="m-clip-pop"><circle cx="100" cy="100" r="92"/><rect x="-80" y="-160" width="360" height="260"/></clipPath></defs>'
+            '<circle cx="100" cy="100" r="92" fill="url(#m-disc)"/>'
+            '<path d="M9 100A91 91 0 0 1 191 100" fill="none" stroke="#E8B65A" stroke-width="7"/>'   # top of the ring: behind his head
+            f'<g clip-path="url(#m-clip-pop)"><g class="mc-j" style="transform-origin:100px 205px">'
+            f'<image href="{href}" x="{x}" y="{y}" width="{iw}" height="{ih}"/></g></g>'
+            '<path d="M9 100A91 91 0 0 0 191 100" fill="none" stroke="#E8B65A" stroke-width="7"/></svg>')   # bottom: in front of his chest
+
+
+def mascot(size_class: str = "", full: bool = False, pop: bool = True) -> str:
+    """The assistant's mascot, Jamal: a happy baby camel with golden, fluffy fur, big shiny eyes and a wide smile, wearing a
+    white ghutra held by a black agal, as men wear it in the Emirates. Drawn on a 200 x 200 disc (centre 100,100).
+    pop=True (the launcher): the disc and his shoulders stay inside the circle and his head leans out over its rim
+    (the svg overflows its box upward). pop=False (the chat avatar): the whole drawing fits in the box.
+    Ids start with m- (the page renames a second copy to m2-)."""
+    if JAMAL_PIC.exists():                    # a rendered picture, when there is one, replaces the drawing
+        return mascot_pic(size_class, pop and not full)
+    import math
+    import random
+    rng = random.Random(9)
+
+    def tufts(cx, cy, rx, ry, a0, a1, n, ln, cls="m-fur"):
+        """Fur tufts along an ellipse arc, from angle a0 to a1 (degrees, 0 = right, 90 = down)."""
+        d = []
+        for k in range(n):
+            a = math.radians(a0 + (a1 - a0) * (k + rng.uniform(.2, .8)) / n)
+            x, y = cx + rx * math.cos(a), cy + ry * math.sin(a)
+            nx, ny = math.cos(a), math.sin(a)
+            tx, ty = -ny, nx
+            l = ln * rng.uniform(.7, 1.25)
+            w = ln * .55
+            curl = rng.uniform(-.5, .5) * l
+            d.append(f"M{x - tx * w - nx * 3:.1f} {y - ty * w - ny * 3:.1f}Q{x + nx * l * .6 + tx * curl * .5:.1f} {y + ny * l * .6 + ty * curl * .5:.1f} "
+                     f"{x + nx * l + tx * curl:.1f} {y + ny * l + ty * curl:.1f}Q{x + nx * l * .3:.1f} {y + ny * l * .3:.1f} {x + tx * w - nx * 3:.1f} {y + ty * w - ny * 3:.1f}Z")
+        return f'<path fill="url(#{cls})" d="{"".join(d)}"/>'
+
+    def eye(cx, s):
+        lashes = "".join(f'<path d="M{cx + s * d:.1f} {40 - (1 - abs(d) / 12) * 2.2:.1f} q{s * 2:.1f} -3 {s * 4.2:.1f} -5"/>' for d in (2, 6.5, 10.5))
+        return (f'<ellipse cx="{cx}" cy="54" rx="14" ry="15.5" fill="#FFFDF8"/>'
+                f'<ellipse cx="{cx}" cy="54" rx="14" ry="15.5" fill="none" stroke="#6E3F17" stroke-width="1.4" opacity=".5"/>'
+                f'<circle cx="{cx - s * 2.2}" cy="56" r="10.2" fill="url(#m-iris)"/>'
+                f'<circle cx="{cx - s * 2.2}" cy="57" r="5.6" fill="#120A05"/>'
+                f'<ellipse cx="{cx - s * 2.2 - 3.6}" cy="51.5" rx="3.8" ry="4.4" fill="#fff"/><circle cx="{cx - s * 2.2 + 3.4}" cy="61" r="1.8" fill="#fff" opacity=".85"/>'
+                f'<path d="M{cx - 15} 50 C{cx - 10} 36 {cx + 10} 36 {cx + 15} 50" fill="none" stroke="#3B220E" stroke-width="3.4" stroke-linecap="round"/>'
+                f'<g fill="none" stroke="#3B220E" stroke-width="2" stroke-linecap="round">{lashes}</g>'
+                f'<path d="M{cx - 12} {30 - s * 0:.0f} Q{cx} 22 {cx + 12} 29" fill="none" stroke="#7A4A1E" stroke-width="3.6" stroke-linecap="round" opacity=".75"/>')
+
+    vb = "-22 -46 244 244" if (full or not pop) else "0 0 200 200"
+    return f"""<svg class="mascot {size_class}" viewBox="{vb}" overflow="visible" aria-hidden="true" focusable="false">
     <defs>
-      <radialGradient id="m-head" cx=".38" cy=".26" r=".85">
-        <stop offset="0" stop-color="#F6D3A0"/><stop offset=".38" stop-color="#DDA569"/><stop offset=".75" stop-color="#B57841"/><stop offset="1" stop-color="#8C5428"/>
-      </radialGradient>
-      <radialGradient id="m-muzzle" cx=".42" cy=".3" r=".8">
-        <stop offset="0" stop-color="#FCE8C8"/><stop offset=".55" stop-color="#E9C08C"/><stop offset="1" stop-color="#B98451"/>
-      </radialGradient>
-      <linearGradient id="m-neck" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#C88C52"/><stop offset=".6" stop-color="#A86E3B"/><stop offset="1" stop-color="#7C4A24"/>
-      </linearGradient>
-      <linearGradient id="m-tuft" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#C98A4C"/><stop offset="1" stop-color="#7A4422"/>
-      </linearGradient>
-      <linearGradient id="m-lens" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#121A33"/><stop offset=".5" stop-color="#34355A"/><stop offset=".78" stop-color="#B8693A"/><stop offset="1" stop-color="#F0A85E"/>
-      </linearGradient>
-      <linearGradient id="m-gold" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#FBE6A8"/><stop offset=".45" stop-color="#C9962F"/><stop offset="1" stop-color="#6E4A0E"/>
-      </linearGradient>
-      <linearGradient id="m-scarf" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#3E8A4B"/><stop offset="1" stop-color="#1B4325"/>
-      </linearGradient>
-      <pattern id="m-check" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
-        <path d="M0 4h8M4 0v8" stroke="#E9F3DF" stroke-width="1.1" opacity=".35"/>
-      </pattern>
-      <clipPath id="m-clip-head"><path d="{head}"/></clipPath>
-      <clipPath id="m-clip-l"><path d="{lens_l}"/></clipPath>
-      <clipPath id="m-clip-r"><path d="{lens_r}"/></clipPath>
-      <filter id="m-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
-      <filter id="m-blur2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
-      <filter id="m-fur" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency=".9 .25" numOctaves="2" seed="7"/>
-        <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .2  0 0 0 0 .08  0 0 0 .9 -.32"/>
-      </filter>
+      <radialGradient id="m-disc" cx=".42" cy=".32" r=".75"><stop offset="0" stop-color="#FCE6BE"/><stop offset=".6" stop-color="#EDB979"/><stop offset="1" stop-color="#C9843F"/></radialGradient>
+      <radialGradient id="m-fur" gradientUnits="userSpaceOnUse" cx="82" cy="34" r="118"><stop offset="0" stop-color="#FFE3A1"/><stop offset=".38" stop-color="#EDB55A"/><stop offset=".72" stop-color="#C98633"/><stop offset="1" stop-color="#8F5420"/></radialGradient>
+      <radialGradient id="m-muzzle" gradientUnits="userSpaceOnUse" cx="92" cy="82" r="50"><stop offset="0" stop-color="#FFF0CC"/><stop offset=".55" stop-color="#F2CF8E"/><stop offset="1" stop-color="#CF9550"/></radialGradient>
+      <radialGradient id="m-iris" cx=".45" cy=".6" r=".6"><stop offset="0" stop-color="#B07A3A"/><stop offset=".5" stop-color="#6A3E17"/><stop offset="1" stop-color="#2A160A"/></radialGradient>
+      <radialGradient id="m-mouth" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#7A2A1A"/><stop offset="1" stop-color="#3E120B"/></radialGradient>
+      <linearGradient id="m-cloth" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F1EFE8"/><stop offset="1" stop-color="#D3CEC0"/></linearGradient>
+      <linearGradient id="m-drape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F4EE"/><stop offset="1" stop-color="#C8C2B3"/></linearGradient>
+      <clipPath id="m-clip-head"><ellipse cx="100" cy="46" rx="51" ry="47"/><ellipse cx="100" cy="98" rx="40" ry="33"/></clipPath>
+      <clipPath id="m-clip-pop"><circle cx="100" cy="100" r="92"/><rect x="-40" y="-80" width="280" height="180"/></clipPath>
+      <filter id="m-tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1 .5" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .26  0 0 0 0 .1  0 0 0 .9 -.4"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <filter id="m-soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.5"/></filter>
     </defs>
-    <ellipse cx="128" cy="234" rx="74" ry="7" fill="#3B2412" opacity=".2"/>
-    <!-- neck and scarf -->
-    <path fill="url(#m-neck)" d="M92 240 C94 214 100 198 106 184 L150 184 C156 198 162 214 164 240 Z"/>
-    <ellipse cx="128" cy="206" rx="40" ry="9" fill="#4A2810" opacity=".45" filter="url(#m-blur2)"/>
-    <path fill="url(#m-scarf)" d="M84 224 C102 210 154 210 172 224 L174 240 L82 240 Z"/>
-    <path fill="url(#m-check)" d="M84 224 C102 210 154 210 172 224 L174 240 L82 240 Z"/>
-    <path fill="none" stroke="#7FC08A" stroke-width="1.6" opacity=".7" d="M88 222 C106 211 150 211 168 222"/>
-    <path fill="url(#m-scarf)" d="M150 222 C160 228 166 236 164 240 L150 240 C152 234 150 228 146 224 Z"/>
-    <!-- ears -->
-    <path fill="#A86C3A" d="M90 66 C76 62 64 50 66 40 C77 39 90 47 96 58 Z"/>
-    <path fill="#E7B987" d="M88 61 C79 57 72 50 72 45 C79 46 87 51 91 57 Z"/>
-    <path fill="#8E5A2E" d="M166 66 C180 62 192 50 190 40 C179 39 166 47 160 58 Z"/>
-    <path fill="#D9A673" d="M168 61 C177 57 184 50 184 45 C177 46 169 51 165 57 Z"/>
-    <!-- head: base, fur, light and shadow, all clipped to the head -->
-    <path fill="url(#m-head)" d="{head}"/>
-    <g clip-path="url(#m-clip-head)">
-      <rect x="70" y="30" width="120" height="180" filter="url(#m-fur)" opacity=".55"/>
-      <ellipse cx="192" cy="132" rx="34" ry="96" fill="#5E3014" opacity=".42" filter="url(#m-blur)"/>
-      <ellipse cx="102" cy="66" rx="26" ry="16" fill="#FFF3DD" opacity=".6" filter="url(#m-blur)"/>
-      <ellipse cx="128" cy="120" rx="52" ry="10" fill="#5A2F12" opacity=".38" filter="url(#m-blur)"/>
-      <!-- muzzle -->
-      <path fill="url(#m-muzzle)" d="M96 150 C104 136 152 136 160 150 C172 168 168 200 128 204 C88 200 84 168 96 150 Z"/>
-      <ellipse cx="116" cy="152" rx="16" ry="6" fill="#FFF8EC" opacity=".7" filter="url(#m-blur2)"/>
-      <ellipse cx="160" cy="180" rx="14" ry="26" fill="#6B3A18" opacity=".3" filter="url(#m-blur)"/>
+    <circle cx="100" cy="100" r="92" fill="url(#m-disc)"/>
+    <g clip-path="url(#m-clip-pop)">
+      <!-- ghutra falling behind his neck to the shoulders -->
+      <path fill="url(#m-drape)" d="M38 66 C28 118 20 168 16 210 L184 210 C180 168 172 118 162 66 C154 36 130 20 100 20 C70 20 46 36 38 66 Z"/>
+      <path fill="none" stroke="#BFB8A8" stroke-width="1.6" opacity=".85" d="M46 120 C42 150 40 178 40 205M154 120 C158 150 160 178 160 205M60 140 C58 166 58 186 60 205M140 140 C142 166 142 186 140 205"/>
+      <!-- fluffy golden neck and chest -->
+      <path fill="url(#m-fur)" d="M72 116 C74 150 68 182 62 210 L138 210 C132 182 126 150 128 116 Z"/>
+      {tufts(100, 150, 30, 30, 120, 60, 10, 9)}
     </g>
-    <path fill="none" stroke="#FFE6C2" stroke-width="2.2" stroke-linecap="round" opacity=".75" d="M175 80 C179 96 177 110 170 124 M168 158 C173 172 171 186 162 196"/>
-    <!-- forelock -->
-    <path fill="url(#m-tuft)" d="M100 52 C95 34 110 24 122 30 C126 17 145 17 149 30 C161 23 172 36 163 49 C150 41 113 42 100 52 Z"/>
-    <path fill="none" stroke="#EAB67A" stroke-width="1.5" stroke-linecap="round" opacity=".85" d="M108 40 C112 33 118 31 122 33 M131 27 C137 23 143 24 146 29 M153 35 C157 33 161 35 162 40"/>
-    <!-- nostrils, split lip, mouth -->
-    <path fill="#3A1D0B" d="M104 163 C105 156 111 150 118 150 C117 155 111 161 104 163 Z"/>
-    <path fill="#3A1D0B" d="M152 163 C151 156 145 150 138 150 C139 155 145 161 152 163 Z"/>
-    <path fill="none" stroke="#FFF2DC" stroke-width="1.3" stroke-linecap="round" opacity=".75" d="M106 166 C110 163 114 160 117 156 M150 166 C146 163 142 160 139 156"/>
-    <path fill="none" stroke="#6A3A1C" stroke-width="2.2" stroke-linecap="round" d="M128 172 L128 186"/>
-    <path fill="#B0705A" d="M110 192 C118 202 138 202 146 192 C138 197 118 197 110 192 Z"/>
-    <path fill="none" stroke="#5A3018" stroke-width="2.6" stroke-linecap="round" d="M102 184 C110 194 122 195 128 187 C134 195 146 194 154 184"/>
-    <path fill="none" stroke="#5A3018" stroke-width="2" stroke-linecap="round" d="M100 181 l3 4 M156 181 l-3 4"/>
-    <!-- sunglasses: shadow on the face, arms, gold aviator frame, lenses reflecting dunes and the sun -->
-    <path d="M86 112 C96 120 116 120 126 110 M130 110 C140 120 160 120 170 112" fill="none" stroke="#4A2410" stroke-width="5" opacity=".35" filter="url(#m-blur2)"/>
-    <path fill="none" stroke="url(#m-gold)" stroke-width="3" stroke-linecap="round" d="M83 84 L74 78 M173 84 L182 78"/>
-    {lens("M83 86 C83 78 91 75 105 75 C119 75 126 79 125 88 C124 103 115 113 103 113 C91 113 83 101 83 86 Z", "l")}
-    {lens("M173 86 C173 78 165 75 151 75 C137 75 130 79 131 88 C132 103 141 113 153 113 C165 113 173 101 173 86 Z", "r")}
-    <path fill="none" stroke="url(#m-gold)" stroke-width="3" stroke-linecap="round" d="M125 85 C127 81 129 81 131 85 M108 75 C120 70 136 70 148 75"/>
+    <circle cx="100" cy="100" r="91" fill="none" stroke="#E8B65A" stroke-width="7"/>
+    <circle cx="100" cy="100" r="87" fill="none" stroke="#7A4A1E" stroke-width="2" opacity=".35"/>
+    <g>
+      <!-- fluffy ears poking out sideways -->
+      <g transform="rotate(-24 50 30)"><ellipse cx="38" cy="30" rx="17" ry="10" fill="url(#m-fur)"/><ellipse cx="36" cy="30" rx="10" ry="5" fill="#8A5428" opacity=".55"/></g>
+      <g transform="rotate(24 150 30)"><ellipse cx="162" cy="30" rx="17" ry="10" fill="url(#m-fur)"/><ellipse cx="164" cy="30" rx="10" ry="5" fill="#8A5428" opacity=".55"/></g>
+      <!-- head: round crown, puffy cheeks, a big soft muzzle -->
+      {tufts(100, 46, 50, 46, 10, 170, 22, 8)}
+      <ellipse cx="100" cy="46" rx="51" ry="47" fill="url(#m-fur)"/>
+      <ellipse cx="100" cy="98" rx="40" ry="33" fill="url(#m-fur)"/>
+      <rect x="48" y="0" width="104" height="132" fill="#fff" filter="url(#m-tex)" opacity=".35" clip-path="url(#m-clip-head)" style="mix-blend-mode:multiply"/>
+      <g clip-path="url(#m-clip-head)"><ellipse cx="148" cy="62" rx="10" ry="40" fill="#6A3A12" opacity=".25" filter="url(#m-soft)"/></g>
+      <!-- muzzle with the split upper lip -->
+      <path fill="url(#m-muzzle)" d="M100 74 C122 74 136 84 137 98 C138 112 124 122 100 122 C76 122 62 112 63 98 C64 84 78 74 100 74 Z"/>
+      <path fill="none" stroke="#8A5428" stroke-width="3" stroke-linecap="round" d="M86 88 C83 90 83 94 87 95M114 88 C117 90 117 94 113 95"/>
+      <path fill="none" stroke="#A36A35" stroke-width="2" stroke-linecap="round" d="M100 92 V101"/>
+      <!-- a wide, happy open smile -->
+      <path fill="url(#m-mouth)" d="M76 102 C86 106 114 106 124 102 C122 120 112 132 100 132 C88 132 78 120 76 102 Z"/>
+      <path fill="#E5847A" d="M86 122 C92 115 108 115 114 122 C110 130 90 130 86 122 Z"/>
+      <path fill="#FFF8EE" d="M80 103.5 C90 107 110 107 120 103.5 L119 107 C108 110 92 110 81 107 Z"/>
+      <path fill="none" stroke="#6E3A17" stroke-width="2.4" stroke-linecap="round" d="M74 101 C86 106 114 106 126 101"/>
+      <ellipse cx="66" cy="84" rx="9" ry="6" fill="#F08A6E" opacity=".35"/><ellipse cx="134" cy="84" rx="9" ry="6" fill="#F08A6E" opacity=".35"/>
+      {eye(78, -1)}{eye(122, 1)}
+      <!-- ghutra over the crown -->
+      <path fill="url(#m-cloth)" d="M42 40 C34 4 60 -28 100 -28 C140 -28 166 4 158 40 C150 26 140 18 126 15 C116 13 108 13 100 13 C92 13 84 13 74 15 C60 18 50 26 42 40 Z"/>
+      <path fill="none" stroke="#D0C9BA" stroke-width="1.7" stroke-linecap="round" d="M66 -16 C72 -6 78 4 80 13M134 -16 C128 -6 122 4 120 13M100 -26 C99 -20 99 -16 100 -12M48 18 C52 26 54 32 52 40M152 18 C148 26 146 32 148 40"/>
+      <path fill="#E9B865" opacity=".55" d="M76 14 C84 22 92 24 100 20 C108 24 116 22 124 14 C116 12 84 12 76 14 Z"/>
+      <!-- agal: two black cords round the head -->
+      <path fill="none" stroke="#141414" stroke-width="7" stroke-linecap="round" d="M48 4 C64 -16 136 -16 152 4"/>
+      <path fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round" d="M50 14 C68 -5 132 -5 150 14"/>
+      <path fill="none" stroke="#5A5A5A" stroke-width="1.6" stroke-linecap="round" opacity=".8" d="M58 -3 C76 -14 124 -14 142 -3"/>
+    </g>
   </svg>"""
 
 

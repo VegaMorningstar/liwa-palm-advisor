@@ -1211,24 +1211,61 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
 @media print { .jr-stage, .jr-ui, .jr-mode { display: none !important; } .jr .jr-still { display: block !important; } }
 
 /* =====================================================================
-   Assistant preview: a camel in sunglasses. Design only, nothing is sent anywhere.
+   Assistant preview: Jamal, a baby camel in a ghutra. Design only, nothing is sent anywhere.
    ===================================================================== */
 .mascot { display: block; }
 .mc { position: fixed; inset-block-end: max(16px, env(safe-area-inset-bottom)); inset-inline-end: 16px; z-index: 40; display: grid; justify-items: end; gap: 10px; }
 .mc-launch { display: inline-flex; align-items: center; gap: 4px; padding: 4px 18px 4px 4px; min-block-size: 64px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #2F6B3A, #1F4D2A); color: #fff; font: 700 1rem var(--sans); cursor: pointer; box-shadow: 0 10px 26px rgba(20,40,20,.35), inset 0 1px 0 rgba(255,255,255,.2); }
 [dir="rtl"] .mc-launch { padding: 4px 4px 4px 18px; }
-.mc-launch .mascot { inline-size: 58px; block-size: 58px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #FFF1D6, #F2C48D 70%); }
+.mc-launch { position: relative; }
+.mc-launch .mascot { inline-size: 58px; block-size: 58px; overflow: visible; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); } /* his head leans out over the top of the circle */
+/* Jamal's moods (data-mood on .mc, set in app.js): he moves inside his circle; below its middle he is cut to it */
+.mc-j { transition: transform .45s cubic-bezier(.3, 1.4, .5, 1), filter .6s; }
+.mc[data-mood="idle"] .mc-j, .mc[data-mood="listen"] .mc-j { transform: translateY(2px); }
+.mc[data-mood="peek"] .mc-j { transform: translateY(-8px) rotate(-5deg); }
+.mc[data-mood="sleepy"] .mc-j { transform: translateY(40px) rotate(4deg); filter: saturate(.8) brightness(.94); transition-duration: 2.4s; }
+@media (prefers-reduced-motion: no-preference) {
+  .mc[data-mood="idle"] .mc-j, .mc[data-mood="listen"] .mc-j { animation: mc-breathe 4.5s ease-in-out infinite; }
+  .mc[data-mood="hello"] .mc-j { animation: mc-hop 1.3s ease-in-out 2; }
+  .mc[data-mood="happy"] .mc-j, .mc[data-mood="love"] .mc-j { animation: mc-bounce .7s ease-in-out 2; }
+  .mc[data-mood="think"] .mc-j { animation: mc-tilt .9s ease-in-out; }
+  .mc[data-mood="surprised"] .mc-j { animation: mc-jump .5s ease-out; }
+  .mc[data-mood="bye"] .mc-j { animation: mc-nod .6s ease-in-out 2; }
+  .mc[data-mood="sleepy"] .mc-j { animation: mc-doze 5s 2.4s ease-in-out infinite; }
+}
+@keyframes mc-breathe { 0%, 100% { transform: translateY(2px) scale(1); } 50% { transform: translateY(0) scale(1.02); } }
+@keyframes mc-hop { 0%, 100% { transform: translateY(8px); } 30% { transform: translateY(-16px) rotate(-3deg); } 55% { transform: translateY(6px); } 75% { transform: translateY(-6px) rotate(2deg); } }
+@keyframes mc-bounce { 0%, 100% { transform: translateY(4px) scale(1); } 40% { transform: translateY(-10px) scale(1.04, .97); } 70% { transform: translateY(2px) scale(.98, 1.03); } }
+@keyframes mc-tilt { 0%, 100% { transform: translateY(2px) rotate(0); } 30% { transform: translateY(0) rotate(-8deg); } 70% { transform: translateY(0) rotate(6deg); } }
+@keyframes mc-jump { 0% { transform: translateY(8px); } 40% { transform: translateY(-14px) scale(1.05); } 100% { transform: translateY(0); } }
+@keyframes mc-nod { 0%, 100% { transform: translateY(6px) rotate(0); } 50% { transform: translateY(14px) rotate(3deg); } }
+@keyframes mc-doze { 0%, 100% { transform: translateY(40px) rotate(4deg); } 50% { transform: translateY(43px) rotate(6deg); } }
+.mc-hi { position: absolute; inset-block-end: calc(100% + 18px); inset-inline-end: 4px; padding: 5px 11px; border-radius: 14px 14px 4px 14px; background: #fff; color: #1E2A18; font: 700 .9rem var(--sans); white-space: nowrap; box-shadow: 0 6px 16px rgba(0,0,0,.18); pointer-events: none; }
+[dir="rtl"] .mc-hi { border-radius: 14px 14px 14px 4px; } /* anchored to the screen-edge side, so it grows into the page, never off it */
+@media (prefers-reduced-motion: no-preference) { .mc-hi { animation: mc-hi 7s ease-in-out 1.2s both; } }
+@keyframes mc-hi { 0% { opacity: 0; transform: translateY(6px) scale(.9); } 8%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .mc-hi { display: none; } }
 .mc-launch:hover { transform: translateY(-2px); }
 .mc-launch[aria-expanded="true"] { visibility: hidden; } /* the panel has its own close button; focus goes back to the launcher on close */
 .mc-panel[hidden] { display: none; }
-.mc-head { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; background: linear-gradient(135deg, #2F6B3A, #1F4D2A); color: #fff; }
+.mc-head { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; color: #fff;
+  /* dark green houndstooth, like a woven cloth; a little lighter at night */
+  background: #24452D url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%2324452D'/%3E%3Cpath fill='%2314261A' d='M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 8px 8px; }
+[data-theme="night"] .mc-head { background: #335E40 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23335E40'/%3E%3Cpath fill='%2322412C' d='M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 8px 8px; }
 .mc-head h2 { font-size: 1.05rem; margin: 0; color: #fff; }
 .mc-head p { margin: 0; font-size: .8rem; opacity: .9; }
 .mc-head > div { flex: 1; }
-.mc-avatar .mascot { inline-size: 52px; block-size: 52px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #FFF1D6, #F2C48D 70%); }
+.mc-avatar { flex: none; cursor: pointer; }
+.mc-avatar .mascot { inline-size: 52px; block-size: 52px; overflow: visible; filter: drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
+/* with room to spare, Jamal sits bigger and his head rises out over the top of the chat box */
+@media (min-width: 700px) and (min-height: 640px) {
+  .mc .mc-panel { overflow: visible; }   /* beats the rule further down that rounds the box by clipping it */
+  .mc-panel .mc-head { border-radius: 21px 21px 0 0; }
+  .mc-panel .mc-body { border-radius: 0 0 21px 21px; }
+  .mc-avatar .mascot { inline-size: 82px; block-size: 82px; margin-block: -44px -6px; }
+}
 .mc-msg { margin: 0; max-inline-size: 88%; padding: 9px 12px; border-radius: 14px; background: var(--white); border: 1px solid var(--sand-200); font-size: .95rem; line-height: 1.5; align-self: flex-start; }
 .mc-msg.me { align-self: flex-end; background: #DCF8C6; border-color: #B9E3A0; color: #1E2A18; }
-.mc-note { margin: 0; padding: 6px 12px 10px; font-size: .74rem; color: var(--ink-soft); }
 [data-theme="night"] .mc-msg.me { background: #2F6B3A; color: #fff; border-color: #2F6B3A; }
 @media print { .mc { display: none !important; } }
 
@@ -2277,12 +2314,57 @@ html.embed { --top: 0px !important; } html.embed :is(.topbar, .footer, .review-n
 .mc-panel { position: relative; inline-size: min(390px, calc(100vw - 24px)); max-block-size: calc(100svh - 24px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; border-radius: 22px; overflow: hidden; background: var(--sand-50); border: 1px solid var(--sand-200); box-shadow: 0 24px 60px rgba(30,15,5,.34); }
 .mc-grip { position: absolute; inset: 0 0 auto; z-index: 2; block-size: 18px; display: grid; place-items: center; cursor: ns-resize; touch-action: none; } .mc-grip i { inline-size: 46px; block-size: 5px; border-radius: 9px; background: rgba(255,255,255,.65); } .mc-grip:hover i, .mc-grip:focus-visible i { background: #ffd866; } .mc-grip:focus-visible { outline: none; }
 .mc-panel .mc-head { padding-block-start: 20px; } .mc-close { background: rgba(255,255,255,.15); color: #fff; } .mc-close svg { inline-size: 20px; block-size: 20px; }
-.mc-body { overflow-y: auto; overscroll-behavior: contain; padding: 14px; } .mc-hello { margin: 0 4px 12px; font-size: 1rem; line-height: 1.5; }
+.mc-body { overflow-y: auto; overscroll-behavior: contain; padding: 14px;
+  /* beige houndstooth, large and soft like a woven rug, so it reads as a backdrop, never behind the words */
+  background: #E6D7BC url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACAAQMAAAD58POIAAAABlBMVEXm17zSuYxWDyifAAABXUlEQVR42qWWQY6DMAxFXwLSXAKpHINdkeZiHC3LHiOLHqKLFM8iBBxXGpGSRVU96Qf3xQ5F8goAnYiwgRfATUQ8efUAI1CAB5gV2NcHcFK+AHIq8i9w7RFvQW/BZCrtErx/iw/JNuKPioxATArMQFibfAjgLvlYNqkNkdkDqwJjDyQFhgl4qEoB3r3Z9GmfEi0Ibf1RDvdifwjg2iIr4DVIQK/BA5hUpe8eOn36T2DQm0Zg1CAAc5uPfLiXfAjA0hRZc7W+skFkn4ZyYSAiko4t7oiIxAPkeVEgGwvK/Ekf7ut22IG0R1YLkgWPKpNtdEGBCNxeKhLLxBUQykyeLAyR4/NbH4uReiIS1hr7mMpNuq0uAHepROf3it50sE8ZLZibfovbh/5afzjdI+ciVY/4zUbSYDI90lUT47ONpwZjNTF+e6+0+agP9ysfLt8bLRFzdv7417BfEPWF8QcdFJOqDN3VFwAAAABJRU5ErkJggg==") 0 0 / 20px 20px; }
+[data-theme="night"] .mc-body { background: #151925 url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACAAQMAAAD58POIAAAABlBMVEUhJzgVGSXlAFDCAAABYElEQVR42qWWQZKDIBBFH0hVLmFVPEZ28WgejdnlGCxyiFkQehaAaZiqGYms4osf8PO7FfK4i4hE3uMiIhIAW0AE0CABeAX28QuY+kPKxf+SP4GMS1IPYg8ejTa7MXkFAnD9VpIALE4BD6x2yA8DyCk/tmLqgMSnfLWDEAGnbp18DkWjn0SkmXTuV1l6sI7lox7uyXwYQMYkFkgaOCBqcOsyMolI1HPMwFODBQgarIAf8yMf7ik/DMA2JLF5t7Zxg0XdWxqGAZjejeMLgKvsI9eLUjpbnahrHfRDPo7DDsy4xPbA9eDWqSYRiff6/MWNcKnAllxENcdaa/LgxkzNhZzwYzOtqQckq62dtIDF1U5awNxViRHg5Wh3+uxXCT3wQ89i6ntFzuVDdEaOSZL+wxY3nAYPnREjvJyuGJvdmPWkoakYW94rY360h/uRH5L7xogktWdn318NtZ35WiJ5/AByEZKlkmrFcAAAAABJRU5ErkJggg==") 0 0 / 20px 20px; }
+/* his greeting arrives as a chat message, like on WhatsApp: a white bubble with a tail on his side and the time */
+.mc-hello { position: relative; inline-size: fit-content; max-inline-size: 88%; margin: 0 0 14px 8px; padding: 8px 12px 18px; border-radius: 0 12px 12px 12px;
+  background: var(--white); color: var(--ink); font-size: 1rem; line-height: 1.5; box-shadow: 0 1px 1.5px rgba(40,25,10,.18); }
+.mc-hello::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: -8px; inline-size: 8px; block-size: 12px; background: inherit;
+  clip-path: polygon(100% 0, 0 0, 100% 100%); }
+[dir="rtl"] .mc-hello { margin: 0 8px 14px 0; border-radius: 12px 0 12px 12px; } [dir="rtl"] .mc-hello::before { clip-path: polygon(0 0, 100% 0, 0 100%); }
+.mc-hello::after { content: attr(data-time); position: absolute; inset-block-end: 4px; inset-inline-end: 10px; font-size: .68rem; color: var(--ink-soft); }
+.mc-msg { box-shadow: 0 1px 1.5px rgba(40,25,10,.18); border: 0; }
+.mc-msg:not(.me) { border-radius: 0 12px 12px 12px; } .mc-msg.me { border-radius: 12px 0 12px 12px; }
+[dir="rtl"] .mc-msg:not(.me) { border-radius: 12px 0 12px 12px; } [dir="rtl"] .mc-msg.me { border-radius: 0 12px 12px 12px; }
 .mc-body details { margin: 0 0 8px; border-radius: 14px; background: var(--white); border: 1px solid var(--sand-200); } .mc-body summary { display: flex; align-items: center; justify-content: space-between; min-block-size: 48px; padding: 6px 16px; font-weight: 700; cursor: pointer; list-style: none; } .mc-body summary::-webkit-details-marker { display: none; } .mc-body summary::after { content: ""; flex: none; inline-size: 9px; block-size: 9px; border: solid var(--oasis); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-2px, -2px); } .mc-body details[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); }
 .mc-body ul { list-style: none; margin: 0; padding: 0 0 6px; } .mc-body li { margin: 0; } .mc-body li button { inline-size: 100%; min-block-size: 46px; padding: 8px 16px; border: 0; border-top: 1px solid var(--sand-200); background: none; color: var(--ink); font: 500 .98rem/1.4 var(--sans); text-align: start; cursor: pointer; } .mc-body li button:hover { background: var(--sand-100); }
 #mc-answer:not([hidden]) { display: flex; flex-direction: column; gap: 12px; } #mc-answer .mc-msg { font-size: 1rem; padding: 12px 14px; } #mc-answer .mc-go { align-self: stretch; justify-content: center; } .mc-back { align-self: flex-start; min-block-size: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid #2F6B3A; background: var(--white); color: var(--ink); font: 650 .92rem var(--sans); cursor: pointer; } .mc-back::before { content: "‹ "; } [dir="rtl"] .mc-back::before { content: "› "; } [data-theme="night"] .mc-back { border-color: #93CE7F; }
-.mc-panel .mc-note { border-top: 1px solid var(--sand-200); padding: 8px 14px 10px; }
 /* he never covers what the visitor is using: the dashboard's side panel, or the game's phone on a small screen */
 @media (min-width: 900px) { main:has(#dash) ~ .mc { inset-inline-end: 410px; inset-block-end: 88px; } main:has(#dash) ~ .mc .mc-panel { max-block-size: calc(100svh - 100px); } } @media (max-width: 899px) { body:has(.ms.has-phone) .mc { display: none; } }
 #su-guide .su-head { margin-block-end: 18px; }
 .mc.mc-open { z-index: 95; }   /* open, he stands in front of the top menu: at full height its buttons must stay reachable */
+
+/* Jamal's chat open: the page behind dims softly towards his corner, and the box casts a deeper shadow, so it stands
+   clear of whatever is behind it. The dimming never catches clicks: the page stays usable. */
+.mc::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(120% 90% at 100% 100%, rgba(12,8,4,.42), rgba(12,8,4,.16) 60%, rgba(12,8,4,.06)); }
+[dir="rtl"] .mc::before { background: radial-gradient(120% 90% at 0 100%, rgba(12,8,4,.42), rgba(12,8,4,.16) 60%, rgba(12,8,4,.06)); }
+.mc.mc-open::before { opacity: 1; }
+.mc.mc-open .mc-panel { box-shadow: 0 30px 80px rgba(20,10,4,.45), 0 8px 24px rgba(20,10,4,.25); }
+[data-theme="night"] .mc.mc-open .mc-panel { box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 8px 24px rgba(0,0,0,.4); }
+
+/* New Year in Jamal's chat: fireworks drawn on a canvas over the box (never catching clicks), and his New Year message */
+.mc-fw { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; z-index: 0; pointer-events: none; border-radius: inherit; }
+/* the fireworks go off in the chat's wallpaper, behind the messages: the houndstooth moves to the box itself, the chat
+   area above it turns clear, and the header and messages sit on top */
+.mc.mc-ny-on .mc-panel { background: #E6D7BC url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACAAQMAAAD58POIAAAABlBMVEXm17zSuYxWDyifAAABXUlEQVR42qWWQY6DMAxFXwLSXAKpHINdkeZiHC3LHiOLHqKLFM8iBBxXGpGSRVU96Qf3xQ5F8goAnYiwgRfATUQ8efUAI1CAB5gV2NcHcFK+AHIq8i9w7RFvQW/BZCrtErx/iw/JNuKPioxATArMQFibfAjgLvlYNqkNkdkDqwJjDyQFhgl4qEoB3r3Z9GmfEi0Ibf1RDvdifwjg2iIr4DVIQK/BA5hUpe8eOn36T2DQm0Zg1CAAc5uPfLiXfAjA0hRZc7W+skFkn4ZyYSAiko4t7oiIxAPkeVEgGwvK/Ekf7ut22IG0R1YLkgWPKpNtdEGBCNxeKhLLxBUQykyeLAyR4/NbH4uReiIS1hr7mMpNuq0uAHepROf3it50sE8ZLZibfovbh/5afzjdI+ciVY/4zUbSYDI90lUT47ONpwZjNTF+e6+0+agP9ysfLt8bLRFzdv7417BfEPWF8QcdFJOqDN3VFwAAAABJRU5ErkJggg==") 0 0 / 20px 20px; }
+[data-theme="night"] .mc.mc-ny-on .mc-panel { background: #151925 url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACAAQMAAAD58POIAAAABlBMVEUhJzgVGSXlAFDCAAABYElEQVR42qWWQZKDIBBFH0hVLmFVPEZ28WgejdnlGCxyiFkQehaAaZiqGYms4osf8PO7FfK4i4hE3uMiIhIAW0AE0CABeAX28QuY+kPKxf+SP4GMS1IPYg8ejTa7MXkFAnD9VpIALE4BD6x2yA8DyCk/tmLqgMSnfLWDEAGnbp18DkWjn0SkmXTuV1l6sI7lox7uyXwYQMYkFkgaOCBqcOsyMolI1HPMwFODBQgarIAf8yMf7ik/DMA2JLF5t7Zxg0XdWxqGAZjejeMLgKvsI9eLUjpbnahrHfRDPo7DDsy4xPbA9eDWqSYRiff6/MWNcKnAllxENcdaa/LgxkzNhZzwYzOtqQckq62dtIDF1U5awNxViRHg5Wh3+uxXCT3wQ89i6ntFzuVDdEaOSZL+wxY3nAYPnREjvJyuGJvdmPWkoakYW94rY360h/uRH5L7xogktWdn318NtZ35WiJ5/AByEZKlkmrFcAAAAABJRU5ErkJggg==") 0 0 / 20px 20px; }
+.mc.mc-ny-on .mc-body { background: transparent; position: relative; z-index: 1; }
+.mc.mc-ny-on .mc-head { position: relative; z-index: 2; }
+.mc-ny { display: grid; gap: 10px; padding-block-end: 12px; }
+.mc-ny p { margin: 0; } .mc-ny .mc-go { justify-content: center; }
+.mc-ny::after { content: none; }
+
+/* Jamal is bigger where there is room for him (laptops and desktops); phones keep the small button */
+@media (min-width: 900px) and (min-height: 620px) {
+  .mc-launch .mascot, .mc-mini .mc-launch .mascot { inline-size: 76px; block-size: 76px; }
+}
+@media (min-width: 1500px) and (min-height: 760px) {
+  .mc-launch .mascot, .mc-mini .mc-launch .mascot { inline-size: 88px; block-size: 88px; }
+}
+
+/* future plans: an odd last card (Jamal, the AI teacher) spans the whole row instead of standing alone */
+@media (min-width: 620px) { .im-fut li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 1024px) { .im-fut li:last-child:nth-child(odd) { grid-column: auto; } .im-fut li:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }

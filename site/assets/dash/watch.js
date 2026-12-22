@@ -24,7 +24,7 @@ const RAMP = {
 };
 const SOIL = { none: "#CFE3B4", slight: "#E3D08A", moderate: "#D9A557", strong: "#B8683A", very_strong: "#7C2F1C" };
 
-let F = null, A = null, map = null, ml = null, layer = "status", only = null, sel = null, yi = 0, soilOn = false, tilt = false, timer = null, flat = null, soilShapes = null;
+let F = null, A = null, map = null, ml = null, layer = "status", only = null, sel = null, yi = 0, soilOn = false, bare = false, sentinelPic = false, tilt = false, timer = null, flat = null, soilShapes = null;
 const by = new Map();
 // The farm on screen: the fields the visitor tapped. adding: taps on the map add or remove fields. packs: ten-year records already loaded.
 // bound: the line the visitor drew, { pts, r: draw.inside() }, or null. pen: the drawing in progress.
@@ -311,7 +311,7 @@ function simple(why) {
   flat = flatMap({
     box: $("#fw-map"), name: S.map_aria, tiles: new URL(root.dataset.tiles, location.href).href, dash: new URL(base, location.href).href,
     bounds: [[53.25, 22.8], [54.4, 23.45]], fields: F.features, parts: A.inside.parts, wheel: wide, showParts: () => layer === "inside",
-    soil: () => (soilOn && soilShapes ? { shapes: soilShapes } : null),
+    soil: () => (soilOn && soilShapes ? { shapes: soilShapes } : null), bare: () => bare,
     pad: () => ({ top: 70, bottom: 60, left: 30, right: 30, ...(wide() ? pad() : {}) }),
     pick: (id) => pick(id), untip: hideTip, line: () => (pen || !bound ? null : bound.pts), ground: () => (!pen ? null : photo === "sharp"
       ? { min: 12, max: 17, url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}` }
@@ -468,8 +468,25 @@ function legend() {
     hot: () => `<p>${S.lg_hot}</p>${bar(RAMP.hot, "−3 °C", "+3 °C")}`,
     gi: () => `<p>${S.lg_gi}</p>${bar(RAMP.gi, S.lg_weak, S.lg_strong)}`,
     inside: () => `<p>${S.lg_inside}</p><div class="fw-ramp steps" dir="ltr"><span>${S.lg_less}</span>${A.inside.steps.map((s) => `<i style="background:${s.c}"></i>`).join("")}<span>${S.lg_more}</span></div>`,
-  }[layer]() + (soilOn ? `<p class="fw-s">${S.lg_soil}</p>` : "");
+  }[layer]() + (soilOn ? `<p class="fw-s">${S.lg_soil}</p>` : "") + sources();
 }
+// every layer on the map names where it comes from, each name a link to its entry on the sources page
+const REF = { s2: ["r-s2", "Copernicus Sentinel-2"], aef: ["r-aef", "AlphaEarth Foundations"], moccae: ["r-moccae", "MOCCAE 2018"], overture: ["r-overture", "Overture Maps / OpenStreetMap"],
+  lst: ["r-lst", "Landsat 8–9 (USGS)"], esri: ["r-esri", "Esri World Imagery"], soil: ["r-soil", "EAD Soil Survey"], dem: ["r-dem", "Copernicus DEM"], osm: ["r-outl", "OpenStreetMap"] };
+function sources() {
+  const page = root.dataset.src, a = (k) => `<a href="${page}#${REF[k][0]}">${REF[k][1]}</a>`;
+  const shown = $(`[data-l="${layer}"]`, $("#fw-layers"));
+  const rows = [];
+  if (!bare) rows.push([S.src_areas, ["s2", "aef", "moccae", "overture"]], [shown ? shown.textContent : "", layer === "hot" ? ["lst", "s2"] : ["s2"]]);
+  rows.push([S.src_pic, [sentinelPic ? "s2" : "esri"]]);
+  if (soilOn) rows.push([S.src_soil, ["soil"]]);
+  if (tilt) rows.push([S.src_3d, ["dem"]]);
+  rows.push([S.src_names, ["osm"]]);
+  // folded away by default so the map stays clean; it stays open across redraws once the reader opens it
+  return `<details class="fw-src"${srcOpen ? " open" : ""}><summary>${S.src_t}</summary><p>${rows.map(([t, ks]) => `<span>${t}: ${ks.map(a).join(", ")}</span>`).join("<br>")}</p><p><a href="${page}">${S.src_all}</a></p></details>`;
+}
+let srcOpen = false;
+document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches(".fw-src")) srcOpen = e.target.open; }, true);
 
 /* ---------------------------------------------------------------- controls */
 function setY0(p) { const v = p.yr[yi]; if (v == null || p.status === "unknown") delete p.y0; else p.y0 = v; }
@@ -515,9 +532,11 @@ function controls() {
   $("#fw-find").addEventListener("submit", find);
   $$("[data-z]", $("#fw-zoom")).forEach((b) => b.addEventListener("click", () => flat && (b.dataset.z === "0" ? flat.fit([[53.25, 22.8], [54.4, 23.45]]) : flat.zoom(+b.dataset.z))));
   const toggle = (id, fn) => { const b = $(id); b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); fn(on); }); };
-  toggle("#fw-img", (on) => { if (map) { map.setLayoutProperty("sat", "visibility", on ? "visible" : "none"); map.setLayoutProperty("esri", "visibility", on ? "none" : "visible"); } });
+  toggle("#fw-img", (on) => { sentinelPic = on; legend(); if (map) { map.setLayoutProperty("sat", "visibility", on ? "visible" : "none"); map.setLayoutProperty("esri", "visibility", on ? "none" : "visible"); } });
   toggle("#fw-soil", async (on) => { soilOn = on; legend(); if (on && !soilShapes) { const g = await get(base + "soil.json"); const pen = Object.fromEntries(Object.entries(SOIL).map(([k, c]) => [k, hatchOn(c)])); soilShapes = g.features.map((f) => ({ pts: shapeOf(f.geometry), hatch: pen[f.properties.c] || pen.none })); }
     if (flat) flat.draw(); if (map) map.getSource("soil").setData(on ? await get(base + "soil.json") : { type: "FeatureCollection", features: [] }); });
-  toggle("#fw-3d", (on) => { tilt = on; if (map) { map.setTerrain(on ? { source: "dem", exaggeration: 3 } : null); map.easeTo({ pitch: on ? 60 : 0, bearing: on ? -18 : 0, duration: reduce ? 0 : 1200 }); } });
+  // fields on/off: the ground as the satellite sees it, then the outlines drawn on it (the chosen field keeps its white line)
+  toggle("#fw-fields", (on) => { bare = !on; legend(); if (flat) flat.draw(); if (map) ["fill", "line", "dash", "dots", "numbers"].forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, "visibility", on ? "visible" : "none")); live.textContent = on ? S.t_fields_on : S.t_fields_off; });
+  toggle("#fw-3d", (on) => { tilt = on; legend(); if (map) { map.setTerrain(on ? { source: "dem", exaggeration: 3 } : null); map.easeTo({ pitch: on ? 60 : 0, bearing: on ? -18 : 0, duration: reduce ? 0 : 1200 }); } });
 }
 void ST;

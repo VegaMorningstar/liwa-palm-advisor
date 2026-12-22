@@ -926,7 +926,11 @@
     "go": "Show me: {p}",
     "taller": "Make taller",
     "shorter": "Make shorter",
-    "size": "Drag to change the height"
+    "size": "Drag to change the height",
+    "bubble": "Marhaba! 👋",
+    "ny_bubble": "Happy New Year {y}! 🎆",
+    "ny_msg": "Happy New Year {y}! 🎆 As we enter the new year, this project enters a new phase too. Here is what comes next.",
+    "ny_go": "See what comes next"
   },
   "gl": {
     "groups": {
@@ -1516,6 +1520,7 @@
     "g4": "Software",
     "use": "Used for:",
     "u_ead": "the soil survey overlay on the dashboard (a past survey, shown hatched).",
+    "u_overture": "checking the planted-area outlines: which roads are public, which buildings are farm buildings, and which green patches are town planting (22 December 2026).",
     "u_moccae": "the palm block outlines on the dashboard. 2018 is the year the file was downloaded, not a survey of today.",
     "u_om": "weekly water need (ET0) and rain beside the satellite charts.",
     "u_s2": "the satellite pictures, the plant index maps and the weak-area flag.",
@@ -1558,7 +1563,8 @@
     "u_ead25": "groundwater use against natural refill in 2023, and how much is salty.",
     "u_ead23": "how much of Abu Dhabi's irrigated land is affected by salt.",
     "u_doe": "Abu Dhabi's current target for using less groundwater.",
-    "u_fab": "what advice by text message changed for 128,000 farmers."
+    "u_fab": "what advice by text message changed for 128,000 farmers.",
+    "u_jamal": "the pictures of Jamal, the site's guide, and his moods. Made with ChatGPT, then cut out and cleaned for the site."
   },
   "ms": {
     "title": "Learn by playing: the farmer training game",
@@ -1791,6 +1797,14 @@
     "tools": "Map tools",
     "t_s2": "Sentinel-2 picture",
     "t_soil": "Soil survey",
+    "t_fields": "Field outlines",
+    "t_fields_on": "Field outlines shown",
+    "t_fields_off": "Field outlines hidden: the ground as the satellite sees it",
+    "src_areas": "Planted areas",
+    "src_pic": "Picture",
+    "src_soil": "Soil",
+    "src_3d": "3D",
+    "src_names": "Place names",
     "t_3d": "3D",
     "play": "Play the years",
     "pause": "Pause",
@@ -2136,7 +2150,8 @@
     "rk_t": "plots look weak or at risk",
     "rk_p": "See them on the map. Tap a plot for its condition, its risk and directions.",
     "rk_b": "Show the risk on the map",
-    "rk_l": "See them as a list"
+    "rk_l": "See them as a list",
+    "src_all": "All sources, with licences →"
   },
   "three": {
     "title": "One farm, protected three ways.",
@@ -2404,6 +2419,11 @@
           "Other date palm countries",
           "Made here, useful across the region",
           "Arab countries grow more than three quarters of the world's dates, and salt already affects about 10% of irrigated cropland worldwide. The method is open, the satellite pictures are free, and the bot already speaks 11 languages."
+        ],
+        [
+          "Jamal, an AI teacher for farmers",
+          "Explains, listens, and keeps the project learning",
+          "Jamal would become an AI-powered teacher, in the WhatsApp bot and on this website. He would explain the salt problem to farmers in their own language, help each farm understand the project and join it, and note down their issues, questions, feedback and the solutions they suggest. That record would shape the project, so it grows from farmers' own experience, and it would keep listening in places the team cannot always be. The weekly watering advice itself would stay rule-based and traceable to FAO. A review of farmer field schools found that learning together with farmers improved how they farm."
         ]
       ]
     },
@@ -3143,9 +3163,10 @@
       "fields compared from space"
     ]
   },
-  "hm": {"space": "From space, some fields are losing their green.", 
+  "hm": {
+    "space": "From space, some fields are losing their green.",
     "see": "What you see",
-    "not": "What you do not see",
+    "not": "What you don't see",
     "used": "Used",
     "back": "Refilled by nature",
     "miss": "The salt can be measured. The answer does not reach the valve.",

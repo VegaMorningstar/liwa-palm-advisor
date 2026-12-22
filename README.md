@@ -101,9 +101,12 @@ python scripts/farmwatch/cube.py winters     # one clear mosaic per year
 python scripts/farmwatch/cube.py pixels      # the pixel time series (add 0/4, 1/4 ... to share the work)
 python scripts/farmwatch/embed.py            # palm land and plot edges at 10 m (AlphaEarth, about 14 GB; needs pip install -e ".[map]")
 python scripts/farmwatch/fields.py           # trace every field that was green in any year
+python scripts/farmwatch/context.py          # buildings, roads, land use and places around them (Overture Maps, OpenStreetMap)
+python scripts/farmwatch/green10.py          # where anything grew in six winters since 2017, at 10 m
 python scripts/farmwatch/observe.py          # quality control against bare sand, one value per field and date
 python scripts/farmwatch/analyse.py          # status, trend, risk, backtest
 python scripts/farmwatch/publish.py          # write site/dash/
+python scripts/farmwatch/refine.py --apply   # clean outlines: no overlaps, roads and non-farm buildings out, farm buildings whole
 python scripts/farmwatch/latest.py           # the newest picture and the ten-year squares for "Draw my boundary"
 python scripts/farmwatch/real_map.py         # redraw the 2019/now layers of the proof page
 ```

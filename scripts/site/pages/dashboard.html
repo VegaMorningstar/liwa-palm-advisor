@@ -1,6 +1,6 @@
 <!-- ============ LIWA FARM WATCH: every field since 2017 on one map, what needs a visit first, and how far to trust it ============ -->
 <h1 class="sr-only">{{pg.dashboard.title}}</h1>
-<section class="fw" id="dash" data-base="{{base}}dash/" data-tiles="{{base}}maps/liwa/" aria-label="{{pg.dashboard.title}}" data-s>
+<section class="fw" id="dash" data-base="{{base}}dash/" data-tiles="{{base}}maps/liwa/" data-src="{{root}}sources/" aria-label="{{pg.dashboard.title}}" data-s>
   <div class="fw-map" id="fw-map" role="region" aria-label="{{fw.map_aria}}"></div>
   <p class="fw-load" id="fw-load">{{fw.loading}}</p>
 
@@ -37,6 +37,7 @@
   </div>
 
   <div class="fw-tools js-only" role="group" aria-label="{{fw.tools}}">
+    <button type="button" id="fw-fields" aria-pressed="true">{{fw.t_fields}}</button>
     <button type="button" id="fw-img" aria-pressed="false">{{fw.t_s2}}</button>
     <button type="button" id="fw-soil" aria-pressed="false">{{fw.t_soil}}</button>
     <button type="button" id="fw-3d" aria-pressed="false">{{fw.t_3d}}</button>

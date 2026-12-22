@@ -1372,7 +1372,7 @@
   (function assistant() {
     const launch = $("#mc-launch"), panel = $("#mc-panel");
     if (!launch || !panel || !S.mc) return;
-    const host = launch.closest(".mc"), list = $("#mc-list"), answer = $("#mc-answer"), grip = $("#mc-grip"), tall = $("#mc-tall"), body = panel.querySelector(".mc-body");
+    const host = launch.closest(".mc"), list = $("#mc-list"), answer = $("#mc-answer"), grip = $("#mc-grip"), body = panel.querySelector(".mc-body");
     const make = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
     const set = (open) => { launch.setAttribute("aria-expanded", String(open)); panel.hidden = !open; host.classList.toggle("mc-open", open); if (open) { size(height); $("#mc-close").focus(); } else launch.focus(); };
     // height: dragged by the top edge, with the arrow keys on it, or with the button; remembered on this device
@@ -1380,8 +1380,7 @@
     let height = 480; try { height = +localStorage.getItem("mc-h") || 480; } catch (_) { /* private mode: fine */ }
     function size(h, keep) {
       const m = most(), v = Math.max(Math.min(least, m), Math.min(m, h)); panel.style.blockSize = v + "px";
-      const p = Math.round((v - Math.min(least, m)) / Math.max(1, m - least) * 100), big = v > m - 30; grip.setAttribute("aria-valuenow", p);
-      tall.setAttribute("aria-pressed", String(big)); const t = big ? tall.dataset.less : tall.dataset.more; tall.setAttribute("aria-label", t); tall.title = t;
+      const p = Math.round((v - Math.min(least, m)) / Math.max(1, m - least) * 100); grip.setAttribute("aria-valuenow", p);
       if (keep) { height = v; try { localStorage.setItem("mc-h", Math.round(v)); } catch (_) { /* fine */ } }
     }
     let from = null;
@@ -1389,14 +1388,117 @@
     grip.addEventListener("pointermove", (e) => { if (from) size(from.h + from.y - e.clientY, true); });
     ["pointerup", "pointercancel"].forEach((k) => grip.addEventListener(k, () => { from = null; }));
     grip.addEventListener("keydown", (e) => { const d = { ArrowUp: 50, ArrowDown: -50 }[e.key]; if (d) { e.preventDefault(); size(panel.offsetHeight + d, true); } });
-    tall.addEventListener("click", () => size(tall.getAttribute("aria-pressed") === "true" ? 480 : most(), true));
     addEventListener("resize", () => { if (!panel.hidden) size(height); });
     // Once the reader scrolls, the label folds away so only the round mascot covers the page.
     let mini = false;
     const onScroll = () => { const m = window.scrollY > 120 && panel.hidden; if (m !== mini) { mini = m; host.classList.toggle("mc-mini", m); } };
     window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
-    launch.addEventListener("click", () => set(panel.hidden));
-    $("#mc-close").addEventListener("click", () => set(false));
+    // Jamal's moods (pictures: scripts/site/jamal_art.py). He says hello with his arms up, winks when you point at him,
+    // shows hearts when you open the chat, puts a paw to his chin over a question, laughs at the answer, is surprised
+    // when the chat grows, smiles goodbye, yawns and sinks into his circle when left alone, and after three answers puts
+    // on his sunglasses. The page also moves him (hop, tilt, bounce, nod, doze); a mood with no picture just moves.
+    const pics = $$(".mascot image", host), main = pics.map((i) => i.getAttribute("href"));
+    const svg = $(".mascot", host), own = new Set(svg && svg.dataset.moods ? svg.dataset.moods.split(",") : []);
+    // fetched once the page has settled (hello first, as he waves on arrival), so they never slow the page itself
+    // Holidays, by the reader's own calendar (or ?jamal=xmas / ?jamal=newyear to see them any day).
+    // Christmas, 24-26 December: every mood has a Santa-hat picture (xmas-<mood>); at rest he sits with gifts and a tree.
+    // New Year, 31 December and 1 January: he wishes a happy new year, fireworks go off in the chat, and his message points
+    // to what comes next for the project, as it enters a new phase with the new year.
+    const now = new Date(), M = now.getMonth(), D = now.getDate(), q = location.search;
+    const xmas = own.has("xmas-idle") && (/[?&]jamal=xmas\b/.test(q) || (M === 11 && D >= 24 && D <= 26));
+    const newYear = /[?&]jamal=newyear\b/.test(q) || (M === 11 && D === 31) || (M === 0 && D === 1);
+    const nyYear = M === 11 ? now.getFullYear() + 1 : now.getFullYear();
+    const picFor = (m) => {
+      if (xmas) { const h = "xmas-" + (m === "listen" ? "idle" : m); if (own.has(h)) return h; }
+      if (newYear && (m === "idle" || m === "listen")) return "cool";          // party sunglasses
+      return own.has(m) && !m.startsWith("xmas-") ? m : "";
+    };
+    const fetchMoods = () => own.forEach((m) => { if (m !== "hello" && (xmas || !m.startsWith("xmas-"))) { const i = new Image(); i.src = host.dataset.art + m + ".webp"; } });
+    addEventListener("load", () => setTimeout(fetchMoods, 2500), { once: true });
+    let moodT = 0, nap = 0, seen = 0;
+    const rest = () => (panel.hidden ? "idle" : "listen");
+    const mood = (m, ms) => {
+      clearTimeout(moodT); host.dataset.mood = m;
+      const f = picFor(m);
+      pics.forEach((i, k) => i.setAttribute("href", f ? host.dataset.art + f + ".webp" : main[k]));
+      if (ms) moodT = setTimeout(() => mood(rest()), ms);
+    };
+    const awake = () => {
+      clearTimeout(nap); if (host.dataset.mood === "sleepy") mood("hello", 1800);
+      nap = setTimeout(() => { if (panel.hidden && !launch.matches(":hover")) mood("sleepy"); }, 45000);
+    };
+    ["pointermove", "keydown", "scroll", "touchstart"].forEach((k) => addEventListener(k, awake, { passive: true }));
+    mood("hello", 2800); awake();
+    // while he waits in his corner he keeps busy: every few seconds a wave, a wink, a laugh, hearts or his sunglasses,
+    // then back to resting. Not while the chat is open, while you point at him, or while he dozes.
+    const BUSY = ["hello", "peek", "happy", "hello", "love", "cool"];
+    setInterval(() => {
+      if (host.dataset.mood === "idle" && panel.hidden && !play && !document.hidden) mood(BUSY[Math.floor(Math.random() * BUSY.length)], 2200);
+    }, 7000);
+    // pointing at him (the button, or his picture in the chat) runs through his moods until the pointer leaves
+    const PLAY = ["peek", "love", "surprised", "happy", "cool", "think", "hello"];
+    let play = 0, step = 0;
+    const startPlay = () => { if (play) return; step = 0; mood(PLAY[0]); play = setInterval(() => mood(PLAY[++step % PLAY.length]), 1100); };
+    const stopPlay = () => { if (!play) return; clearInterval(play); play = 0; mood(rest()); };
+    const avatar = $(".mc-avatar", host);
+    [launch, avatar].forEach((el) => { if (!el) return; el.addEventListener("pointerenter", startPlay); el.addEventListener("pointerleave", stopPlay); });
+    launch.addEventListener("focus", () => { if (host.dataset.mood === "idle") mood("peek"); });
+    launch.addEventListener("blur", () => { if (host.dataset.mood === "peek") mood("idle"); });
+    if (avatar) avatar.addEventListener("click", () => mood(PLAY[Math.floor(Math.random() * PLAY.length)], 1600));
+    const hello = $(".mc-hello", host), bubble = $(".mc-hi", host);
+    let nyMsg = null;
+    const NY = S.mcny || {};
+    if (newYear) {
+      host.classList.add("mc-ny-on");
+      if (bubble && NY.ny_bubble) bubble.textContent = NY.ny_bubble.replace("{y}", nyYear);
+      if (hello && NY.ny_msg) {                          // his New Year message, right under his greeting
+        nyMsg = make("div", "mc-hello mc-ny", "");
+        nyMsg.append(make("p", "", NY.ny_msg.replace("{y}", nyYear)));
+        const go = make("a", "btn btn-primary mc-go", NY.ny_go); go.href = host.dataset.next;
+        go.addEventListener("click", () => set(false));
+        nyMsg.append(go); hello.after(nyMsg);
+      }
+    }
+    // fireworks in the chat (New Year only; not for readers who turn motion off)
+    let fw = null;
+    const fireworks = (ms) => {
+      if (!newYear || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!fw) { fw = document.createElement("canvas"); fw.className = "mc-fw"; fw.setAttribute("aria-hidden", "true"); panel.append(fw); }
+      const c = fw, x = c.getContext("2d"), dpr = devicePixelRatio || 1, end = performance.now() + ms, parts = [];
+      const fit = () => { c.width = panel.clientWidth * dpr; c.height = panel.clientHeight * dpr; };
+      fit();
+      const COL = ["#E8A317", "#E2483D", "#2E9BD6", "#3FA34D", "#D0469A", "#F08A24"];
+      const burst = () => {
+        const cx = (0.15 + Math.random() * 0.7) * c.width, cy = (0.06 + Math.random() * 0.34) * c.height;
+        const col = COL[Math.floor(Math.random() * COL.length)], n = 56, sp = (1.6 + Math.random() * 1.2) * dpr;
+        for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2, v = sp * (0.55 + Math.random() * 0.6);
+          parts.push({ x: cx, y: cy, px: cx, py: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col, s: (1.4 + Math.random()) * dpr }); }
+      };
+      let next = 0;
+      const tick = (t) => {
+        if (panel.hidden) { x.clearRect(0, 0, c.width, c.height); return; }
+        if (t < end && t > next) { burst(); next = t + 320 + Math.random() * 380; }
+        x.clearRect(0, 0, c.width, c.height);
+        x.lineCap = "round";
+        for (const p of parts) {
+          p.px = p.x; p.py = p.y; p.x += p.vx; p.y += p.vy; p.vy += 0.03 * dpr; p.vx *= 0.982; p.vy *= 0.99; p.life -= 0.011;
+          if (p.life <= 0) continue;
+          x.globalAlpha = Math.min(1, p.life * 1.4);
+          x.strokeStyle = p.col; x.lineWidth = p.s;                       // a short trail behind each spark
+          x.beginPath(); x.moveTo(p.x - p.vx * 5, p.y - p.vy * 5); x.lineTo(p.x, p.y); x.stroke();
+          x.fillStyle = "#FFF8E0"; x.beginPath(); x.arc(p.x, p.y, p.s * 0.7, 0, 7); x.fill();
+        }
+        x.globalAlpha = 1;
+        for (let k = parts.length - 1; k >= 0; k--) if (parts[k].life <= 0) parts.splice(k, 1);
+        if (t < end || parts.length) requestAnimationFrame(tick); else x.clearRect(0, 0, c.width, c.height);
+      };
+      requestAnimationFrame(tick);
+    };
+    if (nyMsg) nyMsg.addEventListener("click", (e) => { if (!e.target.closest("a")) { fireworks(2500); mood("hello", 1800); } });
+    const stamp = () => { if (hello && !hello.dataset.time) hello.dataset.time = new Date().toLocaleTimeString(document.documentElement.lang || undefined, { hour: "numeric", minute: "2-digit" }); };
+    launch.addEventListener("click", () => { clearInterval(play); play = 0; stamp(); set(panel.hidden); if (!panel.hidden) { mood(newYear ? "hello" : "love", 1800); fireworks(6000); } });
+    $("#mc-close").addEventListener("click", () => { set(false); mood("bye", 1600); });
+    grip.addEventListener("pointerdown", () => mood("surprised", 1200));     // dragging the chat taller surprises him
     panel.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
     const back = (focus) => { answer.hidden = true; list.hidden = false; if (focus) focus.focus(); };
     $$("[data-q]", panel).forEach((b) => b.addEventListener("click", () => {
@@ -1404,6 +1506,8 @@
       home.type = "button"; home.addEventListener("click", () => back(b)); go.href = f.u; go.addEventListener("click", () => { back(); set(false); });
       answer.replaceChildren(home, make("p", "mc-msg me", f.q), make("p", "mc-msg", f.a), go);
       list.hidden = true; answer.hidden = false; body.scrollTop = 0; home.focus();
+      seen += 1; mood("think");          // no timer of its own: the answer below decides what comes next
+      setTimeout(() => { if (host.dataset.mood === "think") mood(seen % 3 === 0 ? "cool" : "happy", 2000); }, 900);
     }));
   })();
 })();

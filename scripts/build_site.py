@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audio_desc  # noqa: E402  (audio descriptions: transcript + player)
-from site_art import art_defs, hero_art, scene_band, orion, mascot, ridge  # noqa: E402  (drawings, language-free)
+from site_art import art_defs, hero_art, scene_band, orion, mascot, ridge, jamal_moods, jamal_webp, JAMAL_ART  # noqa: E402  (drawings, language-free)
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -271,6 +271,11 @@ def main() -> int:
     BOT_TEXTS, BOT_CFG = bot_for_site()
     wa_all = {code: data[code]["wa"] for code, *_ in LANGS}
     ad_man = audio_desc.manifest()
+    # Jamal's mood pictures (scripts/site/art/jamal-<mood>.png) become small files the page swaps in; the main one is in the page
+    jd = SITE / "assets" / "jamal"
+    jd.mkdir(exist_ok=True)
+    for m in jamal_moods():     # only moods listed in the page are used, so an old file left here does no harm
+        (jd / f"{m}.webp").write_bytes(jamal_webp(JAMAL_ART / f"jamal-{m}.png"))
     art = {"art_defs": art_defs(), "hero_art": hero_art(), "scene_band": scene_band(), "orion_svg": orion(), "mascot_svg": mascot(), "mascot_svg2": re.sub(r'((?:id="|#))m-', r"\1m2-", mascot()), "ridge": ridge()}
     # Act I number: read from the satellite map data so the home page and the map always agree.
     _m = json.loads((SITE / "maps/liwa/meta.json").read_text(encoding="utf-8"))
@@ -341,7 +346,7 @@ def main() -> int:
                 + [f'  <link rel="alternate" hreflang="x-default" href="{PUBLIC_URL}{pfolder}">'])
             og_alt = "\n".join(f'  <meta property="og:locale:alternate" content="{OG_LOCALE[c2]}">' for c2, *_ in LANGS if c2 != code)
             page_strings = {"lang": code, "page": pid, "js": d["js"], "chat": chat_all, "wa": wa_all,
-                            "gl": glossary, "mc": {str(i): {**d["mc"]["faq"][i], "u": root + u, "p": d["mc"]["go"].replace("{p}", d["nav"][n])} for g in FAQ for i, u, n in g}, "root": root, "base": base, "mcback": d["mc"]["back"]}
+                            "gl": glossary, "mc": {str(i): {**d["mc"]["faq"][i], "u": root + u, "p": d["mc"]["go"].replace("{p}", d["nav"][n])} for g in FAQ for i, u, n in g}, "root": root, "base": base, "mcback": d["mc"]["back"], "mcny": {k: d["mc"][k] for k in ("ny_bubble", "ny_msg", "ny_go")}}
             if pid == "dashboard":
                 page_strings["fw"] = d["fw"]       # only this page downloads the dashboard strings
             if pid in ("community", "mvp"):

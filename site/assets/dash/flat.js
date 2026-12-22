@@ -6,7 +6,7 @@ const T = 256, rad = Math.PI / 180;
 export const wx = (lon) => (lon + 180) / 360, wy = (lat) => (1 - Math.asinh(Math.tan(lat * rad)) / Math.PI) / 2;
 
 /* o: { box, tiles, dash, bounds [[w,s],[e,n]], fields, parts, style(props) -> {fill, alpha, line, width, dash, dot}, pick(id), tip(e, props), untip(),
-        pad() -> {top,right,bottom,left}, showParts() -> bool, soil() -> {shapes: [{pts, hatch}]} | null, name } */
+        pad() -> {top,right,bottom,left}, showParts() -> bool, soil() -> {shapes: [{pts, hatch}]} | null, bare() -> true to hide the field outlines, name } */
 export function flatMap(o) {
   const cv = document.createElement("canvas"), cx = cv.getContext("2d", { alpha: false });
   cv.className = "fw-flat"; cv.tabIndex = 0; cv.setAttribute("role", "application"); cv.setAttribute("aria-label", o.name);
@@ -72,8 +72,8 @@ export function flatMap(o) {
     });
     const soil = o.soil();
     if (soil) { cx.globalAlpha = 0.7; soil.shapes.forEach((q) => { trace(q.pts); cx.fillStyle = pen(q.hatch); cx.fill("evenodd"); }); }
-    const l = -ox / s, r = (w - ox) / s, t = -oy / s, b = (h - oy) / s, dots = [], near = z > 11;
-    shapes.forEach((q) => {
+    const l = -ox / s, r = (w - ox) / s, t = -oy / s, b = (h - oy) / s, dots = [], near = z > 11, bare = o.bare && o.bare();
+    if (!bare) shapes.forEach((q) => {
       if (q.c < l || q.a > r || q.d < t || q.b > b) return;
       const st = o.style(q.p), pw = (q.c - q.a) * s, ph = (q.d - q.b) * s;
       if (pw < 4 && ph < 4) {       // from far away a field is a speck: a small square is the same picture, many times faster
@@ -102,7 +102,7 @@ export function flatMap(o) {
       if (used.some(([a, b2, n]) => Math.abs(a - px) < half + n && Math.abs(b2 - py) < 18)) return;       // two names never share a spot
       used.push([px, py, half]); say(q.name, px, py, true);
     });
-    if (z >= 13.8 && !g) shapes.forEach((q) => { if (q.c > l && q.a < r && q.d > t && q.b < b && (q.c - q.a) * s > 42) say(q.p.id, q.cx * s + ox, q.cy * s + oy); });
+    if (z >= 13.8 && !g && !bare) shapes.forEach((q) => { if (q.c > l && q.a < r && q.d > t && q.b < b && (q.c - q.a) * s > 42) say(q.p.id, q.cx * s + ox, q.cy * s + oy); });
     const own = o.line && o.line();
     if (own) { cx.beginPath(); own.forEach(([a, b2], i) => (i ? cx.lineTo(wx(a) * s + ox, wy(b2) * s + oy) : cx.moveTo(wx(a) * s + ox, wy(b2) * s + oy))); cx.closePath(); cx.lineJoin = "round"; cx.lineWidth = 6; cx.strokeStyle = "#12181b"; cx.stroke(); cx.lineWidth = 3; cx.strokeStyle = "#f2c14e"; cx.stroke(); }
     seen.forEach((fn) => fn());
