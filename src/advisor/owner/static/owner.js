@@ -169,6 +169,8 @@ const PIN_SVG = '<svg viewBox="0 0 40 52" aria-hidden="true"><defs>'
   + '<circle cx="20" cy="19" r="6.9" fill="none" stroke="url(#pin-rim)" stroke-width="1.3"/></svg>';
 
 let compass = null;
+// field colour: solid enough to read the pattern from afar, faint up close so the owner sees his own palm crowns through it
+const FILL_OP = ["interpolate", ["linear"], ["zoom"], 13, 0.55, 16.5, 0.16];
 // the box around every public planted area (each carries its centre as lon/lat); trims the far 1% each side so a stray field
 // does not shrink the view
 function plantedBounds(fc) {
@@ -187,7 +189,7 @@ function pinchHint() {
     + '<span>Pinch to zoom<small>Drag to move around</small></span>';
   $("#v-map").appendChild(h);
   const done = () => { localStorage.setItem("liwa-pinch-seen", "1"); h.classList.add("out"); setTimeout(() => h.remove(), 400); };
-  $("#map").addEventListener("touchstart", done, { once: true, passive: true }); h.addEventListener("click", done); setTimeout(done, 5000);
+  $("#v-map").addEventListener("pointerdown", done, { once: true, passive: true }); setTimeout(done, 5000);
 }
 const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987e5", gone: "#d9d2c4", unknown: "#7d8a90" };
   const RAMP = {
@@ -208,7 +210,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   function paintFields() {
     if (!map || !map.getLayer("f-fill")) return;
     map.setPaintProperty("f-fill", "fill-color", colourX()); map.setPaintProperty("f-line", "line-color", colourX());
-    map.setPaintProperty("f-fill", "fill-opacity", mview === "inside" ? 0 : 0.55);
+    map.setPaintProperty("f-fill", "fill-opacity", mview === "inside" ? 0 : FILL_OP);
     (AN?.inside?.parts || []).forEach((_, i) => map.setLayoutProperty("in" + i, "visibility", mview === "inside" ? "visible" : "none"));
     $("#l-year").hidden = mview !== "year";
     drawLegend();
@@ -228,6 +230,8 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       if (mview === "inside" && AN?.inside?.steps) { const r = el("div", "ramp steps"); r.append(el("span", "", "less green")); AN.inside.steps.forEach((st) => { const i = el("i"); i.style.background = st.c; r.append(i); }); r.append(el("span", "", "greener")); kids.push(r); }
       else kids.push(key);
     } else { const [t, a, b] = LEG[mview]; kids.push(el("p", "", t.replace("{y}", AN?.years?.[yi]?.y ?? "")), bar(RAMP[mview], a, b)); }
+    const mine = el("p", "key mine-key"), sw = el("i", "sw-mine"); mine.append(sw, "Your farm"); kids.push(mine);
+    kids.push(el("p", "src", "Outlines are traced from 10 m satellite pictures: a guide to what is planted, not a legal boundary."));
     kids.push(el("p", "src", "Picture: " + PIC[$("#l-pic [aria-checked=true]").dataset.p]));
     box.replaceChildren(...kids);
   }
@@ -260,6 +264,11 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     const [lib, meta, fj, an] = await Promise.all([import("/owner/public/vendor/maplibre-gl.mjs"), fetch("/owner/public/maps/meta.json").then((r) => r.json()),
       fetch("/owner/public/dash/fields.json", { cache: "force-cache" }).then((r) => r.json()), fetch("/owner/public/dash/analytics.json", { cache: "force-cache" }).then((r) => r.json()).catch(() => null)]);
     ml = lib; FJ = fj; AN = an; FJ.features.forEach((f) => fieldById.set(f.properties.id, f.properties));
+    // say how old each picture is: the Sentinel-2 mosaic's own dates, the latest picture's date; Esri's photo dates vary by place
+    const mon = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    if (meta.now?.dates?.length) PIC.sat += ` · taken ${mon(meta.now.dates[0])} to ${mon(meta.now.dates[meta.now.dates.length - 1])}`;
+    PIC.esri += " · photo dates vary by area";
+    fetch("/owner/public/dash/meta.json").then((r) => r.json()).then((d) => { if (d?.satellite?.dates) { PIC.latest += " · taken " + mon(String(d.satellite.dates).slice(0, 10)); drawLegend(); } }).catch(() => {});
     yi = (AN?.years?.length || 10) - 1; $("#l-yr").max = yi;
     const [w, s, e, n] = meta.bbox, abs = location.origin + "/owner/public/maps/", B = [w, s, e, n];
     const mine = { type: "FeatureCollection", features: (farm?.fields || []).filter((f) => f.geometry).map((f) => ({ type: "Feature", geometry: f.geometry, properties: { field: f.field } })) };
@@ -272,7 +281,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       ...(farmBounds() ? { center: farmBounds().reduce((a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), zoom: 12.4 }
         : { bounds: plantedBounds(FJ), fitBoundsOptions: { padding: { top: 90, bottom: 70, left: 20, right: 20 } } }), minZoom: 6, maxZoom: 17.5, maxPitch: 70, dragRotate: false, pitchWithRotate: false,
       style: { version: 8, sources: {
-        esri: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 17, attribution: "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community" },
+        esri: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 17, attribution: "Powered by Esri · Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community" },
         sat: { type: "raster", tiles: [abs + "satellite/{z}/{x}/{y}.webp"], tileSize: 256, minzoom: 8, maxzoom: 13, bounds: B, attribution: "Contains modified Copernicus Sentinel-2 data" },
         latest: { type: "raster", tiles: [abs + "latest/{z}/{x}/{y}.webp"], tileSize: 256, minzoom: 11, maxzoom: 14, bounds: B, attribution: "Contains modified Copernicus Sentinel-2 data" },
         "dem-h": { type: "raster-dem", tiles: [abs + "terrain/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, minzoom: 8, maxzoom: 11, bounds: B },
@@ -288,8 +297,10 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
           // photo, so it fades in only from zoom 11, where that edge is always off screen
           { id: "hill", type: "hillshade", source: "dem-h", paint: { "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 10.6, 0, 11.8, 0.35], "hillshade-shadow-color": "#2A1D10", "hillshade-highlight-color": "#FFF3D6" } },
           ...parts.map((_, i) => ({ id: "in" + i, type: "raster", source: "in" + i, layout: { visibility: "none" }, paint: { "raster-resampling": "nearest", "raster-opacity": 0.92 } })),
-          { id: "f-fill", type: "fill", source: "fields", paint: { "fill-color": byStatus, "fill-opacity": 0.55 } },
-          { id: "f-line", type: "line", source: "fields", filter: ["!=", ["get", "status"], "gone"], paint: { "line-color": byStatus, "line-width": zoomed(0.5, 2) } },
+          { id: "f-fill", type: "fill", source: "fields", paint: { "fill-color": byStatus, "fill-opacity": FILL_OP } },
+          // weak and at-risk fields get a heavier edge, so the warning does not rest on red against green alone
+          { id: "f-line", type: "line", source: "fields", filter: ["!=", ["get", "status"], "gone"], paint: { "line-color": byStatus,
+            "line-width": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["in", ["get", "status"], ["literal", ["flag", "watch"]]], 1.2, 0.5], 14, ["case", ["in", ["get", "status"], ["literal", ["flag", "watch"]]], 3.2, 2]] } },
           { id: "m-fill", type: "fill", source: "mine", paint: { "fill-color": "#ECD7A0", "fill-opacity": 0.3 } },
           { id: "m-line", type: "line", source: "mine", paint: { "line-color": "#F2D58E", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1.5, 15, 3.5] } },
         ] },
@@ -388,7 +399,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     bgMap = new lib.Map({ container: "farm-bg", interactive: false, attributionControl: false, fadeDuration: 0,
       center: [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2], zoom: 14.6,
       style: { version: 8, sources: {
-        esri: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 17, attribution: "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community" },
+        esri: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 17, attribution: "Powered by Esri · Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community" },
         sat: { type: "raster", tiles: [abs + "satellite/{z}/{x}/{y}.webp"], tileSize: 256, minzoom: meta.zoom[0], maxzoom: meta.zoom[1], bounds: [w, s, e, n] },
         mine: { type: "geojson", data: mine } },
         layers: [{ id: "sat", type: "raster", source: "sat", paint: { "raster-saturation": -0.2, "raster-contrast": 0.08 } },

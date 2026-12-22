@@ -1,14 +1,24 @@
 {
+  "id": "/owner/",
   "name": "Liwa Palm · Owners' Circle",
   "short_name": "Owners' Circle",
   "description": "Your farm in one place: this week's watering advice, the weather ahead and your land from above.",
   "start_url": "/owner/",
   "scope": "/owner/",
   "display": "standalone",
-  "background_color": "#F4EAD6",
-  "theme_color": "#1F3A2B",
+  "orientation": "any",
+  "background_color": "#0E2117",
+  "theme_color": "#0E2117",
+  "categories": ["productivity", "weather"],
   "icons": [
-    {"src": "/owner/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "/owner/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {"src": "/owner/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/owner/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/owner/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "My farm", "url": "/owner/#farm", "icons": [{"src": "/owner/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Watering advice", "url": "/owner/#advice", "icons": [{"src": "/owner/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Weather alerts", "url": "/owner/#alerts", "icons": [{"src": "/owner/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Ask Jamal", "url": "/owner/#chat", "icons": [{"src": "/owner/icon-192.png", "sizes": "192x192"}]}
   ]
 }

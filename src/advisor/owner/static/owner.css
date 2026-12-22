@@ -10,6 +10,7 @@
   --hair: inset 0 0 0 1px rgba(184,145,58,.38);
   --lift: 0 1px 1px rgba(34,24,15,.06), 0 10px 28px -12px rgba(34,24,15,.28);
   --tabs-h: calc(64px + env(safe-area-inset-bottom));
+  --chrome: 88px;   /* header + ribbon: every fixed view starts below it */
   /* tartan: hunter ground, navy blocks, camel and burgundy overchecks, a brass pinstripe */
   /* plaid: deep teal-green ground, dark navy bands and double lines, a fine cream pinstripe, a woven twill; no red */
   --plaid-ground: #1E4945;
@@ -169,7 +170,7 @@ main > section { animation: rise .45s var(--ease) both; }
 .empty { font: italic 16px var(--serif); color: var(--ink-2); padding: 6px 2px; }
 
 /* map */
-.v-map { position: fixed; inset: calc(88px + env(safe-area-inset-top)) 0 var(--tabs-h) 0; animation: none !important; }
+.v-map { position: fixed; inset: calc(var(--chrome) + env(safe-area-inset-top)) 0 var(--tabs-h) 0; animation: none !important; }
 #map.map { position: absolute; inset: 0; background: #C9B48E; }   /* id: the map library's own stylesheet loads later and sets position: relative */
 .map-pill { position: absolute; top: 12px; left: 12px; right: 12px; margin: 0 auto; max-width: 420px; padding: 10px 14px; border-radius: 3px;
   background: rgba(251,247,238,.94); box-shadow: var(--lift), var(--hair); backdrop-filter: blur(8px); }
@@ -200,7 +201,7 @@ main > section { animation: rise .45s var(--ease) both; }
 .maplibregl-ctrl-attrib { font-size: 10px; }
 
 /* chat */
-.v-chat { position: fixed; inset: calc(88px + env(safe-area-inset-top)) 0 var(--tabs-h) 0; display: flex; flex-direction: column; animation: none !important; }
+.v-chat { position: fixed; inset: calc(var(--chrome) + env(safe-area-inset-top)) 0 var(--tabs-h) 0; display: flex; flex-direction: column; animation: none !important; }
 .log { flex: 1; overflow-y: auto; padding: 16px 14px 8px; background: #E6D7BC url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACAAQMAAAD58POIAAAABlBMVEXm17zSuYxWDyifAAABXUlEQVR42qWWQY6DMAxFXwLSXAKpHINdkeZiHC3LHiOLHqKLFM8iBBxXGpGSRVU96Qf3xQ5F8goAnYiwgRfATUQ8efUAI1CAB5gV2NcHcFK+AHIq8i9w7RFvQW/BZCrtErx/iw/JNuKPioxATArMQFibfAjgLvlYNqkNkdkDqwJjDyQFhgl4qEoB3r3Z9GmfEi0Ibf1RDvdifwjg2iIr4DVIQK/BA5hUpe8eOn36T2DQm0Zg1CAAc5uPfLiXfAjA0hRZc7W+skFkn4ZyYSAiko4t7oiIxAPkeVEgGwvK/Ekf7ut22IG0R1YLkgWPKpNtdEGBCNxeKhLLxBUQykyeLAyR4/NbH4uReiIS1hr7mMpNuq0uAHepROf3it50sE8ZLZibfovbh/5afzjdI+ciVY/4zUbSYDI90lUT47ONpwZjNTF+e6+0+agP9ysfLt8bLRFzdv7417BfEPWF8QcdFJOqDN3VFwAAAABJRU5ErkJggg==") 0 0 / 16px 16px; overscroll-behavior: contain; }
 .m { width: fit-content; max-width: 84%; padding: 8px 12px 9px; border-radius: 10px; margin: 0 0 8px; white-space: pre-line; font-size: 15.5px; box-shadow: 0 1px 1px rgba(0,0,0,.1); animation: pop .3s var(--ease) both; }
 .m.bot { background: var(--paper); border-start-start-radius: 2px; } .m.me { background: #DCEBC9; margin-inline-start: auto; border-start-end-radius: 2px; }
@@ -252,7 +253,7 @@ main > section { animation: rise .45s var(--ease) both; }
 @media (min-width: 1000px) {
   :root { --rail: 92px; --tabs-h: 0px; }
   /* the rail continues the header: the same dark tartan, ivory icons, the open page marked in gold */
-  .tabs { inset: calc(88px + env(safe-area-inset-top)) auto 0 0; width: var(--rail); height: auto; padding: 14px 0;
+  .tabs { inset: calc(var(--chrome) + env(safe-area-inset-top)) auto 0 0; width: var(--rail); height: auto; padding: 14px 0;
     background-color: #0E2117; background-image: linear-gradient(90deg, rgba(14,33,23,.55), rgba(14,33,23,.8)), var(--tartan-dark); backdrop-filter: none;
     box-shadow: inset -1px 0 0 rgba(217,188,120,.45), 6px 0 18px -10px rgba(10,20,14,.5); }
   .tabs .in { flex-direction: column; height: auto; gap: 4px; padding: 0 10px; }
@@ -278,7 +279,7 @@ main > section { animation: rise .45s var(--ease) both; }
 /* ---------- the farm overview: its own land from above, dark glass panels, champagne gold (owner dashboard) ---------- */
 .dash { --gl: rgba(16,25,18,.62); --gl-line: rgba(255,255,255,.09); --ink-l: #F3EFE3; --mute-l: rgba(243,239,227,.62); --gold-l: #ECD7A0; --gold: #D4B263; --sage: #A3B58E; --rust: #E0A47C;
   position: relative; margin: -18px -16px 0; padding: 0 12px; animation: none !important; color: var(--ink-l); }
-#farm-bg.farm-bg, .dash-veil { position: fixed; z-index: 0; inset: calc(88px + env(safe-area-inset-top)) 0 var(--tabs-h) 0; pointer-events: none; }
+#farm-bg.farm-bg, .dash-veil { position: fixed; z-index: 0; inset: calc(var(--chrome) + env(safe-area-inset-top)) 0 var(--tabs-h) 0; pointer-events: none; }
 #farm-bg.farm-bg { background: #2B3727; }
 #farm-bg canvas { filter: saturate(.85) contrast(1.06) brightness(.92); }
 .farm-bg .maplibregl-ctrl-attrib { display: none; }
@@ -353,7 +354,7 @@ body:has(#v-farm:not([hidden])) { background: #111A13; }
   .dash-bottom { grid-template-columns: 1fr 1.5fr; }
 }
 @media (min-width: 1000px) {
-  .dash { position: fixed; inset: calc(88px + env(safe-area-inset-top)) 0 0 var(--rail); margin: 0; padding: 22px 24px; overflow: hidden;
+  .dash { position: fixed; inset: calc(var(--chrome) + env(safe-area-inset-top)) 0 0 var(--rail); margin: 0; padding: 22px 24px; overflow: hidden;
     display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 400px); grid-template-rows: auto minmax(0, 1fr) auto; gap: 18px 20px; }
   #farm-bg.farm-bg, .dash-veil { position: absolute; inset: 0; }
   .dash-veil { background: radial-gradient(ellipse 70% 70% at 36% 40%, rgba(10,18,12,0) 45%, rgba(10,18,12,.5) 100%), linear-gradient(180deg, rgba(10,18,12,.72), rgba(10,18,12,.3) 16%, rgba(10,18,12,0) 30%, rgba(10,18,12,0) 58%, rgba(10,18,12,.6)); }
@@ -465,7 +466,7 @@ body:has(#v-farm:not([hidden])) { background: #111A13; }
 @media (hover: hover) and (min-width: 1000px) { .tabs button:hover { color: var(--ivory); } .tabs button[aria-current="page"]:hover { color: var(--brass-l); } }
 
 /* first visit on a touch screen: how to move the map */
-.pinch { position: absolute; z-index: 6; left: 50%; bottom: 128px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; white-space: nowrap;
+.pinch { position: absolute; z-index: 6; left: 50%; bottom: clamp(16px, 16vh, 128px); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; white-space: nowrap;
   padding: 10px 20px 10px 12px; border-radius: 999px; color: var(--ivory); background: rgba(14,33,23,.86); backdrop-filter: blur(8px);
   box-shadow: inset 0 0 0 1px rgba(217,188,120,.45), 0 18px 40px -16px rgba(0,0,0,.6); font: 400 18px var(--serif); line-height: 1.1;
   animation: fadein .5s var(--ease) both; transition: opacity .35s, transform .35s; }
@@ -529,3 +530,35 @@ body:has(#v-farm:not([hidden])) { background: #111A13; }
 .chat-h img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #EFE3C8; box-shadow: 0 0 0 1.5px var(--brass); }
 .chat-h b { display: block; font: 400 20px var(--serif); line-height: 1.1; color: var(--ink); }
 .chat-h small { font: 600 9.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--camel-d); }
+
+/* phones held sideways (and any short, wide window): the header shrinks to one line with the example-data tag inside it,
+   the ribbon goes, and the tabs become the side rail, so the map, the farm and the chat keep most of the 360-430 px of height */
+.top-tag { display: none; }
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --chrome: 46px; --rail: 76px; --tabs-h: 0px; }
+  .top { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; padding-left: max(14px, env(safe-area-inset-left)); }
+  .top .eyebrow { display: none; } .top h1 { font-size: 19px; } .crest-sm { width: 30px; height: 30px; }
+  .top-tag { display: inline-block; margin-left: 10px; vertical-align: 3px; padding: 2px 9px 3px; border-radius: 999px; font: 600 8.5px var(--sans); letter-spacing: .16em;
+    text-transform: uppercase; color: #2B2614; background: rgba(250,244,230,.92); }
+  .ribbon { display: none; }
+  .ghost { padding: 4px 14px 5px; font-size: 14px; }
+  .tabs { inset: calc(var(--chrome) + env(safe-area-inset-top)) auto 0 0; width: calc(var(--rail) + env(safe-area-inset-left)); height: auto; padding: 6px 0 6px env(safe-area-inset-left);
+    background-color: #0E2117; background-image: linear-gradient(90deg, rgba(14,33,23,.55), rgba(14,33,23,.8)), var(--tartan-dark); backdrop-filter: none; box-shadow: inset -1px 0 0 rgba(217,188,120,.45); }
+  .tabs .in { flex-direction: column; height: 100%; gap: 2px; padding: 0 8px; justify-content: space-evenly; }
+  .tabs button { flex: 1 1 0; max-height: 64px; font-size: 8.5px; letter-spacing: .12em; color: rgba(244,234,214,.72); border-radius: 12px; gap: 3px; }
+  .tabs button .ti { width: 20px; height: 20px; }
+  .tabs button[aria-current="page"] { color: var(--brass-l); background: rgba(217,188,120,.13); box-shadow: inset 0 0 0 1px rgba(217,188,120,.35); }
+  .tabs button[aria-current="page"]::before { display: none; }
+  main { margin: 0 0 0 calc(var(--rail) + env(safe-area-inset-left)); width: auto; max-width: none; align-self: stretch; padding: 18px 22px 24px; }
+  .v-map, .v-chat { left: calc(var(--rail) + env(safe-area-inset-left)); bottom: 0; }
+  #farm-bg.farm-bg, .dash-veil { left: calc(var(--rail) + env(safe-area-inset-left)); bottom: 0; }
+  .dash { margin: -18px -22px 0; } .dash-title { margin-top: 38vh; }
+  .map-pill { max-width: 300px; right: auto; padding: 7px 12px; } .map-pill .eyebrow { display: none; }
+  .key-btn { top: 72px; } .layers, .map-legend { top: 12px; right: 76px; max-height: calc(100% - 24px); overflow-y: auto; }
+  .page-head h2 { font-size: 30px; }
+  .chat-h { padding-top: 6px; padding-bottom: 6px; } .chat-h img { width: 32px; height: 32px; }
+}
+
+/* map key: your farm, drawn as on the map (gold edge, pale fill) */
+.mine-key { margin-top: 6px !important; display: flex !important; align-items: center; gap: 6px !important; }
+.sw-mine { display: inline-block; width: 14px !important; height: 10px !important; border-radius: 2px !important; background: rgba(236,215,160,.35) !important; box-shadow: inset 0 0 0 2px #F2D58E; vertical-align: -1px; }
