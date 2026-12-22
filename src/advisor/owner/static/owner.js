@@ -29,29 +29,96 @@
 
   // ---------- the invitation ----------
   const invite = $("#login"), env = $("#env"), card = $("#lf");
-  let opening = 0;
-  // the letter in the envelope grows into the login card (FLIP): the card starts exactly where the letter is, then settles in the centre
-  const reveal = () => {
+  let opening = [], fx = null;
+  const later = (ms, f) => opening.push(setTimeout(f, ms));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const ease = { out: "cubic-bezier(.22,1,.36,1)", inOut: "cubic-bezier(.65,0,.25,1)", fall: "cubic-bezier(.45,0,.9,.55)", spring: "cubic-bezier(.3,1.25,.4,1)" };
+  const layer = () => { if (!fx) { fx = el("div", "fx"); fx.setAttribute("aria-hidden", "true"); document.body.append(fx); } return fx; };
+  const put = (n, x, y) => { n.style.left = x + "px"; n.style.top = y + "px"; layer().append(n); return n; };
+  const gone = (n, anim) => anim.finished.then(() => n.remove()).catch(() => n.remove());
+
+  // 1. the seal is pressed, cracks in two, and the halves fall away with a few crumbs of wax
+  function breakSeal() {
+    const seal = $("#seal"), r = seal.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const art = seal.querySelector("svg");
+    ["l", "r"].forEach((side) => {
+      const half = put(el("div", "half " + side), r.left, r.top), copy = art.cloneNode(true);
+      copy.querySelectorAll("defs").forEach((d) => d.remove()); half.append(copy);
+      const k = side === "l" ? -1 : 1;
+      gone(half, half.animate([
+        { transform: "none", opacity: 1 },
+        { transform: `translate(${k * 3}px, 0) rotate(${k * 2}deg)`, opacity: 1, offset: .12 },
+        { transform: `translate(${k * 26}px, 26px) rotate(${k * 22}deg)`, opacity: 1, offset: .5 },
+        { transform: `translate(${k * 46}px, ${innerHeight * .5}px) rotate(${k * 70}deg)`, opacity: 0 }], { duration: 1300, easing: ease.fall, fill: "forwards" }));
+    });
+    seal.style.visibility = "hidden";
+    const flash = put(el("div", "flash"), cx, cy);
+    gone(flash, flash.animate([{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .25 }, { transform: "scale(1.7)", opacity: 0 }], { duration: 750, easing: ease.out }));
+    for (let i = 0; i < 11; i++) {
+      const s = rnd(2.5, 6), c = put(el("div", "crumb"), cx - s / 2, cy - s / 2), a = rnd(0, Math.PI * 2), d = rnd(26, 64);
+      c.style.width = s + "px"; c.style.height = s * rnd(.7, 1.2) + "px"; c.style.borderRadius = `${rnd(30, 60)}% ${rnd(30, 60)}% ${rnd(30, 60)}% ${rnd(30, 60)}%`;
+      gone(c, c.animate([{ transform: "translate(0,0)", opacity: 1 },
+        { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d - 22}px) rotate(${rnd(-90, 90)}deg)`, opacity: 1, offset: .35 },
+        { transform: `translate(${Math.cos(a) * d * 1.3}px, ${Math.sin(a) * d + rnd(110, 200)}px) rotate(${rnd(-240, 240)}deg)`, opacity: 0 }], { duration: rnd(900, 1300), easing: ease.fall, fill: "forwards" }));
+    }
+  }
+  // 2. the flap folds back: its outside darkens as it turns away from the light, its lining brightens as it comes round
+  function openFlap() {
+    const flap = $("#flap"), T = 850;
+    flap.animate([{ transform: "rotateX(0)" }, { transform: "rotateX(180deg)" }], { duration: T, easing: ease.inOut, fill: "forwards" });
+    flap.querySelector(".flap-out .shade").animate([{ opacity: 0 }, { opacity: .45 }], { duration: T / 2, easing: "ease-in", fill: "forwards" });
+    flap.querySelector(".flap-in .shade").animate([{ opacity: .5 }, { opacity: .5, offset: .5 }, { opacity: 0 }], { duration: T, easing: "ease-out", fill: "forwards" });
+    later(T * .5, () => (flap.style.zIndex = 1));     // past upright: now behind the letter
+  }
+  // 3. the letter rises out of its pocket, and the view leans in a little
+  function raiseLetter() {
+    $("#letter").animate([{ transform: "translateY(0)" }, { transform: "translateY(-63%)", offset: .7 }, { transform: "translateY(-58%)" }], { duration: 1050, easing: ease.out, fill: "forwards" });
+    env.animate([{ scale: 1 }, { scale: 1.035 }], { duration: 1400, easing: ease.out, fill: "forwards" });
+  }
+  // 4. the envelope sinks away; the letter comes forward and unfolds into the login card; gold dust rises
+  function reveal() {
     const a = $("#letter").getBoundingClientRect();
-    invite.classList.add("revealed");
-    const b = card.getBoundingClientRect(), s = a.width / b.width;
-    if (!still && s > 0) card.animate([
-      { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${s})`, clipPath: `inset(0 0 ${Math.max(0, b.height - a.height / s)}px 0)` },
-      { transform: "none", clipPath: "inset(0 0 0 0)" }], { duration: 950, easing: "cubic-bezier(.22,1,.36,1)" });
-    setTimeout(() => $("#ln").focus({ preventScroll: true }), still ? 0 : 900);
-  };
+    invite.classList.add("revealing");
+    const b = card.getBoundingClientRect(), s = a.width / b.width, shown = a.height / s, T = 1500;
+    const parts = [...card.children].map((n) => { const r = n.getBoundingClientRect(); return [n, r.top - b.top, r.height]; });   // measured before anything moves
+    env.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(36vh) rotate(-3deg) scale(.94)", opacity: 0 }], { duration: 950, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
+    card.animate([
+      { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${s})`, clipPath: `inset(0 0 ${b.height - shown}px 0)`, boxShadow: "0 4px 14px rgba(0,0,0,.25)" },
+      { transform: "translate(0, -8px) scale(1)", clipPath: `inset(0 0 ${b.height - shown}px 0)`, boxShadow: "0 30px 70px -20px rgba(0,0,0,.65)", offset: .45 },
+      { transform: "none", clipPath: "inset(0 0 0 0)", boxShadow: "0 30px 70px -20px rgba(0,0,0,.65)" }], { duration: T, easing: ease.inOut });
+    const fold = el("i", "fold"); card.append(fold);
+    gone(fold, fold.animate([{ top: shown - 32 + "px", opacity: 0 }, { top: shown - 32 + "px", opacity: 1, offset: .45 }, { top: b.height - 20 + "px", opacity: .9, offset: .97 }, { top: b.height - 20 + "px", opacity: 0 }], { duration: T, easing: ease.inOut }));
+    parts.forEach(([n, top, hgt]) => {
+      if (top + hgt * .5 < shown) return;                                                     // already on the letter: stays as it is
+      const at = Math.max(0, (top - shown) / Math.max(1, b.height - shown));                  // appear as the unfolding passes it
+      n.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 520, delay: T * (.45 + .5 * at), easing: ease.out, fill: "backwards" });
+    });
+    const cx = b.left + b.width / 2, cy = b.top + b.height * .45;
+    for (let i = 0; i < 26; i++) {
+      const d = put(el("div", "dust"), cx + rnd(-b.width * .6, b.width * .6), cy + rnd(-b.height * .4, b.height * .5)), z = rnd(.5, 1.4);
+      gone(d, d.animate([{ transform: `scale(${z})`, opacity: 0 }, { opacity: rnd(.6, 1), offset: .3 }, { transform: `translate(${rnd(-30, 30)}px, ${rnd(-90, -200)}px) scale(${z * .4})`, opacity: 0 }],
+        { duration: rnd(1600, 2800), delay: T * .35 + rnd(0, 700), easing: "ease-out", fill: "backwards" }));
+    }
+    later(T, () => { invite.classList.add("revealed"); invite.classList.remove("revealing"); });
+    later(T * .8, () => $("#ln").focus({ preventScroll: true }));
+  }
   const openEnvelope = () => {
     if (env.classList.contains("open")) return;
     env.classList.add("open"); invite.classList.add("opened");
-    if (still) return reveal();
-    opening = setTimeout(reveal, 1550);   // seal off, flap back, letter up; then the card
+    if (still) { invite.classList.add("revealed"); $("#ln").focus({ preventScroll: true }); return; }
+    env.style.animation = "none";                                                            // stop the idle float
+    $("#seal").animate([{ transform: "scale(1)" }, { transform: "scale(.9)" }], { duration: 150, easing: "ease-out", fill: "forwards" });
+    later(150, breakSeal); later(380, openFlap); later(1050, raiseLetter); later(2150, reveal);
   };
   $("#seal").addEventListener("click", (e) => { e.stopPropagation(); openEnvelope(); });
   env.addEventListener("click", openEnvelope);
   function toLogin() {
-    $("#app").hidden = true; invite.hidden = false; clearTimeout(opening);
-    card.getAnimations().forEach((x) => x.cancel());
-    env.classList.remove("open"); invite.classList.remove("opened", "revealed");
+    $("#app").hidden = true; invite.hidden = false;
+    opening.forEach(clearTimeout); opening = [];
+    invite.getAnimations({ subtree: true }).forEach((x) => x.cancel());
+    if (fx) fx.replaceChildren();
+    $("#seal").style.visibility = ""; $("#flap").style.zIndex = ""; env.style.animation = "";
+    env.classList.remove("open"); invite.classList.remove("opened", "revealing", "revealed");
     if (still) openEnvelope();
   }
   $("#lf").onsubmit = async (e) => {
@@ -96,7 +163,7 @@
   };
   function flyHome() {
     const b = farmBounds(); if (!map || !b) return;
-    map.fitBounds(b, { padding: { top: 110, bottom: 240, left: 40, right: 40 }, maxZoom: 15.2, duration: still ? 0 : 2400, essential: true });
+    map.fitBounds(b, { padding: { top: 110, bottom: 240, left: 40, right: 40 }, maxZoom: 16.4, duration: still ? 0 : 2400, essential: true });
     setTimeout(showFarmSheet, still ? 0 : 1800);
   }
   async function openMap() {
@@ -110,6 +177,7 @@
       container: "map", attributionControl: { compact: true }, maxBounds: [[w - .3, s - .3], [e + .3, n + .3]],
       center: [53.75, 23.12], zoom: 10.2, minZoom: 8, maxZoom: 17, dragRotate: false, pitchWithRotate: false,
       style: { version: 8, sources: {
+        esri: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 17, attribution: "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community" },
         sat: { type: "raster", tiles: [abs + "satellite/{z}/{x}/{y}.webp"], tileSize: 256, minzoom: meta.zoom[0], maxzoom: meta.zoom[1], bounds: [w, s, e, n],
                attribution: "Contains modified Copernicus Sentinel-2 data" },
         fields: { type: "geojson", data: "/owner/public/dash/fields.json" },
@@ -117,6 +185,7 @@
         layers: [
           { id: "bg", type: "background", paint: { "background-color": "#C9B48E" } },
           { id: "sat", type: "raster", source: "sat", paint: { "raster-saturation": -0.15, "raster-contrast": 0.05 } },
+          { id: "esri", type: "raster", source: "esri", minzoom: 12, paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 12, 0, 13, 1], "raster-saturation": -0.1 } },   // sharp imagery close up, as on the website dashboard
           { id: "f-fill", type: "fill", source: "fields", paint: { "fill-color": ["match", ["get", "status"], "flag", "#B4532A", "watch", "#C8962E", "gone", "#8A7B6A", "rgba(0,0,0,0)"], "fill-opacity": 0.28 } },
           { id: "f-line", type: "line", source: "fields", paint: { "line-color": ["match", ["get", "status"], "normal", "#F7F1E3", "flag", "#E07A4A", "watch", "#E8B84A", "crop", "#C9D18A", "#D8CDB8"],
             "line-width": ["interpolate", ["linear"], ["zoom"], 9, 0.3, 13, 0.9, 16, 1.6], "line-opacity": 0.8 } },
@@ -193,7 +262,7 @@
     pad.bottom = Math.min(pad.bottom, r.height - pad.top - 80); pad.right = Math.min(pad.right, r.width - pad.left - 120);
     return pad;
   }
-  const fitFarm = () => { if (bgMap && bgBounds) bgMap.fitBounds(bgBounds, { padding: farmPad($("#farm-bg")), maxZoom: 14.9, duration: 0 }); };
+  const fitFarm = () => { if (bgMap && bgBounds) bgMap.fitBounds(bgBounds, { padding: farmPad($("#farm-bg")), maxZoom: 16.6, duration: 0 }); };
   addEventListener("resize", () => { if (bgMap && !$("#v-farm").hidden) { bgMap.resize(); fitFarm(); } });
   async function farmBackdrop() {
     if (bgMap) { bgMap.resize(); fitFarm(); return; }
@@ -206,9 +275,11 @@
     bgMap = new lib.Map({ container: "farm-bg", interactive: false, attributionControl: false, fadeDuration: 0,
       center: [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2], zoom: 14.6,
       style: { version: 8, sources: {
+        esri: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 17, attribution: "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community" },
         sat: { type: "raster", tiles: [abs + "satellite/{z}/{x}/{y}.webp"], tileSize: 256, minzoom: meta.zoom[0], maxzoom: meta.zoom[1], bounds: [w, s, e, n] },
         mine: { type: "geojson", data: mine } },
         layers: [{ id: "sat", type: "raster", source: "sat", paint: { "raster-saturation": -0.2, "raster-contrast": 0.08 } },
+          { id: "esri", type: "raster", source: "esri", paint: { "raster-saturation": -0.15, "raster-contrast": 0.06 } },
           { id: "tint", type: "fill", source: "mine", paint: { "fill-color": ["case", ["get", "weak"], "#ECD7A0", "#F3EFE3"], "fill-opacity": ["case", ["get", "weak"], .2, .06] } },
           { id: "glow", type: "line", source: "mine", paint: { "line-color": "#ECD7A0", "line-width": ["case", ["get", "weak"], 9, 0], "line-opacity": .3, "line-blur": 5 } },
           { id: "edge", type: "line", source: "mine", paint: { "line-color": ["case", ["get", "weak"], "#ECD7A0", "#F3EFE3"], "line-width": ["case", ["get", "weak"], 2.4, 1.4], "line-opacity": .9 } }] } });

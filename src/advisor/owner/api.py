@@ -124,8 +124,8 @@ def media(kind: str, name: str, o=Depends(owner)):
 
 
 SECURITY_HEADERS = {
-    "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; media-src 'self'; style-src 'self' 'unsafe-inline'; "
-                               "script-src 'self'; worker-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob: https://server.arcgisonline.com; media-src 'self'; style-src 'self' 'unsafe-inline'; "
+                               "script-src 'self'; worker-src 'self' blob:; connect-src 'self' https://server.arcgisonline.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store"}
 
