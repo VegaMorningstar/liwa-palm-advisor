@@ -124,8 +124,8 @@ def media(kind: str, name: str, o=Depends(owner)):
 
 
 SECURITY_HEADERS = {
-    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; "
-                               "script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; media-src 'self'; style-src 'self' 'unsafe-inline'; "
+                               "script-src 'self'; worker-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store"}
 
@@ -133,6 +133,7 @@ SECURITY_HEADERS = {
 def mount(app, con) -> None:
     """Adds the owner app to the bot's FastAPI app: the API, the static app at /owner/, and strict headers on both."""
     from fastapi.staticfiles import StaticFiles
+    from starlette.middleware.gzip import GZipMiddleware
     bind(con)
     app.include_router(router)
 
@@ -145,4 +146,10 @@ def mount(app, con) -> None:
                     resp.headers[k] = v
         return resp
 
+    # the public Liwa map, the same files as the website's (site/), so the app shows the public dashboard too
+    site = STATIC.parents[3] / "site"
+    app.mount("/owner/public/maps", StaticFiles(directory=site / "maps" / "liwa"), name="owner-maps")
+    app.mount("/owner/public/vendor", StaticFiles(directory=site / "assets" / "map" / "vendor"), name="owner-vendor")
+    app.mount("/owner/public/dash", StaticFiles(directory=site / "dash"), name="owner-dash")
+    app.add_middleware(GZipMiddleware, minimum_size=1024)       # the field outlines are ~10 MB as JSON, ~2 MB zipped
     app.mount("/owner", StaticFiles(directory=STATIC, html=True), name="owner")

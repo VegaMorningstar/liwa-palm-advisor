@@ -108,14 +108,22 @@ def farm(con, farm_id: str) -> dict:
     f = con.execute("SELECT * FROM farms WHERE farm_id=?", (farm_id,)).fetchone()
     roles = dict(con.execute("SELECT role, COUNT(*) FROM users WHERE farm_id=? AND consent_at IS NOT NULL GROUP BY role", (farm_id,)).fetchall())
     reads = con.execute("SELECT ec_ms_cm, taken_at FROM readings WHERE farm_id=? AND confirmed=1 ORDER BY taken_at DESC LIMIT 26", (farm_id,)).fetchall()
-    fields = con.execute("SELECT b.block_id, COALESCE(s.flagged, 0) AS flagged FROM blocks b LEFT JOIN stress s USING(block_id) WHERE b.farm_id=? ORDER BY b.block_id",
+    fields = con.execute("SELECT b.block_id, b.geom_wkt, COALESCE(s.flagged, 0) AS flagged FROM blocks b LEFT JOIN stress s USING(block_id) WHERE b.farm_id=? ORDER BY b.block_id",
                          (farm_id,)).fetchall()
     return {"farm": f["farm_id"].replace("farm_", "") if f else farm_id,
             "method": f["irrigation_method"] if f else None, "usual_minutes": f["usual_minutes"] if f else None,
             "meter_unit": (f["meter_unit"] or "ds_m") if f else None, "livestock": bool(f["livestock"]) if f else False,
             "people": {"workers": roles.get("worker", 0), "owners": roles.get("owner", 0)},
             "readings": [{"ec": r["ec_ms_cm"], "date": r["taken_at"][:10]} for r in reversed(reads)],
-            "fields": [{"field": r["block_id"].split("_")[-1], "weak": bool(r["flagged"])} for r in fields]}
+            "fields": [{"field": r["block_id"].split("_")[-1], "weak": bool(r["flagged"]), **_shape(r["geom_wkt"])} for r in fields]}
+
+
+def _shape(g: str | None) -> dict:
+    """A field's outline (GeoJSON) and its public satellite numbers, when the block has them."""
+    if not g or not g.lstrip().startswith("{"):
+        return {}
+    d = json.loads(g)
+    return {k: d.get(k) for k in ("geometry", "ha", "yr", "trend", "status") if d.get(k) is not None}
 
 
 def advice(con, farm_id: str, lang: str, limit: int = 30) -> list[dict]:

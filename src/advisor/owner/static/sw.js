@@ -1,11 +1,15 @@
-/* Liwa owner app: keeps the app shell for quick start and a poor signal. Farm data (/owner/api) is never cached:
-   it is private and must come fresh from the server each time. */
-const CACHE = "liwa-owner-1";
-const SHELL = ["/owner/", "/owner/owner.css", "/owner/owner.js", "/owner/hello.webp", "/owner/icon-192.png"];
-self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
-self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+/* Liwa owners' app. The app shell and the public map (tiles, field outlines, map library) are kept on the phone, so the
+   map opens fast and still works with a weak signal. The farm's own data (/owner/api) is never stored: private, always fresh. */
+const SHELL = "liwa-owner-shell-3", MAP = "liwa-owner-map-1";
+const FILES = ["/owner/", "/owner/owner.css", "/owner/owner.js", "/owner/icon-192.png", "/owner/manifest.webmanifest"];
+self.addEventListener("install", (e) => e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== SHELL && k !== MAP).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/owner/api/")) return;
-  e.respondWith(fetch(e.request).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request)));
+  if (e.request.method !== "GET" || u.origin !== location.origin || !u.pathname.startsWith("/owner/") || u.pathname.startsWith("/owner/api/")) return;
+  if (u.pathname.startsWith("/owner/public/")) {            // public map files: from the phone first, then the network
+    e.respondWith(caches.open(MAP).then((c) => c.match(e.request).then((hit) => hit || fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }))));
+    return;
+  }
+  e.respondWith(fetch(e.request).then((r) => { const copy = r.clone(); caches.open(SHELL).then((c) => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request)));
 });

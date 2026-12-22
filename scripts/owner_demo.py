@@ -24,6 +24,7 @@ from advisor.engine.advice import Advice  # noqa: E402
 from advisor.owner import store  # noqa: E402
 
 FARM, OTHER = "farm_demo", "farm_other"
+DEMO_FIELDS = ("f3668", "f3750", "f3629", "f3699")     # four small, adjacent planted areas near the oasis centre
 
 
 def at(d: date, hour: int = 7) -> str:
@@ -43,8 +44,13 @@ def build(path: Path, password: str) -> dict:
     con.execute("INSERT INTO farms(farm_id, join_code, irrigation_method, usual_minutes, lat, lon, created_at) VALUES (?,?,?,?,?,?,?)",
                 (OTHER, "OTHER1", "basin", 60, 23.10, 53.70, db.now()))
     today = date.today()
-    for i in range(1, 5):
-        con.execute("INSERT INTO blocks VALUES (?,?,NULL)", (f"demo_{i}", FARM))
+    # the demo farm sits on four adjacent planted areas of the public map (their outlines and satellite numbers are public);
+    # everything else about it (workers, readings, advice) is made up. geom_wkt holds GeoJSON here.
+    pub = {f["properties"]["id"]: f for f in json.load(open(ROOT / "site" / "dash" / "fields.json"))["features"]}
+    for i, src in enumerate(DEMO_FIELDS, 1):
+        f = pub[src]
+        keep = {k: f["properties"].get(k) for k in ("ha", "yr", "trend", "status")}
+        con.execute("INSERT INTO blocks VALUES (?,?,?)", (f"demo_{i}", FARM, json.dumps({"geometry": f["geometry"], "src": src, **keep})))
     con.execute("INSERT INTO stress VALUES ('demo_3', 1, ?, ?)", (json.dumps({"why": "weaker than its last three years"}), db.now()))
     con.execute("INSERT INTO blocks VALUES ('other_1', ?, NULL)", (OTHER,))
 
