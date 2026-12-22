@@ -75,15 +75,15 @@
             <feComposite in="lit" in2="specM" operator="arithmetic" k2="1" k3=".42" result="shine"/>
             <feComposite in="shine" in2="mask" operator="in"/>
           </filter>
-          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBEBB5"/><stop offset=".35" stop-color="#E2BC5C"/><stop offset=".62" stop-color="#A97E2A"/><stop offset=".85" stop-color="#E7C977"/><stop offset="1" stop-color="#8C6420"/></linearGradient>
+          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EBC88A"/><stop offset=".35" stop-color="#C08A3E"/><stop offset=".62" stop-color="#8A5722"/><stop offset=".85" stop-color="#C99A55"/><stop offset="1" stop-color="#6A4116"/></linearGradient>
           <!-- gold paint on the raised palm, lit the same way as the wax -->
           <filter id="gilt" filterUnits="userSpaceOnUse" x="0" y="0" width="120" height="120" color-interpolation-filters="sRGB">
             <feGaussianBlur in="SourceAlpha" stdDeviation=".5" result="ph"/>
-            <feDiffuseLighting in="ph" surfaceScale="2.6" diffuseConstant="1.25" lighting-color="#fff" result="pd"><feDistantLight azimuth="230" elevation="50"/></feDiffuseLighting>
+            <feDiffuseLighting in="ph" surfaceScale="2.6" diffuseConstant="1.15" lighting-color="#fff" result="pd"><feDistantLight azimuth="230" elevation="50"/></feDiffuseLighting>
             <feBlend in="SourceGraphic" in2="pd" mode="multiply" result="pl"/>
-            <feSpecularLighting in="ph" surfaceScale="2.6" specularConstant="1.2" specularExponent="20" lighting-color="#FFF6D8" result="ps"><feDistantLight azimuth="230" elevation="42"/></feSpecularLighting>
+            <feSpecularLighting in="ph" surfaceScale="2.6" specularConstant=".95" specularExponent="24" lighting-color="#FFDDB0" result="ps"><feDistantLight azimuth="230" elevation="42"/></feSpecularLighting>
             <feComposite in="ps" in2="SourceAlpha" operator="in" result="psm"/>
-            <feComposite in="pl" in2="psm" operator="arithmetic" k2="1" k3=".85" result="pg"/>
+            <feComposite in="pl" in2="psm" operator="arithmetic" k2="1" k3=".7" result="pg"/>
             <feComposite in="pg" in2="SourceAlpha" operator="in"/>
           </filter>
         </defs>
