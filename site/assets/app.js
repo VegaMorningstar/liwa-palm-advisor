@@ -1507,7 +1507,14 @@
       answer.replaceChildren(home, make("p", "mc-msg me", f.q), make("p", "mc-msg", f.a), go);
       list.hidden = true; answer.hidden = false; body.scrollTop = 0; home.focus();
       seen += 1; mood("think");          // no timer of its own: the answer below decides what comes next
-      setTimeout(() => { if (host.dataset.mood === "think") mood(seen % 3 === 0 ? "cool" : "happy", 2000); }, 900);
+      setTimeout(() => {
+        if (host.dataset.mood !== "think") return;
+        const cool = seen % 3 === 0; mood(cool ? "cool" : "happy", 2000);
+        if (cool && !answer.hidden) {          // every third answer he also sends his sunglasses sticker, as on WhatsApp
+          const st = make("img", "mc-sticker"); st.src = host.dataset.art + "cool.webp"; st.alt = ""; st.width = st.height = 200;
+          answer.insertBefore(st, $(".mc-go", answer));
+        }
+      }, 900);
     }));
   })();
 })();

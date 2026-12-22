@@ -2325,6 +2325,9 @@ html.embed { --top: 0px !important; } html.embed :is(.topbar, .footer, .review-n
 .mc-hello::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: -8px; inline-size: 8px; block-size: 12px; background: inherit;
   clip-path: polygon(100% 0, 0 0, 100% 100%); }
 [dir="rtl"] .mc-hello { margin: 0 8px 14px 0; border-radius: 12px 0 12px 12px; } [dir="rtl"] .mc-hello::before { clip-path: polygon(0 0, 100% 0, 0 100%); }
+.mc-sticker { display: block; inline-size: 96px; block-size: 96px; margin-block: -6px 14px; margin-inline: 4px 0; filter: drop-shadow(0 2px 3px rgba(40,25,10,.22)); animation: mc-stick .45s cubic-bezier(.3,1.6,.5,1) both; }   /* Jamal's sunglasses sticker: no bubble, like a WhatsApp sticker */
+@keyframes mc-stick { from { transform: scale(.4) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mc-sticker { animation: none; } }
 .mc-hello::after { content: attr(data-time); position: absolute; inset-block-end: 4px; inset-inline-end: 10px; font-size: .68rem; color: var(--ink-soft); }
 .mc-msg { box-shadow: 0 1px 1.5px rgba(40,25,10,.18); border: 0; }
 .mc-msg:not(.me) { border-radius: 0 12px 12px 12px; } .mc-msg.me { border-radius: 12px 0 12px 12px; }
