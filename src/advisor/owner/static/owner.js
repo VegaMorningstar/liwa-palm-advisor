@@ -49,29 +49,43 @@
     const flash = put(el("div", "flash"), r.left + r.width / 2, r.top + r.height / 2);
     gone(flash, flash.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1)", opacity: .55, offset: .3 }, { transform: "scale(1.5)", opacity: 0 }], { duration: 900, easing: ease.out }));
   }
-  // 2. the envelope slides down and away while the login card slides up out from behind it; gold dust rises
+  // 2. the flap folds back: its outside darkens as it turns away from the light, its lining brightens as it comes round
+  function openFlap() {
+    const flap = $("#flap"), T = 850;
+    flap.animate([{ transform: "rotateX(0)" }, { transform: "rotateX(180deg)" }], { duration: T, easing: ease.inOut, fill: "forwards" });
+    flap.querySelector(".flap-out .shade").animate([{ opacity: 0 }, { opacity: .45 }], { duration: T / 2, easing: "ease-in", fill: "forwards" });
+    flap.querySelector(".flap-in .shade").animate([{ opacity: .5 }, { opacity: .5, offset: .5 }, { opacity: 0 }], { duration: T, easing: "ease-out", fill: "forwards" });
+    later(T * .5, () => (flap.style.zIndex = 1));     // past upright: now behind the letter
+  }
+  // 3. the letter rises out of its pocket, and the view leans in a little
+  function raiseLetter() {
+    $("#letter").animate([{ transform: "translateY(0)" }, { transform: "translateY(-63%)", offset: .7 }, { transform: "translateY(-58%)" }], { duration: 1050, easing: ease.out, fill: "forwards" });
+    env.animate([{ scale: 1 }, { scale: 1.035 }], { duration: 1400, easing: ease.out, fill: "forwards" });
+  }
+  // 4. the envelope sinks away; the letter comes forward and unfolds into the login card; gold dust rises
+  // 4. the envelope sinks away; the letter comes forward and unfolds into the login card; gold dust rises
   function reveal() {
-    const e = env.getBoundingClientRect();
+    const a = $("#letter").getBoundingClientRect();
     invite.classList.add("revealing");
-    const b = card.getBoundingClientRect(), s = Math.min(1, (e.width * .9) / b.width), T = 1350;
-    const startY = e.top + e.height * .1 - b.top, shown = (e.height * .8) / s;              // at first only what fits behind the envelope
+    const b = card.getBoundingClientRect(), s = a.width / b.width, shown = a.height / s, T = 1500;
     const parts = [...card.children].map((n) => { const r = n.getBoundingClientRect(); return [n, r.top - b.top, r.height]; });   // measured before anything moves
-    env.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(10px)", opacity: 1, offset: .15 }, { transform: "translateY(45vh) scale(.96)", opacity: 0 }],
-      { duration: 1100, easing: "cubic-bezier(.55,0,.75,.2)", fill: "forwards" });
+    env.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(36vh) rotate(-3deg) scale(.94)", opacity: 0 }], { duration: 950, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
     card.animate([
-      { transform: `translateY(${startY}px) scale(${s})`, clipPath: `inset(0 0 ${Math.max(0, b.height - shown)}px 0)`, boxShadow: "0 4px 14px rgba(0,0,0,.2)" },
-      { transform: `translateY(${startY * .35}px) scale(${(s + 1) / 2})`, clipPath: `inset(0 0 ${Math.max(0, b.height - shown) * .4}px 0)`, offset: .5 },
-      { transform: "none", clipPath: "inset(0 0 0 0)", boxShadow: "0 30px 70px -20px rgba(0,0,0,.65)" }], { duration: T, easing: ease.out });
+      { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${s})`, clipPath: `inset(0 0 ${b.height - shown}px 0)`, boxShadow: "0 4px 14px rgba(0,0,0,.25)" },
+      { transform: "translate(0, -8px) scale(1)", clipPath: `inset(0 0 ${b.height - shown}px 0)`, boxShadow: "0 30px 70px -20px rgba(0,0,0,.65)", offset: .45 },
+      { transform: "none", clipPath: "inset(0 0 0 0)", boxShadow: "0 30px 70px -20px rgba(0,0,0,.65)" }], { duration: T, easing: ease.inOut });
+    const fold = el("i", "fold"); card.append(fold);
+    gone(fold, fold.animate([{ top: shown - 32 + "px", opacity: 0 }, { top: shown - 32 + "px", opacity: 1, offset: .45 }, { top: b.height - 20 + "px", opacity: .9, offset: .97 }, { top: b.height - 20 + "px", opacity: 0 }], { duration: T, easing: ease.inOut }));
     parts.forEach(([n, top, hgt]) => {
-      if (top + hgt * .5 < shown * .55) return;                                               // the top of the card is there from the start
-      n.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
-        { duration: 600, delay: T * .25 + Math.min(1, top / b.height) * T * .5, easing: ease.out, fill: "backwards" });
+      if (top + hgt * .5 < shown) return;                                                     // already on the letter: stays as it is
+      const at = Math.max(0, (top - shown) / Math.max(1, b.height - shown));                  // appear as the unfolding passes it
+      n.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 520, delay: T * (.45 + .5 * at), easing: ease.out, fill: "backwards" });
     });
     const cx = b.left + b.width / 2, cy = b.top + b.height * .45;
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 26; i++) {
       const d = put(el("div", "dust"), cx + rnd(-b.width * .6, b.width * .6), cy + rnd(-b.height * .4, b.height * .5)), z = rnd(.5, 1.4);
-      gone(d, d.animate([{ transform: `scale(${z})`, opacity: 0 }, { opacity: rnd(.5, .9), offset: .3 }, { transform: `translate(${rnd(-30, 30)}px, ${rnd(-90, -200)}px) scale(${z * .4})`, opacity: 0 }],
-        { duration: rnd(1600, 2600), delay: T * .3 + rnd(0, 600), easing: "ease-out", fill: "backwards" }));
+      gone(d, d.animate([{ transform: `scale(${z})`, opacity: 0 }, { opacity: rnd(.6, 1), offset: .3 }, { transform: `translate(${rnd(-30, 30)}px, ${rnd(-90, -200)}px) scale(${z * .4})`, opacity: 0 }],
+        { duration: rnd(1600, 2800), delay: T * .35 + rnd(0, 700), easing: "ease-out", fill: "backwards" }));
     }
     later(T, () => { invite.classList.add("revealed"); invite.classList.remove("revealing"); });
     later(T * .8, () => $("#ln").focus({ preventScroll: true }));
@@ -82,7 +96,7 @@
     if (still) { invite.classList.add("revealed"); $("#ln").focus({ preventScroll: true }); return; }
     env.style.animation = "none";                                                            // stop the idle float
     $("#seal").animate([{ transform: "scale(1)" }, { transform: "scale(.9)" }], { duration: 150, easing: "ease-out", fill: "forwards" });
-    later(150, liftSeal); later(850, reveal);
+    later(150, liftSeal); later(450, openFlap); later(1100, raiseLetter); later(2200, reveal);
   };
   $("#seal").addEventListener("click", (e) => { e.stopPropagation(); openEnvelope(); });
   env.addEventListener("click", openEnvelope);
@@ -91,7 +105,7 @@
     opening.forEach(clearTimeout); opening = [];
     invite.getAnimations({ subtree: true }).forEach((x) => x.cancel());
     if (fx) fx.replaceChildren();
-    env.style.animation = "";
+    $("#flap").style.zIndex = ""; env.style.animation = "";
     env.classList.remove("open"); invite.classList.remove("opened", "revealing", "revealed");
     if (still) openEnvelope();
   }
