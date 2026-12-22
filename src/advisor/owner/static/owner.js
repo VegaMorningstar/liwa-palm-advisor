@@ -115,7 +115,7 @@
       await api("login", { login: $("#ln").value, password: $("#pw").value });
       $("#pw").value = ""; enter();
     } catch {
-      $("#lerr").textContent = "We could not find that login and password. Please try again.";
+      $("#lerr").textContent = "We could not find that username and password. Please try again.";
       invite.classList.remove("shake"); void invite.offsetWidth; invite.classList.add("shake");
     }
   };
