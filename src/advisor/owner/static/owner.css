@@ -86,7 +86,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spac
   background: var(--paper); box-shadow: 0 30px 70px -20px rgba(0,0,0,.65), var(--hair); outline: 1px dashed rgba(156,116,73,.45); outline-offset: -9px;
   display: flex; flex-direction: column; visibility: hidden; opacity: 0; }
 .invite.revealing .invite-card, .invite.revealed .invite-card { visibility: visible; opacity: 1; }
-.invite.revealing .closed { pointer-events: none; }
+.invite.revealing .closed { pointer-events: none; position: relative; z-index: 2; }
+.invite.revealing .invite-card { z-index: 1; }
 .invite.revealed .closed { visibility: hidden; pointer-events: none; }
 .invite.revealing .env-letter, .invite.revealed .env-letter { visibility: hidden; }
 .card-crest { width: 58px; height: 58px; color: var(--camel-d); margin: 0 auto 8px; }
