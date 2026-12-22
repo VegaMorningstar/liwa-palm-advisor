@@ -284,7 +284,9 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
           { id: "sat", type: "raster", source: "sat", layout: { visibility: "none" } },
           { id: "esri", type: "raster", source: "esri", paint: { "raster-saturation": -0.35, "raster-brightness-max": 0.82 } },
           { id: "latest", type: "raster", source: "latest", minzoom: 10, layout: { visibility: "none" } },
-          { id: "hill", type: "hillshade", source: "dem-h", paint: { "hillshade-exaggeration": 0.35, "hillshade-shadow-color": "#2A1D10", "hillshade-highlight-color": "#FFF3D6" } },
+          // terrain shading covers only the area our elevation tiles span; zoomed out, its edge showed as a box on the
+          // photo, so it fades in only from zoom 11, where that edge is always off screen
+          { id: "hill", type: "hillshade", source: "dem-h", paint: { "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 10.6, 0, 11.8, 0.35], "hillshade-shadow-color": "#2A1D10", "hillshade-highlight-color": "#FFF3D6" } },
           ...parts.map((_, i) => ({ id: "in" + i, type: "raster", source: "in" + i, layout: { visibility: "none" }, paint: { "raster-resampling": "nearest", "raster-opacity": 0.92 } })),
           { id: "f-fill", type: "fill", source: "fields", paint: { "fill-color": byStatus, "fill-opacity": 0.55 } },
           { id: "f-line", type: "line", source: "fields", filter: ["!=", ["get", "status"], "gone"], paint: { "line-color": byStatus, "line-width": zoomed(0.5, 2) } },
