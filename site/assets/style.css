@@ -2368,4 +2368,5 @@ html.embed { --top: 0px !important; } html.embed :is(.topbar, .footer, .review-n
 
 /* future plans: an odd last card (Jamal, the AI teacher) spans the whole row instead of standing alone */
 @media (min-width: 620px) { .im-fut li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 1024px) { .im-fut li:last-child:nth-child(3n+2) { grid-column: span 2; } .im-fut li:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }   /* three columns: the last card fills the row */
 @media (min-width: 1024px) { .im-fut li:last-child:nth-child(odd) { grid-column: auto; } .im-fut li:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }

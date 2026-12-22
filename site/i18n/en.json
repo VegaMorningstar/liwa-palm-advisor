@@ -2424,6 +2424,11 @@
           "Jamal, an AI teacher for farmers",
           "Explains, listens, and keeps the project learning",
           "Jamal would become an AI-powered teacher, in the WhatsApp bot and on this website. He would explain the salt problem to farmers in their own language, help each farm understand the project and join it, and note down their issues, questions, feedback and the solutions they suggest. That record would shape the project, so it grows from farmers' own experience, and it would keep listening in places the team cannot always be. The weekly watering advice itself would stay rule-based and traceable to FAO. A review of farmer field schools found that learning together with farmers improved how they farm."
+        ],
+        [
+          "More ways to reach the bot",
+          "Text messages, an app that works offline, and phone apps",
+          "The same bot, reached in more ways. First, SMS conversations, so a farmer with a basic phone can text a reading and get the advice back by text. Next, an app installed from this website that works online and offline: with signal it talks to the same bot as WhatsApp, and with no signal it still gives the weekly watering advice, then sends everything on once it is back online. In the longer run, dedicated iPhone and Android apps. WhatsApp stays the main way in, and every way in gives the same advice."
         ]
       ]
     },
