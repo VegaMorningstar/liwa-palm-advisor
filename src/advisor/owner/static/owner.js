@@ -267,8 +267,8 @@
       if (b) {
         // a map pin, as on everyday map apps, in green: stands on the middle of the farm; a tap opens the farm card
         const pin = el("button", "farm-pin"); pin.type = "button"; pin.setAttribute("aria-label", "Your farm");
-        pin.innerHTML = '<svg viewBox="0 0 40 52" aria-hidden="true"><defs><linearGradient id="pin-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E9A5E"/><stop offset="1" stop-color="#16653A"/></linearGradient></defs>'
-          + '<path d="M20 51C20 51 38 31.5 38 19A18 18 0 0 0 2 19C2 31.5 20 51 20 51Z" fill="url(#pin-g)" stroke="#0E4A29" stroke-width="1.2"/>'
+        pin.innerHTML = '<svg viewBox="0 0 40 52" aria-hidden="true"><defs><linearGradient id="pin-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E5A3A"/><stop offset="1" stop-color="#0B2E1C"/></linearGradient></defs>'
+          + '<path d="M20 51C20 51 38 31.5 38 19A18 18 0 0 0 2 19C2 31.5 20 51 20 51Z" fill="url(#pin-g)" stroke="#06200F" stroke-width="1.2"/>'
           + '<circle cx="20" cy="19" r="7" fill="#fff"/></svg>';
         pin.onclick = (e) => { e.stopPropagation(); flyHome(); };
         new ml.Marker({ element: pin, anchor: "bottom" }).setLngLat([(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2]).addTo(map);
