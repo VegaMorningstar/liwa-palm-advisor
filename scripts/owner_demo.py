@@ -84,13 +84,14 @@ def build(path: Path, password: str) -> dict:
                     (FARM, uid, f"{iso[0]}-W{iso[1]:02d}", a.code, json.dumps(a.__dict__), at(d, 8)))
     con.execute("INSERT INTO readings(farm_id, user_id, ec_ms_cm, source, confirmed, taken_at) VALUES (?, 'user_x1', 3.1, 'whatsapp', 1, ?)", (OTHER, at(today)))
 
-    # weather warnings: heat for people and animals in two days, light rain in five (example forecast)
-    hot, wet = today + timedelta(days=2), today + timedelta(days=5)
-    for kind, d, v in (("heat", hot, 46.4), ("animals", hot, 46.4), ("rain", wet, 4.0)):
+    # weather warnings (example forecast): light rain in two days; and the warnings the workers got last summer
+    wet = today + timedelta(days=2)
+    summer = [("heat", date(today.year, 8, 12), 47.2), ("animals", date(today.year, 8, 12), 47.2)]
+    for kind, d, v in [("rain", wet, 6.0)] + summer:
         con.execute("INSERT INTO hazards VALUES (?,?,?,?,?)", (FARM, kind, d.isoformat(), v, db.now()))
     for uid in workers:
-        for kind, d in (("animals", hot), ("rain", wet)):
-            con.execute("INSERT INTO weather_alerts VALUES (?,?,?,?)", (uid, kind, d.isoformat(), db.now()))
+        for kind, d, _ in [("rain", wet, 0)] + summer:
+            con.execute("INSERT INTO weather_alerts VALUES (?,?,?,?)", (uid, kind, d.isoformat(), at(min(d, today) - timedelta(days=2))))
     con.commit()
 
     store.create_owner(con, "demo", password, FARM, "en")

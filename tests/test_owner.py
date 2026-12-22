@@ -51,8 +51,8 @@ def test_login_and_farm(demo):
     assert len(adv) == 12 and all(a["to"] == "worker" and a["text"] for a in adv)
     assert any("dS/m" in a["text"] for a in adv)
     al = c.get("/owner/api/alerts").json()
-    assert {x["kind"] for x in al["coming"]} == {"heat", "animals", "rain"}
-    assert all(x["people"] == 3 for x in al["sent"]) and all("46" in x["text"] for x in al["sent"] if x["kind"] == "animals")
+    assert {x["kind"] for x in al["coming"]} == {"rain"}
+    assert all(x["people"] == 3 for x in al["sent"]) and all("47" in x["text"] for x in al["sent"] if x["kind"] == "animals")
 
 
 def test_owners_are_separate(demo):
