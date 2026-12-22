@@ -10,8 +10,8 @@
     "voice": "ar-AE-FatimaNeural"
   },
   "ar/jr": {
-    "hash": "bafa20275e62c18a",
-    "secs": 120.0,
+    "hash": "bfd2d77bedb32636",
+    "secs": 120.1,
     "voice": "ar-AE-FatimaNeural"
   },
   "en/anim": {
@@ -25,8 +25,8 @@
     "voice": "en-US-AvaNeural"
   },
   "en/jr": {
-    "hash": "d8a6f4f278ee0c33",
-    "secs": 83.1,
+    "hash": "32d1de88a9123a38",
+    "secs": 82.7,
     "voice": "en-US-AvaNeural"
   },
   "hi/anim": {
@@ -40,8 +40,8 @@
     "voice": "hi-IN-SwaraNeural"
   },
   "hi/jr": {
-    "hash": "013ce94aa8c03de0",
-    "secs": 118.3,
+    "hash": "dfdf3de9071d58a3",
+    "secs": 118.5,
     "voice": "hi-IN-SwaraNeural"
   },
   "ur/anim": {
@@ -55,8 +55,8 @@
     "voice": "ur-PK-UzmaNeural"
   },
   "ur/jr": {
-    "hash": "71e13bc1a026b01c",
-    "secs": 95.3,
+    "hash": "7a68f46957ca226a",
+    "secs": 95.4,
     "voice": "ur-PK-UzmaNeural"
   }
 }

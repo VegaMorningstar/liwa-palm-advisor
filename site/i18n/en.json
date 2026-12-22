@@ -823,7 +823,7 @@
     "c0_p": "fields, all mapped from satellite pictures. Each gold dot is one.",
     "c0_alt": "Liwa from above: a curved strip of farms between sand dunes, with a gold dot on every field.",
     "c1_t": "Some fields are fading",
-    "c1_p": "of 6,566 fields are clearly weaker than in their own last three years. The satellite sees that palms got weaker. It cannot see why.",
+    "c1_p": "of 6,508 fields are clearly weaker than in their own last three years. The satellite sees that palms got weaker. It cannot see why.",
     "c1_alt": "Many farms in Liwa seen from above. No farm is marked.",
     "c2_t": "So a worker tests the water",
     "c2_p": "Once a week: dip the meter in the well water and send the number on WhatsApp. The answer is one clear action.",
@@ -2819,7 +2819,7 @@
       ],
       [
         "What I built",
-        "A WhatsApp bot that gives watering advice and weather alerts in 11 languages, with voice notes, a satellite map of 7,204 fields, and this website."
+        "A WhatsApp bot that gives watering advice and weather alerts in 11 languages, with voice notes, a satellite map of 7,131 fields, and this website."
       ],
       [
         "How it works",
@@ -3081,7 +3081,7 @@
       ],
       [
         "132 blocks",
-        "7,204 fields"
+        "7,131 fields"
       ],
       [
         "2 people",
@@ -3143,7 +3143,7 @@
       ],
       [
         "The bot caught a real mistake: 6892 was typed, and it asked for the unit.",
-        "The map grew to 7,204 fields, with up to ten years of history."
+        "The map grew to 7,131 fields, with up to ten years of history."
       ],
       [
         "A training game with a phone that works like the real one.",

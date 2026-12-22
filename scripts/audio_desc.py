@@ -60,8 +60,8 @@ def narration(d: dict, track: str, lang: str) -> list[str]:
         return [_plain(jr["sub"]),
                 "1 · " + _sentence(jr["e0_t"], jr["e0_p"]),
                 "2 · " + _sentence(jr["e1_t"], "20× " + jr["e1_p"]),
-                "3 · " + _sentence(jr["c0_t"], "7,204 " + jr["c0_p"]),
-                "4 · " + _sentence(jr["c1_t"], "292 " + jr["c1_p"]),
+                "3 · " + _sentence(jr["c0_t"], "7,131 " + jr["c0_p"]),
+                "4 · " + _sentence(jr["c1_t"], "291 " + jr["c1_p"]),
                 "5 · " + _sentence(jr["c2_t"], jr["c2_p"]),
                 "6 · " + _sentence(jr["c3_t"], ad["fork"])]
     if track == "anim":

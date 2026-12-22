@@ -1277,6 +1277,7 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
   background: radial-gradient(closest-side, rgba(var(--glow), .8) 0%, rgba(var(--glow), .8) 80%, rgba(var(--glow), 0) 100%); }
 [data-theme="night"] .hero-copy::before { inset: -120px -120px -60px; }
 [data-theme="night"] .hero-copy::before { --glow: 14, 15, 44; }
+[data-theme="night"] .mh-p { color: #ECE6F4; }   /* the film note stays AA over the night sky */
 
 .ori-belt { inline-size: 64px; margin-inline-start: -32px; }  /* covers all three belt stars */
 
@@ -1975,6 +1976,7 @@ html.lite .rise { animation: none !important; }
 .im-src { font-size: .8rem; line-height: 1.5; white-space: normal; }
 .im-src a { display: inline-block; padding: 1px 8px; border-radius: 99px; background: rgba(31,111,106,.1); color: #14574f; text-decoration: none; font-weight: 600; }
 .im-src a:hover { text-decoration: underline; }
+.im-src a { position: relative; } .im-src a::after { content: ""; position: absolute; inset: -9px -2px; }   /* the chip stays small, the finger target is 44 px tall */
 .im-nums { display: grid; gap: 14px; margin: 24px 0 0; }
 .im-nums > div { padding: 18px 20px; border-radius: 18px; background: var(--white); box-shadow: var(--shadow); border-block-start: 5px solid var(--sadu-red); }
 .im-nums dt { font: 700 2.5rem/1.1 var(--serif); color: var(--sadu-red); } [dir="rtl"] .im-nums dt { text-align: end; }

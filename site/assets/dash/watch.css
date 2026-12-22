@@ -51,7 +51,7 @@
 .fw-t small { font: 400 .9rem var(--sans); color: var(--dim); margin-inline-start: 6px; }
 .fw-p { margin: 0; color: var(--dim); font-size: .94rem; line-height: 1.5; }
 .fw-src { padding-inline-end: 56px; margin: 8px 0 0; color: var(--dim); font-size: .74rem; line-height: 1.55; }
-.fw-src summary { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; list-style: none; opacity: .85; }
+.fw-src summary { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; list-style: none; opacity: .85; min-block-size: 44px; }   /* a full 44 px to tap */
 .fw-src summary::-webkit-details-marker { display: none; }
 .fw-src summary::before { content: ""; inline-size: 6px; block-size: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .15s; }
 [dir="rtl"] .fw-src summary::before { transform: rotate(135deg); }
