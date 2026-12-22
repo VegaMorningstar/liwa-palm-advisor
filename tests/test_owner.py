@@ -105,3 +105,13 @@ def test_app_files_and_headers(demo):
     m = c.get("/owner/manifest.webmanifest").json()
     assert m["scope"] == "/owner/" and m["display"] == "standalone"
     assert c.get("/owner/api/farm").headers.get("cache-control") == "no-store"
+
+
+def test_parallel_requests_share_the_connection_safely(demo):
+    """The dashboard asks for advice and alerts at once; without the shared lock sqlite failed and the owner was signed out."""
+    from concurrent.futures import ThreadPoolExecutor
+    c, pw = demo
+    login(c, "demo", pw["demo"])
+    with ThreadPoolExecutor(8) as ex:
+        codes = list(ex.map(lambda p: c.get(f"/owner/api/{p}").status_code, ["advice", "alerts", "farm", "me"] * 15))
+    assert set(codes) == {200}

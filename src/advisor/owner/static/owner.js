@@ -155,7 +155,20 @@
     setTimeout(showFarmSheet, still ? 0 : 1800);
   }
   // the same views, colours and pictures as the website dashboard (site/assets/dash/watch.js)
-  const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987e5", gone: "#d9d2c4", unknown: "#7d8a90" };
+// The farm pin: glossy dark-green enamel, lit from the upper left. A radial body gradient for the curve, a see-through
+// hole with a bevelled rim, a long soft highlight down the left shoulder and a small glint on the right.
+const PIN_SVG = '<svg viewBox="0 0 40 52" aria-hidden="true"><defs>'
+  + '<radialGradient id="pin-body" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="#4FAE7A"/><stop offset=".32" stop-color="#1F6B45"/><stop offset=".72" stop-color="#0E3D26"/><stop offset="1" stop-color="#062014"/></radialGradient>'
+  + '<linearGradient id="pin-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03150C"/><stop offset=".55" stop-color="#145234"/><stop offset="1" stop-color="#7FD3A4"/></linearGradient>'
+  + '<linearGradient id="pin-hl" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+  + '<mask id="pin-hole"><rect width="40" height="52" fill="#fff"/><circle cx="20" cy="19" r="6.4" fill="#000"/></mask></defs>'
+  + '<g mask="url(#pin-hole)"><path d="M20 51C20 51 38 31.5 38 19A18 18 0 0 0 2 19C2 31.5 20 51 20 51Z" fill="url(#pin-body)" stroke="#062A17" stroke-width=".55"/>'
+  + '<path d="M5.2 17.5C5.6 10.5 11 5 17.6 4.3C12.6 6.6 8.9 11.6 8.3 18.6C8 22.4 8.8 26 10.2 29.2C7.2 26 5 21.9 5.2 17.5Z" fill="url(#pin-hl)"/>'
+  + '<ellipse cx="30.6" cy="10.6" rx="2.6" ry="1.4" transform="rotate(38 30.6 10.6)" fill="#fff" opacity=".7"/>'
+  + '<path d="M14 38.5C16 42.5 18.4 45.6 20 47.6" fill="none" stroke="#7FD3A4" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/></g>'
+  + '<circle cx="20" cy="19" r="6.9" fill="none" stroke="url(#pin-rim)" stroke-width="1.3"/></svg>';
+
+const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987e5", gone: "#d9d2c4", unknown: "#7d8a90" };
   const RAMP = {
     risk: [[0, "#243b40"], [0.1, "#5b4a52"], [0.25, "#a3514c"], [0.5, "#e34948"], [0.8, "#ffb3a7"]],
     year: [[0, "#f4ead2"], [0.25, "#d8cf8a"], [0.5, "#86b65a"], [0.75, "#2f8a4d"], [1, "#0c5a3a"]],
@@ -267,9 +280,7 @@
       if (b) {
         // a map pin, as on everyday map apps, in green: stands on the middle of the farm; a tap opens the farm card
         const pin = el("button", "farm-pin"); pin.type = "button"; pin.setAttribute("aria-label", "Your farm");
-        pin.innerHTML = '<svg viewBox="0 0 40 52" aria-hidden="true"><defs><linearGradient id="pin-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E5A3A"/><stop offset="1" stop-color="#0B2E1C"/></linearGradient></defs>'
-          + '<path d="M20 51C20 51 38 31.5 38 19A18 18 0 0 0 2 19C2 31.5 20 51 20 51Z" fill="url(#pin-g)" stroke="#06200F" stroke-width="1.2"/>'
-          + '<circle cx="20" cy="19" r="7" fill="#fff"/></svg>';
+        pin.innerHTML = PIN_SVG;
         pin.onclick = (e) => { e.stopPropagation(); flyHome(); };
         new ml.Marker({ element: pin, anchor: "bottom" }).setLngLat([(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2]).addTo(map);
       }

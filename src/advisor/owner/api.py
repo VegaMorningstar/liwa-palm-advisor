@@ -12,13 +12,13 @@
 """
 from __future__ import annotations
 
-import threading
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 
+from advisor import db
 from advisor.bot import voice, whatsapp
 from advisor.bot.flows import Inbound, handle
 from advisor.owner import store
@@ -27,7 +27,7 @@ STATIC = Path(__file__).with_name("static")
 COOKIE = "owner_session"
 router = APIRouter(prefix="/owner/api")
 _state: dict = {}
-_turn = threading.Lock()
+_turn = db.TURN          # shared with the bot: every use of the connection takes it
 
 
 def bind(con) -> None:
@@ -45,7 +45,8 @@ def _token(request: Request) -> str | None:
 
 
 def owner(request: Request):
-    o = store.owner_for(_con(), _token(request))
+    with _turn:
+        o = store.owner_for(_con(), _token(request))
     if not o:
         raise HTTPException(401)
     return o
@@ -60,7 +61,12 @@ def same_site(request: Request) -> None:
 @router.post("/login", dependencies=[Depends(same_site)])
 async def login(request: Request, response: Response):
     b = await request.json()
-    token = store.login(_con(), str(b.get("login", ""))[:64], str(b.get("password", ""))[:256])
+
+    def check():
+        with _turn:
+            return store.login(_con(), str(b.get("login", ""))[:64], str(b.get("password", ""))[:256])
+
+    token = await run_in_threadpool(check)      # off the event loop: scrypt is slow and the lock may be busy
     if not token:
         raise HTTPException(401, "login failed")
     response.set_cookie(COOKIE, token, max_age=store.SESSION_HOURS * 3600, httponly=True, samesite="strict",
@@ -70,7 +76,8 @@ async def login(request: Request, response: Response):
 
 @router.post("/logout", dependencies=[Depends(same_site)])
 def logout(request: Request, response: Response):
-    store.logout(_con(), _token(request))
+    with _turn:
+        store.logout(_con(), _token(request))
     response.delete_cookie(COOKIE, path="/owner")
     return {"ok": True}
 
@@ -82,17 +89,20 @@ def me(o=Depends(owner)):
 
 @router.get("/farm")
 def farm(o=Depends(owner)):
-    return store.farm(_con(), o["farm_id"])
+    with _turn:
+        return store.farm(_con(), o["farm_id"])
 
 
 @router.get("/advice")
 def advice(lang: str | None = None, o=Depends(owner)):
-    return {"advice": store.advice(_con(), o["farm_id"], lang or o["language"])}
+    with _turn:
+        return {"advice": store.advice(_con(), o["farm_id"], lang or o["language"])}
 
 
 @router.get("/alerts")
 def alerts(lang: str | None = None, o=Depends(owner)):
-    return store.alerts(_con(), o["farm_id"], lang or o["language"])
+    with _turn:
+        return store.alerts(_con(), o["farm_id"], lang or o["language"])
 
 
 @router.post("/chat", dependencies=[Depends(same_site)])

@@ -9,8 +9,13 @@ import hashlib
 import json
 import os
 import sqlite3
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
+
+# The one lock on the shared connection: the bot and the owner app answer requests on several threads,
+# and sqlite3 fails ("bad parameter or other API misuse") when two threads use one connection at once.
+TURN = threading.RLock()
 
 ROOT = Path(__file__).resolve().parents[2]
 

@@ -46,7 +46,7 @@ def verify(request: Request):
 
 
 # One message at a time: the database connection is shared, and a farmer's messages must be answered in order.
-_turn = threading.Lock()
+_turn = db.TURN
 _done: dict[str, None] = {}         # ids of the last messages answered, oldest first
 _tried: dict[str, float] = {}
 
