@@ -138,6 +138,30 @@
     <section id="v-map" class="v-map" hidden>
       <div id="map" class="map" role="region" aria-label="Map of Liwa's planted areas"></div>
       <div class="map-pill"><span class="eyebrow">The Liwa map</span><b id="map-count">Public planted areas</b></div>
+      <button type="button" class="map-btn" id="layers-btn" aria-expanded="false" aria-controls="layers"><i class="ti ti-layers" aria-hidden="true"></i><span>Layers</span></button>
+      <div class="layers" id="layers" hidden>
+        <p class="eyebrow">What the map shows</p>
+        <div class="chips" role="radiogroup" aria-label="What the map shows" id="l-show">
+          <button type="button" role="radio" aria-checked="true" data-l="status">Status now</button>
+          <button type="button" role="radio" aria-checked="false" data-l="risk">Risk this year</button>
+          <button type="button" role="radio" aria-checked="false" data-l="hot">Thirsty?</button>
+          <button type="button" role="radio" aria-checked="false" data-l="inside">Inside fields</button>
+          <button type="button" role="radio" aria-checked="false" data-l="year">Year by year</button>
+          <button type="button" role="radio" aria-checked="false" data-l="trend">Trend</button>
+          <button type="button" role="radio" aria-checked="false" data-l="gi">Weak clusters</button>
+        </div>
+        <label class="yr" id="l-year" hidden><span>Year</span><input type="range" id="l-yr" min="0" max="9" step="1"><b id="l-yo"></b></label>
+        <p class="eyebrow">Picture</p>
+        <div class="chips" role="radiogroup" aria-label="Picture" id="l-pic">
+          <button type="button" role="radio" aria-checked="true" data-p="esri">Sharp</button>
+          <button type="button" role="radio" aria-checked="false" data-p="sat">Sentinel-2</button>
+          <button type="button" role="radio" aria-checked="false" data-p="latest">Latest Sentinel-2</button>
+        </div>
+        <p class="eyebrow">Also</p>
+        <label class="tog"><input type="checkbox" id="l-hill" checked><span>Terrain shading</span></label>
+        <label class="tog"><input type="checkbox" id="l-3d"><span>3D view</span></label>
+      </div>
+      <div class="map-legend" id="map-legend" aria-live="polite"></div>
       <button type="button" class="fab" id="go-farm"><svg aria-hidden="true"><use href="#palm"/></svg><span>My farm</span></button>
       <div class="sheet" id="sheet" hidden><button type="button" class="sheet-x" id="sheet-x" aria-label="Close">×</button><div id="sheet-body"></div></div>
     </section>

@@ -16,12 +16,12 @@
   };
   // the website's own words for each satellite status (site/i18n/en.json, dash.s_* and d_*)
   const STATUS = {
-    normal: ["Normal", "Looks as usual for the season.", "#4F7A4A"],
-    watch: ["At risk", "Not clearly weak yet, but fields like this one often lose much of their green within a year.", "#C8962E"],
-    flag: ["Weaker than usual", "Clearly weaker than its own last three years for this time of year, in two pictures in a row. Check it on the ground.", "#B4532A"],
-    crop: ["Seasonal crop", "Rises and falls like a seasonal crop, so a drop is usually a harvest. Never alerted.", "#7E8B4A"],
-    gone: ["Most green gone", "It has lost more than three quarters of the green it had in its best year.", "#8A7B6A"],
-    unknown: ["Too thin to judge", "Planted, but too thinly for the satellite to judge, or there were too few clear pictures.", "#B8AD98"],
+    normal: ["Normal", "Looks as usual for the season.", "#199e70"],
+    watch: ["At risk", "Not clearly weak yet, but fields like this one often lose much of their green within a year.", "#f0a824"],
+    flag: ["Weaker than usual", "Clearly weaker than its own last three years for this time of year, in two pictures in a row. Check it on the ground.", "#e34948"],
+    crop: ["Seasonal crop", "Rises and falls like a seasonal crop, so a drop is usually a harvest. Never alerted.", "#3987e5"],
+    gone: ["Most green gone", "It has lost more than three quarters of the green it had in its best year.", "#bfb6a5"],
+    unknown: ["Too thin to judge", "Planted, but too thinly for the satellite to judge, or there were too few clear pictures.", "#7d8a90"],
   };
   const KIND = { heat: "Heat", animals: "Heat · animals", rain: "Rain", locust: "Locusts", pest: "Pest check" };
   const UNIT = { ds_m: "dS/m", us_cm: "µS/cm", ppm: "ppm" };
@@ -154,37 +154,109 @@
     map.fitBounds(b, { padding: { top: 110, bottom: 240, left: 40, right: 40 }, maxZoom: 16.4, duration: still ? 0 : 2400, essential: true });
     setTimeout(showFarmSheet, still ? 0 : 1800);
   }
+  // the same views, colours and pictures as the website dashboard (site/assets/dash/watch.js)
+  const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987e5", gone: "#d9d2c4", unknown: "#7d8a90" };
+  const RAMP = {
+    risk: [[0, "#243b40"], [0.1, "#5b4a52"], [0.25, "#a3514c"], [0.5, "#e34948"], [0.8, "#ffb3a7"]],
+    year: [[0, "#f4ead2"], [0.25, "#d8cf8a"], [0.5, "#86b65a"], [0.75, "#2f8a4d"], [1, "#0c5a3a"]],
+    trend: [[-8, "#e34948"], [-3, "#f2a08f"], [0, "#8f9a96"], [3, "#9cc5e8"], [8, "#2a78d6"]],
+    hot: [[-3, "#2a78d6"], [-1, "#9cc5e8"], [0, "#8f9a96"], [1, "#f2a08f"], [3, "#e34948"]],
+    gi: [[-4, "#e34948"], [-1.96, "#f2a08f"], [0, "#8f9a96"], [1.96, "#9cc5e8"], [4, "#2a78d6"]],
+  };
+  const LEG = { risk: ["Chance of losing a third of its green within 12 months", "0%", "80%"], year: ["Green compared with the field's best year, {y}", "0%", "100%"],
+    trend: ["Change per year since 2017. Faded: no clear trend", "−8%", "+8%"], hot: ["Hotter or cooler than fields that are equally green. Hot: may be short of water", "−3 °C", "+3 °C"],
+    gi: ["Groups of weak fields close together (2.5 km)", "weak group", "strong group"] };
+  const PIC = { esri: "Imagery © Esri, Maxar, Earthstar Geographics", sat: "Contains modified Copernicus Sentinel-2 data", latest: "Contains modified Copernicus Sentinel-2 data" };
+  let FJ = null, AN = null, mview = "status", yi = 9, fieldById = new Map();
+  const rampX = (prop, stops) => ["case", ["==", ["typeof", ["get", prop]], "number"], ["interpolate", ["linear"], ["get", prop], ...stops.flat()], COL.unknown];
+  const byStatus = ["match", ["get", "status"], ...Object.entries(COL).flat(), COL.unknown];
+  const colourX = () => (mview === "status" || mview === "inside" ? byStatus : mview === "year" ? rampX("y0", RAMP.year) : rampX(mview, RAMP[mview]));
+  function paintFields() {
+    if (!map || !map.getLayer("f-fill")) return;
+    map.setPaintProperty("f-fill", "fill-color", colourX()); map.setPaintProperty("f-line", "line-color", colourX());
+    map.setPaintProperty("f-fill", "fill-opacity", mview === "inside" ? 0 : 0.55);
+    (AN?.inside?.parts || []).forEach((_, i) => map.setLayoutProperty("in" + i, "visibility", mview === "inside" ? "visible" : "none"));
+    $("#l-year").hidden = mview !== "year";
+    drawLegend();
+  }
+  function setYear(i) {
+    yi = i; $("#l-yr").value = i; $("#l-yo").textContent = AN?.years?.[i]?.y ?? "";
+    FJ.features.forEach((f) => { const v = (f.properties.yr || [])[i]; if (v == null || f.properties.status === "unknown") delete f.properties.y0; else f.properties.y0 = v; });
+    map.getSource("fields").setData(FJ); drawLegend();
+  }
+  function drawLegend() {
+    const box = $("#map-legend"), bar = (stops, a, b) => { const r = el("div", "ramp"), i = el("i"); i.style.background = `linear-gradient(90deg, ${stops.map((x) => x[1]).join(",")})`; r.append(el("span", "", a), i, el("span", "", b)); return r; };
+    const kids = [];
+    if (mview === "status" || mview === "inside") {
+      if (mview === "inside") kids.push(el("p", "", "Change inside each field against the last three years, 20 m squares"));
+      const key = el("p", "key");
+      ["flag", "watch", "gone", "normal", "crop", "unknown"].filter((k) => !AN || AN.counts[k]).forEach((k) => { const sp = el("span"), d = el("i"); d.style.background = COL[k]; sp.append(d, STATUS[k][0]); key.append(sp); });
+      if (mview === "inside" && AN?.inside?.steps) { const r = el("div", "ramp steps"); r.append(el("span", "", "less green")); AN.inside.steps.forEach((st) => { const i = el("i"); i.style.background = st.c; r.append(i); }); r.append(el("span", "", "greener")); kids.push(r); }
+      else kids.push(key);
+    } else { const [t, a, b] = LEG[mview]; kids.push(el("p", "", t.replace("{y}", AN?.years?.[yi]?.y ?? "")), bar(RAMP[mview], a, b)); }
+    kids.push(el("p", "src", "Picture: " + PIC[$("#l-pic [aria-checked=true]").dataset.p]));
+    box.replaceChildren(...kids);
+  }
+  function setPicture(pk) {
+    ["esri", "sat", "latest"].forEach((k) => map.setLayoutProperty(k, "visibility", k === pk ? "visible" : "none"));
+    drawLegend();
+  }
+  const radio = (group, btn) => $$(group + " [role=radio]").forEach((x) => x.setAttribute("aria-checked", String(x === btn)));
+  $("#l-show").addEventListener("click", (e) => { const b = e.target.closest("[data-l]"); if (!b || !map) return; radio("#l-show", b); mview = b.dataset.l; if (mview === "year") setYear(yi); paintFields(); });
+  $("#l-pic").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b || !map) return; radio("#l-pic", b); setPicture(b.dataset.p); });
+  $("#l-yr").addEventListener("input", (e) => setYear(+e.target.value));
+  $("#l-hill").addEventListener("change", (e) => map && map.setLayoutProperty("hill", "visibility", e.target.checked ? "visible" : "none"));
+  $("#l-3d").addEventListener("change", (e) => {
+    if (!map) return;
+    if (e.target.checked) { map.setTerrain({ source: "dem-t", exaggeration: 1.6 }); map.dragRotate.enable(); map.touchPitch.enable(); map.easeTo({ pitch: 58, bearing: -12, duration: still ? 0 : 1200 }); }
+    else { map.setTerrain(null); map.easeTo({ pitch: 0, bearing: 0, duration: still ? 0 : 900 }); map.dragRotate.disable(); map.touchPitch.disable(); }
+  });
+  $("#layers-btn").addEventListener("click", () => { const p = $("#layers"), open = p.hidden; p.hidden = !open; $("#layers-btn").setAttribute("aria-expanded", String(open)); });
+
   async function openMap() {
     if (map) { map.resize(); return; }
     const css = el("link"); css.rel = "stylesheet"; css.href = "/owner/public/vendor/maplibre-gl.css"; document.head.append(css);
-    const [lib, meta] = await Promise.all([import("/owner/public/vendor/maplibre-gl.mjs"), fetch("/owner/public/maps/meta.json").then((r) => r.json())]);
-    ml = lib;
-    const [w, s, e, n] = meta.bbox, abs = location.origin + "/owner/public/maps/";
+    const [lib, meta, fj, an] = await Promise.all([import("/owner/public/vendor/maplibre-gl.mjs"), fetch("/owner/public/maps/meta.json").then((r) => r.json()),
+      fetch("/owner/public/dash/fields.json", { cache: "force-cache" }).then((r) => r.json()), fetch("/owner/public/dash/analytics.json", { cache: "force-cache" }).then((r) => r.json()).catch(() => null)]);
+    ml = lib; FJ = fj; AN = an; FJ.features.forEach((f) => fieldById.set(f.properties.id, f.properties));
+    yi = (AN?.years?.length || 10) - 1; $("#l-yr").max = yi;
+    const [w, s, e, n] = meta.bbox, abs = location.origin + "/owner/public/maps/", B = [w, s, e, n];
     const mine = { type: "FeatureCollection", features: (farm?.fields || []).filter((f) => f.geometry).map((f) => ({ type: "Feature", geometry: f.geometry, properties: { field: f.field } })) };
+    const parts = AN?.inside?.parts || [];
+    const zoomed = (far, near) => ["interpolate", ["linear"], ["zoom"], 9, far, 14, near];
     map = new ml.Map({
-      container: "map", attributionControl: { compact: true }, maxBounds: [[w - .3, s - .3], [e + .3, n + .3]],
-      center: [53.75, 23.12], zoom: 10.2, minZoom: 8, maxZoom: 17, dragRotate: false, pitchWithRotate: false,
+      container: "map", attributionControl: false, maxBounds: [[51.2, 21], [56.6, 25.2]],
+      center: [53.75, 23.12], zoom: 10.2, minZoom: 6, maxZoom: 17.5, maxPitch: 70, dragRotate: false, pitchWithRotate: false,
       style: { version: 8, sources: {
         esri: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 17, attribution: "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community" },
-        sat: { type: "raster", tiles: [abs + "satellite/{z}/{x}/{y}.webp"], tileSize: 256, minzoom: meta.zoom[0], maxzoom: meta.zoom[1], bounds: [w, s, e, n],
-               attribution: "Contains modified Copernicus Sentinel-2 data" },
-        fields: { type: "geojson", data: "/owner/public/dash/fields.json" },
-        mine: { type: "geojson", data: mine } },
+        sat: { type: "raster", tiles: [abs + "satellite/{z}/{x}/{y}.webp"], tileSize: 256, minzoom: 8, maxzoom: 13, bounds: B, attribution: "Contains modified Copernicus Sentinel-2 data" },
+        latest: { type: "raster", tiles: [abs + "latest/{z}/{x}/{y}.webp"], tileSize: 256, minzoom: 11, maxzoom: 14, bounds: B, attribution: "Contains modified Copernicus Sentinel-2 data" },
+        "dem-h": { type: "raster-dem", tiles: [abs + "terrain/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, minzoom: 8, maxzoom: 11, bounds: B },
+        "dem-t": { type: "raster-dem", tiles: [abs + "terrain/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, minzoom: 8, maxzoom: 11, bounds: B },
+        fields: { type: "geojson", data: FJ }, mine: { type: "geojson", data: mine },
+        ...Object.fromEntries(parts.map((q, i) => ["in" + i, { type: "image", url: "/owner/public/dash/" + q.file, coordinates: q.corners }])) },
         layers: [
-          { id: "bg", type: "background", paint: { "background-color": "#C9B48E" } },
-          { id: "sat", type: "raster", source: "sat", paint: { "raster-saturation": -0.15, "raster-contrast": 0.05 } },
-          { id: "esri", type: "raster", source: "esri", minzoom: 12, paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 12, 0, 13, 1], "raster-saturation": -0.1 } },   // sharp imagery close up, as on the website dashboard
-          { id: "f-fill", type: "fill", source: "fields", paint: { "fill-color": ["match", ["get", "status"], "flag", "#B4532A", "watch", "#C8962E", "gone", "#8A7B6A", "rgba(0,0,0,0)"], "fill-opacity": 0.28 } },
-          { id: "f-line", type: "line", source: "fields", paint: { "line-color": ["match", ["get", "status"], "normal", "#F7F1E3", "flag", "#E07A4A", "watch", "#E8B84A", "crop", "#C9D18A", "#D8CDB8"],
-            "line-width": ["interpolate", ["linear"], ["zoom"], 9, 0.3, 13, 0.9, 16, 1.6], "line-opacity": 0.8 } },
-          { id: "m-fill", type: "fill", source: "mine", paint: { "fill-color": "#D9BC78", "fill-opacity": 0.32 } },
+          { id: "bg", type: "background", paint: { "background-color": "#c9ab7c" } },
+          { id: "sat", type: "raster", source: "sat", layout: { visibility: "none" } },
+          { id: "esri", type: "raster", source: "esri", paint: { "raster-saturation": -0.35, "raster-brightness-max": 0.82 } },
+          { id: "latest", type: "raster", source: "latest", minzoom: 10, layout: { visibility: "none" } },
+          { id: "hill", type: "hillshade", source: "dem-h", paint: { "hillshade-exaggeration": 0.35, "hillshade-shadow-color": "#2A1D10", "hillshade-highlight-color": "#FFF3D6" } },
+          ...parts.map((_, i) => ({ id: "in" + i, type: "raster", source: "in" + i, layout: { visibility: "none" }, paint: { "raster-resampling": "nearest", "raster-opacity": 0.92 } })),
+          { id: "f-fill", type: "fill", source: "fields", paint: { "fill-color": byStatus, "fill-opacity": 0.55 } },
+          { id: "f-line", type: "line", source: "fields", filter: ["!=", ["get", "status"], "gone"], paint: { "line-color": byStatus, "line-width": zoomed(0.5, 2) } },
+          { id: "m-fill", type: "fill", source: "mine", paint: { "fill-color": "#ECD7A0", "fill-opacity": 0.3 } },
           { id: "m-line", type: "line", source: "mine", paint: { "line-color": "#F2D58E", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1.5, 15, 3.5] } },
         ] },
     });
-    map.addControl(new ml.NavigationControl({ showCompass: false }), "bottom-left");
-    map.on("load", async () => {
-      const r = await fetch("/owner/public/dash/fields.json", { cache: "force-cache" }).then((x) => x.json()).catch(() => null);
-      if (r) $("#map-count").textContent = r.features.length.toLocaleString() + " planted areas · public";
+    map.dragRotate.disable(); map.touchPitch.disable();
+    map.addControl(new ml.NavigationControl({ visualizePitch: true }), "bottom-left");
+    map.addControl(new ml.ScaleControl({ unit: "metric" }), "bottom-left");
+    map.addControl(new ml.AttributionControl({ compact: true }), "bottom-right");
+    map.on("error", () => {});
+    map.on("load", () => {
+      $("#map-count").textContent = FJ.features.length.toLocaleString() + " planted areas · public";
+      const at = document.querySelector(".v-map .maplibregl-ctrl-attrib"); if (at) at.classList.remove("maplibregl-compact-show");   // credits folded until tapped
+      drawLegend();
       const b = farmBounds();
       if (b) {
         const lab = el("div", "farm-label", "Your farm");
@@ -195,7 +267,8 @@
       const pad = 6, box = [[ev.point.x - pad, ev.point.y - pad], [ev.point.x + pad, ev.point.y + pad]];
       if (map.queryRenderedFeatures(box, { layers: ["m-fill"] }).length) return showFarmSheet();
       const f = map.queryRenderedFeatures(box, { layers: ["f-fill"] })[0];
-      if (f) showFieldSheet(f.properties); else closeSheet();
+      if (f) showFieldSheet(fieldById.get(f.properties.id) || f.properties); else closeSheet();
+      $("#layers").hidden = true; $("#layers-btn").setAttribute("aria-expanded", "false");
     });
     ["f-fill", "m-fill"].forEach((l) => { map.on("mouseenter", l, () => (map.getCanvas().style.cursor = "pointer")); map.on("mouseleave", l, () => (map.getCanvas().style.cursor = "")); });
   }
@@ -222,7 +295,7 @@
   function showFarmSheet() {
     if (!farm) return;
     const last = farm.readings[farm.readings.length - 1], ha = farm.fields.reduce((a, f) => a + (f.ha || 0), 0), weak = farm.fields.filter((f) => f.weak).length;
-    const btn = el("button", "btn-gold", "Open my farm"); btn.type = "button"; btn.onclick = () => go("farm");
+    const btn = el("button", "btn-gold", "My dashboard"); btn.type = "button"; btn.onclick = () => go("farm");
     const yr = farm.fields.find((f) => f.yr)?.yr;
     sbody.replaceChildren(el("p", "eyebrow", "Your farm · example data"), el("h3", "", farm.farm === "demo" ? "Demo farm" : "Farm " + farm.farm),
       el("p", "note", `${farm.fields.length} fields · ${ha.toFixed(1)} hectares · ${weak ? weak + " to check" : "all looking normal"}`),
