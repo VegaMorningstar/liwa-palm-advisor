@@ -191,7 +191,7 @@ export function create(S, J, opts = {}) {
         show[show.length - 1].buttons.push(menuBtn());
         return [text(L.demo_alert), sticker("careful.webp"), ...show];
       }
-      if (cmd === "ALERTS") return [farmCheck()];
+      if (cmd === "ALERTS") return [sticker("satellite.webp"), farmCheck()];
       if (id === "alerts_on" || id === "alerts_off") { st.alerts = id === "alerts_on"; return [text(L[id])]; }
       if (cmd === "LANGUAGE") return [langList(false)];
       if (id.startsWith("lang_") && LANGS.includes(id.slice(5))) { st.lang = id.slice(5); return [text(T().lang_changed)]; }
@@ -208,7 +208,7 @@ export function create(S, J, opts = {}) {
       if (msg.photo) { st.state = "photo"; return [buttons(L.ask_photo, [["ph_meter", L.ph_meter], ["ph_palm", L.ph_palm]])]; }
       if (id === "ph_meter") { st.state = "ready"; return [text(L.photo_soon)]; }
       if (id === "ph_palm" && s === "photo") { st.state = "ready"; return [sticker("careful.webp"), text(L.pest_saved)]; }
-      if (cmd === "PEST") { st.state = "pest"; return [text(L.pest_start)]; }
+      if (cmd === "PEST") { st.state = "pest"; return [sticker("pest.webp"), text(L.pest_start)]; }
       if (cmd === "MY FARM") return [buttons(fill(L.my_farm, { farm: opts.farm || "DEMO", method: L.methods[K.farm.method], minutes: fmt(K.farm.usual),
         unit: L.units[st.unit] || "?", ec: fmt(st.past[st.past.length - 1]) + " dS/m", date: ((d) => d.getUTCDate() + "/" + (d.getUTCMonth() + 1))(new Date(Date.now() - (st.last != null ? 0 : 7 * 864e5))) })
         + "\n\n" + fill(L.hist, { list: st.past.slice(-8).map((v) => v.toFixed(1)).join(" → ") }) + "\n" + L["trend_" + trend(st.past.slice(-8))] + "\n\n" + L.test_note,
