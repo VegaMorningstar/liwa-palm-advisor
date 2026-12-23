@@ -7,6 +7,83 @@
   const NS = "http://www.w3.org/2000/svg";
   const svgEl = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- languages: English and Arabic ----------
+  // The page is written in English. A language file (i18n/<lang>.json) maps each English line to its translation; a line
+  // with {a} {b} in it is a pattern, so "5 with extra water" finds "{a} with extra water". Every text and label on the page
+  // is looked up as it appears (a MutationObserver), and put back to English when the owner switches back. The farm's
+  // own messages come from the server already in the chosen language (?lang=). Arabic reads right to left; the
+  // charts and the map keep left to right, as time runs that way on them.
+  const LANGS_UI = { en: "English", ar: "العربية" }, RTL_L = new Set(["ar"]);
+  let LANG = localStorage.getItem("liwa-owner-lang") || "en", DICT = {}, PATS = [];
+  if (!LANGS_UI[LANG]) LANG = "en";
+  const LOC = () => ({ en: "en-GB", ar: "ar-AE-u-nu-latn" })[LANG];
+  const ORIG = new WeakMap(), SET = new WeakMap(), AORIG = new WeakMap();
+  // a pattern's parts are looked up again, so a phrase inside a phrase is translated too
+  function tr(t) {
+    if (LANG === "en" || !t) return t;
+    const k = t.trim(); if (!k) return t;
+    let out = DICT[k];
+    if (out == null) for (const [re, to] of PATS) { const m = re.exec(k); if (m) { out = to.replace(/\{(\w)\}/g, (_, v) => { return tr(m.groups[v]); }); break; } }
+    if (out == null) return t;
+    return t.replace(k, out);
+  }
+  const SKIP = "script, style, #log, [translate=no], .lang-btn, .lg-msg p, .coming-card p, .tl-i p, .msg p, .tile-t";
+  const ATTRS = ["aria-label", "placeholder", "title", "data-tip", "data-tip-b"];
+  function trText(n) {
+    if (n.parentElement?.closest(SKIP)) return;
+    const cur = n.nodeValue; if (SET.get(n) === cur) return;           // our own change
+    if (!/\p{L}/u.test(cur)) return;
+    ORIG.set(n, cur); const v = tr(cur); SET.set(n, v); if (v !== cur) n.nodeValue = v;
+    const p = n.parentElement; if (p instanceof SVGTextElement && p.getAttribute("text-anchor") === "middle") p.style.direction = /\p{Script=Arabic}/u.test(n.nodeValue) ? "rtl" : "";
+  }
+  function trAttrs(e) {
+    if (e.closest?.(SKIP)) return;
+    let o = AORIG.get(e); if (!o) AORIG.set(e, (o = {}));
+    ATTRS.forEach((a) => { if (!e.hasAttribute(a)) return; const cur = e.getAttribute(a); if (o["_" + a] === cur) return;
+      o[a] = cur; const v = tr(cur); o["_" + a] = v; if (v !== cur) e.setAttribute(a, v); });
+  }
+  function trTree(root) {
+    if (root.nodeType === 3) return trText(root);
+    if (root.nodeType !== 1) return;
+    trAttrs(root);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) trText(n);
+    root.querySelectorAll("[" + ATTRS.join("],[") + "]").forEach(trAttrs);
+  }
+  // back to English: every text and label we changed takes its original again
+  function untrTree(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { const o = ORIG.get(n); if (o != null && SET.get(n) === n.nodeValue) { n.nodeValue = o; SET.set(n, o); } }
+    root.querySelectorAll("*").forEach((e) => { const o = AORIG.get(e); if (!o) return; ATTRS.forEach((a) => { if (o[a] != null && o["_" + a] === e.getAttribute(a)) { e.setAttribute(a, o[a]); o["_" + a] = o[a]; } }); });
+  }
+  new MutationObserver((ms) => { if (LANG === "en") return; ms.forEach((m) => {
+    if (m.type === "childList") m.addedNodes.forEach(trTree); else if (m.type === "characterData") trText(m.target); else trAttrs(m.target); }); })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  const reEsc = (x) => x.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
+  async function setLang(l, save = true) {
+    if (!LANGS_UI[l]) l = "en";
+    if (l !== "en") {
+      const d = await fetch(`/owner/i18n/${l}.json`, { cache: "no-cache" }).then((r) => r.json()).catch(() => null);
+      if (!d) return;
+      DICT = {}; PATS = [];
+      Object.entries(d).forEach(([k, v]) => { if (k.startsWith("_")) return;
+        if (/\{\w\}/.test(k)) PATS.push([new RegExp("^" + reEsc(k).replace(/\\\{(\w)\\\}|\{(\w)\}/g, (_, a, b) => `(?<${a || b}>.+?)`) + "$", "u"), v]); else DICT[k] = v; });
+    }
+    if (LANG !== "en") untrTree(document.body);
+    LANG = l; if (save) localStorage.setItem("liwa-owner-lang", l);
+    const h = document.documentElement; h.lang = l; h.dir = RTL_L.has(l) ? "rtl" : "ltr";
+    // the switch shows the other language, in its own script and with its own lang, so a screen reader says it right
+    const other = l === "en" ? "ar" : "en";
+    $$(".lang-btn").forEach((b) => { b.textContent = LANGS_UI[other]; b.lang = other; b.dataset.l = other;
+      b.setAttribute("aria-label", other === "ar" ? "عرض التطبيق بالعربية" : "Show the app in English"); });
+    if (l !== "en") trTree(document.body);
+    // the seal's ring: stretching letters to fill the circle pulls Arabic letters apart, so Arabic keeps its natural spacing
+    $$("textPath").forEach((t) => { if (!t.dataset.len) t.dataset.len = t.getAttribute("textLength") || "";
+      if (l === "ar") { t.removeAttribute("textLength"); t.removeAttribute("lengthAdjust"); } else if (t.dataset.len) { t.setAttribute("textLength", t.dataset.len); t.setAttribute("lengthAdjust", "spacing"); } });
+    document.dispatchEvent(new CustomEvent("langchange"));
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest(".lang-btn"); if (b) setLang(b.dataset.l); });
+  setLang(LANG, false);
   // the connection: a quiet notice under the header while it is lost
   const net = () => { $("#offline").hidden = navigator.onLine; };
   addEventListener("online", net); addEventListener("offline", net); queueMicrotask(net);
@@ -142,6 +219,8 @@
     farm = await api("farm").catch(() => null);
     if (farm) $("#sub").textContent = "Owners' Circle";
     go(location.hash.slice(1) || "map");
+    $("#title").focus({ preventScroll: true });   // after logging in, a screen reader starts at the app's name, not lost on the page
+    document.addEventListener("langchange", () => { const v = location.hash.slice(1); if (["farm", "advice", "alerts"].includes(v)) go(v); });
   }
   function go(v) {
     if (!views.includes(v)) v = "map";
@@ -289,7 +368,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       fetch("/owner/public/dash/fields.json", { cache: "force-cache" }).then((r) => r.json()), fetch("/owner/public/dash/analytics.json", { cache: "force-cache" }).then((r) => r.json()).catch(() => null)]);
     ml = lib; FJ = fj; AN = an; FJ.features.forEach((f) => fieldById.set(f.properties.id, f.properties));
     // say how old each picture is: the Sentinel-2 mosaic's own dates, the latest picture's date; Esri's photo dates vary by place
-    const mon = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    const mon = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" });
     if (meta.now?.dates?.length) PIC.sat += ` · taken ${mon(meta.now.dates[0])} to ${mon(meta.now.dates[meta.now.dates.length - 1])}`;
     PIC.esri += " · photo dates vary by area";
     fetch("/owner/public/dash/meta.json").then((r) => r.json()).then((d) => { if (d?.satellite?.dates) { PIC.latest += " · taken " + mon(String(d.satellite.dates).slice(0, 10)); drawLegend(); } }).catch(() => {});
@@ -338,7 +417,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     map.addControl(new ml.AttributionControl({ compact: true }), "bottom-right");
     map.on("error", () => {});
     map.on("load", () => {
-      $("#map-count").textContent = FJ.features.length.toLocaleString() + " planted areas";
+      $("#map-count").textContent = FJ.features.length.toLocaleString("en") + " planted areas";
       const at = document.querySelector(".v-map .maplibregl-ctrl-attrib"); if (at) at.classList.remove("maplibregl-compact-show");   // credits folded until tapped
       drawLegend(); if (matchMedia("(min-width: 1000px)").matches) togglePanel("key-btn", true);
       pinchHint();   // laptops: key open; phones: one tap away
@@ -396,7 +475,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   // ---------- the farm: an overview over its own land (dark glass panels on the satellite picture) ----------
   let bgMap = null, bgPins = [], bgBounds = null, bgLib = null;
   const desk = () => matchMedia("(min-width: 1000px)").matches;
-  const dshort = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const dshort = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(LOC(), { day: "numeric", month: "short" });
   const mid = (g) => {                      // a label point: the middle of the field's biggest outline
     const polys = g.type === "MultiPolygon" ? g.coordinates : [g.coordinates];
     const ring = polys.map((p) => p[0]).sort((a, b) => b.length - a.length)[0];
@@ -406,9 +485,9 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   function farmPad(box) {
     const r = box.getBoundingClientRect(), R = (q) => $(q).getBoundingClientRect(), pad = { top: 46, left: 40, right: 40, bottom: 40 };
     if (desk()) {
-      pad.top = Math.round(R(".dash-title").bottom - r.top + 40); pad.right = Math.round(r.right - R(".dash-side").left + 50); pad.bottom = Math.round(r.bottom - R(".dash-bottom").top + 34);
+      pad.top = Math.round(R(".dash-title").bottom - r.top + 40); const sd = R(".dash-side"); if (sd.left + sd.width / 2 < r.left + r.width / 2) pad.left = Math.round(sd.right - r.left + 50); else pad.right = Math.round(r.right - sd.left + 50); pad.bottom = Math.round(r.bottom - R(".dash-bottom").top + 34);
     } else pad.bottom = Math.round(r.bottom - (R(".dash-title").top + scrollY) + 20);
-    pad.bottom = Math.min(pad.bottom, r.height - pad.top - 80); pad.right = Math.min(pad.right, r.width - pad.left - 120);
+    pad.bottom = Math.min(pad.bottom, r.height - pad.top - 80); pad.right = Math.min(pad.right, r.width - pad.left - 120); pad.left = Math.min(pad.left, r.width - pad.right - 120);
     return pad;
   }
   // the farm map is live: zoom with the buttons, a pinch (two fingers) or Ctrl/⌘ + wheel; one finger and the plain wheel still scroll
@@ -624,7 +703,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     weather: ["Weather ahead", [
       ["What it shows", "The next weather warning for your farm: extreme heat, heat for animals, rain, a locust bulletin or a palm check reminder. The same warning your workers get."],
       ["How to read it", "The chip says when: today, tomorrow or in a few days. <b>Calm</b> means no warning is coming."],
-      ["What to do", "Read the full warning on the Weather page. It says what to do, such as watering early morning or evening on very hot days."]]],
+      ["What to do", "Read the full warning on the Alerts page. It says what to do, such as watering early morning or evening on very hot days."]]],
     gauge: ["Fields looking normal", [
       ["What it shows", "How many of your fields look as green as usual in the latest satellite pictures."],
       ["How to read it", "The arc fills with the share that look normal. A field is marked <b>to check</b> when it is clearly weaker than its own last three years at this time of year, in two pictures in a row."],
@@ -678,8 +757,8 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     if (!title) return;
     if (popFrom === btn && (canPop ? pop.matches(":popover-open") : !pop.hidden)) { closeInfo(); return; }
     popFrom?.setAttribute("aria-expanded", "false");
-    $("#ip-h").textContent = title;
-    $("#ip-body").replaceChildren(...parts.map(([h, html]) => { const s = el("section"); s.append(el("h5", "", h)); const p = el("p"); p.innerHTML = html; s.append(p); return s; }));   // static, written above
+    $("#ip-h").textContent = tr(title);
+    $("#ip-body").replaceChildren(...parts.map(([h, html]) => { const s = el("section"); s.append(el("h5", "", tr(h))); const p = el("p"); p.innerHTML = tr(html); s.append(p); return s; }));   // static, written above, and its translation from our own files
     popFrom = btn; btn.setAttribute("aria-expanded", "true");
     if (canPop) { if (!pop.matches(":popover-open")) pop.showPopover(); } else pop.hidden = false;
     placePop(); pop.querySelector(".ip-x").focus({ preventScroll: true });
@@ -757,7 +836,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
 
   async function loadFarm() {
     farm = await api("farm");
-    const [adv, al] = await Promise.all([api("advice").catch(() => ({ advice: [] })), api("alerts").catch(() => ({ coming: [], sent: [] }))]);
+    const [adv, al] = await Promise.all([api("advice?lang=" + LANG).catch(() => ({ advice: [] })), api("alerts?lang=" + LANG).catch(() => ({ coming: [], sent: [] }))]);
     const advice = (adv.advice || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));   // newest first
     farmBackdrop().catch((e) => console.error("backdrop", e));
     const ha = farm.fields.reduce((a, f) => a + (f.ha || 0), 0), weak = farm.fields.filter((f) => f.weak).length;
@@ -880,7 +959,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       cross.setAttribute("x1", px); cross.setAttribute("x2", px); dot.setAttribute("cx", px); dot.setAttribute("cy", py);
       cross.setAttribute("visibility", "visible"); dot.setAttribute("visibility", "visible");
       const where = vk >= LIWA[1] ? "greener than most of Liwa" : vk >= LIWA[0] ? "like most of Liwa" : "less green than most of Liwa";
-      showTip(r.left + (px / W) * r.width, r.top + (py / H) * r.height, `${vk.toFixed(2)} · ${new Date(tk).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}`, "Whole farm: " + where);
+      showTip(r.left + (px / W) * r.width, r.top + (py / H) * r.height, `${vk.toFixed(2)} · ${new Date(tk).toLocaleDateString(LOC(), { month: "short", year: "numeric" })}`, "Whole farm: " + where);
     };
     const off = () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); };
     hit.addEventListener("pointermove", at); hit.addEventListener("pointerdown", at); hit.addEventListener("pointerleave", off);
@@ -895,16 +974,18 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
 
     // the numbers the public map colours by
     const sg = (v, dgt, u) => (v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(dgt) + u);
-    const tr = (cells, tag = "td") => { const r = el("tr"); cells.forEach((c) => r.append(el(tag, "", c))); return r; };
-    $("#land-t").replaceChildren(tr(["", "Trend / yr", "Risk 12 mo", "Thirsty?"], "th"),
-      ...fs.map((f) => tr(["Field " + f.field, sg(f.trend, 1, "%"), f.risk == null ? "–" : Math.round(f.risk * 100) + "%", f.hot == null ? "–" : sg(f.hot, 1, " °C")])));
+    const trow = (cells, tag = "td") => { const r = el("tr"); cells.forEach((c) => { const x = el(tag); x.append(c); r.append(x); }); return r; };
+    $("#land-t").replaceChildren(trow([el("span", "sr", "Field"), "Trend / yr", "Risk 12 mo", "Thirsty?"], "th"),
+      ...fs.map((f) => trow(["Field " + f.field, sg(f.trend, 1, "%"), f.risk == null ? "–" : Math.round(f.risk * 100) + "%", f.hot == null ? "–" : sg(f.hot, 1, " °C")])));
     sec.classList.remove("sk-wait");
   }
   // ---- this year, month by month: the farm's green each month against the same month in every earlier year ----
   // Farm value for a month = each field's median picture that month, averaged by field size. "Usual" = the median of the
   // earlier years' values for that month; the bar behind it spans their lowest to highest.
-  const FULLMON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  // month names in the chosen language
+  const monthName = (m, form) => new Date(2026, m, 15).toLocaleDateString(LOC(), { month: form });
+  const FULLMON = new Proxy([], { get: (_, k) => (k === "length" ? 12 : /^\d+$/.test(k) ? monthName(+k, "long") : undefined) });
+  const MON = new Proxy([], { get: (_, k) => (k === "length" ? 12 : k === "map" ? (f) => Array.from({ length: 12 }, (_, m) => f(monthName(m, "short"), m)) : /^\d+$/.test(k) ? monthName(+k, "short") : undefined) });
   const median = (a) => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
   function drawMonths(series, fs, dates) {
     const svg = $("#land-mo"); if (!svg) return; svg.replaceChildren();
@@ -933,11 +1014,11 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       if (r.lo != null) svg.append(svgEl("rect", { x: x - bw / 2, y: Y(r.hi), width: bw, height: Math.max(2, Y(r.lo) - Y(r.hi)), rx: Math.min(4, bw / 2), fill: "rgba(163,181,142,.22)" }));
       if (r.usual != null) svg.append(svgEl("line", { x1: x - bw / 2 - 3, x2: x + bw / 2 + 3, y1: Y(r.usual), y2: Y(r.usual), stroke: "rgba(243,239,227,.75)", "stroke-width": 1.5, "stroke-linecap": "round" }));
       if (r.now != null) svg.append(svgEl("circle", { cx: x, cy: Y(r.now), r: 4.5, fill: "#ECD7A0", stroke: "#18231A", "stroke-width": 2 }));
-      const t = svgEl("text", { x, y: H - 5, "text-anchor": "middle", class: "ax" + (future ? " ax-f" : "") }); t.textContent = r.name.slice(0, col < 26 ? 1 : 3); svg.append(t);
+      const t = svgEl("text", { x, y: H - 5, "text-anchor": "middle", class: "ax" + (future ? " ax-f" : "") }); t.textContent = LANG === "ar" ? String(r.m + 1) : r.name.slice(0, col < 26 ? 1 : 3); svg.append(t);
       const h = svgEl("rect", { x: x - col / 2, y: 0, width: col, height: H - Bm, fill: "transparent" });
       const diff = r.now != null && r.usual ? Math.round((r.now / r.usual - 1) * 100) : null;
       h.dataset.tip = r.now != null ? `${r.name} ${Y0}: ${r.now.toFixed(2)}` : `${r.name} ${Y0}: ${future ? "still to come" : "no clear picture"}`;
-      h.dataset.tipB = r.usual == null ? "No earlier years to compare" : (diff == null ? "" : (diff === 0 ? "Same as usual" : `${diff > 0 ? "+" : "−"}${Math.abs(diff)}% against usual · `)) + `usual ${r.usual.toFixed(2)}, range ${r.lo.toFixed(2)}–${r.hi.toFixed(2)}`;
+      h.dataset.tipB = r.usual == null ? "No earlier years to compare" : (diff == null ? "" : (diff === 0 ? "Same as usual · " : `${diff > 0 ? "+" : "−"}${Math.abs(diff)}% against usual · `)) + `usual ${r.usual.toFixed(2)}, range ${r.lo.toFixed(2)}–${r.hi.toFixed(2)}`;
       svg.append(h);
     });
     // one sentence that says what the chart shows
@@ -947,7 +1028,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     $("#mo-sum").textContent = !cmp.length ? "" : up.length === cmp.length ? `In ${Y0} your farm was as green as usual or greener in every month so far.`
       : (up.length * 2 >= cmp.length ? `In ${Y0} your farm was as green as usual or greener in ${up.length} of ${cmp.length} months with clear pictures.`
         : `In ${Y0} your farm was less green than usual in ${cmp.length - up.length} of ${cmp.length} months with clear pictures.`)
-        + ` Furthest below usual: ${FULLMON[worst.m]}, ${Math.round((1 - worst.now / worst.usual) * 100)}% less green.`;
+        + (worst.now >= worst.usual ? "" : ` Furthest below usual: ${FULLMON[worst.m]}, ${Math.round((1 - worst.now / worst.usual) * 100)}% less green.`);
     svg.setAttribute("aria-label", `${Y0} month by month: ${cmp.map((r) => `${r.name} ${r.now.toFixed(2)} against usual ${r.usual.toFixed(2)}`).join("; ")}.`);
   }
   const FIELD_COL = ["#ECD7A0", "#A3B58E", "#C9B98A", "#6F8A5B", "#E0A47C", "#8FA39A"];
@@ -1014,7 +1095,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   const KIND_OF = (code) => (["LEACH", "STRESS_SALT", "HEAT_UP"].includes(code) ? "x" : ["STRESS_CHECK", "DRAIN", "REFER"].includes(code) ? "c" : "s");
   const KIND_NAME = { x: "Extra water", s: "Usual watering", c: "Check a field" };
   async function loadAdvice() {
-    const { advice } = await api("advice");
+    const { advice } = await api("advice?lang=" + LANG);
     const box = $("#advice"), bar = $("#adv-who"), sum = $("#adv-sum");
     if (!advice.length) { bar.replaceChildren(); sum.replaceChildren(); return box.replaceChildren(el("p", "empty", "No advice yet. It will appear here as soon as one of your workers sends a reading.")); }
     const list = advice.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -1037,7 +1118,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       // the entries, under a heading for each month
       const out = []; let month = "";
       shown.forEach((a) => {
-        const m = new Date(a.date + "T12:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+        const m = new Date(a.date + "T12:00:00").toLocaleDateString(LOC(), { month: "long", year: "numeric" });
         if (m !== month) { month = m; out.push(el("h3", "lg-month", m)); }
         const kind = KIND_OF(a.code), d = el("article", "lg-i k-" + kind), head = el("div", "lg-head");
         const mins = /(\d+)\s*minutes per valve/.exec(a.text || ""), usual = farm?.usual_minutes;
@@ -1058,8 +1139,8 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   // weather: what is coming as a large card (how many days away, the full warning); what was sent as a short timeline,
   // one line each, the full message a tap away
   async function loadAlerts() {
-    const a = await api("alerts");
-    const day = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    const a = await api("alerts?lang=" + LANG);
+    const day = (d) => new Date(d + "T12:00:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" });
     const away = (d) => { const n = Math.round((new Date(d + "T12:00:00") - new Date(new Date().toISOString().slice(0, 10) + "T12:00:00")) / 864e5);
       return n <= 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`; };
     $("#coming").replaceChildren(...(a.coming.length ? a.coming.map((x) => {
@@ -1086,11 +1167,11 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     if (shown) say("me", shown);
     const dots = el("div", "m bot typing"); dots.append(el("i"), el("i"), el("i")); log.append(dots); log.scrollTop = log.scrollHeight;
     let replies = [];
-    try { ({ replies } = await api("chat", body)); } finally { dots.remove(); }
+    try { ({ replies } = await api("chat", { ...body, lang: LANG })); } finally { dots.remove(); }
     for (const m of replies) {
       if (m.type === "sticker") { const i = el("img", "stk"); i.src = m.src; i.alt = ""; log.append(i); continue; }
       if (m.type === "audio") { const au = el("audio"); au.controls = true; au.src = m.src; log.append(au); continue; }
-      say("bot", m.body);
+      const said = say("bot", m.body); said.lang = LANG; said.dir = "auto";   // the bot answers in the app's language
       const items = m.buttons || m.rows;
       if (items) {
         const acts = el("div", "acts");
@@ -1102,6 +1183,8 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   }
   let chatOpened = false;
   async function openChat() { if (!chatOpened) { chatOpened = true; await send({ kind: "text", text: "hi" }, null); } }
+  // a new language starts the chat again, in that language
+  document.addEventListener("langchange", () => { if (!chatOpened) return; chatOpened = false; log.replaceChildren(); if (location.hash === "#chat") openChat().catch(() => {}); });
   $("#cf").onsubmit = (e) => { e.preventDefault(); const t = $("#ct"); const v = t.value.trim(); if (v) { t.value = ""; send({ kind: "text", text: v }, v).catch(() => {}); } };
 
   api("me").then(enter, toLogin);

@@ -29,7 +29,8 @@
 </svg>
 
 <!-- ============ the invitation (login) ============ -->
-<section id="login" class="invite" hidden>
+<main id="login" class="invite" hidden>
+  <button type="button" class="lang-btn invite-lang" lang="ar" data-l="ar" aria-label="عرض التطبيق بالعربية">العربية</button>
   <div class="stage">
   <div class="closed" id="closed">
   <div class="invite-top">
@@ -114,7 +115,7 @@
   <form class="invite-card" id="lf" autocomplete="on">
     <svg class="card-crest" aria-hidden="true"><use href="#crest"/></svg>
     <p class="eyebrow brand">Liwa Palm Water Advisor</p>
-    <h2>Welcome to your farm</h2>
+    <h1 class="card-h">Welcome to your farm</h1>
     <p class="card-note">Everything about your farm, in one place: this week's watering advice, the weather ahead, and your land from above.</p>
     <label class="fld"><span>Username</span><input id="ln" autocomplete="username" required maxlength="64" autocapitalize="none" spellcheck="false"></label>
     <div class="fld pw-fld"><label for="pw">Password</label><div class="pw-row"><input id="pw" type="password" autocomplete="current-password" required maxlength="256"><button type="button" class="pw-eye" id="pw-eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div></div>
@@ -123,18 +124,20 @@
   </form>
   </div>
   <p class="invite-foot">Demonstration · example farm data</p>
-</section>
+</main>
 
 <!-- ============ the app ============ -->
 <div class="app" id="app" hidden>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="top">
     <svg class="crest-sm" aria-hidden="true"><use href="#crest"/></svg>
-    <div class="grow"><p class="eyebrow light brand" id="sub">Owners' Circle</p><h1 id="title">Liwa Palm<span class="top-tag">Example data</span></h1></div>
-    <button type="button" class="ghost" id="out" aria-label="Sign out">Sign out</button>
+    <div class="grow"><p class="eyebrow light brand" id="sub">Owners' Circle</p><h1 id="title" tabindex="-1">Liwa Palm<span class="top-tag">Example data</span></h1></div>
+    <button type="button" class="ghost lang-btn" lang="ar" data-l="ar" aria-label="عرض التطبيق بالعربية">العربية</button>
+    <button type="button" class="ghost" id="out">Sign out</button>
   </header>
-  <div class="ribbon"><span>Demonstration farm · example data</span></div>
+  <aside class="ribbon" aria-label="Example data"><span>Demonstration farm · example data</span></aside>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section id="v-map" class="v-map" hidden>
       <div id="map" class="map" role="region" aria-label="Map of Liwa's planted areas"></div>
       <div class="map-pill"><span class="eyebrow">Public Liwa map</span><b id="map-count">Planted areas</b></div>
@@ -197,7 +200,7 @@
         </section>
       </aside>
       <section class="bd-sheet glass" id="bd-sheet" aria-labelledby="bd-h" hidden>
-        <div class="bd-head"><h3 id="bd-h" tabindex="-1">Draw your farm's boundary</h3><span class="bd-stat" id="bd-stat" aria-live="polite"></span></div>
+        <div class="bd-head"><h2 id="bd-h" tabindex="-1">Draw your farm's boundary</h2><span class="bd-stat" id="bd-stat" aria-live="polite"></span></div>
         <p class="bd-tip" id="bd-tip" aria-live="polite"></p>
         <div class="bd-warn" id="bd-warn" role="alert" hidden><p id="bd-warn-t"></p><div class="bd-acts"><button type="button" class="bd-b" id="bd-fix">Check my corners</button><button type="button" class="bd-b gold" id="bd-anyway">Save anyway</button></div></div>
         <p class="bd-err" id="bd-err" role="alert"></p>

@@ -7,7 +7,7 @@
   GET  /owner/api/advice?lang=                         advice given on this farm
   GET  /owner/api/alerts?lang=                         weather warnings, coming and sent
   POST /owner/api/boundary   {ring, confirm?}           the owner's line round the farm (checked; 409 if it covers another farm's line; DELETE clears)
-  POST /owner/api/chat       {kind, text, id}          the bot, for the owner's own farm
+  POST /owner/api/chat       {kind, text, id, lang}    the bot, for the owner's own farm, in the app's language
   GET  /owner/api/media/{kind}/{name}                  the bot's stickers and voice notes, for the chat
   GET  /owner/                                         the app itself (static files in ./static)
 """
@@ -134,7 +134,7 @@ async def chat(request: Request, o=Depends(owner)):
 
     def run():
         with _turn:
-            return handle(_con(), store.chat_sender(_con(), o), msg)
+            return handle(_con(), store.chat_sender(_con(), o, b.get("lang")), msg)
 
     replies = await run_in_threadpool(run)
     for m in replies:

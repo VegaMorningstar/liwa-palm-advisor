@@ -287,13 +287,17 @@ def alerts(con, farm_id: str, lang: str) -> dict:
     return {"coming": coming, "sent": sent}
 
 
-def chat_sender(con, owner) -> str:
+def chat_sender(con, owner, lang: str | None = None) -> str:
     """The owner's own seat in the bot, linked to his farm and already joined, so the chat starts where WhatsApp would after joining.
-    Keyed like a WhatsApp user, by a salted hash; no contact row, as there is no phone number to keep."""
+    Keyed like a WhatsApp user, by a salted hash; no contact row, as there is no phone number to keep.
+    lang, when the app sends one, is the app's own language: Jamal then answers in it. Only this seat changes, never a worker's."""
     sender = f"owner-app:{owner['owner_id']}"
     h = db.phone_hash(sender)
     if not con.execute("SELECT 1 FROM users WHERE phone_hash=?", (h,)).fetchone():
         con.execute("INSERT INTO users(user_id, phone_hash, role, farm_id, language, consent_at, state, alerts) VALUES (?,?,?,?,?,?,?,1)",
                     (f"user_{owner['owner_id']}", h, "owner", owner["farm_id"], _lang(owner["language"]), db.now(), "ready"))
+        con.commit()
+    if lang in ("en", "ar"):
+        con.execute("UPDATE users SET language=? WHERE phone_hash=? AND language<>?", (_lang(lang), h, _lang(lang)))
         con.commit()
     return sender
