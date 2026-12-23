@@ -11,8 +11,7 @@ import hashlib
 import hmac
 import json
 import secrets
-from datetime import UTC, date, datetime, timedelta
-
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from advisor import db
