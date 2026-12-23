@@ -217,8 +217,19 @@
     // the fixed views (map, farm, chat, the rail) start exactly where the header and ribbon end, whatever their real height
     // at this screen size and font: measured, not guessed, so nothing ever slides under the ribbon
     const chrome = () => { const r = ($(".ribbon").offsetParent ? $(".ribbon") : $(".top")).getBoundingClientRect();
-      document.documentElement.style.setProperty("--chrome-px", Math.ceil(r.bottom) + "px"); };
+      document.documentElement.style.setProperty("--chrome-px", Math.ceil(r.bottom) + "px");
+      document.documentElement.style.setProperty("--top-px", Math.floor($(".top").getBoundingClientRect().height) + "px"); };
     chrome(); new ResizeObserver(chrome).observe($(".top")); addEventListener("resize", chrome);
+    // wide screens: the farm page's side column is kept out of the grid's sizing (so it never stretches the window onto the farm),
+    // which lets it run on past the page's end. Room is made under the page for it, or the page ends early and its last scroll
+    // pushes the header and ribbon off the top while the rail stays put.
+    { const dash = $("#v-farm"), side = $(".dash-side");
+      const roomForSide = () => { dash.style.paddingBottom = "";
+        if (dash.hidden || !matchMedia("(min-width: 1000px)").matches || !side.lastElementChild) return;
+        const over = side.lastElementChild.getBoundingClientRect().bottom - (dash.getBoundingClientRect().bottom - parseFloat(getComputedStyle(dash).paddingBottom));
+        if (over > 0) dash.style.paddingBottom = Math.ceil(over + 28) + "px"; };
+      const ro = new ResizeObserver(() => requestAnimationFrame(roomForSide)), watch = () => { ro.disconnect(); ro.observe(dash); for (const c of side.children) ro.observe(c); };
+      new MutationObserver(watch).observe(side, { childList: true }); watch(); addEventListener("resize", roomForSide); }
     farm = await api("farm").catch(() => null);
     if (farm) $("#sub").textContent = "Owners' Circle";
     go(location.hash.slice(1) || "map");
