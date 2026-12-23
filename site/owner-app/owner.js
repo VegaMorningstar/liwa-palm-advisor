@@ -17,6 +17,8 @@
   const API = U(CFG.api || "api/");
   let demoMod = null; const demo = () => (demoMod ||= import(U("demo.js")).then((m) => m.start({ U, CFG })));
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // a device that is likely slow: the 3D farm starts lighter there (it also steps down by itself if frames come slowly)
+  const lowEnd = () => { const n = navigator; return !!(n.connection?.saveData || (n.deviceMemory && n.deviceMemory <= 4) || (n.hardwareConcurrency && n.hardwareConcurrency <= 4)); };
 
   // ---------- languages: English and Arabic ----------
   // The page is written in English. A language file (i18n/<lang>.json) maps each English line to its translation; a line
@@ -517,7 +519,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   const svgIc = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
   const n0 = (x) => (x == null ? "–" : Number(x).toLocaleString("en"));
   let isleMod = null, isle = null, isleFrom = null, isleAdvice = null;
-  const loadIsle = () => (isleMod ||= import(U("island/island.js?v=19")));
+  const loadIsle = () => (isleMod ||= import(U("island/island.js?v=20")));
   function isleZones() {
     const P = farm?.profile || {}, last = farm?.readings?.[farm.readings.length - 1], ha = (farm?.fields || []).reduce((a, f) => a + (f.ha || 0), 0);
     const weak = (farm?.fields || []).filter((f) => f.weak).length, mins = isleAdvice?.[0] ? minutesIn(isleAdvice[0]) : farm?.usual_minutes, W = P.water || {};
@@ -672,7 +674,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     if (isle) return isle;
     const { mount } = await loadIsle();
     const P = farm?.profile || {};
-    isle = await mount($("#isle-stage"), { reduced: still, counts: { cows: P.cows?.count, calves: P.cows?.calves, goats: P.goats?.count, kids: P.goats?.kids },
+    isle = await mount($("#isle-stage"), { reduced: still, lite: lowEnd(), onLevel: (n) => document.documentElement.classList.toggle("lowfx", n >= 2), counts: { cows: P.cows?.count, calves: P.cows?.calves, goats: P.goats?.count, kids: P.goats?.kids },
       onPick: (id) => (isleWhere === "dash" ? explore(id) : isleCard(id)),
       // labels never pile up: one that would cover a label already placed waits (as on the farm map); the chips list every part
       onFrame: (sc) => { const placed = [];

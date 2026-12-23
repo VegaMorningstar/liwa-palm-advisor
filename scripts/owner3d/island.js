@@ -8,7 +8,9 @@
 // a generated sky, ground-truth ambient occlusion (GTAO), AgX tone mapping, MSAA. WebGPU where the browser has it,
 // WebGL 2 otherwise (three.js chooses).
 //
-// mount(container, { zones, onPick, onFrame, reduced }) → { focus(id), overview(), dispose() }
+// mount(container, { zones, onPick, onFrame, reduced, lite, onLevel }) → { focus(id), overview(), dispose() }
+// lite: a device that is likely slow (Save-Data, little memory, few cores, or the Lite setting): it starts at quality level 2.
+// onLevel(n): told when the quality level changes (the app turns off its glass blur from level 2 on).
 //   zones: ids this scene knows (palms, vegetables, papaya, fodder, greenhouses, cows, goats, water, home); the page owns the words.
 //   api.counts() says what the scene planted (palms, vegetable plants by crop), so the numbers shown can be the numbers drawn.
 //   onFrame(screen) gets each zone's label position every frame: { id: { x, y, on } } in CSS pixels.
@@ -238,10 +240,11 @@ function foliage(seed, rx, ry, rz, cards, cy = 0, size = 1) { const r = rng(seed
   return mergeGeometries(g, false); }
 // ---------- mount ----------
 export async function mount(container, opts = {}) {
-  const reduced = !!opts.reduced, coarse = matchMedia("(pointer: coarse)").matches;
+  const reduced = !!opts.reduced, coarse = matchMedia("(pointer: coarse)").matches, lite = !!opts.lite;
+  const dprTop = Math.min(devicePixelRatio, coarse ? 1.75 : 2);
   const renderer = new THREE.WebGPURenderer({ antialias: false, powerPreference: "high-performance" });
   await renderer.init();
-  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.75 : 2));
+  renderer.setPixelRatio(lite ? 1 : dprTop);
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -265,7 +268,7 @@ export async function mount(container, opts = {}) {
   scene.environment = pmrem.fromScene(skyScene, 0.02).texture; scene.environmentIntensity = 0.42;
 
   const sun = new THREE.DirectionalLight(0xffe8c8, 4.4); sun.position.copy(sunDir).multiplyScalar(160); sun.castShadow = true; sun.target.position.set(-14, 0, -26); sun.position.add(sun.target.position);
-  const sh = sun.shadow; sh.mapSize.set(coarse ? 2048 : 4096, coarse ? 2048 : 4096); Object.assign(sh.camera, { left: -112, right: 112, top: 100, bottom: -100, near: 20, far: 420 });
+  const sh = sun.shadow; const smap = lite ? 1024 : coarse ? 2048 : 4096; sh.mapSize.set(smap, smap); Object.assign(sh.camera, { left: -112, right: 112, top: 100, bottom: -100, near: 20, far: 420 });
   sh.bias = -0.0003; sh.normalBias = 0.04; sh.radius = 3; scene.add(sun, sun.target);
   scene.add(new THREE.HemisphereLight(0xd6e4f0, 0xcdb58e, 0.28));
 
@@ -628,7 +631,7 @@ export async function mount(container, opts = {}) {
   limits();
 
   const pipeline = new THREE.RenderPipeline(renderer);
-  const scenePass = pass(scene, camera, { samples: coarse ? 2 : 4 });
+  const scenePass = pass(scene, camera, { samples: coarse || lite ? 2 : 4 });
   scenePass.setMRT(mrt({ output, normal: normalView }));
   const aoPass = ao(scenePass.getTextureNode("depth"), scenePass.getTextureNode("normal"), camera);
   aoPass.resolutionScale = coarse ? 0.5 : 1; aoPass.radius.value = 0.5; aoPass.thickness.value = 0.8; aoPass.distanceExponent.value = 1;
@@ -636,11 +639,31 @@ export async function mount(container, opts = {}) {
   // Two backdrops: the explorer's studio cream (#f6f1e7, the page) and the dashboard's warm desert night (#16120d); `dark` blends between them.
   pipeline.outputColorTransform = false;
   const shot = scenePass.getTextureNode("output"), cov = shot.a, lit = shot.rgb.mul(mix(float(1), aoPass.getTextureNode().r, 0.75));
-  const toned = renderOutput(vec4(lit.div(max(cov, 0.0001)), 1));
+  const toned = renderOutput(vec4(lit.div(max(cov, 0.0001)), 1)), flat = renderOutput(vec4(shot.rgb.div(max(cov, 0.0001)), 1));
   const darkU = uniform(0), glowAt = uniform(new THREE.Vector2(0.5, 0.55));
   const glow = smoothstep(0.75, 0.0, length(screenUV.sub(glowAt).mul(vec3(1.2, 1, 0).xy)));
   const cream = mix(vec3(0.965, 0.945, 0.906), vec3(0.985, 0.973, 0.948), glow), deep = mix(vec3(0.086, 0.071, 0.051), vec3(0.18, 0.15, 0.1), glow);   // warm desert night, not green: the farm is the only green on the page
-  pipeline.outputNode = vec4(mix(mix(cream, deep, darkU), toned.rgb, cov.clamp(0, 1)), 1);
+  const outAO = vec4(mix(mix(cream, deep, darkU), toned.rgb, cov.clamp(0, 1)), 1), outFlat = vec4(mix(mix(cream, deep, darkU), flat.rgb, cov.clamp(0, 1)), 1);
+  pipeline.outputNode = outAO;
+
+  // ---------- quality: a steady picture on cheaper phones and laptops ----------
+  // Level 0 is full quality. A likely-slow device (opts.lite) starts at 2. After the arrival, the average time between frames is
+  // checked every 90 frames; above 26 ms (fewer than ~38 a second) the level goes down one step, and never back up (no flicker):
+  //   1: at most 1.25 canvas pixels per screen pixel; ambient occlusion at half resolution
+  //   2: 1 canvas pixel per screen pixel; no ambient occlusion (the app also drops its glass blur)
+  //   3: 30 frames a second; the sun's shadows drawn once and kept (the island stops its slow bob so they stay true)
+  // Nothing is drawn while the island is off screen or the app is in the background.
+  let level = 0, acc = 0, cnt = 0, settle = 0, lastNow = 0, lastDraw = 0, onScreen = true;
+  function setLevel(n) {
+    level = Math.max(0, Math.min(3, n)); acc = cnt = 0; settle = 20;
+    renderer.setPixelRatio(level >= 2 ? 1 : level === 1 ? Math.min(dprTop, 1.25) : dprTop);
+    aoPass.resolutionScale = level >= 1 || coarse ? 0.5 : 1;
+    pipeline.outputNode = level >= 2 ? outFlat : outAO; pipeline.needsUpdate = true;
+    sh.autoUpdate = level < 3; sh.needsUpdate = true;
+    opts.onLevel?.(level);
+  }
+  if (lite) setLevel(2);
+  const io = new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; }); io.observe(container);
 
   // ---------- camera moves ----------
   // A flight goes round the target in spherical terms (distance, height angle, bearing), so it takes the short way round and never
@@ -688,9 +711,10 @@ export async function mount(container, opts = {}) {
     _state() { return { fit: fit(), dist: camera.position.distanceTo(controls.target), rect: rect(), W: W(), H: H(), mode, tween: !!tween }; },
     dark(on, ms = 900) { Object.assign(dk, { from: darkU.value, to: on ? 1 : 0, t0: performance.now(), ms: reduced ? 0 : ms }); if (!dk.ms) darkU.value = dk.to; },
     mode: setMode, resize,
+    level: (n) => (n == null ? level : setLevel(n)),                  // read or set the quality level (used by checks)
     pause() { if (running) { running = false; renderer.setAnimationLoop(null); } },
     resume() { if (!running) { running = true; renderer.setAnimationLoop(loop); } },
-    dispose() { renderer.setAnimationLoop(null); ro.disconnect(); for (const [k, f] of evs) renderer.domElement.removeEventListener(k, f); controls.dispose(); pmrem.dispose(); renderer.dispose(); renderer.domElement.remove(); },
+    dispose() { renderer.setAnimationLoop(null); ro.disconnect(); io.disconnect(); for (const [k, f] of evs) renderer.domElement.removeEventListener(k, f); controls.dispose(); pmrem.dispose(); renderer.dispose(); renderer.domElement.remove(); },
   };
   controls.addEventListener("start", () => { controls.autoRotate = false; tween = null; lastTouch = performance.now(); });
   controls.addEventListener("end", () => { lastTouch = performance.now(); });
@@ -724,8 +748,15 @@ export async function mount(container, opts = {}) {
   flyTo(home.target.clone(), homePos(), arrive); if (tween) tween.lift = 0;
   const v = new THREE.Vector3(), screen = {}, lo = new THREE.Vector3(-88, -4, -100), hi = new THREE.Vector3(55, 6, 40), held = new THREE.Vector3();
   loop = () => {
-    const now = performance.now(), k = Math.min(1, (now - t0) / arrive), e = 1 - Math.pow(1 - k, 3);
-    isl.position.y = lerp(-26, 0, e) + (reduced ? 0 : Math.sin(now / 2400) * 0.35); blob.material.opacity = e;
+    const now = performance.now();
+    if (!onScreen || document.hidden) { lastNow = 0; return; }                       // off screen or in the background: draw nothing
+    if (level >= 3 && now - lastDraw < 30) return;                                       // level 3: about 30 frames a second
+    lastDraw = now;
+    const k = Math.min(1, (now - t0) / arrive), e = 1 - Math.pow(1 - k, 3);
+    if (lastNow && k >= 1 && level < 3) { const dt = now - lastNow;
+      if (settle > 0) settle--; else if (dt < 250) { acc += dt; if (++cnt >= 90) { if (acc / cnt > 26) setLevel(level + 1); else acc = cnt = 0; } } }
+    lastNow = now;
+    isl.position.y = lerp(-26, 0, e) + (reduced || level >= 3 ? 0 : Math.sin(now / 2400) * 0.35); blob.material.opacity = e;
     if (dk.ms) { const q = Math.min(1, (now - dk.t0) / dk.ms); darkU.value = lerp(dk.from, dk.to, ease(q)); if (q >= 1) dk.ms = 0; }
     if (off.ms) { const q = Math.min(1, (now - off.t0) / off.ms), s = ease(q); off.x = lerp(off.fx, off.tx, s); off.y = lerp(off.fy, off.ty, s); if (q >= 1) off.ms = 0; }
     if (!reduced) for (const f of fans) f.rotation.z -= 0.25;

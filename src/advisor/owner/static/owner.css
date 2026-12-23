@@ -1269,3 +1269,10 @@ body:has(#v-farm.is3d:not([hidden])) { background: #f6f1e7; }
 }
 @media (prefers-reduced-motion: reduce) { .ir-card { animation: none; } .isle-rail { transition: none; } }
 @media (forced-colors: active) { .ir-card, .ir-mi { border: 1px solid CanvasText; } .isle .sea-dot { background: CanvasText; } }
+
+/* Low effects: set when the 3D farm has had to lower its quality (a slower device). Background blur over a live 3D picture
+   is redrawn every frame, so it goes; the glass gets solid enough to read without it. */
+html.lowfx * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.lowfx .dash { --gl: rgba(16,25,18,.93); }
+html.lowfx .farm-zoom, html.lowfx .farm-mode, html.lowfx .isle-open, html.lowfx .invite-lang { background: rgba(12,24,17,.9); }
+@media (max-width: 999px) { html.lowfx .tabs { background: #FBF7EE; } }
