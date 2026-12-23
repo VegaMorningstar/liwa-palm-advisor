@@ -494,7 +494,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   const svgIc = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
   const n0 = (x) => (x == null ? "–" : Number(x).toLocaleString("en"));
   let isleMod = null, isle = null, isleFrom = null, isleAdvice = null;
-  const loadIsle = () => (isleMod ||= import("/owner/island/island.js?v=17"));
+  const loadIsle = () => (isleMod ||= import("/owner/island/island.js?v=18"));
   function isleZones() {
     const P = farm?.profile || {}, last = farm?.readings?.[farm.readings.length - 1], ha = (farm?.fields || []).reduce((a, f) => a + (f.ha || 0), 0);
     const weak = (farm?.fields || []).filter((f) => f.weak).length, mins = isleAdvice?.[0] ? minutesIn(isleAdvice[0]) : farm?.usual_minutes, W = P.water || {};

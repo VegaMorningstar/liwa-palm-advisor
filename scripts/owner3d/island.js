@@ -116,7 +116,7 @@ function papayaLeafMap() { return tex(canvas(256, 256, (x) => { x.translate(128,
     x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -118); x.stroke(); x.restore(); } }), { aniso: 4 }); }
 
 // ---------- the island's outline ----------
-// Two pieces of land: the main farm, and the palm plot joined on behind it (its own fence, the windbreak hedge between them).
+// Two pieces of land: the main farm, and the palm plot joined on behind it (its own fence; one windbreak hedge round the outside of both).
 const RX = 62, RZ = 46, MAIN = { rx: RX, rz: RZ, ph: 0, cx: 0, cz: 0 }, PLOT = { rx: 50, rz: 33, ph: 2.1, cx: -40, cz: -73 };
 function rimR(t, sh = MAIN) { const c = Math.abs(Math.cos(t)), s = Math.abs(Math.sin(t)), n = 4.2;
   const r = 1 / Math.pow(Math.pow(c / sh.rx, n) + Math.pow(s / sh.rz, n), 1 / n); return r * (1 + 0.022 * Math.sin(3 * t + 1 + sh.ph) + 0.012 * Math.sin(7 * t + 2 + sh.ph) + 0.006 * Math.sin(17 * t + sh.ph)); }
@@ -319,7 +319,7 @@ export async function mount(container, opts = {}) {
     const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 2, uv.getY(i) * d / 2); B.pavers.add(g, 0xffffff, M((x0 + x1) / 2, 0.035 + y, (z0 + z1) / 2));
     for (const [a, b2] of w > d ? [[z0, 0], [z1, 0]] : [[x0, 1], [x1, 1]]) b2 ? B.paint.box(0.18, 0.12, d, a, y, (z0 + z1) / 2, 0xbdb6a6) : B.paint.box(w, 0.12, 0.18, (x0 + x1) / 2, y, a, 0xbdb6a6); };
   pave(gateX - 2.2, -3.2, gateX + 2.2, gateZ); pave(-42, -3.2, 46, 0.2);
-  // the walk to the palm plot: from the road, up past the grove, through a gate in the back fence and hedge, down the plot and across it
+  // the walk to the palm plot: from the road, up past the grove, through a gate in the back fence, down the plot and across it
   const walkX = -40; pave(walkX - 2, -43.2, walkX + 2, -3.2); pave(walkX - 2, PLOT.cz - PLOT.rz + 3.5, walkX + 2, -43.2, -0.06);
   pave(PLOT.cx - PLOT.rx + 4, PLOT.cz - 1.8, PLOT.cx + PLOT.rx - 6, PLOT.cz + 1.8, -0.06);
   const onWalk = (x, z) => (Math.abs(x - walkX) < 3.2 && z < -2) || (Math.abs(z - PLOT.cz) < 3.4 && z < -46);
@@ -529,8 +529,14 @@ export async function mount(container, opts = {}) {
   const trees = [[-33, -8], [-8, 4.8], [2.5, -9.8], [11.2, 7.6], [-27, 6.2]];
   const treeMesh = new THREE.InstancedMesh(treeG, tm2, trees.length); trees.forEach(([x, z], i) => { treeMesh.setMatrixAt(i, M(x, 4.2, z, R() * TAU, 1 + R() * 0.3, 1 + R() * 0.3, 1 + R() * 0.3));
     B.paint.add(new THREE.CylinderGeometry(0.16, 0.24, 3.2, 8), 0x6a5440, M(x, 1.6, z)); }); treeMesh.castShadow = treeMesh.receiveShadow = true; add(treeMesh);
-  const hedge = []; for (let t = Math.PI * 1.08; t < Math.PI * 1.92; t += 0.028) { const q = rimPoint(t, 3.4); if (Math.abs(q.x - walkX) > 3.2) hedge.push(q); }   // a gap for the walk
-  const hedgeMesh = new THREE.InstancedMesh(hedgeG, hm2, hedge.length); hedge.forEach((p, i) => hedgeMesh.setMatrixAt(i, M(p.x, 2.3, p.z, R() * TAU, 1, 0.9 + R() * 0.3, 1)));
+  // the windbreak runs round the outside of both pieces of land, inside the fence, and not across the join between them:
+  // the wind and the blown sand come from outside the farm. Gaps for the front gate and the end of the plot's cross walk.
+  const hedge = [];
+  for (let t = 0; t < TAU; t += 0.026) { const q = rimPoint(t, 3.4);
+    if (!inside(q.x, q.z, -7, PLOT) && !(Math.abs(q.x - gateX) < 4.2 && q.z > 0)) hedge.push([q, 1]); }
+  for (let t = 0; t < TAU; t += 0.032) { const r = rimR(t, PLOT) - 3.2, q = new THREE.Vector3(PLOT.cx + Math.cos(t) * r, 0, PLOT.cz + Math.sin(t) * r);
+    if (!inside(q.x, q.z, -7) && !(Math.abs(q.z - PLOT.cz) < 3.4 && q.x < PLOT.cx)) hedge.push([q, 0.85]); }
+  const hedgeMesh = new THREE.InstancedMesh(hedgeG, hm2, hedge.length); hedge.forEach(([p, k], i) => hedgeMesh.setMatrixAt(i, M(p.x, 2.3, p.z, R() * TAU, k, 0.9 + R() * 0.3, k)));
   hedgeMesh.castShadow = hedgeMesh.receiveShadow = true; add(hedgeMesh);
   const shrubs = []; for (let k = 0; k < 7; k++) shrubs.push([-30 + k * 2.2, 1.6 + (k % 2) * 0.6]);
   const shrubMesh = new THREE.InstancedMesh(shrubG, cm2, shrubs.length); shrubs.forEach(([x, z], i) => shrubMesh.setMatrixAt(i, M(x, 0.8, z, R() * TAU))); shrubMesh.castShadow = true; add(shrubMesh);
