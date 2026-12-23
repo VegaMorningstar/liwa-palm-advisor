@@ -2,7 +2,8 @@
 
 Sheet 1 (assets/stickers/jamal_sheet_1.png, 4 x 3, transparent) is split into its twelve stickers (see split()); the faint
 speckle round them is cleared. Sheet 2 (jamal_sheet_2.png, 4 x 4, on flat dark grey, made from prompt-set-2.md) is keyed off its
-background (see split_flat()). Each sticker is then fitted into 512 x 512 with a small margin, as WhatsApp asks of a sticker, and saved as WebP (under 100 KB).
+background (see split_flat()); sheet 3 (jamal_sheet_3.png, from prompt-set-3.md) the same way. A few of
+sheet 3's also go to the owner app (src/advisor/owner/static/stickers/, 256 px) for its empty and error states. Each sticker is then fitted into 512 x 512 with a small margin, as WhatsApp asks of a sticker, and saved as WebP (under 100 KB).
 
   .venv/bin/python scripts/jamal_stickers.py      (then build the site: the website and the owner app's demo use the same files)
 """
@@ -32,6 +33,15 @@ CELLS2 = [
     ["language", "bye", "unsure", "voice"],          # globe and speech bubbles; waving at sunset; shrug; voice note
     ["photo", "harvest", "expert", "thinking"],      # photographing a trunk; basket of dates; on the phone to an adviser; hourglass
 ]
+SHEET3 = ROOT / "assets" / "stickers" / "jamal_sheet_3.png"
+CELLS3 = [
+    ["dashboard", "offline", "working", "allclear"],   # tablet with the farm; lantern and no signal; wheelbarrow; resting under a palm
+    ["oops", "install", "boundary", "pollinate"],      # dropped bucket; phone with a plus; map and pencil; palm flower strand
+    ["valve", "sent", "animals", "reminder"],          # turning a valve; high five and paper plane; water for a goat; calendar tick
+    ["welldone", "night", "private", "help"],          # confetti; asleep under the moon; padlock; lifebuoy
+]
+APP = ROOT / "src" / "advisor" / "owner" / "static" / "stickers"   # the owner app's own copies (its empty and error states), smaller
+APP_STICKERS = {"offline", "oops", "allclear", "reminder"}
 THANKS_LANGS = ["ar", "bn", "en", "fil", "hi", "ml", "ne", "ps", "ta", "te", "ur"]   # one thank-you for every language the bot speaks
 SIZE, PAD = 512, 16
 ERODE = 12
@@ -80,7 +90,10 @@ def split_flat(img: np.ndarray, rows: int, cols: int) -> list[np.ndarray]:
             if not n:
                 raise SystemExit(f"empty cell {r},{c}")
             sizes = ndimage.sum(part, lab, range(1, n + 1))          # the sticker, plus any piece of it that stands apart (a speech bubble, a raindrop)
-            m = ndimage.binary_fill_holes(np.isin(lab, [k + 1 for k, z in enumerate(sizes) if z >= max(250, sizes.max() * 0.002)]))
+            big = sizes.max()
+            edge = set(np.unique(np.concatenate([lab[y0, x0:x1], lab[y1 - 1, x0:x1], lab[y0:y1, x0], lab[y0:y1, x1 - 1]]))) - {0}   # a sliver of a neighbour pokes in at the cell's edge
+            keep = [k + 1 for k, z in enumerate(sizes) if z == big or (z >= max(250, big * 0.002) and (k + 1 not in edge or z > big * 0.2))]
+            m = ndimage.binary_fill_holes(np.isin(lab, keep))
             masks.append(m)
     return masks
 
@@ -114,10 +127,15 @@ def main() -> None:
         for n in ([f"thanks_{l}" for l in THANKS_LANGS] if name == "thanks" else [name]):
             save(im, n)
         print(name)
-    img = np.array(Image.open(SHEET2).convert("RGBA"))
-    for name, m in zip((n for row in CELLS2 for n in row), split_flat(img, len(CELLS2), len(CELLS2[0]))):
-        save(fit(img, m), name)
-        print(name)
+    APP.mkdir(exist_ok=True)
+    for sheet, cells in ((SHEET2, CELLS2), (SHEET3, CELLS3)):
+        img = np.array(Image.open(sheet).convert("RGBA"))
+        for name, m in zip((n for row in cells for n in row), split_flat(img, len(cells), len(cells[0]))):
+            im = fit(img, m)
+            save(im, name)
+            if name in APP_STICKERS:
+                im.resize((256, 256), Image.LANCZOS).save(APP / f"{name}.webp", "WEBP", quality=82, method=6)
+            print(name)
 
 
 if __name__ == "__main__":

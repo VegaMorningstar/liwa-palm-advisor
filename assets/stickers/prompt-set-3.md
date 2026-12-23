@@ -1,5 +1,12 @@
 # Jamal sticker set 3 and illustrations: image prompts
 
+Done 24 Dec: the sheet is `jamal_sheet_3.png`. In use so far:
+- the owner app's empty and error states: offline, oops, allclear and reminder;
+- the sign-in page's install section: install;
+- the bot's animal heat warning: animals.
+
+The others are cut and kept for later. The full illustration prompts are in `assets/illustrations/prompts.md`.
+
 Set 1 (`jamal_sheet_1.png`) and set 2 (`jamal_sheet_2.png`) are cut by `scripts/jamal_stickers.py`. Set 3 is for the moments in the owner app and on the website that have no picture yet. Give a sheet the same layout as set 2 (4 × 4 on flat dark grey) and it cuts the same way.
 
 ## Sticker set 3

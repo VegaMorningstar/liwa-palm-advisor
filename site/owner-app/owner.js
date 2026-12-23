@@ -43,7 +43,7 @@
     if (out == null) return t;
     return t.replace(k, out);
   }
-  const SKIP = "script, style, #log, [translate=no], .lang-btn, .lg-msg p, .coming-card p, .tl-i p, .msg p, .tile-t";
+  const SKIP = "script, style, #log, [translate=no], .lang-btn, .lg-msg p, .coming-card:not(.calm) p, .tl-i p, .msg p, .tile-t";
   const ATTRS = ["aria-label", "placeholder", "title", "data-tip", "data-tip-b"];
   function trText(n) {
     if (n.parentElement?.closest(SKIP)) return;
@@ -101,6 +101,9 @@
   setLang(LANG, false);
   // the connection: a quiet notice under the header while it is lost
   const net = () => { $("#offline").hidden = navigator.onLine; };
+  // Jamal's stickers for the empty and error states (decorative: the words beside them say it all). stickers/ is kept for offline use.
+  const stk = (name) => { const i = el("img", "stk"); i.src = U("stickers/" + name + ".webp"); i.alt = ""; i.width = i.height = 96; i.decoding = "async"; return i; };
+  const emptyWith = (name, words) => { const d = el("div", "empty-st"); d.append(stk(name), el("p", "empty", words)); return d; };
   addEventListener("online", net); addEventListener("offline", net); queueMicrotask(net);
   const api = async (path, body) => {
     const r = DEMO ? await (await demo()).fetch(path, body)
@@ -262,6 +265,7 @@
       if (e.message === "login") return;
       // the placeholders stay; a short line above them says what happened and offers to try again
       const box = el("div", "load-err"); box.setAttribute("role", "alert");
+      box.append(stk(navigator.onLine ? "oops" : "offline"));
       const again = el("button", "", "Try again"); again.type = "button"; again.onclick = () => go(v);
       box.append(el("span", "", navigator.onLine ? "This page did not load." : "No connection, so this page could not load."), again);
       $("#v-" + v).prepend(box);
@@ -1516,7 +1520,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   async function loadAdvice() {
     const { advice } = await api("advice?lang=" + LANG);
     const box = $("#advice"), bar = $("#adv-who"), sum = $("#adv-sum");
-    if (!advice.length) { bar.replaceChildren(); sum.replaceChildren(); return box.replaceChildren(el("p", "empty", "No advice yet. It will appear here as soon as one of your workers sends a reading.")); }
+    if (!advice.length) { bar.replaceChildren(); sum.replaceChildren(); return box.replaceChildren(emptyWith("reminder", "No advice yet. It will appear here as soon as one of your workers sends a reading.")); }
     const list = advice.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
     const people = [...new Map(list.filter((a) => a.worker).map((a) => [a.worker, a.reads])).entries()].sort((a, b) => a[0] - b[0]);
     const chip = (n, label, count) => {
@@ -1568,7 +1572,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       c.append(top, el("h3", "", day(x.day)), x.text ? el("p", "", x.text) : "");
       return c;
     }) : [el("div", "coming-card calm", "")]));
-    if (!a.coming.length) $("#coming .calm").append(el("h3", "", "Clear skies ahead"), el("p", "", "Nothing dangerous in the forecast for your farm."));
+    if (!a.coming.length) $("#coming .calm").append(stk("allclear"), el("h3", "", "Clear skies ahead"), el("p", "", "Nothing dangerous in the forecast for your farm."));
     $("#sent").replaceChildren(...(a.sent.length ? a.sent.map((x) => {
       const d = el("details", "tl-i"), s = el("summary");
       const meta = el("div", "tl-meta"); meta.append(el("span", "tag " + x.kind, KIND[x.kind] || x.kind), el("span", "", `For ${day(x.day)}`));

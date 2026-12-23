@@ -315,3 +315,6 @@ html:not(.js) .si-var + .si-var { margin-top: 26px; }
 
 /* keyboard focus and in-page links never land under the sticky top bar */
 html:has(.si-tabs) { scroll-padding-block-start: 96px; }
+/* Jamal pointing at the install button, beside the install heading */
+.si-stk { float: inline-end; inline-size: clamp(84px, 12vw, 132px); block-size: auto; margin: -8px 0 8px 16px; }
+[dir="rtl"] .si-stk { margin: -8px 16px 8px 0; }

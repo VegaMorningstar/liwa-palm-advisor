@@ -1276,3 +1276,11 @@ html.lowfx * { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 html.lowfx .dash { --gl: rgba(16,25,18,.93); }
 html.lowfx .farm-zoom, html.lowfx .farm-mode, html.lowfx .isle-open, html.lowfx .invite-lang { background: rgba(12,24,17,.9); }
 @media (max-width: 999px) { html.lowfx .tabs { background: #FBF7EE; } }
+
+/* Jamal's stickers in the empty and error states */
+.stk { display: block; inline-size: 96px; block-size: 96px; flex: none; }
+.empty-st { display: flex; align-items: center; gap: 14px; padding: 8px 0; }
+.empty-st .empty { padding: 0; }
+.coming-card.calm .stk { inline-size: 84px; block-size: 84px; margin: 0 0 6px; }
+.load-err .stk { inline-size: 56px; block-size: 56px; }
+.load-err .stk + span { flex: 1; }

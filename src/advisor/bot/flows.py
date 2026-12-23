@@ -127,7 +127,7 @@ ADVICE_STICKER = {"STEADY": "happy.webp", "HEAT_UP": "heat.webp", "HEAT_DOWN": "
                   "REFER": "expert.webp", "DRAIN": "careful.webp", "STRESS_CHECK": "weak.webp",
                   "ASK_READING": "meter.webp"}
 # Weather warnings: the sun for heat, the umbrella for rain, the magnifying glass for pests, the locust for locusts.
-WEATHER_STICKER = {"heat": "heat.webp", "animals": "heat.webp", "rain": "rain.webp", "pest": "pest.webp", "locust": "locust.webp"}
+WEATHER_STICKER = {"heat": "heat.webp", "animals": "animals.webp", "rain": "rain.webp", "pest": "pest.webp", "locust": "locust.webp"}
 
 
 def listenable(body: str, lang: str, make_spoken) -> dict:
