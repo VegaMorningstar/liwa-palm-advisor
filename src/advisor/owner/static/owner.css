@@ -779,3 +779,70 @@ body.drawing .f-pin { opacity: .35; pointer-events: none; }
 @media (min-width: 1000px) { .dash > .farm-zoom.farm-zoom { position: sticky; } }
 @media (max-width: 999px) { .dash { display: flow-root; } }   /* the title's top margin stays inside, so the zoom buttons sit at the top of the map */
 .dash > .farm-zoom.farm-zoom, .dash > .bd-sheet.bd-sheet { z-index: 5; }
+
+/* ---- the advice ledger: a summary, the worker filter, then a timeline by month ---- */
+.adv-aside { display: grid; gap: 12px; margin-bottom: 18px; }
+.adv-sum { background: var(--paper); border-radius: 14px; box-shadow: var(--hair), 0 6px 16px -10px rgba(34,24,15,.3); padding: 14px 16px; }
+.adv-sum > b { font: 400 24px/1.1 var(--serif); color: var(--ink); margin-right: 6px; }
+.adv-sum > span { font: 500 12.5px var(--sans); color: var(--ink-2); }
+.adv-mix { display: flex; gap: 2px; height: 10px; margin: 12px 0 10px; border-radius: 5px; overflow: hidden; }
+.adv-mix i { flex-basis: 0; min-width: 6px; }
+.k-x { --k: #C9A04A; } .k-s { --k: #6F8F5E; } .k-c { --k: #B8643A; }
+.adv-mix i, .adv-keys .sw { background: var(--k); }
+.adv-keys { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.adv-keys li { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 8px; font: 500 12.5px var(--sans); color: var(--ink-2); }
+.adv-keys .sw { width: 10px; height: 10px; border-radius: 50%; margin: 0; }
+.adv-keys b { font: 600 12.5px var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.adv-aside .who-bar { margin-bottom: 0; }
+
+.ledger { position: relative; padding-left: 24px; }
+.ledger::before { content: ""; position: absolute; left: 7px; top: 34px; bottom: 12px; width: 1px; background: linear-gradient(var(--brass), rgba(184,145,58,.12)); }
+.lg-month { margin: 4px 0 10px -24px; font: 600 12px var(--sans); color: var(--camel-d); letter-spacing: .02em; }
+.lg-month:not(:first-child) { margin-top: 22px; }
+.lg-i { position: relative; margin-bottom: 12px; padding: 14px 16px 14px; background: var(--paper); border-radius: 14px; box-shadow: var(--hair), 0 6px 16px -10px rgba(34,24,15,.3); }
+.lg-i::before { content: ""; position: absolute; left: -23px; top: 19px; width: 12px; height: 12px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 3px var(--ivory); }
+.lg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.lg-head h4 { margin: 0; font: 400 19px/1.2 var(--serif); color: var(--ink); text-wrap: balance; }
+.lg-head time { flex: none; font: 600 12px var(--sans); color: var(--camel-d); font-variant-numeric: tabular-nums; }
+.lg-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+.lg-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; background: var(--ivory-2); font: 500 12px var(--sans); color: var(--ink); }
+.lg-chip:not(:has(.who-av)) { padding-left: 10px; }
+.lg-chip.strong { font-weight: 600; } .k-x .lg-chip.strong { background: #F0E2BE; } .k-s .lg-chip.strong { background: #DFE6D3; } .k-c .lg-chip.strong { background: #F2D9C9; }
+.lg-chip .who-av { width: 20px; height: 20px; font-size: 12px; }
+.lg-chip small { font: 500 12px var(--sans); color: var(--ink-2); }
+.lg-msg { margin: 0; padding: 10px 12px; border-radius: 4px 12px 12px 12px; background: #F1EAD9; }
+.lg-msg-h { display: block; margin-bottom: 3px; font: 600 11px var(--sans); color: var(--camel-d); }
+.lg-msg p { margin: 0; white-space: pre-line; font: 400 14px/1.5 var(--sans); color: var(--ink); }
+@media (min-width: 1000px) {
+  .adv-layout { display: grid; grid-template-columns: 280px minmax(0, 760px); gap: 32px; align-items: start; }
+  .adv-aside { position: sticky; top: calc(var(--chrome-px, 88px) + 20px); margin: 0; }
+  .adv-aside .who-bar { display: grid; gap: 6px; }
+  .adv-aside .who-chip { justify-content: flex-start; }
+  .adv-aside .who-chip small { margin-left: auto; }
+}
+
+/* the password field with its show / hide button */
+.pw-fld > label { display: block; font: 600 10px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--camel-d); }
+.pw-row { position: relative; }
+.pw-row input { padding-right: 44px !important; }
+.pw-eye { position: absolute; right: -6px; bottom: 0; width: 44px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: var(--camel-d); cursor: pointer; }
+.pw-eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pw-eye .slash { opacity: 0; transition: opacity .15s var(--ease); }
+.pw-eye[aria-pressed="true"] .slash { opacity: 1; }
+.pw-eye:focus-visible { outline: 2px solid var(--hunter); outline-offset: -4px; border-radius: 8px; }
+.btn-enter:disabled { opacity: .7; cursor: progress; }
+.send button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* lost connection notice */
+.offline { position: fixed; z-index: 30; left: 50%; top: calc(var(--chrome-px, 88px) + 10px); transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 999px; background: #2B1D12; color: #F7F1E3; font: 500 12.5px var(--sans); box-shadow: 0 10px 24px -10px rgba(0,0,0,.6); white-space: nowrap; }
+.offline[hidden] { display: none; }
+.offline svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+/* the Liwa map's zoom buttons, in the app's own style */
+.v-map .maplibregl-ctrl-bottom-left .maplibregl-ctrl-group { margin: 0 0 16px 16px; border-radius: 14px; overflow: hidden; background: rgba(251,247,238,.94);
+  box-shadow: var(--lift), var(--hair); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.v-map .maplibregl-ctrl-bottom-left .maplibregl-ctrl-group button { width: 40px; height: 40px; }
+.v-map .maplibregl-ctrl-bottom-left .maplibregl-ctrl-group button + button { border-top: 1px solid rgba(122,78,42,.18); }
+@media (hover: hover) { .v-map .maplibregl-ctrl-bottom-left .maplibregl-ctrl-group button:hover { background: rgba(217,188,120,.18); } }
+#advice.ledger { display: block; }

@@ -7,6 +7,9 @@
   const NS = "http://www.w3.org/2000/svg";
   const svgEl = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // the connection: a quiet notice under the header while it is lost
+  const net = () => { $("#offline").hidden = navigator.onLine; };
+  addEventListener("online", net); addEventListener("offline", net); queueMicrotask(net);
   const api = async (path, body) => {
     const r = await fetch("/owner/api/" + path, body === undefined ? { credentials: "same-origin" }
       : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Owner": "1" }, body: JSON.stringify(body) });
@@ -109,15 +112,22 @@
     env.classList.remove("open"); invite.classList.remove("opened", "revealing", "revealed");
     if (still) openEnvelope();
   }
+  // logging in: the button says what is happening; a wrong password and a lost connection get different words
   $("#lf").onsubmit = async (e) => {
     e.preventDefault(); $("#lerr").textContent = "";
+    const btn = $(".btn-enter"); btn.disabled = true; btn.textContent = "Checking…";
     try {
       await api("login", { login: $("#ln").value, password: $("#pw").value });
       $("#pw").value = ""; enter();
-    } catch {
-      $("#lerr").textContent = "We could not find that username and password. Please try again.";
+    } catch (err) {
+      $("#lerr").textContent = /^\d+$/.test(err.message) ? "That username and password do not match. Check them and try again."
+        : "No connection. Check your internet and try again.";
       invite.classList.remove("shake"); void invite.offsetWidth; invite.classList.add("shake");
-    }
+    } finally { btn.disabled = false; btn.textContent = "Log in"; }
+  };
+  $("#pw-eye").onclick = () => {
+    const pw = $("#pw"), show = pw.type === "password"; pw.type = show ? "text" : "password";
+    $("#pw-eye").setAttribute("aria-pressed", String(show)); $("#pw-eye").setAttribute("aria-label", show ? "Hide password" : "Show password"); pw.focus();
   };
 
   // ---------- the app ----------
@@ -988,27 +998,50 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   // the advice ledger: every message with the worker who got it ("Worker 2 · reads Urdu"), and chips to see one worker at a time
   const LANGS = { en: "English", ar: "Arabic", hi: "Hindi", ur: "Urdu", bn: "Bengali", ml: "Malayalam", ta: "Tamil", ne: "Nepali", pa: "Punjabi", te: "Telugu", tl: "Filipino" };
   let advWho = 0;
+  // the advice ledger, newest first, by month. Each entry leads with what was advised (the headline and the valve time),
+  // then who got it; the message itself sits below, word for word, as the worker received it. The dot on the line says
+  // what kind of week it was, in the same colours as the dashboard: gold extra water, green usual, orange a field to check.
+  const KIND_OF = (code) => (["LEACH", "STRESS_SALT", "HEAT_UP"].includes(code) ? "x" : ["STRESS_CHECK", "DRAIN", "REFER"].includes(code) ? "c" : "s");
+  const KIND_NAME = { x: "Extra water", s: "Usual watering", c: "Check a field" };
   async function loadAdvice() {
     const { advice } = await api("advice");
-    const box = $("#advice"), bar = $("#adv-who");
-    if (!advice.length) { bar.replaceChildren(); return box.replaceChildren(el("p", "empty", "No advice yet. It will appear here as soon as one of your workers sends a reading.")); }
-    const people = [...new Map(advice.filter((a) => a.worker).map((a) => [a.worker, a.reads])).entries()].sort((a, b) => a[0] - b[0]);
+    const box = $("#advice"), bar = $("#adv-who"), sum = $("#adv-sum");
+    if (!advice.length) { bar.replaceChildren(); sum.replaceChildren(); return box.replaceChildren(el("p", "empty", "No advice yet. It will appear here as soon as one of your workers sends a reading.")); }
+    const list = advice.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+    const people = [...new Map(list.filter((a) => a.worker).map((a) => [a.worker, a.reads])).entries()].sort((a, b) => a[0] - b[0]);
     const chip = (n, label, count) => {
       const b = el("button", "who-chip"); b.type = "button"; b.setAttribute("aria-pressed", String(advWho === n));
       b.append(n ? el("i", "who-av", String(n)) : "", el("span", "", label), el("small", "", String(count)));
       b.onclick = () => { advWho = n; draw(); }; return b;
     };
     const draw = () => {
-      bar.replaceChildren(chip(0, "All workers", advice.length), ...people.map(([n, l]) => chip(n, "Worker " + n, advice.filter((a) => a.worker === n).length)));
-      box.replaceChildren(...advice.filter((a) => !advWho || a.worker === advWho).map((a) => {
-        const d = el("article", "item adv-item"), top = el("div", "adv-top");
-        const who = el("div", "adv-who");
-        who.append(el("i", "who-av", a.worker ? String(a.worker) : "·"),
-          el("div", "", "")); who.lastChild.append(el("b", "", a.worker ? "Worker " + a.worker : a.to === "owner" ? "You" : "A worker"),
-          el("small", "", a.reads ? "Reads " + (LANGS[a.reads] || a.reads.toUpperCase()) : ""));
-        top.append(who, el("span", "adv-when", `${dshort(a.date)} · week ${a.week.split("-W")[1]}`));
-        d.append(top, el("p", "", a.text)); return d;
-      }));
+      const shown = list.filter((a) => !advWho || a.worker === advWho);
+      bar.replaceChildren(chip(0, "All workers", list.length), ...people.map(([n]) => chip(n, "Worker " + n, list.filter((a) => a.worker === n).length)));
+      // the summary: how many messages, and what kind of weeks they were
+      const k = { x: 0, s: 0, c: 0 }; shown.forEach((a) => k[KIND_OF(a.code)]++);
+      const oldest = shown[shown.length - 1];
+      sum.replaceChildren(el("b", "", `${shown.length} message${shown.length === 1 ? "" : "s"}`), el("span", "", oldest ? `since ${dshort(oldest.date)}` : ""));
+      const bars = el("div", "adv-mix"); ["x", "s", "c"].forEach((c) => { if (!k[c]) return; const i = el("i", "k-" + c); i.style.flexGrow = k[c]; bars.append(i); });
+      const keys = el("ul", "adv-keys"); ["x", "s", "c"].forEach((c) => { const li = el("li"); li.append(el("i", "sw k-" + c), el("span", "", KIND_NAME[c]), el("b", "", String(k[c]))); keys.append(li); });
+      sum.append(bars, keys);
+      // the entries, under a heading for each month
+      const out = []; let month = "";
+      shown.forEach((a) => {
+        const m = new Date(a.date + "T12:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+        if (m !== month) { month = m; out.push(el("h3", "lg-month", m)); }
+        const kind = KIND_OF(a.code), d = el("article", "lg-i k-" + kind), head = el("div", "lg-head");
+        const mins = /(\d+)\s*minutes per valve/.exec(a.text || ""), usual = farm?.usual_minutes;
+        head.append(el("h4", "", HEAD[a.code] || "Advice"), el("time", "", dshort(a.date)));
+        const meta = el("div", "lg-meta");
+        if (mins) { const extra = usual && +mins[1] > usual ? Math.round((+mins[1] / usual - 1) * 100) : 0; meta.append(el("span", "lg-chip strong", `${mins[1]} min a valve${extra ? ` · +${extra}%` : ""}`)); }
+        const to = el("span", "lg-chip"); to.append(el("i", "who-av", a.worker ? String(a.worker) : "·"), a.worker ? `Worker ${a.worker}` : a.to === "owner" ? "You" : "A worker");
+        if (a.reads) to.append(el("small", "", " · reads " + (LANGS[a.reads] || a.reads.toUpperCase())));
+        meta.append(to);
+        const q = el("blockquote", "lg-msg"); q.append(el("span", "lg-msg-h", "The message, as sent"), el("p", "", a.text));
+        d.setAttribute("aria-label", `${dshort(a.date)}: ${HEAD[a.code] || "Advice"}, ${KIND_NAME[kind]}`);
+        d.append(head, meta, q); out.push(d);
+      });
+      box.replaceChildren(...out);
     };
     draw();
   }

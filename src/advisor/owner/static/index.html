@@ -117,8 +117,8 @@
     <h2>Welcome to your farm</h2>
     <p class="card-note">Everything about your farm, in one place: this week's watering advice, the weather ahead, and your land from above.</p>
     <label class="fld"><span>Username</span><input id="ln" autocomplete="username" required maxlength="64" autocapitalize="none" spellcheck="false"></label>
-    <label class="fld"><span>Password</span><input id="pw" type="password" autocomplete="current-password" required maxlength="256"></label>
-    <button class="btn-enter">Login</button>
+    <div class="fld pw-fld"><label for="pw">Password</label><div class="pw-row"><input id="pw" type="password" autocomplete="current-password" required maxlength="256"><button type="button" class="pw-eye" id="pw-eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div></div>
+    <button class="btn-enter">Log in</button>
     <p class="err" id="lerr" role="alert"></p>
   </form>
   </div>
@@ -240,8 +240,13 @@
 
     <section id="v-advice" hidden>
       <div class="page-head"><p class="eyebrow">Watering advice</p><h2>What we advised your farm</h2><p class="note">Every message, and which worker it went to. Shown in your language; each worker got it in their own.</p></div>
-      <div class="who-bar" id="adv-who" role="group" aria-label="Show advice for"></div>
-      <div id="advice"></div>
+      <div class="adv-layout">
+        <aside class="adv-aside">
+          <div class="adv-sum" id="adv-sum"></div>
+          <div class="who-bar" id="adv-who" role="group" aria-label="Show advice for"></div>
+        </aside>
+        <div id="advice" class="ledger"></div>
+      </div>
     </section>
 
     <section id="v-alerts" hidden>
@@ -255,9 +260,10 @@
     <section id="v-chat" class="v-chat" hidden>
       <header class="chat-h"><img src="hello.webp" alt="" width="40" height="40"><div><b>Jamal</b><small>Your farm's advisor, as on WhatsApp</small></div></header>
       <div class="log" id="log" role="log" aria-live="polite"></div>
-      <form class="send" id="cf"><input id="ct" autocomplete="off" enterkeyhint="send" placeholder="Send a reading, e.g. 5.2" aria-label="Message"><button aria-label="Send">➤</button></form>
+      <form class="send" id="cf"><input id="ct" autocomplete="off" enterkeyhint="send" placeholder="Send a reading, e.g. 5.2" aria-label="Message"><button aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h13M12.5 6l6 6-6 6"/></svg></button></form>
     </section>
   </main>
+  <div id="offline" class="offline" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a9 9 0 0 1 11 0M10 16.5a4 4 0 0 1 4 0M12 20h.01M4 4l16 16"/></svg>No connection. What you see may be out of date.</div>
   <div id="info-pop" class="info-pop" popover role="dialog" aria-labelledby="ip-h">
     <div class="ip-top"><h4 id="ip-h"></h4><button type="button" class="ip-x" aria-label="Close" popovertarget="info-pop" popovertargetaction="hide"></button></div>
     <div id="ip-body"></div>
