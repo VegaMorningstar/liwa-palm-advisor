@@ -391,20 +391,29 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     pad.bottom = Math.min(pad.bottom, r.height - pad.top - 80); pad.right = Math.min(pad.right, r.width - pad.left - 120);
     return pad;
   }
-  const fitFarm = () => { if (bgMap && bgBounds) bgMap.fitBounds(bgBounds, { padding: farmPad($("#farm-bg")), maxZoom: 16.6, duration: 0 }); };
-  addEventListener("resize", () => { if (bgMap && !$("#v-farm").hidden) { bgMap.resize(); fitFarm(); } });
+  // the farm map is live: zoom with the buttons, a pinch (two fingers) or Ctrl/⌘ + wheel; one finger and the plain wheel still scroll
+  // the page. Once the owner has moved it, it stays where they put it (a phone's address bar resizing the page does not refit it).
+  let bgMoved = false;
+  const fitFarm = (anim) => { if (bgMap && bgBounds) bgMap.fitBounds(bgBounds, { padding: farmPad($("#farm-bg")), maxZoom: 17, duration: anim && !still ? 900 : 0 }); };
+  addEventListener("resize", () => { if (bgMap && !$("#v-farm").hidden) { bgMap.resize(); if (!bgMoved) fitFarm(); } });
+  $$(".farm-zoom button").forEach((b) => (b.onclick = () => {
+    if (!bgMap) return;
+    if (b.dataset.z === "home") { bgMoved = false; fitFarm(true); return; }
+    bgMoved = true; b.dataset.z === "in" ? bgMap.zoomIn({ duration: still ? 0 : 300 }) : bgMap.zoomOut({ duration: still ? 0 : 300 });
+  }));
   async function farmBackdrop() {
-    if (bgMap) { bgMap.resize(); fitFarm(); return; }
+    if (bgMap) { bgMap.resize(); if (!bgMoved) fitFarm(); return; }
     bgBounds = farmBounds(); if (!bgBounds) return;
     const [lib, meta] = await Promise.all([import("/owner/public/vendor/maplibre-gl.mjs"), fetch("/owner/public/maps/meta.json").then((r) => r.json())]);
     if (!document.querySelector('link[href$="maplibre-gl.css"]')) { const css = el("link"); css.rel = "stylesheet"; css.href = "/owner/public/vendor/maplibre-gl.css"; document.head.append(css); }
     const [w, s, e, n] = meta.bbox, abs = location.origin + "/owner/public/maps/";
     const mine = { type: "FeatureCollection", features: farm.fields.filter((f) => f.geometry).map((f) => ({ type: "Feature", geometry: f.geometry, properties: { weak: !!f.weak } })) };
     const b = bgBounds;
-    bgMap = new lib.Map({ container: "farm-bg", interactive: false, attributionControl: false, fadeDuration: 0,
+    bgMap = new lib.Map({ container: "farm-bg", attributionControl: false, fadeDuration: 0, cooperativeGestures: true,
+      minZoom: 11, maxZoom: 19, dragRotate: false, pitchWithRotate: false, touchPitch: false, maxBounds: [[w - .3, s - .3], [e + .3, n + .3]],
       center: [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2], zoom: 14.6,
       style: { version: 8, sources: {
-        esri: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 17, attribution: "Powered by Esri · Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community" },
+        esri: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 18, attribution: "Powered by Esri · Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community" },
         sat: { type: "raster", tiles: [abs + "satellite/{z}/{x}/{y}.webp"], tileSize: 256, minzoom: meta.zoom[0], maxzoom: meta.zoom[1], bounds: [w, s, e, n] },
         mine: { type: "geojson", data: mine } },
         layers: [{ id: "sat", type: "raster", source: "sat", paint: { "raster-saturation": -0.2, "raster-contrast": 0.08 } },
@@ -414,6 +423,8 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
           { id: "edge", type: "line", source: "mine", paint: { "line-color": ["case", ["get", "weak"], "#ECD7A0", "#F3EFE3"], "line-width": ["case", ["get", "weak"], 2.4, 1.4], "line-opacity": .9 } }] } });
     bgMap.on("load", () => {
       fitFarm();
+      bgMap.on("movestart", (e) => { if (e.originalEvent) bgMoved = true; });
+      bgMap.touchZoomRotate.disableRotation();
       farm.fields.filter((f) => f.geometry).forEach((f) => {
         // a small numbered badge on each field; the field to check gets the words. Badges never pile up: see declutter
         const pin = el("div", "f-pin" + (f.weak ? " weak" : "")); pin.title = "Field " + f.field;
@@ -433,22 +444,123 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     });
   }
 
+  // ---- "How to read" notes: every chart has a small i button that opens one of these ----
+  // Three short parts each: what the chart shows, how to read it, what to do about it. Facts only from the data and methods behind it.
+  const sw = (c) => `<i class="sw ${c}"></i>`;
+  const INFO = {
+    salt: ["Water salt", [
+      ["What it shows", "How salty your well water is, from the meter readings your workers send each week. The last 12 readings, oldest on the left."],
+      ["How to read it", `A taller bar means saltier water. ${sw("s-gold")} The gold bar is the newest reading. The green dashed line is 2.7 dS/m: below it, salt does not reduce the date harvest (FAO Paper 29). The higher above it, the bigger the loss.`],
+      ["What to do", "Nothing extra: when the water is above 2.7, Jamal's weekly advice adds water to wash the salt below the roots. If the water ever reaches 12, Jamal will say it is time for an expert visit."]]],
+    tsalt: ["Water salt, latest", [
+      ["What it shows", "The newest meter reading from your workers, with the small line showing how it moved over recent weeks."],
+      ["How to read it", `The big number is the salt in dS/m. The chip says <b>Safe</b> below 2.7 and <b>Above 2.7</b> when it is higher. ${sw("s-sage-l")} The faint green line on the small chart is 2.7.`],
+      ["What to do", "Open the Water salt chart below for the full picture."]]],
+    valve: ["Valve time", [
+      ["What it shows", "How many minutes to open each valve, as Jamal advised each week. The last 8 weeks, oldest on the left."],
+      ["How to read it", `${sw("s-gold")} The gold dot is this week. The dashed line is your usual time. A dot above the line means extra water that week, for heat or to wash out salt. The chip shows how much more than usual, in percent.`],
+      ["What to do", "Check your workers are watering for the advised time. The full message is on the Advice page."]]],
+    weather: ["Weather ahead", [
+      ["What it shows", "The next weather warning for your farm: extreme heat, heat for animals, rain, a locust bulletin or a palm check reminder. The same warning your workers get."],
+      ["How to read it", "The chip says when: today, tomorrow or in a few days. <b>Calm</b> means no warning is coming."],
+      ["What to do", "Read the full warning on the Weather page. It says what to do, such as watering early morning or evening on very hot days."]]],
+    gauge: ["Fields looking normal", [
+      ["What it shows", "How many of your fields look as green as usual in the latest satellite pictures."],
+      ["How to read it", "The arc fills with the share that look normal. A field is marked <b>to check</b> when it is clearly weaker than its own last three years at this time of year, in two pictures in a row."],
+      ["What to do", "Walk to any field marked <b>Check this week</b> on the map above and look at the palms and the drippers."]]],
+    advice: ["This week's advice", [
+      ["What it shows", "The main point of this week's message from Jamal, and one block for each of the last six weeks, oldest on the left."],
+      ["How to read it", `${sw("s-gold")} Gold: extra water (heat or salt). ${sw("s-sage")} Green: the usual watering. ${sw("s-rust")} Orange: one field needs a look. A row of gold means a hot or salty spell.`],
+      ["What to do", "Tap <b>Read it word for word</b> to see exactly what your workers were sent."]]],
+    fields: ["Your fields", [
+      ["What it shows", "How big each of your fields is, in hectares. The whole ring is your whole planted area; the number in the middle is the total."],
+      ["How to read it", "A bigger slice is a bigger field. Each colour is one field, named in the list beside it. A field marked <b>check</b> looks weaker than usual from space."],
+      ["Good to know", "The outlines are traced from satellite pictures, not official parcel maps, so a hectare or two either way is normal."]]],
+    seasons: ["Green through the seasons", [
+      ["What it shows", "How green your palms have looked from space in every clear picture since 2017 (Sentinel-2 satellite)."],
+      ["How to read it", `Up means greener. The scale is NDVI, a standard measure of living leaves: ${sw("s-sand")} bare sand is about 0.10 and ${sw("s-band")} half of Liwa's planted areas sit between 0.14 and 0.26. ${sw("s-gold")} The gold line is your whole farm; ${sw("s-faint")} the faint lines are your fields one by one. The line rises and falls with the seasons, so compare the same months across years.`],
+      ["What to do", "Watch the trend over years, not single dips: one low picture is often haze or dust. Touch the chart to see the value on any date."]]],
+    months: ["This year, month by month", [
+      ["What it shows", "Each month of this year next to the same month in every earlier year since 2017, for your whole farm. Months still to come show only the earlier years."],
+      ["How to read it", `Up means greener (NDVI, as in the chart above). ${sw("s-gold-dot")} The gold dot is this year. ${sw("s-usual")} The white tick is the usual for that month (the middle of the earlier years) and ${sw("s-range")} the pale bar runs from their lowest to their highest. A dot above the tick is a greener month than usual; a dot below the bar is the least green that month has been since 2017.`],
+      ["What to do", "One low month is often haze, dust or pruning. Several months in a row below the tick are worth a walk round the fields. Touch a month to see its numbers."]]],
+    years: ["Year by year", [
+      ["What it shows", "Each row is one field and each square one year, from the October to December pictures."],
+      ["How to read it", `${sw("s-ramp")} Dark green means as green as that field's best year; pale means it had lost green. An empty square means no clear picture that year. Each field is compared only with itself, so a small young field and a big old one can both reach dark green.`],
+      ["What to do", "A row that fades towards the right is a field losing green over the years: worth a closer look on the ground."]]],
+    table: ["What the map measures", [
+      ["Trend / yr", "How much greener (+) or less green (−) the field has become each year since 2017, in percent of its best."],
+      ["Risk 12 mo", "The chance the field loses a third of its green within the next year. Tested by replaying 2024 and 2025 and checking against what really happened."],
+      ["Thirsty?", "How much hotter (+) or cooler (−) the field is than other fields just as green, from Landsat heat pictures. Well-watered palms keep cooler, so a hot field may be short of water. A dash means too few clear heat pictures."]]],
+  };
+  const pop = $("#info-pop"), canPop = typeof pop.showPopover === "function";
+  let popFrom = null;
+  function placePop() {
+    if (!popFrom) return;
+    const r = popFrom.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = innerWidth, vh = innerHeight;
+    const left = Math.max(10, Math.min(r.left + r.width / 2 - w / 2, vw - w - 10));
+    // below the button, or above it; never over the header and the ribbon (when neither side has room, it scrolls inside)
+    const ceil = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--chrome-px")) || 0) + 8;
+    pop.style.maxHeight = ""; let top;
+    if (r.bottom + 10 + h <= vh - 10) top = r.bottom + 10;
+    else if (r.top - 10 - h >= ceil) top = r.top - 10 - h;
+    else if (vh - r.bottom > r.top - ceil) { top = r.bottom + 10; pop.style.maxHeight = vh - top - 10 + "px"; }
+    else { top = ceil; pop.style.maxHeight = r.top - 10 - ceil + "px"; }
+    pop.style.left = left + "px"; pop.style.top = top + "px";
+  }
+  function openInfo(btn) {
+    const [title, parts] = INFO[btn.dataset.info] || [];
+    if (!title) return;
+    if (popFrom === btn && (canPop ? pop.matches(":popover-open") : !pop.hidden)) { closeInfo(); return; }
+    popFrom?.setAttribute("aria-expanded", "false");
+    $("#ip-h").textContent = title;
+    $("#ip-body").replaceChildren(...parts.map(([h, html]) => { const s = el("section"); s.append(el("h5", "", h)); const p = el("p"); p.innerHTML = html; s.append(p); return s; }));   // static, written above
+    popFrom = btn; btn.setAttribute("aria-expanded", "true");
+    if (canPop) { if (!pop.matches(":popover-open")) pop.showPopover(); } else pop.hidden = false;
+    placePop(); pop.querySelector(".ip-x").focus({ preventScroll: true });
+  }
+  function closeInfo() { if (canPop) { if (pop.matches(":popover-open")) pop.hidePopover(); } else { pop.hidden = true; pop.dispatchEvent(new Event("toggle")); } }
+  pop.addEventListener("toggle", () => {
+    if (canPop && pop.matches(":popover-open")) return;
+    if (popFrom) { popFrom.setAttribute("aria-expanded", "false"); if (pop.contains(document.activeElement) || document.activeElement === document.body) popFrom.focus({ preventScroll: true }); }
+    popFrom = null;
+  });
+  if (!canPop) { pop.hidden = true; pop.querySelector(".ip-x").onclick = closeInfo; addEventListener("keydown", (e) => e.key === "Escape" && closeInfo()); }
+  document.addEventListener("click", (e) => { const b = e.target.closest(".info"); if (b) { e.stopPropagation(); openInfo(b); } });
+  addEventListener("resize", placePop); addEventListener("scroll", () => popFrom && placePop(), { passive: true, capture: true });
+  const infoBtn = (k) => { const b = el("button", "info"); b.type = "button"; b.dataset.info = k; b.setAttribute("aria-label", "How to read: " + INFO[k][0]); b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "info-pop"); return b; };
+
+  // ---- the hover note on charts: the value under the finger or the pointer (the same values are in the table and the labels) ----
+  const tipEl = $("#tip");
+  function showTip(x, y, head, body) {
+    tipEl.replaceChildren(el("b", "", head), ...(body ? [el("span", "", body)] : [])); tipEl.hidden = false;
+    const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    tipEl.style.left = Math.max(8, Math.min(x - w / 2, innerWidth - w - 8)) + "px";
+    tipEl.style.top = (y - h - 14 < 8 ? y + 18 : y - h - 14) + "px";
+  }
+  const hideTip = () => { tipEl.hidden = true; };
+  addEventListener("scroll", hideTip, { passive: true, capture: true });
+  // any element with data-tip / data-tip-b shows them on hover and touch
+  document.addEventListener("pointerover", (e) => { const t = e.target.closest?.("[data-tip]"); if (!t) return; const r = t.getBoundingClientRect(); showTip(r.left + r.width / 2, r.top, t.dataset.tip, t.dataset.tipB); });
+  document.addEventListener("pointerout", (e) => { if (e.target.closest?.("[data-tip]")) hideTip(); });
+
   // small charts, drawn in SVG
   let gid = 0;
   const grad = (svg, a, b, o1 = 1, o2 = 1) => { const id = "g" + ++gid, g = svgEl("linearGradient", { id, x1: 0, x2: 0, y1: 0, y2: 1 });
     g.append(svgEl("stop", { offset: 0, "stop-color": a, "stop-opacity": o1 }), svgEl("stop", { offset: 1, "stop-color": b, "stop-opacity": o2 }));
     let d = svg.querySelector("defs"); if (!d) { d = svgEl("defs", {}); svg.prepend(d); } d.append(g); return `url(#${id})`; };
-  function sparkArea(vals) {
-    const svg = svgEl("svg", { viewBox: "0 0 140 46", preserveAspectRatio: "none" });
+  function sparkArea(vals, safe) {
+    const svg = svgEl("svg", { viewBox: "0 0 140 46", preserveAspectRatio: "none", "aria-hidden": "true" });
     if (vals.length < 2) return svg;
-    const lo = Math.min(...vals), hi = Math.max(...vals), x = (i) => (i * 140) / (vals.length - 1), y = (v) => 40 - ((v - lo) / (hi - lo || 1)) * 34;
+    const lo = Math.min(...vals, safe ?? Infinity) - .2, hi = Math.max(...vals, safe ?? -Infinity), x = (i) => (i * 140) / (vals.length - 1), y = (v) => 40 - ((v - lo) / (hi - lo || 1)) * 34;
     const d = vals.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
     svg.append(svgEl("path", { d: d + " L140 46 L0 46 Z", fill: grad(svg, "#ECD7A0", "#ECD7A0", .35, 0) }),
       svgEl("path", { d, fill: "none", stroke: "#ECD7A0", "stroke-width": 1.8, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }));
+    if (safe != null) svg.append(svgEl("line", { x1: 0, x2: 140, y1: y(safe), y2: y(safe), stroke: "#A3B58E", "stroke-opacity": .8, "stroke-dasharray": "3 3", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }));
     return svg;
   }
   function lollipops(vals, usual) {
-    const svg = svgEl("svg", { viewBox: "0 0 140 46" }), hi = Math.max(...vals, usual) * 1.05, lo = Math.min(...vals, usual) * .8;
+    const svg = svgEl("svg", { viewBox: "0 0 140 46", "aria-hidden": "true" }), hi = Math.max(...vals, usual) * 1.05, lo = Math.min(...vals, usual) * .8;
     const y = (v) => 42 - ((v - lo) / (hi - lo || 1)) * 34, step = 140 / Math.max(vals.length, 1);
     svg.append(svgEl("line", { x1: 0, x2: 140, y1: y(usual), y2: y(usual), stroke: "rgba(243,239,227,.25)", "stroke-dasharray": "2 3" }));
     vals.forEach((v, i) => { const cx = step * i + step / 2, last = i === vals.length - 1;
@@ -457,15 +569,15 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     return svg;
   }
   function gauge(pct, label) {
-    const svg = svgEl("svg", { viewBox: "0 0 120 72", class: "gauge" }), arc = "M14 64 A46 46 0 0 1 106 64", L = Math.PI * 46;
+    const svg = svgEl("svg", { viewBox: "0 0 120 72", class: "gauge", "aria-hidden": "true" }), arc = "M14 64 A46 46 0 0 1 106 64", L = Math.PI * 46;
     svg.append(svgEl("path", { d: arc, fill: "none", stroke: "rgba(255,255,255,.1)", "stroke-width": 9, "stroke-linecap": "round" }),
       svgEl("path", { d: arc, fill: "none", stroke: grad(svg, "#F1DDA6", "#C7A257"), "stroke-width": 9, "stroke-linecap": "round", "stroke-dasharray": `${(L * pct) / 100} ${L}` }));
     const t = svgEl("text", { x: 60, y: 58, "text-anchor": "middle", fill: "#F3EFE3", style: "font: 400 24px var(--serif)" }); t.textContent = pct + "%";
     const u = svgEl("text", { x: 60, y: 71, "text-anchor": "middle", fill: "rgba(243,239,227,.6)", style: "font: 500 8.5px var(--sans)" }); u.textContent = label;
     svg.append(t, u); return svg;
   }
-  const tile = (title, chip, value, unit, foot) => {
-    const t = el("article", "tile"), h = el("div", "tile-h"); h.append(el("span", "", title));
+  const tile = (title, chip, value, unit, foot, info) => {
+    const t = el("article", "tile"), h = el("div", "tile-h"), n = el("span", "tile-n"); n.append(el("span", "", title)); if (info) n.append(infoBtn(info)); h.append(n);
     if (chip) h.append(el("span", "chip " + (chip[1] || ""), chip[0]));
     t.append(h);
     if (value != null) { const v = el("div", "tile-v", String(value)); if (unit) v.append(el("small", "", unit)); t.append(v); }
@@ -497,22 +609,24 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     const days = next ? Math.round((new Date(next.day + "T12:00:00") - new Date()) / 864e5) : 0;
     const ok = farm.fields.length - weak, pct = farm.fields.length ? Math.round((ok / farm.fields.length) * 100) : 0;
     $("#tiles").replaceChildren(
-      tile("Water salt", last ? (last.ec > 2.7 ? ["Above 2.7", "warn"] : ["Safe", "ok"]) : null, last ? last.ec.toFixed(1) : "–", UNIT[farm.meter_unit] || "dS/m", sparkArea(rs.map((r) => r.ec))),
-      tile("Valve time", [extra ? `+${extra}%` : "Usual", extra ? "" : "ok"], mins ?? "–", "min", lollipops(advice.slice(0, 8).reverse().map(minutesIn), usual)),
-      next ? tile("Weather ahead", [days <= 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`, next.kind === "rain" ? "" : "warn"], KNAME[next.kind] || "Warning", null, el("p", "tile-t", firstLine(next.text) || dshort(next.day)))
-           : tile("Weather ahead", ["Calm", "ok"], "No warnings", null, el("p", "tile-t", "We will tell you and your workers if anything is coming.")),
-      tile("Fields looking normal", weak ? [`${weak} to check`, "warn"] : ["All well", "ok"], null, null, gauge(pct, `${ok} of ${farm.fields.length} fields`)));
+      tile("Water salt", last ? (last.ec > 2.7 ? ["Above 2.7", "warn"] : ["Safe", "ok"]) : null, last ? last.ec.toFixed(1) : "–", UNIT[farm.meter_unit] || "dS/m", sparkArea(rs.map((r) => r.ec), 2.7), "tsalt"),
+      tile("Valve time", [extra ? `+${extra}%` : "Usual", extra ? "" : "ok"], mins ?? "–", "min", lollipops(advice.slice(0, 8).reverse().map(minutesIn), usual), "valve"),
+      next ? tile("Weather ahead", [days <= 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`, next.kind === "rain" ? "" : "warn"], KNAME[next.kind] || "Warning", null, el("p", "tile-t", firstLine(next.text) || dshort(next.day)), "weather")
+           : tile("Weather ahead", ["Calm", "ok"], "No warnings", null, el("p", "tile-t", "We will tell you and your workers if anything is coming."), "weather"),
+      tile("Fields looking normal", weak ? [`${weak} to check`, "warn"] : ["All well", "ok"], null, null, gauge(pct, `${ok} of ${farm.fields.length} fields`), "gauge"));
 
     // this week's advice, as a short order with the last six weeks beside it
     const card = $("#adv-card");
     if (now) {
       const segs = el("div", "segs"), wk = advice.slice(0, 6).reverse();
-      wk.forEach((a) => { const i = el("i", ["LEACH", "STRESS_SALT", "HEAT_UP"].includes(a.code) ? "x" : a.code === "STRESS_CHECK" ? "c" : "s"); i.title = dshort(a.date) + " · " + (HEAD[a.code] || a.code); segs.append(i); });
+      wk.forEach((a) => { const i = el("i", ["LEACH", "STRESS_SALT", "HEAT_UP"].includes(a.code) ? "x" : a.code === "STRESS_CHECK" ? "c" : "s"); i.dataset.tip = HEAD[a.code] || a.code; i.dataset.tipB = "Week of " + dshort(a.date); segs.append(i); });
+      const key = el("div", "seg-key"); [["s-gold", "Extra water"], ["s-sage", "Usual"], ["s-rust", "Check a field"]].forEach(([c, t]) => { const k = el("span"); k.append(el("i", "sw " + c), t); key.append(k); });
+      const top = el("div", "adv-top"); top.append(el("p", "eyebrow", "This week's advice · " + dshort(now.date)), infoBtn("advice"));
       const more = wk.filter((a) => ["LEACH", "STRESS_SALT", "HEAT_UP"].includes(a.code)).length;
       const row = el("div", "adv-row"); row.append(el("span", "", "Last " + wk.length + " weeks"), el("span", "", more ? `${more} with extra water` : "Usual watering"));
       const btn = el("button", "adv-btn", "Read it word for word"); btn.type = "button"; btn.onclick = () => go("advice");
-      card.replaceChildren(el("p", "eyebrow", "This week's advice · " + dshort(now.date)), el("h3", "", HEAD[now.code] || "This week's advice"),
-        el("p", "ph-note", `${mins} minutes a valve${extra ? ` instead of ${usual}` : ""}. Sent to your ${farm.people.workers} worker${farm.people.workers === 1 ? "" : "s"} in their own language.`), row, segs, btn);
+      card.replaceChildren(top, el("h3", "", HEAD[now.code] || "This week's advice"),
+        el("p", "ph-note", `${mins} minutes a valve${extra ? ` instead of ${usual}` : ""}. Sent to your ${farm.people.workers} worker${farm.people.workers === 1 ? "" : "s"} in their own language.`), row, segs, key, btn);
     } else card.replaceChildren(el("p", "eyebrow", "This week's advice"), el("h3", "", "Your first advice is on its way"), el("p", "ph-note", "It follows your workers' first water reading."));
 
     // latest messages: Jamal's advice and the weather warnings, newest first
@@ -550,32 +664,68 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     $("#land-sum").textContent = best >= 0 && farmYr[last] != null
       ? (best === last ? `Your land is as green as it has been since ${years[0]}.` : `Your land was greenest in ${years[best]}. In ${years[last]} it was at ${Math.round((farmYr[last] / farmYr[best]) * 100)}% of that.`) : "";
 
-    // green through the seasons: every clear picture since 2017, one faint line per field, the farm in gold
+    // green through the seasons: every clear picture since 2017, one faint line per field, the farm in gold.
+    // The y axis is NDVI with two marks that give it meaning: bare sand (0.10, the floor the satellite map uses) and the
+    // band where half of Liwa's planted areas sit (0.14 to 0.26: the middle half of all 7,204 series' medians, site/dash/series).
+    const SAND = 0.10, LIWA = [0.14, 0.26];
     const svg = $("#land-ts"); svg.replaceChildren();
-    // as wide as the panel draws it (the panel is 300 px on a phone, 680 on an iPad), so the chart fills it at any size
-    const W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 360), H = Math.max(110, Math.round(svg.getBoundingClientRect().height) || 130), L = 4, R = 4, T = 8, Bm = 18, t0 = Date.parse(dates[0]), t1 = Date.parse(dates[dates.length - 1]);
+    // as wide and tall as the panel draws it, so the chart fills it at any size without stretching
+    const sb = svg.getBoundingClientRect(), W = Math.max(300, Math.round(sb.width) || 360), H = Math.max(120, Math.round(sb.height) || 150);
+    const L = 30, R = 6, T = 18, Bm = 18, t0 = Date.parse(dates[0]), t1 = Date.parse(dates[dates.length - 1]);
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const X = (iso) => L + ((Date.parse(iso) - t0) / (t1 - t0)) * (W - L - R);
     const series = fs.map((f) => { const p = packs[f.area]; return p ? p.d.map((di, j) => [dates[di], p.v[j] / 1000]) : []; });
     const all = series.flat().map((x) => x[1]); if (!all.length) { sec.hidden = true; return; }
-    const lo = Math.min(...all) - .02, hi = Math.max(...all) + .02, Y = (v) => H - Bm - ((v - lo) / (hi - lo)) * (H - Bm - T);
+    const step = 0.1, lo = Math.min(Math.floor((Math.min(...all, SAND) - .01) / .05) * .05, SAND - .02), hi = Math.ceil((Math.max(...all) + .01) / .05) * .05;
+    const Y = (v) => H - Bm - ((v - lo) / (hi - lo)) * (H - Bm - T);
+    // the band where most of Liwa sits, and the sand line
+    svg.append(svgEl("rect", { x: L, width: W - L - R, y: Y(LIWA[1]), height: Y(LIWA[0]) - Y(LIWA[1]), fill: "rgba(163,181,142,.10)" }));
+    svg.append(svgEl("line", { x1: L, x2: W - R, y1: Y(SAND), y2: Y(SAND), stroke: "#C9A97A", "stroke-opacity": .7, "stroke-dasharray": "3 3" }));
+    // the y axis: solid hairlines at each tenth, numbers on the left, the meaning above them
+    for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
+      const yy = Y(v); svg.append(svgEl("line", { x1: L, x2: W - R, y1: yy, y2: yy, stroke: "rgba(255,255,255,.07)" }));
+      const t = svgEl("text", { x: L - 6, y: yy + 3, "text-anchor": "end", class: "ax" }); t.textContent = v.toFixed(1); svg.append(t);
+    }
+    const yt = svgEl("text", { x: 0, y: 10, class: "ax-t" }); yt.textContent = "↑ Greener (NDVI)"; svg.append(yt);
     years.forEach((y) => { const x = X(y + "-01-01"); if (x < L || x > W - R) return;
-      svg.append(svgEl("line", { x1: x, x2: x, y1: T, y2: H - Bm, stroke: "rgba(255,255,255,.07)" }));
-      const t = svgEl("text", { x: x + 2, y: H - 5 }); t.textContent = "'" + String(y).slice(2); svg.append(t); });
+      svg.append(svgEl("line", { x1: x, x2: x, y1: T, y2: H - Bm, stroke: "rgba(255,255,255,.05)" }));
+      const t = svgEl("text", { x: x + 2, y: H - 5, class: "ax" }); t.textContent = "'" + String(y).slice(2); svg.append(t); });
     series.forEach((sr, i) => { if (sr.length < 2) return;
-      svg.append(svgEl("path", { d: sr.map(([d, v], j) => (j ? "L" : "M") + X(d).toFixed(1) + " " + Y(v).toFixed(1)).join(" "), fill: "none", stroke: FIELD_COL[i % FIELD_COL.length], "stroke-opacity": .35, "stroke-width": .9 })); });
+      svg.append(svgEl("path", { d: sr.map(([d, v], j) => (j ? "L" : "M") + X(d).toFixed(1) + " " + Y(v).toFixed(1)).join(" "), fill: "none", stroke: FIELD_COL[i % FIELD_COL.length], "stroke-opacity": .3, "stroke-width": .9 })); });
     // the farm: a running mean of the fields' pictures, size-weighted
     const pts = series.flatMap((sr, i) => sr.map(([d, v]) => [Date.parse(d), v, fs[i].ha || 1])).sort((a, b) => a[0] - b[0]);
     const win = 75 * 864e5, smooth = [];
     for (let i = 0; i < pts.length; i += 3) { const c = pts[i][0]; let s = 0, w = 0; for (const [t, v, k] of pts) if (Math.abs(t - c) <= win) { s += v * k; w += k; } smooth.push([c, s / w]); }
     const Xt = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R), d = smooth.map(([t, v], j) => (j ? "L" : "M") + Xt(t).toFixed(1) + " " + Y(v).toFixed(1)).join(" ");
-    svg.append(svgEl("path", { d: d + ` L${Xt(smooth[smooth.length - 1][0])} ${H - Bm} L${Xt(smooth[0][0])} ${H - Bm} Z`, fill: grad(svg, "#ECD7A0", "#ECD7A0", .22, 0) }),
+    svg.append(svgEl("path", { d: d + ` L${Xt(smooth[smooth.length - 1][0])} ${H - Bm} L${Xt(smooth[0][0])} ${H - Bm} Z`, fill: grad(svg, "#ECD7A0", "#ECD7A0", .18, 0) }),
       svgEl("path", { d, fill: "none", stroke: "#ECD7A0", "stroke-width": 2, "stroke-linejoin": "round" }));
+    // the newest value, labelled at the end of the gold line
+    const [tl, vl] = smooth[smooth.length - 1];
+    svg.append(svgEl("circle", { cx: Xt(tl), cy: Y(vl), r: 3.5, fill: "#ECD7A0", stroke: "#18231A", "stroke-width": 2 }));
+    const lt = svgEl("text", { x: Xt(tl) - 6, y: Y(vl) - 8, "text-anchor": "end", class: "ax-v" }); lt.textContent = vl.toFixed(2); svg.append(lt);
+    svg.setAttribute("aria-label", `How green your farm has been since ${years[0]}: now ${vl.toFixed(2)} NDVI, between ${Math.min(...smooth.map((p) => p[1])).toFixed(2)} and ${Math.max(...smooth.map((p) => p[1])).toFixed(2)} over the years. Half of Liwa's planted areas sit between 0.14 and 0.26.`);
+    // touch or point anywhere: a hairline finds the nearest date and shows the farm's value there
+    const cross = svgEl("line", { y1: T, y2: H - Bm, stroke: "rgba(243,239,227,.55)", "stroke-width": 1, visibility: "hidden" }), dot = svgEl("circle", { r: 4, fill: "#ECD7A0", stroke: "#18231A", "stroke-width": 2, visibility: "hidden" });
+    const hit = svgEl("rect", { x: L, y: 0, width: W - L - R, height: H, fill: "transparent", style: "cursor: crosshair; touch-action: pan-y" });
+    svg.append(cross, dot, hit);
+    const at = (e) => {
+      const r = svg.getBoundingClientRect(), sx = ((e.clientX - r.left) / r.width) * W, t = t0 + ((sx - L) / (W - L - R)) * (t1 - t0);
+      let k = 0; for (let j = 1; j < smooth.length; j++) if (Math.abs(smooth[j][0] - t) < Math.abs(smooth[k][0] - t)) k = j;
+      const [tk, vk] = smooth[k], px = Xt(tk), py = Y(vk);
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px); dot.setAttribute("cx", px); dot.setAttribute("cy", py);
+      cross.setAttribute("visibility", "visible"); dot.setAttribute("visibility", "visible");
+      const where = vk >= LIWA[1] ? "greener than most of Liwa" : vk >= LIWA[0] ? "like most of Liwa" : "less green than most of Liwa";
+      showTip(r.left + (px / W) * r.width, r.top + (py / H) * r.height, `${vk.toFixed(2)} · ${new Date(tk).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}`, "Whole farm: " + where);
+    };
+    const off = () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); };
+    hit.addEventListener("pointermove", at); hit.addEventListener("pointerdown", at); hit.addEventListener("pointerleave", off);
+
+    drawMonths(series, fs, dates);
 
     // year by year: each field against its own best year
     const grid = $("#land-yr"); grid.style.setProperty("--n", years.length);
     const head = [el("span", "")].concat(years.map((y) => el("span", "yh", "'" + String(y).slice(2))));
-    const rows = fs.flatMap((f, i) => [el("span", "yl", "Field " + f.field)].concat(f.yr.map((v, j) => { const c = el("i"); c.style.background = lerpC(YRAMP, v); c.title = `Field ${f.field}, ${years[j]}: ${v == null ? "no clear picture" : Math.round(v * 100) + "% of its best year"}`; return c; })));
+    const rows = fs.flatMap((f, i) => [el("span", "yl", "Field " + f.field)].concat(f.yr.map((v, j) => { const c = el("i"); c.style.background = lerpC(YRAMP, v); if (v == null) c.className = "none"; c.dataset.tip = `Field ${f.field}, ${years[j]}`; c.dataset.tipB = v == null ? "No clear picture" : Math.round(v * 100) + "% of its best year"; return c; })));
     grid.replaceChildren(...head, ...rows);
 
     // the numbers the public map colours by
@@ -583,6 +733,56 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     const tr = (cells, tag = "td") => { const r = el("tr"); cells.forEach((c) => r.append(el(tag, "", c))); return r; };
     $("#land-t").replaceChildren(tr(["", "Trend / yr", "Risk 12 mo", "Thirsty?"], "th"),
       ...fs.map((f) => tr(["Field " + f.field, sg(f.trend, 1, "%"), f.risk == null ? "–" : Math.round(f.risk * 100) + "%", f.hot == null ? "–" : sg(f.hot, 1, " °C")])));
+  }
+  // ---- this year, month by month: the farm's green each month against the same month in every earlier year ----
+  // Farm value for a month = each field's median picture that month, averaged by field size. "Usual" = the median of the
+  // earlier years' values for that month; the bar behind it spans their lowest to highest.
+  const FULLMON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const median = (a) => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+  function drawMonths(series, fs, dates) {
+    const svg = $("#land-mo"); if (!svg) return; svg.replaceChildren();
+    const lastIso = dates[dates.length - 1], Y0 = +lastIso.slice(0, 4), lastM = +lastIso.slice(5, 7) - 1;
+    const farmMonth = {};          // "2024-07" -> size-weighted farm value
+    const per = series.map((sr) => { const m = {}; sr.forEach(([d, v]) => { (m[d.slice(0, 7)] ||= []).push(v); }); return Object.fromEntries(Object.entries(m).map(([k, a]) => [k, median(a)])); });
+    new Set(per.flatMap(Object.keys)).forEach((k) => { let s = 0, w = 0; per.forEach((m, i) => { if (m[k] != null) { s += m[k] * (fs[i].ha || 1); w += fs[i].ha || 1; } }); if (w) farmMonth[k] = s / w; });
+    const rows = MON.map((name, m) => {
+      const mm = String(m + 1).padStart(2, "0"), past = Object.entries(farmMonth).filter(([k]) => k.endsWith("-" + mm) && +k.slice(0, 4) < Y0).map(([, v]) => v);
+      return { name, m, now: farmMonth[Y0 + "-" + mm] ?? null, usual: median(past), lo: past.length ? Math.min(...past) : null, hi: past.length ? Math.max(...past) : null, n: past.length };
+    });
+    const all = rows.flatMap((r) => [r.now, r.lo, r.hi]).filter((v) => v != null); if (!all.length) { svg.closest(".land-a").querySelectorAll("#land-mo, #mo-sum").forEach((n) => (n.hidden = true)); return; }
+    const sb = svg.getBoundingClientRect(), W = Math.max(300, Math.round(sb.width) || 360), H = Math.max(120, Math.round(sb.height) || 150);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const L = 30, R = 6, T = 18, Bm = 18, lo = Math.floor((Math.min(...all) - .01) / .05) * .05, hi = Math.ceil((Math.max(...all) + .01) / .05) * .05;
+    const Y = (v) => H - Bm - ((v - lo) / (hi - lo)) * (H - Bm - T), col = (W - L - R) / 12, cx = (m) => L + col * m + col / 2;
+    const stepT = hi - lo > .25 ? .1 : .05;
+    for (let v = Math.ceil(lo / stepT - 1e-9) * stepT; v <= hi + 1e-9; v += stepT) {
+      svg.append(svgEl("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "rgba(255,255,255,.07)" }));
+      const t = svgEl("text", { x: L - 6, y: Y(v) + 3, "text-anchor": "end", class: "ax" }); t.textContent = v.toFixed(stepT < .1 ? 2 : 1); svg.append(t);
+    }
+    const yt = svgEl("text", { x: 0, y: 10, class: "ax-t" }); yt.textContent = "↑ Greener (NDVI)"; svg.append(yt);
+    const bw = Math.min(14, col * .5);
+    rows.forEach((r) => {
+      const x = cx(r.m), future = r.m > lastM;
+      if (r.lo != null) svg.append(svgEl("rect", { x: x - bw / 2, y: Y(r.hi), width: bw, height: Math.max(2, Y(r.lo) - Y(r.hi)), rx: Math.min(4, bw / 2), fill: "rgba(163,181,142,.22)" }));
+      if (r.usual != null) svg.append(svgEl("line", { x1: x - bw / 2 - 3, x2: x + bw / 2 + 3, y1: Y(r.usual), y2: Y(r.usual), stroke: "rgba(243,239,227,.75)", "stroke-width": 1.5, "stroke-linecap": "round" }));
+      if (r.now != null) svg.append(svgEl("circle", { cx: x, cy: Y(r.now), r: 4.5, fill: "#ECD7A0", stroke: "#18231A", "stroke-width": 2 }));
+      const t = svgEl("text", { x, y: H - 5, "text-anchor": "middle", class: "ax" + (future ? " ax-f" : "") }); t.textContent = r.name.slice(0, col < 26 ? 1 : 3); svg.append(t);
+      const h = svgEl("rect", { x: x - col / 2, y: 0, width: col, height: H - Bm, fill: "transparent" });
+      const diff = r.now != null && r.usual ? Math.round((r.now / r.usual - 1) * 100) : null;
+      h.dataset.tip = r.now != null ? `${r.name} ${Y0}: ${r.now.toFixed(2)}` : `${r.name} ${Y0}: ${future ? "still to come" : "no clear picture"}`;
+      h.dataset.tipB = r.usual == null ? "No earlier years to compare" : (diff == null ? "" : (diff === 0 ? "Same as usual" : `${diff > 0 ? "+" : "−"}${Math.abs(diff)}% against usual · `)) + `usual ${r.usual.toFixed(2)}, range ${r.lo.toFixed(2)}–${r.hi.toFixed(2)}`;
+      svg.append(h);
+    });
+    // one sentence that says what the chart shows
+    const cmp = rows.filter((r) => r.now != null && r.usual != null), up = cmp.filter((r) => r.now >= r.usual);
+    const worst = cmp.slice().sort((a, b) => a.now / a.usual - b.now / b.usual)[0];
+    $("#mo-yr").textContent = String(Y0);
+    $("#mo-sum").textContent = !cmp.length ? "" : up.length === cmp.length ? `In ${Y0} your farm was as green as usual or greener in every month so far.`
+      : (up.length * 2 >= cmp.length ? `In ${Y0} your farm was as green as usual or greener in ${up.length} of ${cmp.length} months with clear pictures.`
+        : `In ${Y0} your farm was less green than usual in ${cmp.length - up.length} of ${cmp.length} months with clear pictures.`)
+        + ` Furthest below usual: ${FULLMON[worst.m]}, ${Math.round((1 - worst.now / worst.usual) * 100)}% less green.`;
+    svg.setAttribute("aria-label", `${Y0} month by month: ${cmp.map((r) => `${r.name} ${r.now.toFixed(2)} against usual ${r.usual.toFixed(2)}`).join("; ")}.`);
   }
   const FIELD_COL = ["#ECD7A0", "#A3B58E", "#C9B98A", "#6F8A5B", "#E0A47C", "#8FA39A"];
   function drawDonut(total) {
@@ -605,23 +805,31 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     // drawn at the size it is shown (no stretching, so the numbers and the label keep their shape)
     const bb = svg.getBoundingClientRect(), W = Math.round(bb.width) || 440, H = Math.round(bb.height) || 170;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-    const v = rs.slice(-12), L = 26, B = 20, top = 12, hi = Math.ceil(Math.max(...v.map((r) => r.ec), 3) + .5);
+    const v = rs.slice(-12), L = 30, B = 20, top = 22, hi = Math.ceil(Math.max(...v.map((r) => r.ec), 3) + .5);
     const y = (e) => H - B - (e / hi) * (H - B - top), step = (W - L) / v.length, bw = Math.min(22, step * .52);
-    const gold = grad(svg, "#F1DDA6", "#B8934A"), ivory = grad(svg, "#F3EFE3", "#F3EFE3", .78, .22);
+    const gold = grad(svg, "#F1DDA6", "#B8934A"), ivory = grad(svg, "#F3EFE3", "#F3EFE3", .78, .22), hits = [];
     for (let k = 0; k <= hi; k += hi > 6 ? 2 : 1) { const l = svgEl("text", { x: 0, y: y(k) + 3 }); l.textContent = k; svg.append(l); }
+    const ut = svgEl("text", { x: 0, y: 9, class: "ax-t" }); ut.textContent = "↑ Saltier (dS/m)"; svg.append(ut);
     v.forEach((r, i) => { const cx = L + step * i + step / 2, lastOne = i === v.length - 1;
       svg.append(svgEl("rect", { x: cx - bw / 2, y: top, width: bw, height: H - B - top, rx: bw / 2, fill: "rgba(255,255,255,.05)" }));
       const bar = svgEl("rect", { x: cx - bw / 2, y: y(r.ec), width: bw, height: H - B - y(r.ec), rx: bw / 2, fill: lastOne ? gold : ivory });
       if (!still) { bar.style.transformOrigin = `${cx}px ${H - B}px`; bar.style.animation = `grow .9s ${i * 45}ms cubic-bezier(.22,1,.36,1) both`; }
       svg.append(bar);
-      if (i % 3 === 0 || lastOne) { const t = svgEl("text", { x: cx, y: H - 4, "text-anchor": "middle" }); t.textContent = dshort(r.date); svg.append(t); } });
+      if (i % 3 === 0 || lastOne) { const t = svgEl("text", { x: cx, y: H - 4, "text-anchor": "middle" }); t.textContent = dshort(r.date); svg.append(t); }
+      if (lastOne) { const t = svgEl("text", { x: cx, y: y(r.ec) - 6, "text-anchor": "middle", class: "ax-v" }); t.textContent = r.ec.toFixed(1); svg.append(t); }
+      // the whole column is the target, not only the painted bar
+      const h = svgEl("rect", { x: cx - step / 2, y: 0, width: step, height: H - B, fill: "transparent" });
+      h.dataset.tip = r.ec.toFixed(1) + " dS/m · " + dshort(r.date); h.dataset.tipB = r.ec < 2.7 ? "Below 2.7: safe for the harvest" : "Above 2.7: extra water advised";
+      hits.push(h); });
     svg.append(svgEl("line", { x1: L, x2: W, y1: y(2.7), y2: y(2.7), stroke: "#A3B58E", "stroke-dasharray": "4 4", "stroke-width": 1.2 }));
     // the safe level marked on the axis itself, a small sage pill reading 2.7 where the dashed line starts: nothing sits over the bars
-    const pg = svgEl("g", {}); pg.append(svgEl("rect", { x: 0, y: y(2.7) - 8, width: 24, height: 16, rx: 8, fill: "#24321F", stroke: "#A3B58E", "stroke-width": 1 }));
-    const pt = svgEl("text", { x: 12, y: y(2.7) + 3.5, "text-anchor": "middle", fill: "#D6E3C4", style: "font: 700 9.5px var(--sans)" }); pt.textContent = "2.7"; pg.append(pt); svg.append(pg);
+    const pg = svgEl("g", {}); pg.append(svgEl("rect", { x: 0, y: y(2.7) - 8, width: 26, height: 16, rx: 8, fill: "#24321F", stroke: "#A3B58E", "stroke-width": 1 }));
+    const pt = svgEl("text", { x: 13, y: y(2.7) + 3.5, "text-anchor": "middle", fill: "#D6E3C4", style: "font: 700 9.5px var(--sans)" }); pt.textContent = "2.7"; pg.append(pt); svg.append(pg);
+    svg.append(...hits);
+    svg.setAttribute("aria-label", `Water salt, last ${v.length} readings: newest ${v[v.length - 1].ec.toFixed(1)} dS/m on ${dshort(v[v.length - 1].date)}, lowest ${Math.min(...v.map((r) => r.ec)).toFixed(1)}, highest ${Math.max(...v.map((r) => r.ec)).toFixed(1)}. Safe level 2.7.`);
     svg.querySelectorAll("text").forEach((t) => { if (t !== pt && t.getAttribute("x") === "0" && Math.abs(+t.getAttribute("y") - 3 - y(2.7)) < 9) t.remove(); });   // the axis number under the pill
     $("#salt-chip").textContent = `Last ${v.length} readings`;
-    $("#clabel").textContent = "dS/m, from your workers' meter readings. The dashed line is the safe level, 2.7: below it, salt does not reduce the date harvest (FAO Paper 29).";
+    $("#clabel").textContent = "From your workers' meter readings. Green dashed line: the safe level, 2.7. Below it, salt does not reduce the date harvest.";
   }
   $$('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
 

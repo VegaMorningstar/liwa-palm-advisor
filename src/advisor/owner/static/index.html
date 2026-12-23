@@ -163,12 +163,17 @@
       </div>
       <button type="button" class="map-btn key-btn" id="key-btn" aria-expanded="false" aria-controls="map-legend"><i class="ti ti-key" aria-hidden="true"></i><span>Key</span></button>
       <div class="map-legend" id="map-legend" aria-live="polite" hidden></div>
-      <button type="button" class="fab" id="go-farm"><i class="fab-ic"><svg aria-hidden="true"><use href="#palm"/></svg></i><span>My farm</span></button>
+      <button type="button" class="fab" id="go-farm" aria-label="Go to my farm on the map"><i class="fab-ic"><svg aria-hidden="true"><use href="#palm"/></svg></i><span class="fab-t">My farm</span><i class="fab-go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 1.6 13.4 14.2 8 11.3 2.6 14.2Z"/></svg></i></button>
       <div class="sheet" id="sheet" hidden><button type="button" class="sheet-x" id="sheet-x" aria-label="Close">×</button><div id="sheet-body"></div></div>
     </section>
 
     <section id="v-farm" class="dash" hidden>
-      <div class="farm-bg" id="farm-bg" aria-hidden="true"></div>
+      <div class="farm-bg" id="farm-bg" role="region" aria-label="Satellite map of your farm. Pinch with two fingers, or use the zoom buttons"></div>
+      <div class="farm-zoom" role="group" aria-label="Zoom the farm map">
+        <button type="button" data-z="in" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg></button>
+        <button type="button" data-z="out" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10h11"/></svg></button>
+        <button type="button" data-z="home" aria-label="Show the whole farm"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4.6"/><path d="M10 2.5v3M10 14.5v3M2.5 10h3M14.5 10h3"/></svg></button>
+      </div>
       <div class="dash-veil" aria-hidden="true"></div>
       <header class="dash-title">
         <p class="eyebrow light">Welcome back</p>
@@ -182,7 +187,7 @@
         </section>
         <section class="glass panel adv" id="adv-card" aria-label="This week's advice"></section>
         <section class="glass panel" aria-labelledby="salt-h">
-          <div class="ph"><h3 id="salt-h">Water salt</h3><span class="chip" id="salt-chip">Last 12 readings</span></div>
+          <div class="ph"><div class="ph-t"><h3 id="salt-h">Water salt</h3><button type="button" class="info" data-info="salt" aria-label="How to read: Water salt" aria-expanded="false" aria-controls="info-pop"></button></div><span class="chip" id="salt-chip">Last 12 readings</span></div>
           <svg id="bars" viewBox="0 0 440 170" role="img" aria-label="Water salt by week"></svg>
           <p class="ph-note" id="clabel"></p>
         </section>
@@ -193,7 +198,7 @@
       </aside>
       <div class="dash-bottom">
         <section class="glass panel" aria-labelledby="fl-h">
-          <div class="ph"><h3 id="fl-h">Your fields</h3><span class="ph-note">Planted area by field</span></div>
+          <div class="ph"><div class="ph-t"><h3 id="fl-h">Your fields</h3><button type="button" class="info" data-info="fields" aria-label="How to read: Your fields" aria-expanded="false" aria-controls="info-pop"></button></div><span class="ph-note">Planted area by field</span></div>
           <div class="donut-wrap"><svg id="donut" viewBox="0 0 120 120" role="img" aria-label="Planted area by field"></svg><ul class="legend" id="legend"></ul></div>
           <div class="pfoot"><button type="button" class="ph-link" id="see-map">See them on the Liwa map →</button><span class="credit">Imagery © Esri, Maxar, Earthstar Geographics</span></div>
         </section>
@@ -201,10 +206,17 @@
           <div class="ph"><h3 id="land-h">Your land from space</h3><span class="ph-note">Sentinel-2 · since 2017</span></div>
           <p class="land-sum" id="land-sum"></p>
           <div class="land-body">
-            <div class="land-a"><p class="sub-h">Green through the seasons</p>
-              <svg id="land-ts" viewBox="0 0 360 130" role="img" aria-label="How green your fields have been since 2017"></svg></div>
-            <div class="land-b"><p class="sub-h">Year by year <span>compared with each field's best year</span></p>
+            <div class="land-a"><p class="sub-h">Green through the seasons <button type="button" class="info" data-info="seasons" aria-label="How to read: Green through the seasons" aria-expanded="false" aria-controls="info-pop"></button></p>
+              <svg id="land-ts" viewBox="0 0 360 130" role="img" aria-label="How green your fields have been since 2017"></svg>
+              <div class="ts-key" aria-hidden="true"><span><i class="k-farm"></i>Whole farm</span><span><i class="k-field"></i>Each field</span><span><i class="k-band"></i>Most of Liwa</span><span><i class="k-sand"></i>Bare sand</span></div>
+              <p class="sub-h">This year, month by month <button type="button" class="info" data-info="months" aria-label="How to read: This year, month by month" aria-expanded="false" aria-controls="info-pop"></button></p>
+              <p class="mo-sum" id="mo-sum"></p>
+              <svg id="land-mo" viewBox="0 0 360 150" role="img" aria-label="Each month this year compared with the same month in earlier years"></svg>
+              <div class="ts-key" aria-hidden="true"><span><i class="k-dot"></i><b id="mo-yr">This year</b></span><span><i class="k-usual"></i>Usual for the month</span><span><i class="k-range"></i>Range since 2017</span></div></div>
+            <div class="land-b"><p class="sub-h">Year by year <button type="button" class="info" data-info="years" aria-label="How to read: Year by year" aria-expanded="false" aria-controls="info-pop"></button><span>compared with each field's best year</span></p>
               <div class="yr-grid" id="land-yr"></div>
+              <div class="yr-key" aria-hidden="true"><span>Lost green</span><i></i><span>Its best year</span><b></b><span>No clear picture</span></div>
+              <p class="sub-h">What the map measures <button type="button" class="info" data-info="table" aria-label="How to read: What the map measures" aria-expanded="false" aria-controls="info-pop"></button></p>
               <table class="land-t" id="land-t"></table></div>
           </div>
           <p class="ph-note">From free satellite pictures. Each field is compared only with its own past; the same open data as the public dashboard.</p>
@@ -232,6 +244,11 @@
       <form class="send" id="cf"><input id="ct" autocomplete="off" enterkeyhint="send" placeholder="Send a reading, e.g. 5.2" aria-label="Message"><button aria-label="Send">➤</button></form>
     </section>
   </main>
+  <div id="info-pop" class="info-pop" popover role="dialog" aria-labelledby="ip-h">
+    <div class="ip-top"><h4 id="ip-h"></h4><button type="button" class="ip-x" aria-label="Close" popovertarget="info-pop" popovertargetaction="hide"></button></div>
+    <div id="ip-body"></div>
+  </div>
+  <div id="tip" class="tip" aria-hidden="true" hidden></div>
 
   <nav class="tabs" id="tabs"><div class="in">
     <button type="button" data-v="map"><i class="ti ti-map"></i>Map</button>
