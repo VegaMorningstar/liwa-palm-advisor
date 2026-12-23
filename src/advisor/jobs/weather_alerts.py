@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 
 from advisor import alerts, db
 from advisor.bot import whatsapp
+from advisor.bot.flows import WEATHER_STICKER
 from advisor.sources import locust, openmeteo
 
 
@@ -41,7 +42,7 @@ def main() -> None:
             continue
         try:
             if a.in_window:
-                whatsapp.send(a.phone, {"type": "sticker", "name": "careful.webp", "body": "[sticker]"})
+                whatsapp.send(a.phone, {"type": "sticker", "name": WEATHER_STICKER.get(a.kind, "careful.webp"), "body": "[sticker]"})
                 whatsapp.send(a.phone, a.message())
             else:
                 whatsapp.send_template(a.phone, template, a.lang, [a.headline()])

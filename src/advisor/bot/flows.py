@@ -122,10 +122,12 @@ def thanks_sticker(lang: str) -> dict:
 
 
 # The mascot's mood matches the week's advice (scripts/make_stickers.py draws them).
-ADVICE_STICKER = {"STEADY": "happy.webp", "HEAT_UP": "happy.webp", "HEAT_DOWN": "happy.webp",
+ADVICE_STICKER = {"STEADY": "happy.webp", "HEAT_UP": "heat.webp", "HEAT_DOWN": "heat.webp",
                   "LEACH": "wash.webp", "STRESS_SALT": "wash.webp",
                   "REFER": "careful.webp", "DRAIN": "careful.webp", "STRESS_CHECK": "careful.webp",
                   "ASK_READING": "meter.webp"}
+# Weather warnings: the sun for heat, the magnifying glass for pests and locusts, "careful" for the rest.
+WEATHER_STICKER = {"heat": "heat.webp", "animals": "heat.webp", "pest": "pest.webp", "locust": "pest.webp"}
 
 
 def listenable(body: str, lang: str, make_spoken) -> dict:
@@ -308,7 +310,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         con.execute("UPDATE users SET language=? WHERE user_id=?", (msg.id[5:], u["user_id"]))
         return [text(strings(msg.id[5:])["lang_changed"])]
     if cmd == "ALERTS":
-        return [farm_check(con, u, S, u["alerts"])]
+        return [sticker("satellite.webp"), farm_check(con, u, S, u["alerts"])]
     if msg.id in ("alerts_on", "alerts_off"):
         on = int(msg.id == "alerts_on")
         con.execute("UPDATE users SET alerts=? WHERE user_id=?", (on, u["user_id"]))
@@ -349,7 +351,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         if msg.id == "ph_palm" and data.get("photo"):          # the photo came first, then "a sick palm"
             return _save_pest(con, u, S, data["photo"], "")
         db.set_state(con, u["user_id"], "pest")
-        return [text(S["pest_start"])]
+        return [sticker("pest.webp"), text(S["pest_start"])]
     if msg.id == "ph_meter":
         db.set_state(con, u["user_id"], "ready")
         return [text(S["photo_soon"])]

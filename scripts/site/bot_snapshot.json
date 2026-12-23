@@ -2202,8 +2202,8 @@
   },
   "advice_sticker": {
    "STEADY": "happy.webp",
-   "HEAT_UP": "happy.webp",
-   "HEAT_DOWN": "happy.webp",
+   "HEAT_UP": "heat.webp",
+   "HEAT_DOWN": "heat.webp",
    "LEACH": "wash.webp",
    "STRESS_SALT": "wash.webp",
    "REFER": "careful.webp",
