@@ -13,6 +13,8 @@ import json
 import secrets
 from datetime import UTC, date, datetime, timedelta
 
+from zoneinfo import ZoneInfo
+
 from advisor import db
 from advisor.bot import flows
 from advisor.engine import advice as adv
@@ -158,7 +160,7 @@ def alerts(con, farm_id: str, lang: str) -> dict:
         v = val.get((k, d))
         return S["w_" + k].format(day=flows.short_day(d), v=round(v)) if v is not None and ("w_" + k) in S else None
     coming = [{"kind": k, "day": d, "text": text(k, d)} for (k, d) in sorted(val, key=lambda x: x[1])
-              if k in WEATHER_KINDS and d >= date.today().isoformat()]
+              if k in WEATHER_KINDS and d >= datetime.now(ZoneInfo("Asia/Dubai")).date().isoformat()]   # Liwa's date, not the server's
     sent = []
     for r in con.execute("SELECT w.kind, w.day, MIN(w.sent_at) AS sent_at, COUNT(DISTINCT w.user_id) AS people FROM weather_alerts w"
                          " JOIN users u USING(user_id) WHERE u.farm_id=? GROUP BY w.kind, w.day ORDER BY w.day DESC LIMIT 30", (farm_id,)):

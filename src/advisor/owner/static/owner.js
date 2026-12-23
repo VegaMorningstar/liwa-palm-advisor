@@ -124,6 +124,11 @@
   const views = ["map", "farm", "advice", "alerts", "chat"];
   async function enter() {
     invite.hidden = true; $("#app").hidden = false;
+    // the fixed views (map, farm, chat, the rail) start exactly where the header and ribbon end, whatever their real height
+    // at this screen size and font: measured, not guessed, so nothing ever slides under the ribbon
+    const chrome = () => { const r = ($(".ribbon").offsetParent ? $(".ribbon") : $(".top")).getBoundingClientRect();
+      document.documentElement.style.setProperty("--chrome-px", Math.ceil(r.bottom) + "px"); };
+    chrome(); new ResizeObserver(chrome).observe($(".top")); addEventListener("resize", chrome);
     farm = await api("farm").catch(() => null);
     if (farm) $("#sub").textContent = "Owners' Circle";
     go(location.hash.slice(1) || "map");
@@ -519,7 +524,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     $("#msgs").replaceChildren(...(rows.length ? rows.slice(0, 4).map((r) => { const li = el("li"), m = el("div", "msg"), b = el("b", "", r.who);
       b.append(el("time", "", r.when)); m.append(b, el("p", "", r.text)); li.append(r.av, m); return li; }) : [el("li", "ph-note", "Messages to your farm will appear here.")]));
 
-    drawDonut(ha); drawBars(rs);
+    drawDonut(ha); drawBars(rs); lastRs = rs;
     drawLand().catch((e) => console.error("land", e));
   }
   // ---- the land from space: the farm's fields in the public satellite record (site/dash: series/<k>.json, analytics.json) ----
@@ -548,7 +553,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     // green through the seasons: every clear picture since 2017, one faint line per field, the farm in gold
     const svg = $("#land-ts"); svg.replaceChildren();
     // as wide as the panel draws it (the panel is 300 px on a phone, 680 on an iPad), so the chart fills it at any size
-    const W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 360), H = 130, L = 4, R = 4, T = 8, Bm = 18, t0 = Date.parse(dates[0]), t1 = Date.parse(dates[dates.length - 1]);
+    const W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 360), H = Math.max(110, Math.round(svg.getBoundingClientRect().height) || 130), L = 4, R = 4, T = 8, Bm = 18, t0 = Date.parse(dates[0]), t1 = Date.parse(dates[dates.length - 1]);
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const X = (iso) => L + ((Date.parse(iso) - t0) / (t1 - t0)) * (W - L - R);
     const series = fs.map((f) => { const p = packs[f.area]; return p ? p.d.map((di, j) => [dates[di], p.v[j] / 1000]) : []; });
@@ -592,10 +597,15 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     $("#legend").replaceChildren(...farm.fields.map((f, i) => { const li = el("li", f.weak ? "weak" : ""), d = el("i"); d.style.background = FIELD_COL[i % FIELD_COL.length];
       li.append(d, el("span", "", "Field " + f.field), el("b", "", (f.ha || 0).toFixed(1) + " ha")); return li; }));
   }
+  let lastRs = null, rsT = 0;
+  addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { if (lastRs && !$("#v-farm").hidden) drawBars(lastRs); }, 200); });   // redrawn at its new size
   function drawBars(rs) {
     const svg = $("#bars"); svg.replaceChildren();
     if (rs.length < 2) { $("#clabel").textContent = "Your workers' readings will appear here as they send them."; return; }
-    const v = rs.slice(-12), W = 440, H = 170, L = 26, B = 20, top = 12, hi = Math.ceil(Math.max(...v.map((r) => r.ec), 3) + .5);
+    // drawn at the size it is shown (no stretching, so the numbers and the label keep their shape)
+    const bb = svg.getBoundingClientRect(), W = Math.round(bb.width) || 440, H = Math.round(bb.height) || 170;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    const v = rs.slice(-12), L = 26, B = 20, top = 12, hi = Math.ceil(Math.max(...v.map((r) => r.ec), 3) + .5);
     const y = (e) => H - B - (e / hi) * (H - B - top), step = (W - L) / v.length, bw = Math.min(22, step * .52);
     const gold = grad(svg, "#F1DDA6", "#B8934A"), ivory = grad(svg, "#F3EFE3", "#F3EFE3", .78, .22);
     for (let k = 0; k <= hi; k += hi > 6 ? 2 : 1) { const l = svgEl("text", { x: 0, y: y(k) + 3 }); l.textContent = k; svg.append(l); }
@@ -606,9 +616,12 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       svg.append(bar);
       if (i % 3 === 0 || lastOne) { const t = svgEl("text", { x: cx, y: H - 4, "text-anchor": "middle" }); t.textContent = dshort(r.date); svg.append(t); } });
     svg.append(svgEl("line", { x1: L, x2: W, y1: y(2.7), y2: y(2.7), stroke: "#A3B58E", "stroke-dasharray": "4 4", "stroke-width": 1.2 }));
-    const s = svgEl("text", { x: L + 2, y: y(2.7) - 5, "text-anchor": "start", fill: "#C4D3B1", stroke: "#1A241B", "stroke-width": 3, "paint-order": "stroke" }); s.textContent = "2.7 safe"; svg.append(s);
+    // the safe level marked on the axis itself, a small sage pill reading 2.7 where the dashed line starts: nothing sits over the bars
+    const pg = svgEl("g", {}); pg.append(svgEl("rect", { x: 0, y: y(2.7) - 8, width: 24, height: 16, rx: 8, fill: "#24321F", stroke: "#A3B58E", "stroke-width": 1 }));
+    const pt = svgEl("text", { x: 12, y: y(2.7) + 3.5, "text-anchor": "middle", fill: "#D6E3C4", style: "font: 700 9.5px var(--sans)" }); pt.textContent = "2.7"; pg.append(pt); svg.append(pg);
+    svg.querySelectorAll("text").forEach((t) => { if (t !== pt && t.getAttribute("x") === "0" && Math.abs(+t.getAttribute("y") - 3 - y(2.7)) < 9) t.remove(); });   // the axis number under the pill
     $("#salt-chip").textContent = `Last ${v.length} readings`;
-    $("#clabel").textContent = "dS/m, from your workers' meter readings. Below the dashed line, salt does not reduce the date harvest (FAO Paper 29).";
+    $("#clabel").textContent = "dS/m, from your workers' meter readings. The dashed line is the safe level, 2.7: below it, salt does not reduce the date harvest (FAO Paper 29).";
   }
   $$('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
 

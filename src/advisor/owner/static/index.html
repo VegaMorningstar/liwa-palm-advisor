@@ -181,15 +181,10 @@
           <div class="tiles" id="tiles"></div>
         </section>
         <section class="glass panel adv" id="adv-card" aria-label="This week's advice"></section>
-        <section class="glass panel land" aria-labelledby="land-h">
-          <div class="ph"><h3 id="land-h">Your land from space</h3><span class="ph-note">Sentinel-2 · since 2017</span></div>
-          <p class="land-sum" id="land-sum"></p>
-          <p class="sub-h">Green through the seasons</p>
-          <svg id="land-ts" viewBox="0 0 360 130" role="img" aria-label="How green your fields have been since 2017"></svg>
-          <p class="sub-h">Year by year <span>compared with each field's best year</span></p>
-          <div class="yr-grid" id="land-yr"></div>
-          <table class="land-t" id="land-t"></table>
-          <p class="ph-note">From free satellite pictures. Each field is compared only with its own past; the same open data as the public dashboard.</p>
+        <section class="glass panel" aria-labelledby="salt-h">
+          <div class="ph"><h3 id="salt-h">Water salt</h3><span class="chip" id="salt-chip">Last 12 readings</span></div>
+          <svg id="bars" viewBox="0 0 440 170" role="img" aria-label="Water salt by week"></svg>
+          <p class="ph-note" id="clabel"></p>
         </section>
         <section class="glass panel" aria-labelledby="msg-h">
           <div class="ph"><h3 id="msg-h">Latest messages</h3><button type="button" class="ph-link" data-go="advice">View all</button></div>
@@ -202,10 +197,17 @@
           <div class="donut-wrap"><svg id="donut" viewBox="0 0 120 120" role="img" aria-label="Planted area by field"></svg><ul class="legend" id="legend"></ul></div>
           <div class="pfoot"><button type="button" class="ph-link" id="see-map">See them on the Liwa map →</button><span class="credit">Imagery © Esri, Maxar, Earthstar Geographics</span></div>
         </section>
-        <section class="glass panel" aria-labelledby="salt-h">
-          <div class="ph"><h3 id="salt-h">Water salt</h3><span class="chip" id="salt-chip">Last 12 readings</span></div>
-          <svg id="bars" viewBox="0 0 440 170" preserveAspectRatio="none" role="img" aria-label="Water salt by week"></svg>
-          <p class="ph-note" id="clabel"></p>
+        <section class="glass panel land" aria-labelledby="land-h">
+          <div class="ph"><h3 id="land-h">Your land from space</h3><span class="ph-note">Sentinel-2 · since 2017</span></div>
+          <p class="land-sum" id="land-sum"></p>
+          <div class="land-body">
+            <div class="land-a"><p class="sub-h">Green through the seasons</p>
+              <svg id="land-ts" viewBox="0 0 360 130" role="img" aria-label="How green your fields have been since 2017"></svg></div>
+            <div class="land-b"><p class="sub-h">Year by year <span>compared with each field's best year</span></p>
+              <div class="yr-grid" id="land-yr"></div>
+              <table class="land-t" id="land-t"></table></div>
+          </div>
+          <p class="ph-note">From free satellite pictures. Each field is compared only with its own past; the same open data as the public dashboard.</p>
         </section>
       </div>
     </section>
