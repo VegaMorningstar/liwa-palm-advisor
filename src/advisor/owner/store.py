@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import math
 import secrets
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -23,6 +24,8 @@ CREATE TABLE IF NOT EXISTS owner_accounts(
   owner_id TEXT PRIMARY KEY, login TEXT UNIQUE, pw_hash TEXT, farm_id TEXT, language TEXT DEFAULT 'en', created_at TEXT);
 CREATE TABLE IF NOT EXISTS owner_sessions(token_hash TEXT PRIMARY KEY, owner_id TEXT, expires_at TEXT);
 CREATE TABLE IF NOT EXISTS owner_login_fails(login TEXT, at TEXT);
+CREATE TABLE IF NOT EXISTS owner_boundaries(farm_id TEXT PRIMARY KEY, ring TEXT, ha REAL, saved_by TEXT, saved_at TEXT);
+CREATE TABLE IF NOT EXISTS owner_boundary_overlaps(farm_id TEXT, other_farm_id TEXT, ha REAL, at TEXT, PRIMARY KEY(farm_id, other_farm_id));
 """
 SESSION_HOURS = 12
 MAX_FAILS, FAIL_WINDOW_MIN = 5, 15        # five wrong passwords for one login name lock it for 15 minutes
@@ -116,7 +119,123 @@ def farm(con, farm_id: str) -> dict:
             "meter_unit": (f["meter_unit"] or "ds_m") if f else None, "livestock": bool(f["livestock"]) if f else False,
             "people": {"workers": roles.get("worker", 0), "owners": roles.get("owner", 0)},
             "readings": [{"ec": r["ec_ms_cm"], "date": r["taken_at"][:10]} for r in reversed(reads)],
-            "fields": [{"field": r["block_id"].split("_")[-1], "weak": bool(r["flagged"]), **_shape(r["geom_wkt"])} for r in fields]}
+            "fields": [{"field": r["block_id"].split("_")[-1], "weak": bool(r["flagged"]), **_shape(r["geom_wkt"])} for r in fields],
+            "boundary": boundary(con, farm_id)}
+
+
+# ---- the farm's boundary, drawn by the owner on the map: the line our monitoring should follow ----
+# Kept as [lon, lat] corners. Checked here, not only in the app: inside the Liwa area, 3 to 300 corners, no edge crossing
+# another, and a size a farm can have.
+LIWA_BOX = (53.0, 22.6, 54.6, 23.6)          # lon/lat around the oasis, a little wider than the satellite map
+MAX_CORNERS, MAX_HA = 300, 2000
+
+
+def _ha(pts: list[list[float]]) -> float:
+    la = sum(p[1] for p in pts) / len(pts)
+    kx, ky = 111320 * math.cos(math.radians(la)), 110700
+    q = [((x - pts[0][0]) * kx, (y - pts[0][1]) * ky) for x, y in pts]
+    return abs(sum(q[i][0] * q[(i + 1) % len(q)][1] - q[(i + 1) % len(q)][0] * q[i][1] for i in range(len(q)))) / 2e4
+
+
+def _crosses(pts: list[list[float]]) -> bool:
+    n = len(pts)
+
+    def side(a, b, c):
+        v = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        return (v > 0) - (v < 0)
+    for i in range(n):
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue
+            a, b, c, d = pts[i], pts[i + 1], pts[j], pts[(j + 1) % n]
+            if side(a, b, c) != side(a, b, d) and side(c, d, a) != side(c, d, b):
+                return True
+    return False
+
+
+def check_ring(ring) -> list[list[float]]:
+    """The corners as clean floats, or ValueError with a reason the app can show."""
+    if not isinstance(ring, list) or not 3 <= len(ring) <= MAX_CORNERS:
+        raise ValueError(f"A boundary needs between 3 and {MAX_CORNERS} corners.")
+    pts = []
+    for p in ring:
+        if not (isinstance(p, list) and len(p) == 2 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in p)):
+            raise ValueError("A corner is not a map position.")
+        x, y = round(float(p[0]), 7), round(float(p[1]), 7)
+        if not (LIWA_BOX[0] <= x <= LIWA_BOX[2] and LIWA_BOX[1] <= y <= LIWA_BOX[3]):
+            raise ValueError("The boundary must be in the Liwa area.")
+        pts.append([x, y])
+    if pts[0] == pts[-1]:
+        pts = pts[:-1]
+    if len(pts) < 3 or _crosses(pts):
+        raise ValueError("Two sides of the boundary cross. Move a corner so the line goes round the farm once.")
+    ha = _ha(pts)
+    if not 0.05 <= ha <= MAX_HA:
+        raise ValueError("That is not the size of a farm. Check the corners.")
+    return pts
+
+
+# Two farms' lines should not cover the same land. Owners do not claim land by drawing, so an overlap is a mistake to check:
+# the owner drawing is warned first and may save anyway; then the overlap is recorded for our team, and both dashboards say
+# a check is under way. Neither owner is shown the other farm, its name or its line. A sliver along a shared wall is normal
+# (corners placed a few metres apart), so overlaps under 0.05 ha or 1% of the farm are not counted.
+OVERLAP_MIN_HA, OVERLAP_MIN_SHARE = 0.05, 0.01
+
+
+class Overlap(ValueError):
+    def __init__(self, ha: float):
+        self.ha = round(ha, 2)
+        super().__init__(f"Your line takes in about {self.ha:g} ha that another farm's owner has already marked as their land. "
+                         "Check your corners. If you are sure, save it anyway and our team will look at both lines.")
+
+
+def _poly(pts: list[list[float]], la: float):
+    from shapely.geometry import Polygon
+    kx = 111320 * math.cos(math.radians(la))
+    return Polygon([(x * kx, y * 110700) for x, y in pts]).buffer(0)
+
+
+def overlaps(con, farm_id: str, pts: list[list[float]]) -> list[tuple[str, float]]:
+    """Other farms whose saved line covers part of this one, with the shared hectares."""
+    la, own, out = pts[0][1], None, []
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    for r in con.execute("SELECT farm_id, ring FROM owner_boundaries WHERE farm_id<>?", (farm_id,)):
+        other = json.loads(r["ring"])
+        ox, oy = [q[0] for q in other], [q[1] for q in other]
+        if max(ox) < min(xs) or min(ox) > max(xs) or max(oy) < min(ys) or min(oy) > max(ys):
+            continue                       # boxes apart: no need for the full test
+        own = own or _poly(pts, la)
+        ha = own.intersection(_poly(other, la)).area / 1e4
+        if ha >= max(OVERLAP_MIN_HA, OVERLAP_MIN_SHARE * own.area / 1e4):
+            out.append((r["farm_id"], ha))
+    return out
+
+
+def boundary(con, farm_id: str) -> dict | None:
+    r = con.execute("SELECT ring, ha, saved_at FROM owner_boundaries WHERE farm_id=?", (farm_id,)).fetchone()
+    if not r:
+        return None
+    ov = con.execute("SELECT COALESCE(SUM(ha), 0) FROM owner_boundary_overlaps WHERE farm_id=? OR other_farm_id=?", (farm_id, farm_id)).fetchone()[0]
+    return {"ring": json.loads(r["ring"]), "ha": round(r["ha"], 2), "saved": r["saved_at"][:10], "overlap_ha": round(ov, 2)}
+
+
+def save_boundary(con, farm_id: str, owner_id: str, ring, confirm: bool = False) -> dict:
+    pts = check_ring(ring)
+    found = overlaps(con, farm_id, pts)
+    if found and not confirm:
+        raise Overlap(sum(h for _, h in found))
+    con.execute("INSERT OR REPLACE INTO owner_boundaries VALUES (?,?,?,?,?)", (farm_id, json.dumps(pts), _ha(pts), owner_id, db.now()))
+    # the record for our team: this farm's current overlaps replace any it had before
+    con.execute("DELETE FROM owner_boundary_overlaps WHERE farm_id=? OR other_farm_id=?", (farm_id, farm_id))
+    con.executemany("INSERT INTO owner_boundary_overlaps VALUES (?,?,?,?)", [(farm_id, o, h, db.now()) for o, h in found])
+    con.commit()
+    return boundary(con, farm_id)
+
+
+def clear_boundary(con, farm_id: str) -> None:
+    con.execute("DELETE FROM owner_boundaries WHERE farm_id=?", (farm_id,))
+    con.execute("DELETE FROM owner_boundary_overlaps WHERE farm_id=? OR other_farm_id=?", (farm_id, farm_id))
+    con.commit()
 
 
 def _shape(g: str | None) -> dict:

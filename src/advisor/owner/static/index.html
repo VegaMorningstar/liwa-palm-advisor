@@ -196,10 +196,24 @@
           <ul class="msgs" id="msgs"></ul>
         </section>
       </aside>
+      <section class="bd-sheet glass" id="bd-sheet" aria-labelledby="bd-h" hidden>
+        <div class="bd-head"><h3 id="bd-h" tabindex="-1">Draw your farm's boundary</h3><span class="bd-stat" id="bd-stat" aria-live="polite"></span></div>
+        <p class="bd-tip" id="bd-tip" aria-live="polite"></p>
+        <div class="bd-warn" id="bd-warn" role="alert" hidden><p id="bd-warn-t"></p><div class="bd-acts"><button type="button" class="bd-b" id="bd-fix">Check my corners</button><button type="button" class="bd-b gold" id="bd-anyway">Save anyway</button></div></div>
+        <p class="bd-err" id="bd-err" role="alert"></p>
+        <div class="bd-acts">
+          <button type="button" class="bd-b" id="bd-undo">Undo</button>
+          <button type="button" class="bd-b" id="bd-del" hidden>Remove this corner</button>
+          <button type="button" class="bd-b" id="bd-from">Start from my fields</button>
+          <button type="button" class="bd-b" id="bd-clear">Clear</button>
+        </div>
+        <div class="bd-acts end"><button type="button" class="bd-b" id="bd-cancel">Cancel</button><button type="button" class="bd-b gold" id="bd-save" disabled>Save boundary</button></div>
+      </section>
       <div class="dash-bottom">
         <section class="glass panel" aria-labelledby="fl-h">
           <div class="ph"><div class="ph-t"><h3 id="fl-h">Your fields</h3><button type="button" class="info" data-info="fields" aria-label="How to read: Your fields" aria-expanded="false" aria-controls="info-pop"></button></div><span class="ph-note">Planted area by field</span></div>
           <div class="donut-wrap"><svg id="donut" viewBox="0 0 120 120" role="img" aria-label="Planted area by field"></svg><ul class="legend" id="legend"></ul></div>
+          <div class="bd-row" id="bd-row"></div>
           <div class="pfoot"><button type="button" class="ph-link" id="see-map">See them on the Liwa map →</button><span class="credit">Imagery © Esri, Maxar, Earthstar Geographics</span></div>
         </section>
         <section class="glass panel land" aria-labelledby="land-h">

@@ -307,7 +307,8 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
           { id: "f-line", type: "line", source: "fields", filter: ["!=", ["get", "status"], "gone"], paint: { "line-color": byStatus,
             "line-width": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["in", ["get", "status"], ["literal", ["flag", "watch"]]], 1.2, 0.5], 14, ["case", ["in", ["get", "status"], ["literal", ["flag", "watch"]]], 3.2, 2]] } },
           { id: "m-fill", type: "fill", source: "mine", paint: { "fill-color": "#ECD7A0", "fill-opacity": 0.3 } },
-          { id: "m-line", type: "line", source: "mine", paint: { "line-color": "#F2D58E", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1.5, 15, 3.5] } },
+          { id: "m-case", type: "line", source: "mine", layout: { "line-join": "round" }, paint: { "line-color": "#08120B", "line-opacity": .65, "line-blur": .6, "line-width": ["interpolate", ["linear"], ["zoom"], 9, 3.5, 15, 7] } },
+          { id: "m-line", type: "line", source: "mine", layout: { "line-join": "round" }, paint: { "line-color": "#F2D58E", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1.5, 15, 3.5] } },
         ] },
     });
     map.dragRotate.disable(); map.touchPitch.disable();
@@ -374,7 +375,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   $("#go-farm").onclick = flyHome;
 
   // ---------- the farm: an overview over its own land (dark glass panels on the satellite picture) ----------
-  let bgMap = null, bgPins = [], bgBounds = null;
+  let bgMap = null, bgPins = [], bgBounds = null, bgLib = null;
   const desk = () => matchMedia("(min-width: 1000px)").matches;
   const dshort = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   const mid = (g) => {                      // a label point: the middle of the field's biggest outline
@@ -405,6 +406,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     if (bgMap) { bgMap.resize(); if (!bgMoved) fitFarm(); return; }
     bgBounds = farmBounds(); if (!bgBounds) return;
     const [lib, meta] = await Promise.all([import("/owner/public/vendor/maplibre-gl.mjs"), fetch("/owner/public/maps/meta.json").then((r) => r.json())]);
+    bgLib = lib;
     if (!document.querySelector('link[href$="maplibre-gl.css"]')) { const css = el("link"); css.rel = "stylesheet"; css.href = "/owner/public/vendor/maplibre-gl.css"; document.head.append(css); }
     const [w, s, e, n] = meta.bbox, abs = location.origin + "/owner/public/maps/";
     const mine = { type: "FeatureCollection", features: farm.fields.filter((f) => f.geometry).map((f) => ({ type: "Feature", geometry: f.geometry, properties: { weak: !!f.weak } })) };
@@ -420,10 +422,15 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
           { id: "esri", type: "raster", source: "esri", paint: { "raster-saturation": -0.15, "raster-contrast": 0.06 } },
           { id: "tint", type: "fill", source: "mine", paint: { "fill-color": ["case", ["get", "weak"], "#ECD7A0", "#F3EFE3"], "fill-opacity": ["case", ["get", "weak"], .2, .06] } },
           { id: "glow", type: "line", source: "mine", paint: { "line-color": "#ECD7A0", "line-width": ["case", ["get", "weak"], 9, 0], "line-opacity": .3, "line-blur": 5 } },
-          { id: "edge", type: "line", source: "mine", paint: { "line-color": ["case", ["get", "weak"], "#ECD7A0", "#F3EFE3"], "line-width": ["case", ["get", "weak"], 2.4, 1.4], "line-opacity": .9 } }] } });
+          // each field's outline drawn twice: a dark edge under a bright line, so it reads on pale sand and dark palms alike
+          { id: "edge-case", type: "line", source: "mine", layout: { "line-join": "round" }, paint: { "line-color": "#08120B", "line-opacity": .7,
+            "line-width": ["interpolate", ["linear"], ["zoom"], 13, ["case", ["get", "weak"], 5, 4], 18, ["case", ["get", "weak"], 8, 6.5]], "line-blur": .6 } },
+          { id: "edge", type: "line", source: "mine", layout: { "line-join": "round" }, paint: { "line-color": ["case", ["get", "weak"], "#F6D47E", "#FFFFFF"], "line-opacity": 1,
+            "line-width": ["interpolate", ["linear"], ["zoom"], 13, ["case", ["get", "weak"], 2.6, 2], 18, ["case", ["get", "weak"], 4, 3.2]] } }] } });
     bgMap.on("load", () => {
       fitFarm();
       bgMap.on("movestart", (e) => { if (e.originalEvent) bgMoved = true; });
+      bdLayers();
       bgMap.touchZoomRotate.disableRotation();
       farm.fields.filter((f) => f.geometry).forEach((f) => {
         // a small numbered badge on each field; the field to check gets the words. Badges never pile up: see declutter
@@ -443,6 +450,141 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       bgMap.on("moveend", declutter); bgMap.on("resize", declutter); bgMap.once("idle", declutter);
     });
   }
+
+  // ---- Draw my boundary: the owner taps the corners of the farm on the live map, and the line is saved with the farm ----
+  // Same way of working as the website's tool (site/assets/dash/draw.js): tap to add a corner, drag one to move it, a small dot
+  // between two corners adds one there, a selected corner can be removed (button, Delete key) or nudged with the arrow keys.
+  // The server checks it again (store.check_ring). The saved line is drawn on the farm map in gold over a dark edge.
+  let bd = [], bdSel = -1, bdOn = false, bdMarks = [];
+  const BD_EMPTY = { type: "FeatureCollection", features: [] };
+  const bdKX = 111320, bdKY = 110700;
+  const bdHa = (pts) => { if (pts.length < 3) return 0; const la = pts.reduce((t, p) => t + p[1], 0) / pts.length, c = Math.cos(la * Math.PI / 180) * bdKX;
+    const q = pts.map(([x, y]) => [(x - pts[0][0]) * c, (y - pts[0][1]) * bdKY]); let a = 0; q.forEach(([x, y], i) => { const [u, v] = q[(i + 1) % q.length]; a += x * v - u * y; }); return Math.abs(a) / 2e4; };
+  const bdCross = (pts) => { const n = pts.length, side = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) { if (i === 0 && j === n - 1) continue; const a = pts[i], b = pts[i + 1], c = pts[j], d = pts[(j + 1) % n];
+      if (side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b)) return true; } return false; };
+  // the line round all the traced fields (their convex hull): a quick start the owner then corrects
+  const bdHull = () => { const p = farm.fields.filter((f) => f.geometry).flatMap((f) => (f.geometry.type === "MultiPolygon" ? f.geometry.coordinates.flat(2) : f.geometry.coordinates.flat()))
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (p.length < 3) return [];
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+    for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+    for (const q of p.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+    return bdThin(lo.slice(0, -1).concat(up.slice(0, -1))).map(([x, y]) => [+x.toFixed(7), +y.toFixed(7)]); };
+  // fewer corners, same shape: drop the corner closest to the straight line between its neighbours while that is under 8 m
+  const bdThin = (pts) => {
+    const la = pts.reduce((t, p) => t + p[1], 0) / (pts.length || 1), c = Math.cos(la * Math.PI / 180) * bdKX, q = pts.map(([x, y]) => [x * c, y * bdKY]);
+    const off = (i) => { const n = q.length, [ax, ay] = q[(i - 1 + n) % n], [bx, by] = q[i], [cx, cy] = q[(i + 1) % n], L = Math.hypot(cx - ax, cy - ay) || 1e-9; return Math.abs((cx - ax) * (ay - by) - (ax - bx) * (cy - ay)) / L; };
+    while (q.length > 4) { let k = 0, m = Infinity; for (let i = 0; i < q.length; i++) { const d = off(i); if (d < m) { m = d; k = i; } } if (m >= 8) break; q.splice(k, 1); pts = pts.slice(); pts.splice(k, 1); }
+    return pts;
+  };
+  const bdGeo = (pts, closed) => pts.length < 2 ? BD_EMPTY : { type: "FeatureCollection", features: [
+    ...(closed && pts.length >= 3 ? [{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[...pts, pts[0]]] } }] : []),
+    { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: closed && pts.length >= 3 ? [...pts, pts[0]] : pts } }] };
+  function bdLayers() {
+    bgMap.addSource("bd", { type: "geojson", data: farm.boundary ? bdGeo(farm.boundary.ring, true) : BD_EMPTY });
+    bgMap.addLayer({ id: "bd-fill", type: "fill", source: "bd", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": "#F6D47E", "fill-opacity": .1 } });
+    bgMap.addLayer({ id: "bd-case", type: "line", source: "bd", filter: ["==", ["geometry-type"], "LineString"], layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": "#08120B", "line-opacity": .75, "line-blur": .5, "line-width": ["interpolate", ["linear"], ["zoom"], 13, 6, 18, 10] } });
+    bgMap.addLayer({ id: "bd-line", type: "line", source: "bd", filter: ["==", ["geometry-type"], "LineString"], layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": "#FFC94D", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 3, 18, 5] } });
+    bgMap.on("click", (e) => { if (!bdOn) return; bd.push([+e.lngLat.lng.toFixed(7), +e.lngLat.lat.toFixed(7)]); bdSel = bd.length - 1; bdPaint(); });
+    bdPanel();
+  }
+  function bdPaint() {
+    if (!bgMap) return;
+    bgMap.getSource("bd").setData(bdOn ? bdGeo(bd, bd.length >= 3) : farm.boundary ? bdGeo(farm.boundary.ring, true) : BD_EMPTY);
+    bdMarks.forEach((m) => m.remove()); bdMarks = [];
+    if (!bdOn) return;
+    bd.forEach((p, i) => {
+      const b = el("button", "bd-c" + (i === bdSel ? " sel" : "")); b.type = "button"; b.setAttribute("aria-label", `Corner ${i + 1} of ${bd.length}` + (i === bdSel ? ", selected" : ""));
+      const m = new bgLib.Marker({ element: b, draggable: true }).setLngLat(p).addTo(bgMap);
+      b.addEventListener("click", (e) => { e.stopPropagation(); bdSel = i; bdPaint(); bdMarks[i]?.getElement().focus({ preventScroll: true }); });
+      m.on("dragstart", () => { bdSel = i; b.classList.add("sel"); });
+      m.on("drag", () => { const q = m.getLngLat(); bd[i] = [+q.lng.toFixed(7), +q.lat.toFixed(7)]; bgMap.getSource("bd").setData(bdGeo(bd, bd.length >= 3)); bdStatus(); });
+      m.on("dragend", () => bdPaint());
+      bdMarks.push(m);
+    });
+    // a small dot half way along each side adds a corner there
+    if (bd.length >= 2) (bd.length >= 3 ? bd : bd.slice(0, 1)).forEach((p, i) => {
+      const q = bd[(i + 1) % bd.length], b = el("button", "bd-m"); b.type = "button"; b.setAttribute("aria-label", `Add a corner between corners ${i + 1} and ${(i + 1) % bd.length + 1}`);
+      b.addEventListener("click", (e) => { e.stopPropagation(); bd.splice(i + 1, 0, [+((p[0] + q[0]) / 2).toFixed(7), +((p[1] + q[1]) / 2).toFixed(7)]); bdSel = i + 1; bdPaint(); });
+      bdMarks.push(new bgLib.Marker({ element: b }).setLngLat([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]).addTo(bgMap));
+    });
+    bdStatus();
+  }
+  function bdStatus() {
+    const n = bd.length, bad = n >= 3 && bdCross(bd), ha = bdHa(bd);
+    $("#bd-tip").textContent = n === 0 ? "Tap each corner of your farm on the map, going round it once. Pinch or use + and − to zoom in close."
+      : n < 3 ? `Corner ${n} placed. Keep tapping round the farm.` : bad ? "Two sides cross. Drag a corner so the line goes round the farm once."
+      : "Drag a corner to move it. Tap a small dot between two corners to add one there.";
+    $("#bd-tip").classList.toggle("warn", bad);
+    $("#bd-stat").textContent = n ? `${n} corner${n === 1 ? "" : "s"}${n >= 3 ? " · " + ha.toFixed(1) + " ha" : ""}` : "";
+    $("#bd-save").disabled = n < 3 || bad; $("#bd-undo").disabled = !n; $("#bd-del").hidden = bdSel < 0 || bdSel >= n || n <= 3;
+  }
+  function bdPanel() {
+    const b = farm.boundary, box = $("#bd-row");
+    box.replaceChildren();
+    const t = el("div", "bd-txt");
+    t.append(el("b", "", b ? `Your boundary · ${b.ha.toFixed(1)} ha` : "Your boundary"), el("span", "", b ? `Saved ${dshort(b.saved)}. You can change it at any time.` : "Not drawn yet. Draw the line round your farm, so we watch exactly your land."));
+    if (b && b.overlap_ha > 0) t.append(el("span", "bd-flag", `About ${b.overlap_ha} ha of it is also inside another farm's line. Our team will check both lines with you.`));
+    const go = el("button", "bd-go", b ? "Edit boundary" : "Draw my boundary"); go.type = "button"; go.onclick = bdStart;
+    box.append(t, go, infoBtn("boundary"));
+  }
+  function bdStart() {
+    if (!bgMap) return;
+    bd = farm.boundary ? farm.boundary.ring.map((p) => p.slice()) : []; bdSel = -1; bdOn = true;
+    document.body.classList.add("drawing"); scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+    bgMap.cooperativeGestures.disable(); bgMap.scrollZoom.enable(); bgMap.getCanvas().style.cursor = "crosshair";
+    bgPins.forEach((m) => m.getElement().classList.add("dim"));
+    $("#bd-sheet").hidden = false; $("#bd-from").hidden = !bdHull().length;
+    setTimeout(() => { bgMap.resize(); bdFit(); }, 60);
+    bdPaint(); $("#bd-sheet h3").focus?.();
+  }
+  function bdStop() {
+    bdOn = false; bdSel = -1; document.body.classList.remove("drawing");
+    bgMap.cooperativeGestures.enable(); bgMap.getCanvas().style.cursor = "";
+    bgPins.forEach((m) => m.getElement().classList.remove("dim"));
+    $("#bd-sheet").hidden = true; $("#bd-err").textContent = ""; $("#bd-warn").hidden = true; setTimeout(() => { bgMap.resize(); }, 50);
+    bdPaint(); bdPanel();
+  }
+  $("#bd-undo").onclick = () => { bd.pop(); bdSel = bd.length - 1; bdPaint(); };
+  $("#bd-clear").onclick = () => { bd = []; bdSel = -1; bdPaint(); };
+  $("#bd-from").onclick = () => { bd = bdHull(); bdSel = -1; bdPaint(); bdFit(); };
+  // the line fitted into the part of the map the sheet leaves open (beside it on wide screens, above it on phones)
+  function bdFit() {
+    const pts = bd.length ? bd : bdHull(); if (!pts.length) return;
+    const m = $("#farm-bg").getBoundingClientRect(), sh = $("#bd-sheet").getBoundingClientRect(), side = sh.width < m.width * .6, pad = { top: 40, left: 40, right: 40, bottom: 40 };
+    if (side && sh.right < m.right - 200) pad.left = Math.round(sh.right - m.left + 30); else pad.bottom = Math.round(m.bottom - sh.top + 30);
+    pad.bottom = Math.min(pad.bottom, m.height - 140);
+    bgMap.fitBounds(pts.reduce((B, p) => [[Math.min(B[0][0], p[0]), Math.min(B[0][1], p[1])], [Math.max(B[1][0], p[0]), Math.max(B[1][1], p[1])]], [[180, 90], [-180, -90]]),
+      { padding: pad, maxZoom: 17.5, duration: still ? 0 : 600 });
+  }
+  $("#bd-del").onclick = () => { if (bdSel >= 0 && bd.length > 3) { bd.splice(bdSel, 1); bdSel = -1; bdPaint(); } };
+  $("#bd-cancel").onclick = bdStop;
+  // saving: if the line covers land another owner has already marked, the server says so first (409) and the owner
+  // chooses to check the corners or save anyway (then our team looks at both lines)
+  async function bdSave(confirm) {
+    const btn = $("#bd-save"); btn.disabled = true; btn.textContent = "Saving…"; $("#bd-err").textContent = ""; $("#bd-warn").hidden = true;
+    try {
+      const r = await fetch("/owner/api/boundary", { method: "POST", headers: { "content-type": "application/json", "x-owner": "1" }, body: JSON.stringify({ ring: bd, confirm }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 409) { $("#bd-warn-t").textContent = j.detail?.message || "Your line covers land another owner has marked."; $("#bd-warn").hidden = false; $("#bd-fix").focus(); return; }
+      if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "Could not save. Check your connection and try again.");
+      farm.boundary = j; bdStop();
+    } catch (e) { $("#bd-err").textContent = e.message; }
+    finally { btn.textContent = "Save boundary"; if (bdOn) bdStatus(); }
+  }
+  $("#bd-save").onclick = () => bdSave(false);
+  $("#bd-anyway").onclick = () => bdSave(true);
+  $("#bd-fix").onclick = () => { $("#bd-warn").hidden = true; bdMarks[0]?.getElement().focus({ preventScroll: true }); };
+  addEventListener("keydown", (e) => {
+    if (!bdOn) return;
+    if (e.key === "Escape") { bdStop(); return; }
+    if (bdSel < 0 || !bd[bdSel] || e.target.closest?.("input, textarea")) return;
+    if ((e.key === "Delete" || e.key === "Backspace") && bd.length > 3) { e.preventDefault(); bd.splice(bdSel, 1); bdSel = -1; bdPaint(); return; }
+    const st = 0.00001 * (e.shiftKey ? 10 : 2), mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, st], ArrowDown: [0, -st] }[e.key];
+    if (mv) { e.preventDefault(); bd[bdSel] = [+(bd[bdSel][0] + mv[0]).toFixed(7), +(bd[bdSel][1] + mv[1]).toFixed(7)]; bdPaint(); bdMarks[bdSel]?.getElement().focus({ preventScroll: true }); }
+  });
 
   // ---- "How to read" notes: every chart has a small i button that opens one of these ----
   // Three short parts each: what the chart shows, how to read it, what to do about it. Facts only from the data and methods behind it.
@@ -480,6 +622,10 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       ["What it shows", "How green your palms have looked from space in every clear picture since 2017 (Sentinel-2 satellite)."],
       ["How to read it", `Up means greener. The scale is NDVI, a standard measure of living leaves: ${sw("s-sand")} bare sand is about 0.10 and ${sw("s-band")} half of Liwa's planted areas sit between 0.14 and 0.26. ${sw("s-gold")} The gold line is your whole farm; ${sw("s-faint")} the faint lines are your fields one by one. The line rises and falls with the seasons, so compare the same months across years.`],
       ["What to do", "Watch the trend over years, not single dips: one low picture is often haze or dust. Touch the chart to see the value on any date."]]],
+    boundary: ["Your boundary", [
+      ["What it is", "The line round your whole farm, drawn by you on the satellite map. The numbered fields inside were traced from satellite pictures and can miss a corner or take in a neighbour's palms."],
+      ["Why it matters", "It tells us exactly which land is yours, so our team can check the traced fields against it and watch your farm, not the land next to it."],
+      ["How to draw it", "Zoom in close. Tap each corner of the farm, going round once; drag a corner to move it; tap a small dot between two corners to add one. <b>Start from my fields</b> puts a first line round all your fields for you to correct. Then tap <b>Save boundary</b>."]]],
     months: ["This year, month by month", [
       ["What it shows", "Each month of this year next to the same month in every earlier year since 2017, for your whole farm. Months still to come show only the earlier years."],
       ["How to read it", `Up means greener (NDVI, as in the chart above). ${sw("s-gold-dot")} The gold dot is this year. ${sw("s-usual")} The white tick is the usual for that month (the middle of the earlier years) and ${sw("s-range")} the pale bar runs from their lowest to their highest. A dot above the tick is a greener month than usual; a dot below the bar is the least green that month has been since 2017.`],

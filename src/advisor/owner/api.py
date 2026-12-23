@@ -6,6 +6,7 @@
   GET  /owner/api/farm                                 fields, readings, people on the farm (counts only)
   GET  /owner/api/advice?lang=                         advice given on this farm
   GET  /owner/api/alerts?lang=                         weather warnings, coming and sent
+  POST /owner/api/boundary   {ring, confirm?}           the owner's line round the farm (checked; 409 if it covers another farm's line; DELETE clears)
   POST /owner/api/chat       {kind, text, id}          the bot, for the owner's own farm
   GET  /owner/api/media/{kind}/{name}                  the bot's stickers and voice notes, for the chat
   GET  /owner/                                         the app itself (static files in ./static)
@@ -91,6 +92,27 @@ def me(o=Depends(owner)):
 def farm(o=Depends(owner)):
     with _turn:
         return store.farm(_con(), o["farm_id"])
+
+
+@router.post("/boundary", dependencies=[Depends(same_site)])
+async def boundary(request: Request, o=Depends(owner)):
+    """The owner's own line round the farm. The farm comes from the session, never from the request."""
+    b = await request.json()
+    try:
+        with _turn:
+            return store.save_boundary(_con(), o["farm_id"], o["owner_id"], b.get("ring") if isinstance(b, dict) else None,
+                                       confirm=bool(b.get("confirm")) if isinstance(b, dict) else False)
+    except store.Overlap as e:
+        raise HTTPException(409, {"message": str(e), "overlap_ha": e.ha}) from None
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+
+
+@router.delete("/boundary", dependencies=[Depends(same_site)])
+def clear_boundary(o=Depends(owner)):
+    with _turn:
+        store.clear_boundary(_con(), o["farm_id"])
+    return {"ok": True}
 
 
 @router.get("/advice")

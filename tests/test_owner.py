@@ -123,3 +123,46 @@ def test_advice_names_the_worker_by_number_only(demo):
     adv = c.get("/owner/api/advice").json()["advice"]
     assert {a["worker"] for a in adv} == {1, 2, 3} and {a["reads"] for a in adv} == {"hi", "ur", "bn"}
     assert not any(k in a for a in adv for k in ("user_id", "phone_hash", "phone"))
+
+
+def test_boundary_saved_checked_and_kept_to_own_farm(demo):
+    c, pw = demo
+    login(c, "demo", pw["demo"])
+    assert c.get("/owner/api/farm").json()["boundary"] is None
+    sq = [[53.75, 23.12], [53.753, 23.12], [53.753, 23.123], [53.75, 23.123]]
+    r = c.post("/owner/api/boundary", json={"ring": sq}, headers=H)
+    assert r.status_code == 200 and 9 < r.json()["ha"] < 11          # about 300 m x 330 m
+    assert c.get("/owner/api/farm").json()["boundary"]["ring"] == sq
+    bow = [sq[0], sq[2], sq[1], sq[3]]                                # sides cross
+    assert c.post("/owner/api/boundary", json={"ring": bow}, headers=H).status_code == 422
+    far = [[10, 10], [10.01, 10], [10.01, 10.01]]                      # not in Liwa
+    assert c.post("/owner/api/boundary", json={"ring": far}, headers=H).status_code == 422
+    assert c.post("/owner/api/boundary", json={"ring": "x"}, headers=H).status_code == 422
+    assert c.post("/owner/api/boundary", json={"ring": sq}).status_code == 403       # needs the app's header
+    assert c.delete("/owner/api/boundary", headers=H).status_code == 200
+    assert c.get("/owner/api/farm").json()["boundary"] is None
+    c.post("/owner/api/logout", headers=H)
+    assert c.post("/owner/api/boundary", json={"ring": sq}, headers=H).status_code == 401
+
+
+def test_boundary_over_another_farms_line_warns_then_flags_both(demo):
+    c, pw = demo
+    sq = [[53.75, 23.12], [53.753, 23.12], [53.753, 23.123], [53.75, 23.123]]
+    login(c, "demo", pw["demo"])
+    assert c.post("/owner/api/boundary", json={"ring": sq}, headers=H).status_code == 200
+    c.post("/owner/api/logout", headers=H)
+    login(c, "other-owner", pw["other-owner"])
+    half = [[53.7515, 23.12], [53.7545, 23.12], [53.7545, 23.123], [53.7515, 23.123]]       # half on the demo farm's line
+    r = c.post("/owner/api/boundary", json={"ring": half}, headers=H)
+    assert r.status_code == 409 and 4 < r.json()["detail"]["overlap_ha"] < 6
+    assert "53.75" not in r.text and "demo" not in r.text.lower()                          # nothing about the other farm
+    assert c.get("/owner/api/farm").json()["boundary"] is None                             # not saved without confirm
+    r = c.post("/owner/api/boundary", json={"ring": half, "confirm": True}, headers=H)
+    assert r.status_code == 200 and r.json()["overlap_ha"] > 4
+    wall = [[53.753, 23.12], [53.756, 23.12], [53.756, 23.123], [53.753, 23.123]]           # shares only a wall: fine
+    r = c.post("/owner/api/boundary", json={"ring": wall}, headers=H)
+    assert r.status_code == 200 and r.json()["overlap_ha"] == 0
+    c.post("/owner/api/boundary", json={"ring": half, "confirm": True}, headers=H)
+    c.post("/owner/api/logout", headers=H)
+    login(c, "demo", pw["demo"])
+    assert c.get("/owner/api/farm").json()["boundary"]["overlap_ha"] > 4                  # the first owner sees a check is on

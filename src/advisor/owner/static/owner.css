@@ -728,3 +728,54 @@ body:has(#v-farm:not([hidden])) { background: #111A13; }
 @media (min-width: 1000px) { main:has(> #v-farm:not([hidden])) { padding: 0; } }
 .dash > .farm-zoom { position: absolute; width: max-content; }
 @media (min-width: 1000px) { .dash > .farm-zoom { position: sticky; } }
+
+/* ---- the boundary: its row in Your fields, and the drawing mode over the full map ---- */
+.bd-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.07); }
+.bd-txt { flex: 1 1 160px; min-width: 0; display: grid; gap: 2px; }
+.bd-txt b { font: 600 12.5px var(--sans); color: var(--ink-l); }
+.bd-txt span { font: 500 11.5px/1.45 var(--sans); color: var(--mute-l); }
+.bd-txt .bd-flag { color: var(--rust); }
+.bd-go { flex: none; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255,201,77,.6); background: rgba(255,201,77,.1); color: #FFD77A;
+  font: 600 12px var(--sans); cursor: pointer; transition: background-color .15s var(--ease); touch-action: manipulation; }
+@media (hover: hover) { .bd-go:hover { background: rgba(255,201,77,.2); } }
+.bd-go:focus-visible, .bd-b:focus-visible { outline: 2px solid #FFD77A; outline-offset: 2px; }
+
+html:has(body.drawing) { overflow: hidden; }
+body.drawing .dash-title, body.drawing .dash-side, body.drawing .dash-bottom, body.drawing .dash-veil { visibility: hidden; }
+body.drawing .f-pin { opacity: .35; pointer-events: none; }
+.bd-sheet { position: fixed; z-index: 5; left: 10px; right: 10px; bottom: calc(var(--tabs-h) + 10px); padding: 14px 16px; max-height: 52vh; overflow: auto; overscroll-behavior: contain;
+  background: rgba(14,22,16,.9); border-color: rgba(255,201,77,.3); }
+.bd-sheet[hidden] { display: none; }
+.bd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.bd-head h3 { font: 400 20px/1.15 var(--serif); color: #F3EFE3; outline: none; }
+.bd-stat { font: 600 12px var(--sans); color: #FFD77A; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bd-tip { margin: 6px 0 10px; font: 500 12.5px/1.45 var(--sans); color: rgba(243,239,227,.82); }
+.bd-tip.warn { color: var(--rust); }
+.bd-err { margin: 0; font: 500 12px var(--sans); color: var(--rust); } .bd-err:empty { display: none; }
+.bd-warn { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(224,164,124,.12); border: 1px solid rgba(224,164,124,.45); }
+.bd-warn p { margin: 0 0 8px; font: 500 12.5px/1.45 var(--sans); color: #F3D3BC; }
+.bd-warn[hidden] { display: none; }
+.bd-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.bd-acts.end { justify-content: flex-end; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+.bd-b { min-height: 38px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(243,239,227,.25); background: rgba(255,255,255,.05); color: #F3EFE3;
+  font: 600 12px var(--sans); cursor: pointer; touch-action: manipulation; transition: background-color .15s var(--ease); }
+.bd-b[hidden] { display: none; }
+.bd-b:disabled { opacity: .4; cursor: default; }
+.bd-b.gold { border-color: transparent; background: linear-gradient(180deg, #FFD77A, #E0AE3E); color: #1E1608; }
+@media (hover: hover) { .bd-b:not(:disabled):hover { background-color: rgba(255,255,255,.12); } .bd-b.gold:not(:disabled):hover { filter: brightness(1.06); } }
+/* corners: a white ring with a gold centre over a dark edge, easy to grab; the half-way dots are smaller */
+.bd-c { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; cursor: grab; touch-action: none;
+  background: radial-gradient(circle, #FFC94D 0 4px, #fff 4.5px 8px, rgba(8,18,11,.75) 8.5px 10px, transparent 10.5px); }
+.bd-c.sel { background: radial-gradient(circle, #fff 0 4px, #FFC94D 4.5px 8.5px, rgba(8,18,11,.8) 9px 11px, transparent 11.5px); }
+.bd-c:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.bd-m { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; cursor: copy; background: radial-gradient(circle, rgba(255,255,255,.9) 0 3px, rgba(8,18,11,.7) 3.5px 5px, transparent 5.5px); }
+.bd-m:focus-visible { outline: 2px solid #fff; }
+@media (min-width: 1000px) { .bd-sheet { left: calc(var(--rail) + 24px); right: auto; bottom: 24px; width: 420px; max-height: calc(100dvh - var(--chrome-px, 88px) - 48px); } }
+@media (max-height: 500px) and (orientation: landscape) { .bd-sheet { left: auto; right: 10px; bottom: 10px; width: 360px; max-height: calc(100dvh - var(--chrome-px, 46px) - 20px); } }
+.dash > .bd-sheet { position: fixed; }
+/* these two sit over the map, outside the page flow (stronger than ".dash > :not(...)" above) */
+.dash > .bd-sheet.bd-sheet { position: fixed; }
+.dash > .farm-zoom.farm-zoom { position: absolute; }
+@media (min-width: 1000px) { .dash > .farm-zoom.farm-zoom { position: sticky; } }
+@media (max-width: 999px) { .dash { display: flow-root; } }   /* the title's top margin stays inside, so the zoom buttons sit at the top of the map */
+.dash > .farm-zoom.farm-zoom, .dash > .bd-sheet.bd-sheet { z-index: 5; }
