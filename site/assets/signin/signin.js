@@ -1,4 +1,5 @@
-/* Owner sign-in page: device tabs, and an animated walk-through of the install steps for each device.
+/* Owner sign-in page: device tabs, a browser choice on each device, and an animated walk-through of the install steps
+   for each browser (.si-var: its own mock, steps and plan).
    The written steps are the guide (buttons: choosing one shows that step). The animation beside them is decoration: it plays
    only while it is on screen, stops when the tab is hidden, pauses on request (WCAG 2.2.2), and never plays by itself when
    the reader asks for reduced motion (then the steps change only by hand, without movement). */
@@ -16,6 +17,16 @@ skip.addEventListener("change", () => {
 });
 
 // ---------- which device is this? ----------
+// ---------- and which browser? (the in-app names: Chrome on iPhone says CriOS, Edge says EdgiOS / Edg, Firefox FxiOS / Firefox) ----------
+function myBrowser(dev) {
+  const ua = navigator.userAgent;
+  if (dev === "ios") return /CriOS|EdgiOS|FxiOS/.test(ua) ? "other" : "safari";
+  if (dev === "and") return /SamsungBrowser/.test(ua) ? "samsung" : /Firefox/.test(ua) ? "firefox" : "chrome";
+  if (dev === "win") return /Edg\//.test(ua) ? "edge" : "chrome";
+  if (dev === "mac") return /Edg\/|Chrome\//.test(ua) ? "chrome" : "safari";
+  return null;
+}
+
 function myDevice() {
   const ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
   if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch)) return "ios";   // iPadOS presents itself as a Mac
@@ -26,7 +37,8 @@ function myDevice() {
 }
 
 // ---------- the player ----------
-const panels = $$(".si-panel", guide), tabs = $$("[role=tab]", guide);
+const panels = $$(".si-panel", guide), tabs = $$("[role=tab]", guide), vars = $$(".si-var", guide);
+const shown = (panel) => vars.find((v) => panel.contains(v) && !v.hidden);
 const playBtn = $("#si-play"), count = $("#si-count"), live = $("#si-live");
 let cur = null, step = 0, playing = !still.matches, timers = [], visible = false;
 
@@ -80,9 +92,17 @@ function setPlaying(on) {
 function choose(dev, focus) {
   tabs.forEach((t) => { const on = t.dataset.dev === dev; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
   panels.forEach((p) => (p.hidden = p.dataset.dev !== dev));
-  cur = panels.find((p) => p.dataset.dev === dev);
+  cur = shown(panels.find((p) => p.dataset.dev === dev));
   fit(cur); show(cur, 0, { animate: playing && visible });
 }
+// the browser: radio buttons (arrow keys move between them, as for any radio group); the choice shows that browser's walk-through
+function pickBrowser(panel, br, start = true) {
+  $$(".si-var", panel).forEach((v) => (v.hidden = v.dataset.br !== br));
+  const r = $(`input[value="${br}"]`, panel); if (r) r.checked = true;
+  if (!start) return;
+  cur = shown(panel); fit(cur); show(cur, 0, { animate: playing && visible });
+}
+panels.forEach((panel) => $$(".si-brs input", panel).forEach((r) => r.addEventListener("change", () => r.checked && pickBrowser(panel, r.value))));
 
 // tabs: click, and the arrow keys / Home / End (the ARIA tabs pattern; arrows follow the reading direction)
 tabs.forEach((t, i) => {
@@ -94,7 +114,7 @@ tabs.forEach((t, i) => {
   });
 });
 // choosing a step shows it and holds there
-panels.forEach((p) => $$(".si-step", p).forEach((b) => b.addEventListener("click", () => { setPlaying(false); show(p, +b.dataset.i, { animate: false, announce: true }); })));
+vars.forEach((v) => $$(".si-step", v).forEach((b) => b.addEventListener("click", () => { setPlaying(false); show(v, +b.dataset.i, { animate: false, announce: true }); })));
 playBtn.addEventListener("click", () => setPlaying(!playing));
 const nudge = (d) => { setPlaying(false); const n = JSON.parse(cur.dataset.plan).length; show(cur, (step + d + n) % n, { animate: false, announce: true }); };
 $("#si-prev").addEventListener("click", () => nudge(-1));
@@ -110,5 +130,9 @@ addEventListener("resize", () => { if (cur) { fit(cur); show(cur, step, { animat
 const mine = myDevice() || "ios";
 const myTab = tabs.find((t) => t.dataset.dev === mine);
 if (myDevice() && myTab) $(".si-yours", myTab).hidden = false;
+// every device starts on its first browser; this device starts on the browser in use, marked "Yours"
+panels.forEach((panel) => pickBrowser(panel, $(".si-brs input", panel).value, false));
+if (myDevice()) { const panel = panels.find((p) => p.dataset.dev === mine), br = myBrowser(mine), r = panel && $(`input[value="${br}"]`, panel);
+  if (r) { pickBrowser(panel, br, false); $(".si-yours", r.closest("label")).hidden = false; } }
 setPlaying(playing);
 choose(mine);

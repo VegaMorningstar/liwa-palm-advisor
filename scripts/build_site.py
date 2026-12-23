@@ -89,9 +89,17 @@ PAGES = [
     ("sources", "sources/", "sources"),  # citations, glossary and build status on one page
     ("signin", "signin/", None),       # 23 Dec: the owners' way into their private farm dashboard, and how to install it (top bar button)
 ]
-# The owner app (src/advisor/owner, served by the bot's server at /owner/): where "Continue to sign in" goes. It has no public
-# address yet: set this to the server's public address (e.g. the fixed ngrok domain + /owner/) before publishing the site.
-OWNER_APP_URL = "http://localhost:8815/owner/"
+# The owner app (the farm dashboard, src/advisor/owner): where the sign-in buttons go. The one switch:
+#   {"mode": "demo"}   the website's own server-free copy at owner-app/ (scripts/build_owner_demo.py): the demo farm,
+#                      login demo / demo, Jamal as the bot's browser copy. The sign-in page says so.
+#   {"mode": "server", "url": "https://<the server>/owner/"}   the real app on the bot's server: owners' own logins and data, the real bot.
+OWNER_APP = {"mode": "demo"}
+
+
+def owner_url(base: str, code: str) -> str:
+    """Where a sign-in button goes from a page whose way to the site root is `base`. The app speaks English and Arabic."""
+    url = OWNER_APP["url"] if OWNER_APP["mode"] == "server" else base + "owner-app/"
+    return url + ("?lang=ar" if code == "ar" else "")
 # Pages merged on 15 Dec: the old address sends visitors (and the part of the page they asked for) to the new one.
 REDIRECTS = {"worker/": "use/#weekly", "start/": "use/#try", "owner/": "use/#get",
              "proof/": "mvp/#top",         # 19 Dec: its parts moved, see MOVED
@@ -354,7 +362,7 @@ def main() -> int:
                             "gl": glossary, "mc": {str(i): {**d["mc"]["faq"][i], "u": root + u, "p": d["mc"]["go"].replace("{p}", d["nav"][n])} for g in FAQ for i, u, n in g}, "root": root, "base": base, "mcback": d["mc"]["back"], "mcny": {k: d["mc"][k] for k in ("ny_bubble", "ny_msg", "ny_go")}}
             if pid == "dashboard":
                 page_strings["fw"] = d["fw"]       # only this page downloads the dashboard strings
-                page_strings["si"] = {**{k: d["si"][k] for k in ("cta_k", "cta_h", "cta_p", "cta_go", "cta_app", "cta_this")}, "url": OWNER_APP_URL + ("?lang=ar" if code == "ar" else "")}   # the owner sign-in cards on the map
+                page_strings["si"] = {**{k: d["si"][k] for k in ("cta_k", "cta_h", "cta_p", "cta_go", "cta_app", "cta_this")}, "url": owner_url(base, code)}   # the owner sign-in cards on the map
             if pid == "signin":
                 page_strings["si"] = {k: d["si"][k] for k in ("skip_on", "skip_off", "stepof", "play", "pause")}
             if pid in ("community", "mvp"):
@@ -374,7 +382,10 @@ def main() -> int:
             video = (f'<section class="demo-video" id="video" aria-labelledby="video-t"><h2 id="video-t">{vid["t"]}</h2><p>{vid["p"]}</p>'
                      f'{call}<div class="dv-frame">{film}</div></section>')
             special = {"video": video, "film_url": f"https://www.youtube.com/watch?v={DEMO_VIDEO}" if DEMO_VIDEO else "#video", "lang": code, "dir": direction, "base": base, "root": root, "page": pid,
-                       "owner_url": OWNER_APP_URL + ("?lang=ar" if code == "ar" else ""),   # the owner app speaks English and Arabic
+                       "owner_url": owner_url(base, code),
+                       "mock_url": "…/owner-app/" if OWNER_APP["mode"] == "demo" else "…/owner/",   # the address shown in the install walk-throughs
+                       "si_go": d["si"]["go_demo"] if OWNER_APP["mode"] == "demo" else d["si"]["go"],
+                       "si_demo": f'<p class="si-demo-note">{html.escape(d["si"]["demo"], quote=False)}</p>' if OWNER_APP["mode"] == "demo" else "",
                        "signin_cur": ' aria-current="page"' if pid == "signin" else "", "shot_lang": "ar" if code == "ar" else "en", "mock_dir": "rtl" if code == "ar" else "ltr",   # Hindi and Urdu mocks show the English menus they quote
                        "switcher": switcher, "nav_links": "\n    ".join(nav_links), "crumbs": crumbs,
                        "page_title": html.escape(re.sub(r"<[^>]+>", "", title), quote=False),

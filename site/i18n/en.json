@@ -815,7 +815,10 @@
       "title": "Growth and next steps",
       "answer": "How the project grew from registration to a real farm, what changed because people spoke up, and where it goes next."
     },
-    "signin": {"title": "Sign in to your farm dashboard", "answer": "For farm owners: your own fields, this week's watering advice, water salt and weather warnings in one private dashboard. It installs like an app on phones and computers."}
+    "signin": {
+      "title": "Sign in to your farm dashboard",
+      "answer": "For farm owners: your own fields, this week's watering advice, water salt and weather warnings in one private dashboard. It installs like an app on phones and computers."
+    }
   },
   "jr": {
     "title": "From space to the roots",
@@ -1162,7 +1165,13 @@
         "alt": "windbreak",
         "d": "A row of trees, such as ghaf, planted to slow the wind and stop blowing sand."
       },
-      {"id": "sms", "g": "farm", "t": "SMS", "alt": "SMS", "d": "Ordinary text messages that work on every mobile phone, even a basic one without internet."},
+      {
+        "id": "sms",
+        "g": "farm",
+        "t": "SMS",
+        "alt": "SMS",
+        "d": "Ordinary text messages that work on every mobile phone, even a basic one without internet."
+      },
       {
         "id": "vigour",
         "g": "sat",
@@ -3227,43 +3236,104 @@
     "dev": {
       "ios": {
         "tab": "iPhone and iPad",
-        "steps": [
-          "Open your farm dashboard in Safari, with the button above.",
-          "Tap the Share button. On newer iPhones, tap ⋯ first, then Share.",
-          "Scroll down and tap “Add to Home Screen”.",
-          "Tap “Add”. The Owners' Circle icon appears on your Home Screen."
-        ],
-        "note": "Using Chrome or Edge on your iPhone? Their Share button leads to the same “Add to Home Screen”."
+        "br": {
+          "safari": {
+            "steps": [
+              "Open your farm dashboard in Safari, with the button above.",
+              "Tap the Share button. On newer iPhones, tap ⋯ first, then Share.",
+              "Scroll down and tap “Add to Home Screen”.",
+              "Tap “Add”. The Owners' Circle icon appears on your Home Screen."
+            ],
+            "note": "On an iPad, the Share button is at the top, beside the address."
+          },
+          "other": {
+            "steps": [
+              "Open your farm dashboard in Chrome, Edge or Firefox, with the button above.",
+              "Tap the Share button in the address bar. If you can't see it, tap ⋯ first, then Share.",
+              "Scroll down and tap “Add to Home Screen”.",
+              "Tap “Add”. The Owners' Circle icon appears on your Home Screen."
+            ],
+            "note": "This needs iOS 16.4 or newer. On an older iPhone, open the link in Safari."
+          }
+        }
       },
       "and": {
         "tab": "Android",
-        "steps": [
-          "Open your farm dashboard in Chrome, with the button above.",
-          "Tap the menu ⋮ at the top right.",
-          "Tap “Add to Home screen”, or “Install app” if you see it.",
-          "Tap “Install”. The icon appears on your home screen and with your apps."
-        ],
-        "note": "Samsung Internet: tap the menu ≡, then “Add page to”, then “Home screen”."
+        "br": {
+          "chrome": {
+            "steps": [
+              "Open your farm dashboard in Chrome, with the button above.",
+              "Tap the menu ⋮ at the top right.",
+              "Tap “Add to Home screen”, or “Install app” if you see it.",
+              "Tap “Install”. The icon appears on your home screen and with your apps."
+            ],
+            "note": "Another browser? Look in its menu for “Add to Home screen” or “Install”."
+          },
+          "samsung": {
+            "steps": [
+              "Open your farm dashboard in Samsung Internet, with the button above.",
+              "Tap the menu ≡ at the bottom right.",
+              "Tap “Add page to”.",
+              "Tap “Home screen”, then “Add”. The icon appears on your home screen."
+            ],
+            "note": "See an install icon in the address bar? Tapping it does the same in one step."
+          },
+          "firefox": {
+            "steps": [
+              "Open your farm dashboard in Firefox, with the button above.",
+              "Tap the menu ⋮.",
+              "Tap “Add app to Home screen” (on some phones: “Add to Home screen”).",
+              "Tap “Add”. The icon appears on your home screen."
+            ],
+            "note": "Your phone may then ask how to place the icon: “Add automatically” is easiest."
+          }
+        }
       },
       "win": {
         "tab": "Windows",
-        "steps": [
-          "Open your farm dashboard in Edge or Chrome, with the button above.",
-          "Click the install icon at the right end of the address bar.",
-          "Click “Install”.",
-          "It opens in its own window. Find it later in the Start menu, or pin it to the taskbar."
-        ],
-        "note": "No icon in the address bar? Open the browser menu and choose “Apps”, then “Install this site as an app” (Edge), or “Cast, save and share”, then “Install page as app” (Chrome)."
+        "br": {
+          "edge": {
+            "steps": [
+              "Open your farm dashboard in Edge, with the button above.",
+              "Click the “App available” icon at the right end of the address bar.",
+              "Click “Install”.",
+              "It opens in its own window. Find it later in the Start menu, or pin it to the taskbar."
+            ],
+            "note": "No icon in the address bar? Open the menu …, then “Apps”, then “Install this site as an app”."
+          },
+          "chrome": {
+            "steps": [
+              "Open your farm dashboard in Chrome, with the button above.",
+              "Click the install icon at the right end of the address bar.",
+              "Click “Install”.",
+              "It opens in its own window. Find it later in the Start menu, or pin it to the taskbar."
+            ],
+            "note": "No icon? Open the menu ⋮, then “Cast, save and share”, then “Install page as app”. Firefox can't install apps on a computer: use Edge or Chrome."
+          }
+        }
       },
       "mac": {
         "tab": "Mac",
-        "steps": [
-          "Open your farm dashboard in Safari, with the button above.",
-          "In the menu bar at the top, click “File”.",
-          "Click “Add to Dock…”.",
-          "Click “Add”. The icon appears in your Dock and in Launchpad."
-        ],
-        "note": "Safari needs macOS Sonoma or newer. In Chrome, click the install icon in the address bar, then “Install”."
+        "br": {
+          "safari": {
+            "steps": [
+              "Open your farm dashboard in Safari, with the button above.",
+              "In the menu bar at the top, click “File”.",
+              "Click “Add to Dock…”.",
+              "Click “Add”. The icon appears in your Dock and in Launchpad."
+            ],
+            "note": "Safari needs macOS Sonoma or newer. Firefox can't install apps on a computer: use Safari, Chrome or Edge."
+          },
+          "chrome": {
+            "steps": [
+              "Open your farm dashboard in Chrome or Edge, with the button above.",
+              "Click the install icon at the right end of the address bar.",
+              "Click “Install”.",
+              "It opens in its own window and in the Dock. To keep it there, right-click its Dock icon, then Options, then “Keep in Dock”."
+            ],
+            "note": "No icon? In Chrome, open the menu ⋮, then “Cast, save and share”, then “Install page as app”. In Edge: the menu …, then “Apps”."
+          }
+        }
       }
     },
     "ui": {
@@ -3291,13 +3361,29 @@
       "close": "Close Window",
       "dock_t": "Add to Dock",
       "welcome": "Welcome back",
-      "farm": "Demo farm"
+      "farm": "Demo farm",
+      "inst_q": "Install app?",
+      "addto": "Add page to",
+      "homescr": "Home screen",
+      "bookmarks": "Bookmarks",
+      "downloads": "Downloads",
+      "quick": "Quick access",
+      "a2hs_ff": "Add app to Home screen",
+      "avail": "App available"
     },
     "cta_k": "For farm owners",
     "cta_h": "Is one of these farms yours?",
     "cta_p": "Your private dashboard shows your own fields up close, this week's watering advice, water salt and weather warnings.",
     "cta_go": "Sign in to your farm dashboard",
     "cta_this": "Is this your farm?",
-    "cta_app": "Works on phones and computers, and installs like an app."
+    "cta_app": "Works on phones and computers, and installs like an app.",
+    "br_pick": "Choose your browser",
+    "yours_br": "Yours",
+    "brn": {
+      "ios_other": "Chrome, Edge or Firefox",
+      "mac_other": "Chrome or Edge"
+    },
+    "go_demo": "Open the demo farm",
+    "demo": "Try it now on our demo farm: the username and the password are both “demo”. Example data only. Farms get their own sign-in when we start onboarding them."
   }
 }

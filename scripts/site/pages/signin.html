@@ -1,5 +1,5 @@
 <!-- ============ OWNER SIGN-IN: the door to the owner's private dashboard (the owner app), and how to keep it on a phone or computer ============
-     The button opens the owner app (OWNER_APP_URL in build_site.py). Installing happens there, on the app's own address: this page
+     The button opens the owner app (OWNER_APP in build_site.py: the website's demo copy, or the server). Installing happens there, on the app's own address: this page
      teaches it. Each device has its steps as text (the real guide, read by screen readers) beside an animated mock of the same steps
      (decorative, aria-hidden); the animation pauses, steps by hand, and stays still for reduced motion. -->
 <header class="si-hero" id="top" data-s>
@@ -8,7 +8,7 @@
       <p class="si-k">{{si.eyebrow}}</p>
       <h1>{{si.h}}</h1>
       <p class="answer">{{si.p}}</p>
-      <a class="si-go" id="si-go" href="{{owner_url}}">{{si.go}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="si-go" id="si-go" href="{{owner_url}}">{{si_go}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>{{si_demo}}
       <p class="si-acct">{{si.acct}} <span class="si-new">{{si.new}} <a href="{{root}}use/#get">{{si.join}}</a></span></p>
       <div class="si-skip js-only">
         <input type="checkbox" id="si-skip" aria-describedby="si-skip-msg">
@@ -44,107 +44,253 @@
         <button type="button" role="tab" id="si-t-mac" aria-controls="si-p-mac" aria-selected="false" tabindex="-1" data-dev="mac"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="7" width="20" height="14" rx="2"/><path d="M2.5 25h27l-2-4h-23z"/></g></svg><span>{{si.dev.mac.tab}}</span><small class="si-yours" hidden>{{si.yours}}</small></button>
       </div>
 
-      <!-- iPhone and iPad: Safari, the Share sheet, the Add dialog, the Home Screen -->
-      <div class="si-panel" role="tabpanel" id="si-p-ios" aria-labelledby="si-t-ios" data-dev="ios" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"share"},{"sc":1,"tg":"a2hs"},{"sc":2,"tg":"add","then":3}]'>
+      <!-- iPhone and iPad: one walk-through per browser (the mocks are decoration; the written steps are the guide) -->
+      <div class="si-panel" role="tabpanel" id="si-p-ios" aria-labelledby="si-t-ios" data-dev="ios">
         <h3 class="si-dev-h">{{si.dev.ios.tab}}</h3>
-        <div class="si-demo">
+        <fieldset class="si-brs js-only"><legend>{{si.br_pick}}</legend>
+          <label class="si-br"><input type="radio" name="si-br-ios" value="safari" checked><span>Safari</span><small class="si-yours" hidden>{{si.yours_br}}</small></label>
+          <label class="si-br"><input type="radio" name="si-br-ios" value="other"><span>{{si.brn.ios_other}}</span><small class="si-yours" hidden>{{si.yours_br}}</small></label>
+        </fieldset>
+        <div class="si-var" data-br="safari" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"share"},{"sc":1,"tg":"a2hs"},{"sc":2,"tg":"add","then":3}]'>
+          <h4 class="si-br-h">Safari</h4>
+          <div class="si-demo">
           <div class="si-stage st-phone" aria-hidden="true"><div class="mk mk-phone mk-ios" dir="{{mock_dir}}" data-sc="0">
             <div class="mk-island"></div>
             <div class="mk-status"><b>9:41</b><i></i></div>
             <div class="sc sc0"><img class="mk-page" src="{{base}}assets/signin/dash-ph-{{shot_lang}}.webp?v={{v}}" alt="" loading="lazy">
-              <div class="ios-bar"><div class="ios-url" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg>…/owner/</div>
+              <div class="ios-bar"><div class="ios-url" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg>{{mock_url}}</div>
                 <div class="ios-tools"><i><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i><i data-tg="share"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M5 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H5zM19 5h-2"/></svg></i><i><svg viewBox="0 0 24 24"><rect x="5" y="5" width="11" height="11" rx="2"/><path d="M9 19h10V9"/></svg></i></div></div></div>
-            <div class="sc sc1"><div class="ios-sheet"><div class="ios-sh-head"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span><b>Owners' Circle</b><small>…/owner/</small></span></div>
+            <div class="sc sc1"><div class="ios-sheet"><div class="ios-sh-head"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span><b>Owners' Circle</b><small>{{mock_url}}</small></span></div>
               <div class="ios-apps"><i></i><i></i><i></i><i></i><i></i></div>
               <ul class="ios-list"><li>{{si.ui.copy}}<svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg></li><li>{{si.ui.rlist}}<svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M10 12h4"/></svg></li><li>{{si.ui.bmark}}<svg viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/></svg></li><li data-tg="a2hs">{{si.ui.a2hs}}<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></li></ul></div></div>
             <div class="sc sc2"><div class="ios-add"><div class="ios-add-bar"><span>{{si.ui.cancel}}</span><b>{{si.ui.a2hs}}</b><span class="ios-add-go" data-tg="add">{{si.ui.add}}</span></div>
-              <div class="ios-add-card"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span><b>Owners' Circle</b><small>…/owner/</small></span></div></div></div>
+              <div class="ios-add-card"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span><b>Owners' Circle</b><small>{{mock_url}}</small></span></div></div></div>
             <div class="sc sc3 home"><div class="home-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="home-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><small>Owners' Circle</small></span></div><div class="home-dock"><i></i><i></i><i></i><i></i></div></div>
             <span class="mk-ptr finger"></span>
           </div></div>
           <div class="si-side">
             <ol class="si-steps">
-              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.ios.steps.0}}</span></button></li>
-              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.ios.steps.1}}</span></button></li>
-              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.ios.steps.2}}</span></button></li>
-              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.ios.steps.3}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.ios.br.safari.steps.0}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.ios.br.safari.steps.1}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.ios.br.safari.steps.2}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.ios.br.safari.steps.3}}</span></button></li>
             </ol>
-            <p class="si-note">{{si.dev.ios.note}}</p>
+            <p class="si-note">{{si.dev.ios.br.safari.note}}</p>
+          </div>
+          </div>
+        </div>
+        <div class="si-var" data-br="other" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"share"},{"sc":1,"tg":"a2hs"},{"sc":2,"tg":"add","then":3}]'>
+          <h4 class="si-br-h">{{si.brn.ios_other}}</h4>
+          <div class="si-demo">
+          <div class="si-stage st-phone" aria-hidden="true"><div class="mk mk-phone mk-ios mk-ioc" dir="{{mock_dir}}" data-sc="0">
+            <div class="mk-island"></div>
+            <div class="mk-status"><b>9:41</b><i></i></div>
+            <div class="sc sc0"><div class="ioc-bar"><div class="ioc-url" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg>{{mock_url}}</div><i class="ioc-share" data-tg="share"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg></i></div><img class="mk-page" src="{{base}}assets/signin/dash-ph-{{shot_lang}}.webp?v={{v}}" alt="" loading="lazy"></div>
+            <div class="sc sc1"><div class="ios-sheet"><div class="ios-sh-head"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span><b>Owners' Circle</b><small>{{mock_url}}</small></span></div>
+              <div class="ios-apps"><i></i><i></i><i></i><i></i><i></i></div>
+              <ul class="ios-list"><li>{{si.ui.copy}}<svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg></li><li>{{si.ui.rlist}}<svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M10 12h4"/></svg></li><li>{{si.ui.bmark}}<svg viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/></svg></li><li data-tg="a2hs">{{si.ui.a2hs}}<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></li></ul></div></div>
+            <div class="sc sc2"><div class="ios-add"><div class="ios-add-bar"><span>{{si.ui.cancel}}</span><b>{{si.ui.a2hs}}</b><span class="ios-add-go" data-tg="add">{{si.ui.add}}</span></div>
+              <div class="ios-add-card"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span><b>Owners' Circle</b><small>{{mock_url}}</small></span></div></div></div>
+            <div class="sc sc3 home"><div class="home-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="home-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><small>Owners' Circle</small></span></div><div class="home-dock"><i></i><i></i><i></i><i></i></div></div>
+            <span class="mk-ptr finger"></span>
+          </div></div>
+          <div class="si-side">
+            <ol class="si-steps">
+              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.ios.br.other.steps.0}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.ios.br.other.steps.1}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.ios.br.other.steps.2}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.ios.br.other.steps.3}}</span></button></li>
+            </ol>
+            <p class="si-note">{{si.dev.ios.br.other.note}}</p>
+          </div>
           </div>
         </div>
       </div>
 
-      <!-- Android: Chrome, its menu, the Install dialog, the home screen -->
-      <div class="si-panel" role="tabpanel" id="si-p-and" aria-labelledby="si-t-and" data-dev="and" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"dots"},{"sc":1,"tg":"a2hs"},{"sc":2,"tg":"install","then":3}]'>
+      <!-- Android: one walk-through per browser (the mocks are decoration; the written steps are the guide) -->
+      <div class="si-panel" role="tabpanel" id="si-p-and" aria-labelledby="si-t-and" data-dev="and">
         <h3 class="si-dev-h">{{si.dev.and.tab}}</h3>
-        <div class="si-demo">
+        <fieldset class="si-brs js-only"><legend>{{si.br_pick}}</legend>
+          <label class="si-br"><input type="radio" name="si-br-and" value="chrome" checked><span>Chrome</span><small class="si-yours" hidden>{{si.yours_br}}</small></label>
+          <label class="si-br"><input type="radio" name="si-br-and" value="samsung"><span>Samsung Internet</span><small class="si-yours" hidden>{{si.yours_br}}</small></label>
+          <label class="si-br"><input type="radio" name="si-br-and" value="firefox"><span>Firefox</span><small class="si-yours" hidden>{{si.yours_br}}</small></label>
+        </fieldset>
+        <div class="si-var" data-br="chrome" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"dots"},{"sc":1,"tg":"a2hs"},{"sc":2,"tg":"install","then":3}]'>
+          <h4 class="si-br-h">Chrome</h4>
+          <div class="si-demo">
           <div class="si-stage st-phone" aria-hidden="true"><div class="mk mk-phone mk-and" dir="{{mock_dir}}" data-sc="0">
             <div class="mk-status"><b>9:41</b><i></i></div>
-            <div class="sc sc0"><div class="and-bar"><svg class="and-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg><div class="and-url" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg>…/owner/</div><i class="and-tabs">1</i><i class="and-dots" data-tg="dots"><b></b><b></b><b></b></i></div>
+            <div class="sc sc0"><div class="and-bar"><svg class="and-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg><div class="and-url" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg>{{mock_url}}</div><i class="and-tabs">1</i><i class="and-dots" data-tg="dots"><b></b><b></b><b></b></i></div>
               <img class="mk-page" src="{{base}}assets/signin/dash-ph-{{shot_lang}}.webp?v={{v}}" alt="" loading="lazy"></div>
             <div class="sc sc1"><ul class="and-menu"><li>{{si.ui.newtab}}</li><li>{{si.ui.history}}</li><li data-tg="a2hs"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8v6M9 11h6"/></svg>{{si.ui.a2hs_and}}</li><li>{{si.ui.settings}}</li></ul></div>
-            <div class="sc sc2"><div class="and-dlg"><b>{{si.ui.inst_t}}</b><div class="and-dlg-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span>Owners' Circle<small>…/owner/</small></span></div><div class="and-dlg-btns"><span>{{si.ui.cancel}}</span><span class="and-go" data-tg="install">{{si.ui.install}}</span></div></div></div>
+            <div class="sc sc2"><div class="and-dlg"><b>{{si.ui.inst_t}}</b><div class="and-dlg-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span>Owners' Circle<small>{{mock_url}}</small></span></div><div class="and-dlg-btns"><span>{{si.ui.cancel}}</span><span class="and-go" data-tg="install">{{si.ui.install}}</span></div></div></div>
             <div class="sc sc3 home"><div class="home-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="home-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><small>Owners' Circle</small></span></div><div class="home-dock"><i></i><i></i><i></i><i></i></div></div>
             <span class="mk-ptr finger"></span>
           </div></div>
           <div class="si-side">
             <ol class="si-steps">
-              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.and.steps.0}}</span></button></li>
-              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.and.steps.1}}</span></button></li>
-              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.and.steps.2}}</span></button></li>
-              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.and.steps.3}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.and.br.chrome.steps.0}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.and.br.chrome.steps.1}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.and.br.chrome.steps.2}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.and.br.chrome.steps.3}}</span></button></li>
             </ol>
-            <p class="si-note">{{si.dev.and.note}}</p>
+            <p class="si-note">{{si.dev.and.br.chrome.note}}</p>
+          </div>
+          </div>
+        </div>
+        <div class="si-var" data-br="samsung" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"menu"},{"sc":1,"tg":"addto"},{"sc":2,"tg":"home","then":3}]'>
+          <h4 class="si-br-h">Samsung Internet</h4>
+          <div class="si-demo">
+          <div class="si-stage st-phone" aria-hidden="true"><div class="mk mk-phone mk-and mk-sam" dir="{{mock_dir}}" data-sc="0">
+            <div class="mk-status"><b>9:41</b><i></i></div>
+            <div class="sc sc0"><div class="and-bar"><div class="and-url" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg>{{mock_url}}</div></div><img class="mk-page" src="{{base}}assets/signin/dash-ph-{{shot_lang}}.webp?v={{v}}" alt="" loading="lazy"><div class="sam-bot"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg><i class="and-tabs">1</i><i class="sam-menu" data-tg="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></i></div></div>
+            <div class="sc sc1"><div class="sam-sheet"><div class="sam-grid"><span><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>{{si.ui.bookmarks}}</span><span><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{si.ui.downloads}}</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>{{si.ui.history}}</span><span data-tg="addto"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>{{si.ui.addto}}</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>{{si.ui.settings}}</span><span><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>{{si.ui.newtab}}</span></div></div></div>
+            <div class="sc sc2"><div class="sam-sheet"><b>{{si.ui.addto}}</b><ul class="sam-list"><li>{{si.ui.bookmarks}}</li><li>{{si.ui.quick}}</li><li data-tg="home">{{si.ui.homescr}}</li></ul></div></div>
+            <div class="sc sc3 home"><div class="home-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="home-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><small>Owners' Circle</small></span></div><div class="home-dock"><i></i><i></i><i></i><i></i></div></div>
+            <span class="mk-ptr finger"></span>
+          </div></div>
+          <div class="si-side">
+            <ol class="si-steps">
+              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.and.br.samsung.steps.0}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.and.br.samsung.steps.1}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.and.br.samsung.steps.2}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.and.br.samsung.steps.3}}</span></button></li>
+            </ol>
+            <p class="si-note">{{si.dev.and.br.samsung.note}}</p>
+          </div>
+          </div>
+        </div>
+        <div class="si-var" data-br="firefox" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"dots"},{"sc":1,"tg":"a2hs"},{"sc":2,"tg":"add","then":3}]'>
+          <h4 class="si-br-h">Firefox</h4>
+          <div class="si-demo">
+          <div class="si-stage st-phone" aria-hidden="true"><div class="mk mk-phone mk-and mk-ff" dir="{{mock_dir}}" data-sc="0">
+            <div class="mk-status"><b>9:41</b><i></i></div>
+            <div class="sc sc0"><div class="and-bar"><div class="and-url" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg>{{mock_url}}</div><i class="and-tabs">1</i><i class="and-dots" data-tg="dots"><b></b><b></b><b></b></i></div>
+              <img class="mk-page" src="{{base}}assets/signin/dash-ph-{{shot_lang}}.webp?v={{v}}" alt="" loading="lazy"></div>
+            <div class="sc sc1"><ul class="and-menu"><li>{{si.ui.newtab}}</li><li>{{si.ui.bookmarks}}</li><li data-tg="a2hs"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8v6M9 11h6"/></svg>{{si.ui.a2hs_ff}}</li><li>{{si.ui.settings}}</li></ul></div>
+            <div class="sc sc2"><div class="and-dlg"><b>{{si.ui.a2hs_and}}</b><div class="and-dlg-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span>Owners' Circle<small>{{mock_url}}</small></span></div><div class="and-dlg-btns"><span>{{si.ui.cancel}}</span><span class="and-go" data-tg="add">{{si.ui.add}}</span></div></div></div>
+            <div class="sc sc3 home"><div class="home-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="home-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><small>Owners' Circle</small></span></div><div class="home-dock"><i></i><i></i><i></i><i></i></div></div>
+            <span class="mk-ptr finger"></span>
+          </div></div>
+          <div class="si-side">
+            <ol class="si-steps">
+              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.and.br.firefox.steps.0}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.and.br.firefox.steps.1}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.and.br.firefox.steps.2}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.and.br.firefox.steps.3}}</span></button></li>
+            </ol>
+            <p class="si-note">{{si.dev.and.br.firefox.note}}</p>
+          </div>
           </div>
         </div>
       </div>
 
-      <!-- Windows: Edge, the install icon in the address bar, the Install flyout, its own window and a taskbar icon -->
-      <div class="si-panel" role="tabpanel" id="si-p-win" aria-labelledby="si-t-win" data-dev="win" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"inst"},{"sc":1,"tg":"install"},{"sc":2,"tg":"task"}]'>
+      <!-- Windows: one walk-through per browser (the mocks are decoration; the written steps are the guide) -->
+      <div class="si-panel" role="tabpanel" id="si-p-win" aria-labelledby="si-t-win" data-dev="win">
         <h3 class="si-dev-h">{{si.dev.win.tab}}</h3>
-        <div class="si-demo">
+        <fieldset class="si-brs js-only"><legend>{{si.br_pick}}</legend>
+          <label class="si-br"><input type="radio" name="si-br-win" value="edge" checked><span>Edge</span><small class="si-yours" hidden>{{si.yours_br}}</small></label>
+          <label class="si-br"><input type="radio" name="si-br-win" value="chrome"><span>Chrome</span><small class="si-yours" hidden>{{si.yours_br}}</small></label>
+        </fieldset>
+        <div class="si-var" data-br="edge" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"inst"},{"sc":1,"tg":"install"},{"sc":2,"tg":"task"}]'>
+          <h4 class="si-br-h">Edge</h4>
+          <div class="si-demo">
           <div class="si-stage st-desk" aria-hidden="true"><div class="mk mk-desk mk-win" dir="{{mock_dir}}" data-sc="0">
             <div class="win-win sc-keep"><div class="win-tabs"><span class="win-tab"><img src="{{base}}assets/signin/owner-icon.png" alt="">Owners' Circle</span><i class="win-ctl"><b></b><b></b><b></b></i></div>
-              <div class="win-bar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M19 4v4h-4"/></svg><div class="win-url" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg><span>…/owner/</span><i class="win-inst" data-tg="inst"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 7v6M9 10l3 3 3-3M8 20h8"/></svg></i></div><i class="win-more"><b></b><b></b><b></b></i></div>
+              <div class="win-bar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M19 4v4h-4"/></svg><div class="win-url" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg><span>{{mock_url}}</span><i class="win-inst" data-tg="inst"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 7v6M9 10l3 3 3-3M8 20h8"/></svg></i></div><i class="win-more"><b></b><b></b><b></b></i></div>
               <img class="mk-page" src="{{base}}assets/signin/dash-lap-{{shot_lang}}.webp?v={{v}}" alt="" loading="lazy"></div>
-            <div class="sc sc1"><div class="win-fly"><div class="win-fly-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span><b>{{si.ui.inst_win}}</b><small>…/owner/</small></span></div><div class="win-fly-btns"><span class="win-go" data-tg="install">{{si.ui.install}}</span><span>{{si.ui.notnow}}</span></div></div></div>
+            <div class="sc sc1"><div class="win-fly"><div class="win-fly-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span><b>{{si.ui.inst_win}}</b><small>{{mock_url}}</small></span></div><div class="win-fly-btns"><span class="win-go" data-tg="install">{{si.ui.install}}</span><span>{{si.ui.notnow}}</span></div></div></div>
             <div class="sc sc2"><div class="win-app"><div class="win-app-title"><img src="{{base}}assets/signin/owner-icon.png" alt="">Owners' Circle<i class="win-ctl"><b></b><b></b><b></b></i></div><img class="mk-page" src="{{base}}assets/signin/dash-lap-{{shot_lang}}.webp?v={{v}}" alt="" loading="lazy"></div>
               <div class="win-task"><i></i><i></i><i></i><span class="win-task-app" data-tg="task"><img src="{{base}}assets/signin/owner-icon.png" alt=""></span><i></i></div></div>
             <span class="mk-ptr cursor"><svg viewBox="0 0 20 24"><path d="M2 2l14 11-6.4.6 3.8 7.6-2.6 1.3-3.8-7.7L2 19z"/></svg></span>
           </div></div>
           <div class="si-side">
             <ol class="si-steps">
-              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.win.steps.0}}</span></button></li>
-              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.win.steps.1}}</span></button></li>
-              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.win.steps.2}}</span></button></li>
-              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.win.steps.3}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.win.br.edge.steps.0}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.win.br.edge.steps.1}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.win.br.edge.steps.2}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.win.br.edge.steps.3}}</span></button></li>
             </ol>
-            <p class="si-note">{{si.dev.win.note}}</p>
+            <p class="si-note">{{si.dev.win.br.edge.note}}</p>
+          </div>
+          </div>
+        </div>
+        <div class="si-var" data-br="chrome" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"inst"},{"sc":1,"tg":"install"},{"sc":2,"tg":"task"}]'>
+          <h4 class="si-br-h">Chrome</h4>
+          <div class="si-demo">
+          <div class="si-stage st-desk" aria-hidden="true"><div class="mk mk-desk mk-win mk-wc" dir="{{mock_dir}}" data-sc="0">
+            <div class="win-win sc-keep"><div class="win-tabs"><span class="win-tab"><img src="{{base}}assets/signin/owner-icon.png" alt="">Owners' Circle</span><i class="win-ctl"><b></b><b></b><b></b></i></div>
+              <div class="win-bar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M19 4v4h-4"/></svg><div class="win-url" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg><span>{{mock_url}}</span><i class="win-inst" data-tg="inst"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 7v6M9 10l3 3 3-3M8 20h8"/></svg></i></div><i class="win-more"><b></b><b></b><b></b></i></div>
+              <img class="mk-page" src="{{base}}assets/signin/dash-lap-{{shot_lang}}.webp?v={{v}}" alt="" loading="lazy"></div>
+            <div class="sc sc1"><div class="win-fly"><b class="win-fly-q">{{si.ui.inst_q}}</b><div class="win-fly-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span><b>Owners' Circle</b><small>{{mock_url}}</small></span></div><div class="win-fly-btns"><span>{{si.ui.cancel}}</span><span class="win-go" data-tg="install">{{si.ui.install}}</span></div></div></div>
+            <div class="sc sc2"><div class="win-app"><div class="win-app-title"><img src="{{base}}assets/signin/owner-icon.png" alt="">Owners' Circle<i class="win-ctl"><b></b><b></b><b></b></i></div><img class="mk-page" src="{{base}}assets/signin/dash-lap-{{shot_lang}}.webp?v={{v}}" alt="" loading="lazy"></div>
+              <div class="win-task"><i></i><i></i><i></i><span class="win-task-app" data-tg="task"><img src="{{base}}assets/signin/owner-icon.png" alt=""></span><i></i></div></div>
+            <span class="mk-ptr cursor"><svg viewBox="0 0 20 24"><path d="M2 2l14 11-6.4.6 3.8 7.6-2.6 1.3-3.8-7.7L2 19z"/></svg></span>
+          </div></div>
+          <div class="si-side">
+            <ol class="si-steps">
+              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.win.br.chrome.steps.0}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.win.br.chrome.steps.1}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.win.br.chrome.steps.2}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.win.br.chrome.steps.3}}</span></button></li>
+            </ol>
+            <p class="si-note">{{si.dev.win.br.chrome.note}}</p>
+          </div>
           </div>
         </div>
       </div>
 
-      <!-- Mac: Safari, the File menu, Add to Dock, the Dock -->
-      <div class="si-panel" role="tabpanel" id="si-p-mac" aria-labelledby="si-t-mac" data-dev="mac" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"file"},{"sc":1,"tg":"dock"},{"sc":2,"tg":"add","then":3}]'>
+      <!-- Mac: one walk-through per browser (the mocks are decoration; the written steps are the guide) -->
+      <div class="si-panel" role="tabpanel" id="si-p-mac" aria-labelledby="si-t-mac" data-dev="mac">
         <h3 class="si-dev-h">{{si.dev.mac.tab}}</h3>
-        <div class="si-demo">
+        <fieldset class="si-brs js-only"><legend>{{si.br_pick}}</legend>
+          <label class="si-br"><input type="radio" name="si-br-mac" value="safari" checked><span>Safari</span><small class="si-yours" hidden>{{si.yours_br}}</small></label>
+          <label class="si-br"><input type="radio" name="si-br-mac" value="chrome"><span>{{si.brn.mac_other}}</span><small class="si-yours" hidden>{{si.yours_br}}</small></label>
+        </fieldset>
+        <div class="si-var" data-br="safari" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"file"},{"sc":1,"tg":"dock"},{"sc":2,"tg":"add","then":3}]'>
+          <h4 class="si-br-h">Safari</h4>
+          <div class="si-demo">
           <div class="si-stage st-desk" aria-hidden="true"><div class="mk mk-desk mk-mac" dir="{{mock_dir}}" data-sc="0">
             <div class="mac-menu"><i class="mac-logo"></i><b>Safari</b><span data-tg="file">{{si.ui.file}}</span><span>{{si.ui.edit}}</span><span>{{si.ui.view}}</span></div>
-            <div class="mac-win"><div class="mac-bar"><i class="mac-dots"><b></b><b></b><b></b></i><div class="mac-url" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg>…/owner/</div></div>
+            <div class="mac-win"><div class="mac-bar"><i class="mac-dots"><b></b><b></b><b></b></i><div class="mac-url" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg>{{mock_url}}</div></div>
               <img class="mk-page" src="{{base}}assets/signin/dash-lap-{{shot_lang}}.webp?v={{v}}" alt="" loading="lazy"></div>
             <div class="sc sc1"><ul class="mac-drop"><li>{{si.ui.newwin}}</li><li>{{si.ui.opentab}}</li><li class="sep"></li><li data-tg="dock">{{si.ui.dock}}</li><li>{{si.ui.close}}</li></ul></div>
-            <div class="sc sc2"><div class="mac-sheet"><b>{{si.ui.dock_t}}</b><div class="mac-sheet-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span>Owners' Circle<small>…/owner/</small></span></div><div class="mac-sheet-btns"><span>{{si.ui.cancel}}</span><span class="mac-go" data-tg="add">{{si.ui.add}}</span></div></div></div>
+            <div class="sc sc2"><div class="mac-sheet"><b>{{si.ui.dock_t}}</b><div class="mac-sheet-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span>Owners' Circle<small>{{mock_url}}</small></span></div><div class="mac-sheet-btns"><span>{{si.ui.cancel}}</span><span class="mac-go" data-tg="add">{{si.ui.add}}</span></div></div></div>
             <div class="sc sc3"><div class="mac-dock"><i></i><i></i><i></i><i></i><span class="mac-dock-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""></span></div></div>
             <span class="mk-ptr cursor"><svg viewBox="0 0 20 24"><path d="M2 2l14 11-6.4.6 3.8 7.6-2.6 1.3-3.8-7.7L2 19z"/></svg></span>
           </div></div>
           <div class="si-side">
             <ol class="si-steps">
-              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.mac.steps.0}}</span></button></li>
-              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.mac.steps.1}}</span></button></li>
-              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.mac.steps.2}}</span></button></li>
-              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.mac.steps.3}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.mac.br.safari.steps.0}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.mac.br.safari.steps.1}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.mac.br.safari.steps.2}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.mac.br.safari.steps.3}}</span></button></li>
             </ol>
-            <p class="si-note">{{si.dev.mac.note}}</p>
+            <p class="si-note">{{si.dev.mac.br.safari.note}}</p>
+          </div>
+          </div>
+        </div>
+        <div class="si-var" data-br="chrome" data-plan='[{"sc":0,"tg":"url"},{"sc":0,"tg":"inst"},{"sc":1,"tg":"install","then":2},{"sc":2,"tg":"dockapp"}]'>
+          <h4 class="si-br-h">{{si.brn.mac_other}}</h4>
+          <div class="si-demo">
+          <div class="si-stage st-desk" aria-hidden="true"><div class="mk mk-desk mk-mac mk-macc" dir="{{mock_dir}}" data-sc="0">
+            <div class="mac-menu"><i class="mac-logo"></i><b>Chrome</b><span>{{si.ui.file}}</span><span>{{si.ui.edit}}</span><span>{{si.ui.view}}</span></div>
+            <div class="mac-win"><div class="mac-bar"><i class="mac-dots"><b></b><b></b><b></b></i><div class="mac-url cr" data-tg="url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v6H4z"/></svg><span>{{mock_url}}</span><i class="win-inst" data-tg="inst"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 7v6M9 10l3 3 3-3M8 20h8"/></svg></i></div></div>
+              <img class="mk-page" src="{{base}}assets/signin/dash-lap-{{shot_lang}}.webp?v={{v}}" alt="" loading="lazy"></div>
+            <div class="sc sc1"><div class="win-fly macc-fly"><b class="win-fly-q">{{si.ui.inst_q}}</b><div class="win-fly-app"><img src="{{base}}assets/signin/owner-icon.png" alt=""><span><b>Owners' Circle</b><small>{{mock_url}}</small></span></div><div class="win-fly-btns"><span>{{si.ui.cancel}}</span><span class="win-go" data-tg="install">{{si.ui.install}}</span></div></div></div>
+            <div class="sc sc2"><div class="macc-app"><div class="macc-title"><i class="mac-dots"><b></b><b></b><b></b></i>Owners' Circle</div><img class="mk-page" src="{{base}}assets/signin/dash-lap-{{shot_lang}}.webp?v={{v}}" alt="" loading="lazy"></div></div>
+            <div class="sc sc3"><div class="mac-dock"><i></i><i></i><i></i><i></i><span class="mac-dock-app" data-tg="dockapp"><img src="{{base}}assets/signin/owner-icon.png" alt=""></span></div></div>
+            <span class="mk-ptr cursor"><svg viewBox="0 0 20 24"><path d="M2 2l14 11-6.4.6 3.8 7.6-2.6 1.3-3.8-7.7L2 19z"/></svg></span>
+          </div></div>
+          <div class="si-side">
+            <ol class="si-steps">
+              <li><button type="button" class="si-step" data-i="0"><span class="si-n">1</span><span>{{si.dev.mac.br.chrome.steps.0}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="1"><span class="si-n">2</span><span>{{si.dev.mac.br.chrome.steps.1}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="2"><span class="si-n">3</span><span>{{si.dev.mac.br.chrome.steps.2}}</span></button></li>
+              <li><button type="button" class="si-step" data-i="3"><span class="si-n">4</span><span>{{si.dev.mac.br.chrome.steps.3}}</span></button></li>
+            </ol>
+            <p class="si-note">{{si.dev.mac.br.chrome.note}}</p>
+          </div>
           </div>
         </div>
       </div>
