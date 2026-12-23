@@ -252,7 +252,7 @@ def test_stickers_follow_the_reading(con):
     assert out[0]["name"] == "check.webp"
     assert say_all(con, "r_yes")[0]["name"] == "wash.webp"
     say(con, "1.5"); assert say_all(con, "r_yes")[0]["name"] == "happy.webp"
-    say(con, "14"); assert say_all(con, "r_yes")[0]["name"] == "careful.webp"
+    say(con, "14"); assert say_all(con, "r_yes")[0]["name"] == "expert.webp"      # REFER: call an adviser
     media = Path(__file__).resolve().parents[1] / "src/advisor/bot/media"
     for n in ("hello", "check", "happy", "wash", "careful", *(f"thanks_{l}" for l in LANGS)):
         assert (media / f"{n}.webp").stat().st_size < 500 * 1024, n
@@ -271,7 +271,7 @@ def test_forgiving_inputs(con):
     assert "CANCEL" in say(con, "not sure")[0]["body"]                  # stuck in a test: told how to leave
     assert say(con, "cancel")[0]["body"]
     assert "earlier" in say(con, "consent_yes")[0]["body"]              # old button tapped later
-    out = say_all(con, "language"); assert out[0]["type"] == "list"
+    out = say_all(con, "language"); assert [m["type"] for m in out] == ["sticker", "list"]
     assert "हिंदी" in say(con, "lang_hi")[0]["body"]
 
 

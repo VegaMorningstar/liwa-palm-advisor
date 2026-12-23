@@ -124,10 +124,10 @@ def thanks_sticker(lang: str) -> dict:
 # The mascot's mood matches the week's advice (scripts/make_stickers.py draws them).
 ADVICE_STICKER = {"STEADY": "happy.webp", "HEAT_UP": "heat.webp", "HEAT_DOWN": "heat.webp",
                   "LEACH": "wash.webp", "STRESS_SALT": "wash.webp",
-                  "REFER": "careful.webp", "DRAIN": "careful.webp", "STRESS_CHECK": "careful.webp",
+                  "REFER": "expert.webp", "DRAIN": "careful.webp", "STRESS_CHECK": "weak.webp",
                   "ASK_READING": "meter.webp"}
-# Weather warnings: the sun for heat, the magnifying glass for pests and locusts, "careful" for the rest.
-WEATHER_STICKER = {"heat": "heat.webp", "animals": "heat.webp", "pest": "pest.webp", "locust": "pest.webp"}
+# Weather warnings: the sun for heat, the umbrella for rain, the magnifying glass for pests, the locust for locusts.
+WEATHER_STICKER = {"heat": "heat.webp", "animals": "heat.webp", "rain": "rain.webp", "pest": "pest.webp", "locust": "locust.webp"}
 
 
 def listenable(body: str, lang: str, make_spoken) -> dict:
@@ -183,7 +183,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
 
     if cmd == "STOP":
         db.forget(con, u["user_id"])
-        return [text(S["stopped"])]
+        return [sticker("bye.webp"), text(S["stopped"])]
 
     # 🔊 Listen works at any step and never changes the conversation state.
     if msg.id.split(":")[0] == "listen" or cmd == "LISTEN":
@@ -305,7 +305,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
 
     # ---------- any time after joining ----------
     if cmd == "LANGUAGE":
-        return [_lang_list(S, intro=False)]
+        return [sticker("language.webp"), _lang_list(S, intro=False)]
     if msg.id.startswith("lang_") and msg.id[5:] in LANGS:
         con.execute("UPDATE users SET language=? WHERE user_id=?", (msg.id[5:], u["user_id"]))
         return [text(strings(msg.id[5:])["lang_changed"])]
@@ -374,13 +374,13 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         return [text(S["demo_alert"]), sticker("careful.webp"), *out]
     if cmd == "FLOW":
         db.set_state(con, u["user_id"], "flow_seconds")
-        return [text(S["flow_start"])]
+        return [sticker("flow.webp"), text(S["flow_start"])]
     if cmd == "EVEN":
         db.set_state(con, u["user_id"], "even_seconds")
-        return [text(S["even_start"])]
+        return [sticker("drip.webp"), text(S["even_start"])]
     if cmd == "SOIL":
         db.set_state(con, u["user_id"], "soil_top")
-        return [text(S["soil_start"])]
+        return [sticker("soil.webp"), text(S["soil_start"])]
 
     # ---------- meter unit (UNITS, or the question after an odd number) ----------
     if state in ("set_unit", "unit_check") or msg.id.startswith("unit_"):
@@ -476,9 +476,9 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
         # A new number while confirming replaces the old one.
     if msg.kind == "photo" and parse.first_number(msg.text) is None:
         db.set_state(con, u["user_id"], "photo", {"photo": msg.id})
-        return [buttons(S["ask_photo"], [("ph_meter", S["ph_meter"]), ("ph_palm", S["ph_palm"])])]
+        return [sticker("photo.webp"), buttons(S["ask_photo"], [("ph_meter", S["ph_meter"]), ("ph_palm", S["ph_palm"])])]
     if msg.kind == "voice":
-        return [text(S["voice_soon"])]
+        return [sticker("voice.webp"), text(S["voice_soon"])]
     if parse.water(msg.text, "ds_m").status != "none":
         unit = _farm(con, u)["meter_unit"]
         if not unit:                         # joined before the unit question existed: ask once, keep the number
@@ -486,7 +486,7 @@ def _route(con, u, msg: Inbound, today: date) -> list[dict]:
             return [unit_buttons(S, S["ask_unit_first"])]
         return _reading_reply(con, u, S, msg.text, unit)
     if msg.kind == "button":   # a tap on a button from an older message
-        return [buttons(S["old_button"], [menu_button(S)])]
+        return [sticker("unsure.webp"), buttons(S["old_button"], [menu_button(S)])]
     return [sticker("meter.webp"), buttons(S["not_a_number"], [menu_button(S)])]
 
 

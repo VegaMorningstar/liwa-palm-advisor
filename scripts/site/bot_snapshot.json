@@ -2206,9 +2206,9 @@
    "HEAT_DOWN": "heat.webp",
    "LEACH": "wash.webp",
    "STRESS_SALT": "wash.webp",
-   "REFER": "careful.webp",
+   "REFER": "expert.webp",
    "DRAIN": "careful.webp",
-   "STRESS_CHECK": "careful.webp",
+   "STRESS_CHECK": "weak.webp",
    "ASK_READING": "meter.webp"
   },
   "edges": [

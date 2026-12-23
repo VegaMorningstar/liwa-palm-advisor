@@ -26,7 +26,7 @@ def main() -> None:
             continue
         try:
             if a.in_window:
-                whatsapp.send(a.phone, {"type": "sticker", "name": "happy.webp" if a.recovered else "careful.webp", "body": "[sticker]"})
+                whatsapp.send(a.phone, {"type": "sticker", "name": "happy.webp" if a.recovered else "weak.webp", "body": "[sticker]"})
                 whatsapp.send(a.phone, a.message())
             else:
                 whatsapp.send_template(a.phone, template, a.lang, [a.label])

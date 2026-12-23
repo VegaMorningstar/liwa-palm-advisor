@@ -139,7 +139,7 @@ export function create(S, J, opts = {}) {
     function reply(msg) {
       const t = msg.text || "", id = msg.id || "", L = T(), s = st.state;
       const cmd = msg.id ? ({ cmd_read: "READ", cmd_last: "LAST", cmd_alerts: "ALERTS", cmd_pest: "PEST", cmd_flow: "FLOW", cmd_even: "EVEN", cmd_soil: "SOIL", cmd_farm: "MY FARM", cmd_language: "LANGUAGE", cmd_units: "UNITS", cmd_help: "HELP", cmd_why: "WHY" }[id] || null) : commandOf(t);
-      if (cmd === "STOP") { st.state = "stopped"; return [text(L.stopped)]; }
+      if (cmd === "STOP") { st.state = "stopped"; return [sticker("bye.webp"), text(L.stopped)]; }
       if (id === "listen" || cmd === "LISTEN") return [text(J.voice_demo || L.voice_off)];
       if (s === "new" || s === "stopped") { st.state = "join_lang"; return [langList()]; }
       if (s === "join_lang") {
@@ -193,7 +193,7 @@ export function create(S, J, opts = {}) {
       }
       if (cmd === "ALERTS") return [sticker("satellite.webp"), farmCheck()];
       if (id === "alerts_on" || id === "alerts_off") { st.alerts = id === "alerts_on"; return [text(L[id])]; }
-      if (cmd === "LANGUAGE") return [langList(false)];
+      if (cmd === "LANGUAGE") return [sticker("language.webp"), langList(false)];
       if (id.startsWith("lang_") && LANGS.includes(id.slice(5))) { st.lang = id.slice(5); return [text(T().lang_changed)]; }
       if (cmd === "CANCEL") { st.state = "ready"; return [text(L.cancelled)]; }
       if (cmd === "UNITS") { st.state = "set_unit"; return [unitButtons(L.ask_unit)]; }
@@ -205,7 +205,7 @@ export function create(S, J, opts = {}) {
       }
       if (cmd === "HELP") { st.state = "ready"; return [{ type: "list", body: L.help, button: L.menu_btn, rows: Object.entries(L.menu).map(([k, v]) => ["cmd_" + k, v]) }]; }
       if (cmd === "READ") { st.state = "ready"; return [sticker("meter.webp"), text(L.advice.ASK_READING)]; }
-      if (msg.photo) { st.state = "photo"; return [buttons(L.ask_photo, [["ph_meter", L.ph_meter], ["ph_palm", L.ph_palm]])]; }
+      if (msg.photo) { st.state = "photo"; return [sticker("photo.webp"), buttons(L.ask_photo, [["ph_meter", L.ph_meter], ["ph_palm", L.ph_palm]])]; }
       if (id === "ph_meter") { st.state = "ready"; return [text(L.photo_soon)]; }
       if (id === "ph_palm" && s === "photo") { st.state = "ready"; return [sticker("careful.webp"), text(L.pest_saved)]; }
       if (cmd === "PEST") { st.state = "pest"; return [sticker("pest.webp"), text(L.pest_start)]; }
@@ -239,7 +239,7 @@ export function create(S, J, opts = {}) {
         if (!st.unit) { st.state = "unit_check"; st.pending = t; return [unitButtons(L.ask_unit_first)]; }
         return readingReply(t, false);
       }
-      if (id) return [buttons(L.old_button, [menuBtn()])];
+      if (id) return [sticker("unsure.webp"), buttons(L.old_button, [menuBtn()])];
       return [sticker("meter.webp"), buttons(L.not_a_number, [menuBtn()])];
     }
     return { reply, alert, st, langList };

@@ -1,5 +1,7 @@
 # Jamal sticker set 2: image prompt
 
+Done 24 Dec: the sheet is `jamal_sheet_2.png`. The stickers in use are rain, locust, weak (fields to check), drip, flow, soil, language, bye (STOP), unsure (old buttons), voice, photo and expert (REFER). Sandstorm, cold, harvest and thinking are cut and kept for later. The next prompt is `prompt-set-3.md`.
+
 Set 1 is `jamal_sheet_1.png`; `scripts/jamal_stickers.py` cuts a sheet into 512 × 512 WhatsApp stickers.
 Paste the prompt below into the image generator. A square sheet of 2048 px or more cuts best.
 

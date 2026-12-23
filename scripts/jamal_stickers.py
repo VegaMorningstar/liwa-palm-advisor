@@ -1,7 +1,8 @@
 """Cut Jamal's sticker sheet into the bot's stickers (src/advisor/bot/media/*.webp).
 
-The sheet (assets/stickers/jamal_sheet_1.png, 4 x 3, transparent) is split into its twelve stickers (see split()); the faint
-speckle round them is cleared. Each sticker is then fitted into 512 x 512 with a small margin, as WhatsApp asks of a sticker, and saved as WebP (under 100 KB).
+Sheet 1 (assets/stickers/jamal_sheet_1.png, 4 x 3, transparent) is split into its twelve stickers (see split()); the faint
+speckle round them is cleared. Sheet 2 (jamal_sheet_2.png, 4 x 4, on flat dark grey, made from prompt-set-2.md) is keyed off its
+background (see split_flat()). Each sticker is then fitted into 512 x 512 with a small margin, as WhatsApp asks of a sticker, and saved as WebP (under 100 KB).
 
   .venv/bin/python scripts/jamal_stickers.py      (then build the site: the website and the owner app's demo use the same files)
 """
@@ -23,6 +24,13 @@ CELLS = [
     ["hello", "welcome", "meter", "check"],          # waving by a palm; laughing hello; the four steps of a reading; "is that right?" with the meter
     ["happy", "wash", "water", "careful"],           # thumbs up; watering the palm's roots; hugging a drop; "!" with the meter
     ["heat", "pest", "satellite", "thanks"],         # hot sun; magnifier on the trunk; cheering under the satellite; hand on heart
+]
+SHEET2 = ROOT / "assets" / "stickers" / "jamal_sheet_2.png"
+CELLS2 = [
+    ["rain", "sandstorm", "cold", "locust"],         # umbrella; shielding eyes from dust; blanket under the moon; a locust on a frond
+    ["weak", "drip", "flow", "soil"],                # a yellowing palm; a dripper; bucket and stopwatch; soil and trowel
+    ["language", "bye", "unsure", "voice"],          # globe and speech bubbles; waving at sunset; shrug; voice note
+    ["photo", "harvest", "expert", "thinking"],      # photographing a trunk; basket of dates; on the phone to an adviser; hourglass
 ]
 THANKS_LANGS = ["ar", "bn", "en", "fil", "hi", "ml", "ne", "ps", "ta", "te", "ur"]   # one thank-you for every language the bot speaks
 SIZE, PAD = 512, 16
@@ -55,6 +63,28 @@ def split(img: np.ndarray) -> list[np.ndarray]:
     return masks
 
 
+def split_flat(img: np.ndarray, rows: int, cols: int) -> list[np.ndarray]:
+    """One mask per sticker on a sheet with a flat background colour and a gap round every sticker: anything clearly unlike the
+    background is solid; each grid cell's solid pieces (all but specks) are its sticker, holes filled (so dark parts inside the white outline stay)."""
+    rgb = img[..., :3].astype(np.int16)
+    bg = np.median(np.concatenate([rgb[:6].reshape(-1, 3), rgb[-6:].reshape(-1, 3), rgb[:, :6].reshape(-1, 3), rgb[:, -6:].reshape(-1, 3)]), axis=0)
+    solid = np.abs(rgb - bg).max(axis=2) > 28
+    solid = ndimage.binary_opening(solid, iterations=1)
+    h, w = solid.shape
+    masks = []
+    for r in range(rows):
+        for c in range(cols):
+            y0, y1, x0, x1 = round(r * h / rows), round((r + 1) * h / rows), round(c * w / cols), round((c + 1) * w / cols)
+            part = np.zeros_like(solid); part[y0:y1, x0:x1] = solid[y0:y1, x0:x1]
+            lab, n = ndimage.label(part)
+            if not n:
+                raise SystemExit(f"empty cell {r},{c}")
+            sizes = ndimage.sum(part, lab, range(1, n + 1))          # the sticker, plus any piece of it that stands apart (a speech bubble, a raindrop)
+            m = ndimage.binary_fill_holes(np.isin(lab, [k + 1 for k, z in enumerate(sizes) if z >= max(250, sizes.max() * 0.002)]))
+            masks.append(m)
+    return masks
+
+
 def fit(img: np.ndarray, mask: np.ndarray) -> Image.Image:
     rgba = img.copy()
     rgba[..., 3] = np.where(mask, rgba[..., 3], 0)
@@ -83,6 +113,10 @@ def main() -> None:
         im = fit(img, masks[i])
         for n in ([f"thanks_{l}" for l in THANKS_LANGS] if name == "thanks" else [name]):
             save(im, n)
+        print(name)
+    img = np.array(Image.open(SHEET2).convert("RGBA"))
+    for name, m in zip((n for row in CELLS2 for n in row), split_flat(img, len(CELLS2), len(CELLS2[0]))):
+        save(fit(img, m), name)
         print(name)
 
 
