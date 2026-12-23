@@ -1521,4 +1521,11 @@
       }, 900);
     }));
   })();
+  // Owner sign-in: the top bar button (and the cards on the map) lead to the sign-in page, which also shows how to install
+  // the dashboard. An owner who ticked "Next time, take me straight to sign in" there goes straight to the owner app instead.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[data-owner]");
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    try { if (localStorage.getItem("owner-direct") === "1") { e.preventDefault(); location.href = a.dataset.owner; } } catch (_) {}
+  });
 })();

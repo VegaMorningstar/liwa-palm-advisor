@@ -87,7 +87,11 @@ PAGES = [
     ("how", "how/", "how"),            # the maths and science of the advice and the alerts
     ("growth", "growth/", "growth"),   # from registration to a real farm, and what comes next
     ("sources", "sources/", "sources"),  # citations, glossary and build status on one page
+    ("signin", "signin/", None),       # 23 Dec: the owners' way into their private farm dashboard, and how to install it (top bar button)
 ]
+# The owner app (src/advisor/owner, served by the bot's server at /owner/): where "Continue to sign in" goes. It has no public
+# address yet: set this to the server's public address (e.g. the fixed ngrok domain + /owner/) before publishing the site.
+OWNER_APP_URL = "http://localhost:8815/owner/"
 # Pages merged on 15 Dec: the old address sends visitors (and the part of the page they asked for) to the new one.
 REDIRECTS = {"worker/": "use/#weekly", "start/": "use/#try", "owner/": "use/#get",
              "proof/": "mvp/#top",         # 19 Dec: its parts moved, see MOVED
@@ -104,6 +108,7 @@ PAGE_SCRIPTS = {
     "home": ["assets/hero/moon.js"],
     "use": ["assets/start/setup.js", "assets/msgs.js"],
     "dashboard": ["assets/dash/watch.js"],
+    "signin": ["assets/signin/signin.js"],
     "partners": ["assets/rz/ui.js", "assets/journey/journey.js"],
     "community": ["assets/mission/mission.js", "assets/draw-demo.js"],
     "mvp": ["assets/hero/moon.js", "assets/mvp/mvp.js", "assets/mission/mission.js", "assets/draw-demo.js"],
@@ -111,7 +116,7 @@ PAGE_SCRIPTS = {
 # Extra stylesheets per page (kept out of style.css so other pages do not download them).
 # The film of the live bot on MVP & Proof: the YouTube id (the part after v= or youtu.be/). Empty shows a placeholder.
 DEMO_VIDEO = "rxCESQ7iYmc"
-PAGE_STYLES = {"home": ["assets/hero/home.css"], "use": ["assets/start/start.css"], "dashboard": ["assets/dash/watch.css"], "community": ["assets/mission/mission.css"],
+PAGE_STYLES = {"home": ["assets/hero/home.css"], "signin": ["assets/signin/signin.css"], "use": ["assets/start/start.css"], "dashboard": ["assets/dash/watch.css"], "community": ["assets/mission/mission.css"],
                "growth": ["assets/mvp/mvp.css"],
                "mvp": ["assets/start/start.css", "assets/mission/mission.css", "assets/mvp/mvp.css"]}
 OG_LOCALE = {"en": "en_US", "hi": "hi_IN", "ar": "ar_AE", "ur": "ur_PK"}
@@ -349,6 +354,9 @@ def main() -> int:
                             "gl": glossary, "mc": {str(i): {**d["mc"]["faq"][i], "u": root + u, "p": d["mc"]["go"].replace("{p}", d["nav"][n])} for g in FAQ for i, u, n in g}, "root": root, "base": base, "mcback": d["mc"]["back"], "mcny": {k: d["mc"][k] for k in ("ny_bubble", "ny_msg", "ny_go")}}
             if pid == "dashboard":
                 page_strings["fw"] = d["fw"]       # only this page downloads the dashboard strings
+                page_strings["si"] = {**{k: d["si"][k] for k in ("cta_k", "cta_h", "cta_p", "cta_go", "cta_app", "cta_this")}, "url": OWNER_APP_URL + ("?lang=ar" if code == "ar" else "")}   # the owner sign-in cards on the map
+            if pid == "signin":
+                page_strings["si"] = {k: d["si"][k] for k in ("skip_on", "skip_off", "stepof", "play", "pause")}
             if pid in ("community", "mvp"):
                 page_strings["ms"] = d["ms"]           # the farmer mission's strings
             if pid == "use":
@@ -366,6 +374,8 @@ def main() -> int:
             video = (f'<section class="demo-video" id="video" aria-labelledby="video-t"><h2 id="video-t">{vid["t"]}</h2><p>{vid["p"]}</p>'
                      f'{call}<div class="dv-frame">{film}</div></section>')
             special = {"video": video, "film_url": f"https://www.youtube.com/watch?v={DEMO_VIDEO}" if DEMO_VIDEO else "#video", "lang": code, "dir": direction, "base": base, "root": root, "page": pid,
+                       "owner_url": OWNER_APP_URL + ("?lang=ar" if code == "ar" else ""),   # the owner app speaks English and Arabic
+                       "signin_cur": ' aria-current="page"' if pid == "signin" else "", "shot_lang": "ar" if code == "ar" else "en", "mock_dir": "rtl" if code == "ar" else "ltr",   # Hindi and Urdu mocks show the English menus they quote
                        "switcher": switcher, "nav_links": "\n    ".join(nav_links), "crumbs": crumbs,
                        "page_title": html.escape(re.sub(r"<[^>]+>", "", title), quote=False),
                        "page_desc": html.escape(desc, quote=True),
@@ -475,6 +485,7 @@ def precache_list(v):
         f"./assets/hero/moon.js?v={v}", f"./assets/hero/home.css?v={v}", f"./assets/mission/mission.js?v={v}", f"./assets/mission/mission.css?v={v}", "./assets/mission/advise.js",
         f"./assets/mvp/mvp.js?v={v}", f"./assets/mvp/mvp.css?v={v}", "./assets/mvp/dashboard.jpg", f"./assets/mvp/film.webp?v={v}", "./assets/start/carpet.webp", f"./assets/msgs.js?v={v}",
         f"./assets/start/start.css?v={v}", f"./assets/start/setup.js?v={v}", "./assets/bot/bot.json", f"./assets/draw-demo.js?v={v}", "./dash/demo.json",
+        f"./assets/signin/signin.css?v={v}", f"./assets/signin/signin.js?v={v}", "./assets/signin/owner-icon.png",
         "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/apple-touch-icon.png",
         "./manifest-en.webmanifest", "./manifest-hi.webmanifest", "./manifest-ar.webmanifest", "./manifest-ur.webmanifest",
     ]

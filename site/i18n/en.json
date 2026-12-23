@@ -47,7 +47,9 @@
     "sources": "Sources",
     "mvp": "MVP & Proof",
     "community": "Community",
-    "growth": "Growth"
+    "growth": "Growth",
+    "signin": "Owner sign-in",
+    "signin_aria": "Owner sign-in: your farm dashboard"
   },
   "hero": {
     "eyebrow": "Al Dhafra · Liwa Oasis",
@@ -812,7 +814,8 @@
     "growth": {
       "title": "Growth and next steps",
       "answer": "How the project grew from registration to a real farm, what changed because people spoke up, and where it goes next."
-    }
+    },
+    "signin": {"title": "Sign in to your farm dashboard", "answer": "For farm owners: your own fields, this week's watering advice, water salt and weather warnings in one private dashboard. It installs like an app on phones and computers."}
   },
   "jr": {
     "title": "From space to the roots",
@@ -3179,5 +3182,122 @@
     "next_t": "Now see the answer",
     "next_p": "Each page takes the story one step further. Start with the proof.",
     "alt": "Drawing: two date palms on the sand, one green and one turning yellow. Below the sand, the green palm's roots are clean. White salt is packed around the roots of the yellow one."
+  },
+  "si": {
+    "eyebrow": "For farm owners",
+    "h": "Sign in to your farm dashboard",
+    "p": "Your own farm in one place: this week's watering advice, water salt, weather warnings and your fields seen from space.",
+    "go": "Continue to sign in",
+    "acct": "Our team gives you a username and password when your farm joins.",
+    "new": "Not with us yet?",
+    "join": "Join on WhatsApp",
+    "skip": "Next time, take me straight to sign in",
+    "skip_on": "Saved. The Owner sign-in button will now open the sign-in page directly. Untick to undo.",
+    "skip_off": "Saved. The Owner sign-in button will show this page first.",
+    "shot": "The farm dashboard on a laptop and a phone, with example data",
+    "ih": "Keep it on your phone or computer",
+    "ip": "The dashboard installs like an app, straight from your browser: no app store, nothing to pay. Do it once and it is one tap away.",
+    "perks": [
+      {
+        "t": "Its own icon",
+        "d": "On your home screen, in the Dock or in the Start menu."
+      },
+      {
+        "t": "Opens in its own window",
+        "d": "Full screen, without the browser around it."
+      },
+      {
+        "t": "Quick on a weak signal",
+        "d": "The app and the map are kept on your device."
+      },
+      {
+        "t": "Private",
+        "d": "Your farm's figures are fetched fresh and never stored on the device."
+      }
+    ],
+    "pick": "Choose your device",
+    "yours": "Your device",
+    "where": "Install it from the sign-in page itself: open it with the button above, then follow these steps there.",
+    "play": "Play the animation",
+    "pause": "Pause the animation",
+    "prev": "Previous step",
+    "next": "Next step",
+    "stepof": "Step {n} of {m}",
+    "steps_h": "Steps",
+    "dev": {
+      "ios": {
+        "tab": "iPhone and iPad",
+        "steps": [
+          "Open your farm dashboard in Safari, with the button above.",
+          "Tap the Share button. On newer iPhones, tap ⋯ first, then Share.",
+          "Scroll down and tap “Add to Home Screen”.",
+          "Tap “Add”. The Owners' Circle icon appears on your Home Screen."
+        ],
+        "note": "Using Chrome or Edge on your iPhone? Their Share button leads to the same “Add to Home Screen”."
+      },
+      "and": {
+        "tab": "Android",
+        "steps": [
+          "Open your farm dashboard in Chrome, with the button above.",
+          "Tap the menu ⋮ at the top right.",
+          "Tap “Add to Home screen”, or “Install app” if you see it.",
+          "Tap “Install”. The icon appears on your home screen and with your apps."
+        ],
+        "note": "Samsung Internet: tap the menu ≡, then “Add page to”, then “Home screen”."
+      },
+      "win": {
+        "tab": "Windows",
+        "steps": [
+          "Open your farm dashboard in Edge or Chrome, with the button above.",
+          "Click the install icon at the right end of the address bar.",
+          "Click “Install”.",
+          "It opens in its own window. Find it later in the Start menu, or pin it to the taskbar."
+        ],
+        "note": "No icon in the address bar? Open the browser menu and choose “Apps”, then “Install this site as an app” (Edge), or “Cast, save and share”, then “Install page as app” (Chrome)."
+      },
+      "mac": {
+        "tab": "Mac",
+        "steps": [
+          "Open your farm dashboard in Safari, with the button above.",
+          "In the menu bar at the top, click “File”.",
+          "Click “Add to Dock…”.",
+          "Click “Add”. The icon appears in your Dock and in Launchpad."
+        ],
+        "note": "Safari needs macOS Sonoma or newer. In Chrome, click the install icon in the address bar, then “Install”."
+      }
+    },
+    "ui": {
+      "share": "Share",
+      "a2hs": "Add to Home Screen",
+      "copy": "Copy",
+      "rlist": "Add to Reading List",
+      "bmark": "Add Bookmark",
+      "cancel": "Cancel",
+      "add": "Add",
+      "newtab": "New tab",
+      "history": "History",
+      "a2hs_and": "Add to Home screen",
+      "settings": "Settings",
+      "inst_t": "Install app",
+      "install": "Install",
+      "inst_win": "Install Owners' Circle?",
+      "notnow": "Not now",
+      "file": "File",
+      "edit": "Edit",
+      "view": "View",
+      "newwin": "New Window",
+      "opentab": "New Tab",
+      "dock": "Add to Dock…",
+      "close": "Close Window",
+      "dock_t": "Add to Dock",
+      "welcome": "Welcome back",
+      "farm": "Demo farm"
+    },
+    "cta_k": "For farm owners",
+    "cta_h": "Is one of these farms yours?",
+    "cta_p": "Your private dashboard shows your own fields up close, this week's watering advice, water salt and weather warnings.",
+    "cta_go": "Sign in to your farm dashboard",
+    "cta_this": "Is this your farm?",
+    "cta_app": "Works on phones and computers, and installs like an app."
   }
 }

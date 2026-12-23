@@ -136,7 +136,7 @@ code { background: var(--sand-100); padding: .05em .35em; border-radius: 6px; fo
    its two halves stand on two lines; and when even that does not fit, the words wrap to a second row that is cut off, which
    leaves the palm alone. No fixed widths: it holds for every language and text size. */
 .topbar > :not(.brand, .sections) { flex: none; }
-.brand { flex: 1 1 0; min-inline-size: 34px; margin-inline-end: 0; flex-wrap: wrap; row-gap: 48px; align-content: flex-start; --bh: max(44px, 2.7em); block-size: var(--bh); overflow: hidden; }
+.brand { flex: 1 1 0; min-inline-size: 44px; margin-inline-end: 0; flex-wrap: wrap; row-gap: 48px; align-content: flex-start; --bh: max(44px, 2.7em); block-size: var(--bh); overflow: hidden; }
 .brand-palm, .brand span { block-size: var(--bh); } .brand-palm { padding-block: 2px; box-sizing: border-box; }
 .brand span { display: grid; align-content: center; grid-template-columns: auto auto; column-gap: .25em; line-height: 1.25; }
 @media (max-width: 1023px) { .brand span:not(:lang(ur)) { grid-template-columns: auto; } }   /* Urdu script is tall and short: it stays on one line */
@@ -1832,7 +1832,7 @@ bdi[dir="ltr"] { white-space: nowrap; }
 /* Very small phones (320 to 360 px): the bar fits on one line */
 @media (max-width: 380px) {
   .topbar { gap: 4px; padding-inline: 10px; }
-  .brand { gap: 0; min-width: 34px; }
+  .brand { gap: 0; min-width: 44px; justify-content: center; }
   .lang-menu summary { padding: 0 8px; gap: 4px; }
   .install-top { min-inline-size: 44px; }
 }
@@ -2375,3 +2375,18 @@ html.embed { --top: 0px !important; } html.embed :is(.topbar, .footer, .review-n
 @media (min-width: 620px) { .im-fut li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (min-width: 1024px) { .im-fut li:last-child:nth-child(3n+2) { grid-column: span 2; } .im-fut li:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }   /* three columns: the last card fills the row */
 @media (min-width: 1024px) { .im-fut li:last-child:nth-child(odd) { grid-column: auto; } .im-fut li:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }
+
+/* ---- owner sign-in, in the top bar: a clear, labelled button at the far end, where people look for it. On small phones it
+   keeps its icon and gives its words to the menu, where it is the first item. ---- */
+.signin-top { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 16px 0 12px; border-radius: 999px; background: var(--dune-deep); color: #fff; font-size: .9rem; font-weight: 700; text-decoration: none; white-space: nowrap; flex: none; box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 6px 14px -8px rgba(90,45,15,.7); transition: background .15s, transform .15s; }
+.signin-top svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; flex: none; }
+.signin-top:hover { background: #7a4420; } .signin-top:active { transform: translateY(1px); }
+.signin-top:focus-visible { outline: 3px solid var(--dune-deep); outline-offset: 3px; }
+.signin-top[aria-current="page"] { background: #6e3c1b; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+[data-theme="night"] .signin-top { background: #e8b65a; color: #1d1608; } [data-theme="night"] .signin-top:hover { background: #f2c873; }
+@media (max-width: 1500px) { .signin-top { order: 2; } }
+@media (max-width: 719px) { .signin-top { padding: 0; justify-content: center; inline-size: 44px; } .signin-top span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+.nav-signin { font-weight: 700; color: var(--dune-deep) !important; gap: 10px; }
+.nav-signin svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; flex: none; }
+[data-theme="night"] .nav-signin { color: #f2c873 !important; }
+@media print { .signin-top { display: none; } }

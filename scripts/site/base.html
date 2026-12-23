@@ -91,6 +91,7 @@
   <nav class="sections" id="sections" aria-label="{{ui.nav_aria}}">
     {{nav_links}}
     <div class="nav-extra">
+      <a class="nav-signin" href="{{root}}signin/" data-owner="{{owner_url}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg>{{nav.signin_aria}}</a>
       <a href="{{root}}sources/#terms">{{nav.glossary}}</a>
       <button type="button" class="nav-toggle js-only" data-lite-toggle aria-pressed="false"><svg aria-hidden="true"><use href="#i-feather"/></svg>{{ui.lite}}</button>
     </div>
@@ -106,6 +107,7 @@
   <button type="button" class="icon-btn js-only" id="search-btn" aria-haspopup="dialog" aria-label="{{ui.search}}" title="{{ui.search}}"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
   <button type="button" class="icon-btn theme-btn js-only" data-theme-toggle aria-pressed="false" aria-label="{{ui.night}}" title="{{ui.night}}"><svg class="i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
   {{switcher}}
+  <a class="signin-top" href="{{root}}signin/" data-owner="{{owner_url}}" aria-label="{{nav.signin_aria}}"{{signin_cur}}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg><span>{{nav.signin}}</span></a>
   <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="sections" aria-label="{{ui.menu}}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>

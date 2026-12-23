@@ -10,6 +10,8 @@ import { start, inside, hectares, simplify, hull, encode, decode, photoDate } fr
 const root = document.getElementById("dash");
 const rtl = document.documentElement.dir === "rtl";
 const base = root.dataset.base, side = $("#fw-side"), live = $("#fw-live");
+// The owner's way in, offered where the question comes up: in the overview, and under a field ("Is this your farm?").
+const OWNER = !!ST.si, USER = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg>`;
 const WA = "https://wa.me/15551310511?text=";
 
 // Checked with a colour-vision simulator on the dark map: the two closest, red and amber, also differ in line width.
@@ -58,6 +60,7 @@ function overview() {
   const n = props().length, ha = props().reduce((s, p) => s + p.ha, 0);
   side.innerHTML = `<h2 class="fw-t">${S.ov_t}</h2><p class="fw-p">${fill(S.ov_p, { n: nf(n), ha: nf(ha), date: df(A.last) })}</p>
     <p class="fw-invite"><b>${S.r.inv_t}</b> ${S.r.inv_p} <small>${S.r.inv_s}</small></p>
+    ${OWNER ? `<div class="fw-owner"><p><small>${ST.si.cta_k}</small><b>${ST.si.cta_h}</b>${ST.si.cta_p}</p><a class="fw-owner-go" href="${ST.root}signin/" data-owner="${ST.si.url}">${USER}${ST.si.cta_go}</a><small>${ST.si.cta_app}</small></div>` : ""}
     <button type="button" class="btn-small fw-draw" data-draw>${PEN}${S.dr.btn}</button>${drawn() ? `<button type="button" class="btn-small fw-mine" id="fw-own">★ ${S.dr.open}</button>` : ""}
     <div class="fw-stats">${ORDER.filter((s) => A.counts[s]).map((s) => `<button type="button" data-s="${s}" aria-pressed="${only === s}"><i class="fw-dot s-${s}" aria-hidden="true"></i><b>${nf(A.counts[s] || 0)}</b><span>${S["s_" + s]}</span><small>${fill(S.ha, { ha: nf(A.ha[s] || 0) })}</small></button>`).join("")}</div>
     ${mine().length ? `<button type="button" class="btn-small fw-mine" id="fw-mine">★ ${S.r.mine_open}</button>` : ""}
@@ -139,7 +142,8 @@ async function show(ids, fly, own = null) {
     <div class="fw-acts"><a class="btn btn-primary" target="_blank" rel="noopener" href="${href}"><svg aria-hidden="true"><use href="#i-chat"/></svg>${own ? S.dr.send : S.r.wa}</a>
       ${adding || own ? "" : `<button type="button" class="btn-small" id="fw-add">+ ${S.r.add}</button>`}
       <a class="btn-small" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${m0.lat.toFixed(4)},${m0.lon.toFixed(4)}">${S.b_dir}</a></div>
-    <p class="fw-s">${own ? S.dr.priv : one && one.src === "official" ? S.src_official + "." : S.r.note}${one ? ` ${S.k_soil}: ${S["soil_" + one.soil]}.` : ""}</p>`;
+    <p class="fw-s">${own ? S.dr.priv : one && one.src === "official" ? S.src_official + "." : S.r.note}${one ? ` ${S.k_soil}: ${S["soil_" + one.soil]}.` : ""}</p>
+    ${OWNER ? `<p class="fw-owner-line"><b>${ST.si.cta_this}</b> <a href="${ST.root}signin/" data-owner="${ST.si.url}">${ST.si.cta_go}</a></p>` : ""}`;
   side.scrollTop = 0;
   const more = () => { adding = true; show(farm, false); $("#fw-map").scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); };
   $("#fw-back").addEventListener("click", back);

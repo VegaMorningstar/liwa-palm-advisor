@@ -300,3 +300,15 @@ figcaption > b { font: 650 1rem/1.35 var(--sans); } figcaption > span { font-siz
 @media (max-width: 899px) { .fw.drawing .fw-map { block-size: calc(100svh - var(--top) - 8px); max-block-size: 80svh; } .dr-bar { inset-block: auto; inset-block-start: calc(min(80svh, 100svh - var(--top) - 8px) - 132px); inset-inline: 8px; align-content: end; block-size: 124px; } .dr-bar button { padding: 0 14px; } .dr-say { font-size: .92rem; padding: 8px 14px; } .fw.drawing .maplibregl-ctrl-bottom-left, .fw.drawing .maplibregl-ctrl-bottom-right, .fw.drawing .fw-zoom { display: none; } }
 /* the risky plots: one line under the map, the list only when asked for */
 .fw-risk { padding-block: 26px; } .fw-risk h2 { margin: 0; font-size: clamp(1.3rem, 2.2vw, 1.8rem); } .fw-risk h2 b { color: var(--sadu-red); } [data-theme="night"] .fw-risk h2 b { color: #ff9b8f; } .fw-risk .sub { margin: 4px 0 0; } .fw-risk .fw-head { align-items: center; } .fw-risk .xp { margin-block-start: 14px; }
+
+/* ==================== the owner's way in (sign-in cards) ==================== */
+.fw-owner { margin: 12px 0 0; padding: 14px; border-radius: 14px; background: linear-gradient(160deg, #2a2312, #1d1a10); border: 1px solid rgba(232,182,90,.45); }
+.fw-owner p { margin: 0 0 10px; font-size: .95rem; line-height: 1.5; color: #efe6d2; }
+.fw-owner p small { display: block; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e8b65a; margin-block-end: 2px; }
+.fw-owner p b { display: block; font-size: 1.05rem; color: #fff6e0; }
+.fw-owner > small { display: block; margin-block-start: 8px; color: #d9cdb2; font-size: .84rem; }
+.fw-owner a.fw-owner-go, .fw-owner a.fw-owner-go:visited { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 10px 16px; border-radius: 999px; background: #e8b65a; color: #1d1608; font-weight: 700; text-decoration: none; }
+.fw-owner a.fw-owner-go:hover { background: #f2c873; color: #1d1608; } .fw-owner-go:focus-visible, .fw-owner-line a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.fw-owner-go svg, .fw-owner-line svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; flex: none; }
+.fw-owner-line { margin: 14px 0 0; padding-block-start: 12px; border-block-start: 1px solid rgba(255,255,255,.12); font-size: .95rem; color: #efe6d2; }
+.fw-owner-line a { color: #f2c873; font-weight: 700; text-underline-offset: 3px; }
