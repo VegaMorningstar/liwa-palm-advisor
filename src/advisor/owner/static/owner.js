@@ -148,7 +148,16 @@
     views.forEach((x) => { $("#v-" + x).hidden = x !== v; });
     $$("#tabs button").forEach((b) => (b.dataset.v === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
     history.replaceState(null, "", "#" + v);
-    ({ map: openMap, farm: loadFarm, advice: loadAdvice, alerts: loadAlerts, chat: openChat })[v]().catch((e) => console.error("view " + v, e));
+    $("#v-" + v).querySelector(".load-err")?.remove();
+    ({ map: openMap, farm: loadFarm, advice: loadAdvice, alerts: loadAlerts, chat: openChat })[v]().catch((e) => {
+      console.error("view " + v, e);
+      if (e.message === "login") return;
+      // the placeholders stay; a short line above them says what happened and offers to try again
+      const box = el("div", "load-err"); box.setAttribute("role", "alert");
+      const again = el("button", "", "Try again"); again.type = "button"; again.onclick = () => go(v);
+      box.append(el("span", "", navigator.onLine ? "This page did not load." : "No connection, so this page could not load."), again);
+      $("#v-" + v).prepend(box);
+    });
     if (v !== "map" && v !== "chat") window.scrollTo({ top: 0 });
   }
   $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) go(b.dataset.v); });
@@ -794,7 +803,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     $("#msgs").replaceChildren(...(rows.length ? rows.slice(0, 4).map((r) => { const li = el("li"), m = el("div", "msg"), b = el("b", "", r.who);
       b.append(el("time", "", r.when)); m.append(b, el("p", "", r.text)); li.append(r.av, m); return li; }) : [el("li", "ph-note", "Messages to your farm will appear here.")]));
 
-    drawDonut(ha); drawBars(rs); lastRs = rs;
+    drawDonut(ha); drawBars(rs); lastRs = rs; $("#v-farm").classList.remove("sk-wait");
     drawLand().catch((e) => console.error("land", e));
   }
   // ---- the land from space: the farm's fields in the public satellite record (site/dash: series/<k>.json, analytics.json) ----
@@ -889,6 +898,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     const tr = (cells, tag = "td") => { const r = el("tr"); cells.forEach((c) => r.append(el(tag, "", c))); return r; };
     $("#land-t").replaceChildren(tr(["", "Trend / yr", "Risk 12 mo", "Thirsty?"], "th"),
       ...fs.map((f) => tr(["Field " + f.field, sg(f.trend, 1, "%"), f.risk == null ? "–" : Math.round(f.risk * 100) + "%", f.hot == null ? "–" : sg(f.hot, 1, " °C")])));
+    sec.classList.remove("sk-wait");
   }
   // ---- this year, month by month: the farm's green each month against the same month in every earlier year ----
   // Farm value for a month = each field's median picture that month, averaged by field size. "Usual" = the median of the

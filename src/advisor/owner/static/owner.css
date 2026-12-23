@@ -846,3 +846,51 @@ body.drawing .f-pin { opacity: .35; pointer-events: none; }
 .v-map .maplibregl-ctrl-bottom-left .maplibregl-ctrl-group button + button { border-top: 1px solid rgba(122,78,42,.18); }
 @media (hover: hover) { .v-map .maplibregl-ctrl-bottom-left .maplibregl-ctrl-group button:hover { background: rgba(217,188,120,.18); } }
 #advice.ledger { display: block; }
+
+/* ---- labels in sentence case ----
+   Tracked capitals stay only on the brand lockups (.brand: the invitation, the login card, the header) and the crest.
+   Everywhere else a label is sentence case at a readable size, one step smaller and quieter than the text it labels. */
+.eyebrow:not(.brand), .fld span, .pw-fld > label, .sub-h, .kpi span, .item .meta, .badge, .stats span, .btn-gold, .farm-label, .tabs button, .adv-btn,
+.map-btn, .yr, .land-t th, .pinch small, .adv-who small, .adv-when, .al-h, .cc-top, .tl-meta, .chat-h small, .top-tag, .ribbon span, .invite-foot, .ribbon {
+  text-transform: none; letter-spacing: .01em; }
+.eyebrow:not(.brand) { font-size: 12.5px; font-weight: 600; }
+.fld span, .pw-fld > label { font-size: 12.5px; letter-spacing: 0; }
+.sub-h { font-size: 12.5px; }
+.sub-h span { font-size: 11.5px; }
+.tabs button { font-size: 11px; font-weight: 600; }
+.map-btn { font-size: 11px; }
+.adv-btn { font-size: 13px; }
+.btn-gold { font-size: 13px; }
+.land-t th { font-size: 11px; }
+.al-h { font-size: 13px; }
+.cc-top, .tl-meta, .adv-when { font-size: 12px; }
+.chat-h small, .adv-who small { font-size: 11.5px; }
+.ribbon span { font-size: 11px; letter-spacing: .02em; }
+.top-tag { font-size: 10px; }
+.invite-foot { font-size: 11px; }
+.tl-i summary::after { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.farm-label { font-size: 11.5px; }
+.dash-title .eyebrow { font: italic 400 17px var(--serif); letter-spacing: .01em; color: #F0D9A0; }
+
+/* ---- loading placeholders: the page's shape while its data comes, replaced in place (no jump) ---- */
+.sk-l { display: block; height: 12px; margin: 0 0 9px; border-radius: 6px; background: var(--sk, rgba(122,78,42,.1)); position: relative; overflow: hidden; }
+.sk-l::after, .sk-c::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--sk-hi, rgba(255,255,255,.45)), transparent); animation: sk 1.4s ease-in-out infinite; }
+@keyframes sk { to { transform: translateX(100%); } }
+.sk-l.h10 { height: 10px; } .sk-l.h20 { height: 20px; } .sk-l.h24 { height: 24px; } .sk-l.h26 { height: 26px; } .sk-l.h28 { height: 28px; } .sk-l.h40 { height: 40px; } .sk-l.h60 { height: 60px; }
+.sk-l.w30 { width: 30%; } .sk-l.w40 { width: 40%; } .sk-l.w50 { width: 50%; } .sk-l.w60 { width: 60%; } .sk-l.w70 { width: 70%; } .sk-l.w80 { width: 80%; } .sk-l.w90 { width: 90%; }
+.sk-l.mt-auto { margin-top: auto; margin-bottom: 0; }
+.sk-stack { display: block; flex: 1; min-width: 0; }
+.sk-c { position: relative; overflow: hidden; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--sk, rgba(122,78,42,.1)); }
+.sk-row { display: flex; gap: 11px; align-items: center; }
+.sk-card::before { display: none; }
+/* on the dark glass of the dashboard */
+.dash, .sk-dark { --sk: rgba(255,255,255,.07); --sk-hi: rgba(255,255,255,.08); }
+.tile.sk-tile { gap: 0; }
+.sk-wait #bars, .sk-wait #donut, .land.sk-wait #land-ts, .land.sk-wait #land-mo { border-radius: 12px; background: rgba(255,255,255,.05); }
+@media (prefers-reduced-motion: reduce) { .sk-l::after, .sk-c::after { animation: none; display: none; } }
+/* a page that did not load */
+.load-err { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 10px 12px 10px 14px; border-radius: 12px;
+  background: #F2D9C9; color: #4A2412; font: 500 13px var(--sans); }
+.load-err button { flex: none; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 0; background: #4A2412; color: #FBF7EE; font: 600 12.5px var(--sans); cursor: pointer; }
+.dash > .load-err { position: relative; z-index: 4; margin: 12px; }

@@ -34,14 +34,14 @@
   <div class="closed" id="closed">
   <div class="invite-top">
     <svg class="crest-lg" aria-hidden="true"><use href="#crest"/></svg>
-    <p class="eyebrow light">The Liwa Palm Water Advisor</p>
+    <p class="eyebrow light brand">The Liwa Palm Water Advisor</p>
     <h1 class="wordmark">Owners' Circle</h1>
   </div>
   <div class="env" id="env">
     <div class="env-back"></div>
       <div class="env-letter" id="letter" aria-hidden="true">
         <svg class="letter-crest"><use href="#crest"/></svg>
-        <p class="eyebrow">Liwa Palm Water Advisor</p>
+        <p class="eyebrow brand">Liwa Palm Water Advisor</p>
         <p class="letter-h">Welcome to your farm</p>
       </div>
     <div class="env-front"><p class="env-to">For the owner · Liwa</p></div>
@@ -113,7 +113,7 @@
   </div>
   <form class="invite-card" id="lf" autocomplete="on">
     <svg class="card-crest" aria-hidden="true"><use href="#crest"/></svg>
-    <p class="eyebrow">Liwa Palm Water Advisor</p>
+    <p class="eyebrow brand">Liwa Palm Water Advisor</p>
     <h2>Welcome to your farm</h2>
     <p class="card-note">Everything about your farm, in one place: this week's watering advice, the weather ahead, and your land from above.</p>
     <label class="fld"><span>Username</span><input id="ln" autocomplete="username" required maxlength="64" autocapitalize="none" spellcheck="false"></label>
@@ -129,7 +129,7 @@
 <div class="app" id="app" hidden>
   <header class="top">
     <svg class="crest-sm" aria-hidden="true"><use href="#crest"/></svg>
-    <div class="grow"><p class="eyebrow light" id="sub">Owners' Circle</p><h1 id="title">Liwa Palm<span class="top-tag">Example data</span></h1></div>
+    <div class="grow"><p class="eyebrow light brand" id="sub">Owners' Circle</p><h1 id="title">Liwa Palm<span class="top-tag">Example data</span></h1></div>
     <button type="button" class="ghost" id="out" aria-label="Sign out">Sign out</button>
   </header>
   <div class="ribbon"><span>Demonstration farm · example data</span></div>
@@ -137,7 +137,7 @@
   <main id="main">
     <section id="v-map" class="v-map" hidden>
       <div id="map" class="map" role="region" aria-label="Map of Liwa's planted areas"></div>
-      <div class="map-pill"><span class="eyebrow">The Liwa map · public</span><b id="map-count">Planted areas</b></div>
+      <div class="map-pill"><span class="eyebrow">Public Liwa map</span><b id="map-count">Planted areas</b></div>
       <button type="button" class="map-btn" id="layers-btn" aria-expanded="false" aria-controls="layers"><i class="ti ti-layers" aria-hidden="true"></i><span>Layers</span></button>
       <div class="layers" id="layers" hidden>
         <p class="eyebrow">What the map shows</p>
@@ -167,7 +167,7 @@
       <div class="sheet" id="sheet" hidden><button type="button" class="sheet-x" id="sheet-x" aria-label="Close">×</button><div id="sheet-body"></div></div>
     </section>
 
-    <section id="v-farm" class="dash" hidden>
+    <section id="v-farm" class="dash sk-wait" hidden>
       <div class="farm-bg" id="farm-bg" role="region" aria-label="Satellite map of your farm. Pinch with two fingers, or use the zoom buttons"></div>
       <div class="farm-zoom" role="group" aria-label="Zoom the farm map">
         <button type="button" data-z="in" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg></button>
@@ -183,9 +183,9 @@
       <aside class="dash-side">
         <section class="glass panel" aria-labelledby="ov-h">
           <div class="ph"><h3 id="ov-h">Farm overview</h3><span class="ph-note" id="ov-note"></span></div>
-          <div class="tiles" id="tiles"></div>
+          <div class="tiles" id="tiles"><div class="tile sk-tile" aria-hidden="true"><i class="sk-l w50"></i><i class="sk-l h28 w40"></i><i class="sk-l h40 mt-auto"></i></div><div class="tile sk-tile" aria-hidden="true"><i class="sk-l w50"></i><i class="sk-l h28 w40"></i><i class="sk-l h40 mt-auto"></i></div><div class="tile sk-tile" aria-hidden="true"><i class="sk-l w50"></i><i class="sk-l h28 w40"></i><i class="sk-l h40 mt-auto"></i></div><div class="tile sk-tile" aria-hidden="true"><i class="sk-l w50"></i><i class="sk-l h28 w40"></i><i class="sk-l h40 mt-auto"></i></div></div>
         </section>
-        <section class="glass panel adv" id="adv-card" aria-label="This week's advice"></section>
+        <section class="glass panel adv" id="adv-card" aria-label="This week's advice"><div class="sk-stack" aria-hidden="true"><i class="sk-l w40"></i><i class="sk-l h24 w80"></i><i class="sk-l w90"></i><i class="sk-l w60"></i><i class="sk-l h26"></i></div></section>
         <section class="glass panel" aria-labelledby="salt-h">
           <div class="ph"><div class="ph-t"><h3 id="salt-h">Water salt</h3><button type="button" class="info" data-info="salt" aria-label="How to read: Water salt" aria-expanded="false" aria-controls="info-pop"></button></div><span class="chip" id="salt-chip">Last 12 readings</span></div>
           <svg id="bars" viewBox="0 0 440 170" role="img" aria-label="Water salt by week"></svg>
@@ -193,7 +193,7 @@
         </section>
         <section class="glass panel" aria-labelledby="msg-h">
           <div class="ph"><h3 id="msg-h">Latest messages</h3><button type="button" class="ph-link" data-go="advice">View all</button></div>
-          <ul class="msgs" id="msgs"></ul>
+          <ul class="msgs" id="msgs"><li class="sk-row" aria-hidden="true"><i class="sk-c"></i><span class="sk-stack"><i class="sk-l w40"></i><i class="sk-l w90"></i></span></li><li class="sk-row" aria-hidden="true"><i class="sk-c"></i><span class="sk-stack"><i class="sk-l w40"></i><i class="sk-l w90"></i></span></li><li class="sk-row" aria-hidden="true"><i class="sk-c"></i><span class="sk-stack"><i class="sk-l w40"></i><i class="sk-l w90"></i></span></li></ul>
         </section>
       </aside>
       <section class="bd-sheet glass" id="bd-sheet" aria-labelledby="bd-h" hidden>
@@ -216,9 +216,9 @@
           <div class="bd-row" id="bd-row"></div>
           <div class="pfoot"><button type="button" class="ph-link" id="see-map">See them on the Liwa map →</button><span class="credit">Imagery © Esri, Maxar, Earthstar Geographics</span></div>
         </section>
-        <section class="glass panel land" aria-labelledby="land-h">
+        <section class="glass panel land sk-wait" aria-labelledby="land-h">
           <div class="ph"><h3 id="land-h">Your land from space</h3><span class="ph-note">Sentinel-2 · since 2017</span></div>
-          <p class="land-sum" id="land-sum"></p>
+          <p class="land-sum" id="land-sum"><i class="sk-l w80" aria-hidden="true"></i></p>
           <div class="land-body">
             <div class="land-a"><p class="sub-h">Green through the seasons <button type="button" class="info" data-info="seasons" aria-label="How to read: Green through the seasons" aria-expanded="false" aria-controls="info-pop"></button></p>
               <svg id="land-ts" viewBox="0 0 360 130" role="img" aria-label="How green your fields have been since 2017"></svg>
@@ -239,21 +239,21 @@
     </section>
 
     <section id="v-advice" hidden>
-      <div class="page-head"><p class="eyebrow">Watering advice</p><h2>What we advised your farm</h2><p class="note">Every message, and which worker it went to. Shown in your language; each worker got it in their own.</p></div>
+      <div class="page-head"><h2>What we advised your farm</h2><p class="note">Every message, and which worker it went to. Shown in your language; each worker got it in their own.</p></div>
       <div class="adv-layout">
         <aside class="adv-aside">
-          <div class="adv-sum" id="adv-sum"></div>
+          <div class="adv-sum" id="adv-sum"><span class="sk-stack" aria-hidden="true"><i class="sk-l h24 w60"></i><i class="sk-l h10"></i><i class="sk-l w80"></i><i class="sk-l w70"></i></span></div>
           <div class="who-bar" id="adv-who" role="group" aria-label="Show advice for"></div>
         </aside>
-        <div id="advice" class="ledger"></div>
+        <div id="advice" class="ledger"><div class="lg-i sk-card" aria-hidden="true"><i class="sk-l h20 w60"></i><i class="sk-l w40"></i><i class="sk-l h60"></i></div><div class="lg-i sk-card" aria-hidden="true"><i class="sk-l h20 w60"></i><i class="sk-l w40"></i><i class="sk-l h60"></i></div><div class="lg-i sk-card" aria-hidden="true"><i class="sk-l h20 w60"></i><i class="sk-l w40"></i><i class="sk-l h60"></i></div></div>
       </div>
     </section>
 
     <section id="v-alerts" hidden>
-      <div class="page-head"><p class="eyebrow">Weather</p><h2>Looking after your farm</h2><p class="note">The same warnings your workers receive, so you always know what is coming.</p></div>
+      <div class="page-head"><h2>Looking after your farm</h2><p class="note">The same warnings your workers receive, so you always know what is coming.</p></div>
       <div class="alerts-grid">
-        <div><h3 class="al-h">Coming</h3><div id="coming"></div></div>
-        <div><h3 class="al-h">Sent to your farm</h3><div id="sent" class="tl"></div></div>
+        <div><h3 class="al-h">Coming</h3><div id="coming"><div class="coming-card sk-dark" aria-hidden="true"><span class="sk-stack"><i class="sk-l w30"></i><i class="sk-l h28 w50"></i><i class="sk-l w90"></i><i class="sk-l w70"></i></span></div></div></div>
+        <div><h3 class="al-h">Sent to your farm</h3><div id="sent" class="tl"><div class="tl-i sk-card" aria-hidden="true"><i class="sk-l w40"></i><i class="sk-l w80"></i></div><div class="tl-i sk-card" aria-hidden="true"><i class="sk-l w40"></i><i class="sk-l w80"></i></div></div></div>
       </div>
     </section>
 
