@@ -1,0 +1,21 @@
+<!-- The farm owner's own dashboard (the installable owner app), next to the public one: on the MVP page and the dashboard page.
+     The pictures are the sign-in page's; the button opens the demo or, once the server is up, the real sign-in (build_site.OWNER_APP). -->
+<div class="ow">
+  <figure class="ow-shot">
+    <img class="ow-lap" src="{{base}}assets/signin/dash-lap-{{shot_lang}}.webp?v={{v}}" alt="{{si.shot}}" width="1440" height="900" loading="lazy" decoding="async">
+    <img class="ow-ph" src="{{base}}assets/signin/dash-ph-{{shot_lang}}.webp?v={{v}}" alt="" width="390" height="844" loading="lazy" decoding="async">
+  </figure>
+  <div class="ow-copy">
+    <h3>{{ow.t}}</h3>
+    <p>{{ow.p}}</p>
+    <ul class="ow-list">
+      <li>{{ow.l.0}}</li>
+      <li>{{ow.l.1}}</li>
+      <li>{{ow.l.2}}</li>
+      <li>{{ow.l.3}}</li>
+      <li>{{ow.l.4}}</li>
+    </ul>
+    <p class="mvp-links"><a class="btn btn-primary" href="{{owner_url}}">{{si_go}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn btn-ghost" href="{{root}}signin/#si-guide">{{si.ih}}</a></p>
+    {{ow_note}}
+  </div>
+</div>

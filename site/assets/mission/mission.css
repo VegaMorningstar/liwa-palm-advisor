@@ -140,3 +140,6 @@
 @media (prefers-reduced-motion: reduce) { .ms-go, .ms-phone, .ms-note, .ms-ph, .ms-ph.new, .ms-glow { animation: none; } .ms-ph.new, .ms-glow { box-shadow: 0 0 0 4px #ffd866; } .ms-bar i { transition: none; } } html.lite :is(.ms-go, .ms-phone, .ms-note, .ms-ph, .ms-glow) { animation: none; } html.lite :is(.ms-ph.new, .ms-glow) { box-shadow: 0 0 0 4px #ffd866; }
 @media (forced-colors: active) { .ms-hud button, .ms-go { border: 1px solid; } }
 @media print { .ms-hud, .ms-gl, .ms-look { display: none !important; } .ms-stage.is-3d .ms-svg { visibility: visible; } }
+
+/* night: the pressed 2D/3D button keeps dark text on the light gold (white was 1.9:1) */
+[data-theme="night"] .ms-look button[aria-pressed="true"] { color: #1F1408; }

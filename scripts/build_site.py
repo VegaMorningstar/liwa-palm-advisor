@@ -386,6 +386,7 @@ def main() -> int:
                        "mock_url": "…/owner-app/" if OWNER_APP["mode"] == "demo" else "…/owner/",   # the address shown in the install walk-throughs
                        "si_go": d["si"]["go_demo"] if OWNER_APP["mode"] == "demo" else d["si"]["go"],
                        "si_demo": f'<p class="si-demo-note">{html.escape(d["si"]["demo"], quote=False)}</p>' if OWNER_APP["mode"] == "demo" else "",
+                       "ow_note": f'<p class="ow-note">{html.escape(d["ow"]["note"], quote=False)}</p>' if OWNER_APP["mode"] == "demo" else "",
                        "signin_cur": ' aria-current="page"' if pid == "signin" else "", "shot_lang": "ar" if code == "ar" else "en", "mock_dir": "rtl" if code == "ar" else "ltr",   # Hindi and Urdu mocks show the English menus they quote
                        "switcher": switcher, "nav_links": "\n    ".join(nav_links), "crumbs": crumbs,
                        "page_title": html.escape(re.sub(r"<[^>]+>", "", title), quote=False),

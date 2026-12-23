@@ -1362,6 +1362,13 @@
         "d": "The Food and Agriculture Organization of the United Nations. Its guides are used by farm advisers around the world."
       },
       {
+        "id": "adafsa",
+        "g": "org",
+        "t": "ADAFSA",
+        "alt": "Abu Dhabi Agriculture and Food Safety Authority|ADAFSA",
+        "d": "The Abu Dhabi Agriculture and Food Safety Authority: the government body for farms in Abu Dhabi, including Liwa. Its advisers answer on 800555."
+      },
+      {
         "id": "fao29",
         "g": "org",
         "t": "FAO Paper 29",
@@ -2883,7 +2890,7 @@
     "d_t": "Bring a farm on board",
     "d_p": "The owner draws the farm's boundary once. After that, the numbers are for that farm only.",
     "db_t": "Open the dashboard",
-    "db_p": "What owners see: every field since 2017, which ones look weak, and a report for each. Tap a field to open its report.",
+    "db_p": "Open to everyone: every field since 2017, which ones look weak, and a report for each. Tap a field to open its report.",
     "db_open": "Open the dashboard here",
     "db_full": "Open it full size",
     "db_draw": "Draw my own boundary",
@@ -3041,7 +3048,7 @@
       "of the days dangerous for animals were forecast two days ahead"
     ],
     "gt": "How it has grown",
-    "gp": "From registration to day 19 of December. Each step followed what real people told me.",
+    "gp": "From registration to 23 December. Each step followed what real people told me.",
     "d": [
       "By 5 December",
       "10 December",
@@ -3049,7 +3056,9 @@
       "15 December",
       "16 to 17 December",
       "18 December",
-      "19 December"
+      "19 December",
+      "22 December",
+      "22 to 23 December"
     ],
     "e": [
       [
@@ -3079,6 +3088,14 @@
       [
         "One page of proof",
         "The weather alerts farmers valued most now stand beside the watering advice, and everything is here to test."
+      ],
+      [
+        "Checked, and clearer",
+        "Every translation of the bot checked and corrected in 10 languages, with review sheets for native speakers."
+      ],
+      [
+        "A dashboard for farm owners",
+        "Farm owners can sign in to their own farm: its fields from space, water salt, this week's advice, weather warnings, and the farm in 3D."
       ]
     ],
     "nt": [
@@ -3160,6 +3177,15 @@
       [
         "A training game with a phone that works like the real one.",
         "The maths, the salt meter and the alert rules explained step by step."
+      ],
+      [
+        "Jamal, the bot's camel, came to this website, with a chat that answers questions about the project.",
+        "A plan to reach every phone: WhatsApp first, and SMS for phones without it."
+      ],
+      [
+        "It installs like an app on phones and computers, keeps working on a weak signal, comes in English and Arabic, and passes automated accessibility checks.",
+        "A demo farm anyone can try here (username and password: demo), with install steps for each phone, computer and browser.",
+        "New stickers for Jamal, and a 3D farm that lightens itself on cheaper phones."
       ]
     ],
     "nt": "Next steps",
@@ -3171,7 +3197,13 @@
     ],
     "m": "Measure the water saved, farm by farm.",
     "l": "Use the same phone, satellites and method for more farms, animals and forests. The plans are below.",
-    "lt": "See the future plans"
+    "lt": "See the future plans",
+    "nx": [
+      "Move the bot and the owner app to Google Cloud, so they run day and night at low cost.",
+      "Open sign-up for farm owners: each farm gets its own sign-in.",
+      "Start bringing farms across Al Dhafra on board, one by one, with each owner's consent.",
+      "Ask ADAFSA for official farm parcel maps, so every outline is exact."
+    ]
   },
   "mh": {
     "t": "Watch it work",
@@ -3385,5 +3417,18 @@
     },
     "go_demo": "Open the demo farm",
     "demo": "Try it now on our demo farm: the username and the password are both “demo”. Example data only. Farms get their own sign-in when we start onboarding them."
+  },
+  "ow": {
+    "k": "For farm owners",
+    "t": "Your own farm, after you sign in",
+    "p": "Everything above is open to everyone. Farm owners also get a private dashboard for their own farm. It installs like an app on a phone or computer, and keeps working on a weak signal.",
+    "l": [
+      "This week's watering advice and valve time, from Jamal",
+      "Water salt readings over time",
+      "How green each of your fields looks from space, against its own past",
+      "Weather warnings and fields to check",
+      "Your farm in 3D, and a chat with Jamal"
+    ],
+    "note": "The demo farm uses example data: sign in with demo as the username and demo as the password. Each farm gets its own sign-in when it joins."
   }
 }
