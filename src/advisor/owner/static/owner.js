@@ -693,7 +693,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     setFarmMode("3d", true);
     go("farm"); await frame2();                                   // the dashboard lays itself out under the explorer
     const fr = $("#farm-3d").getBoundingClientRect(), o = farmOpen();
-    box.classList.add("to-dash"); isle.mode("dash"); isle.dark(true, 650);
+    box.classList.add("to-dash"); isle.mode("dash"); isle.dark(false, 0);
     isle.frame({ x: fr.left + o.x, y: fr.top + o.y, w: o.w, h: o.h }, 1300);
     clipTo(box, null, 0); box.offsetWidth; clipTo(box, fr, 900);     // the header and the side rail slide back in round it
     await wait(1250);
@@ -728,7 +728,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     const fresh = !isle;
     try { await ensureIsle(); } catch (e) { console.error("3D farm:", e); setFarmMode("sat"); return; }
     if (farmMode !== "3d" || $("#v-farm").hidden) return;
-    isleWhere = "dash"; isle.resize(); isle.mode("dash"); isle.dark(true, 0); isle.resume();
+    isleWhere = "dash"; isle.resize(); isle.mode("dash"); isle.dark(false, 0); isle.resume();
     isle.frame(farmOpen(), fresh ? 2600 : anim ? 1200 : 0, fresh || anim ? "home" : "keep");
   }
   // 3D farm or the satellite picture behind the dashboard (remembered); drawing the boundary needs the satellite picture
