@@ -775,7 +775,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     const r = box.getBoundingClientRect(), R = (q) => $(q).getBoundingClientRect(), pad = { top: 46, left: 40, right: 40, bottom: 40 };
     if (desk()) {
       pad.top = Math.round(R(".dash-title").bottom - r.top + 40); const sd = R(".dash-side"); if (sd.left + sd.width / 2 < r.left + r.width / 2) pad.left = Math.round(sd.right - r.left + 50); else pad.right = Math.round(r.right - sd.left + 50); pad.bottom = Math.round(r.bottom - R(".dash-bottom").top + 34);
-    } else { pad.left = pad.right = 10; pad.top = 40; pad.bottom = Math.round(r.bottom - (R(".dash-title").top + scrollY) - 40); }   // phone: the island runs edge to edge and a little under the title
+    } else { pad.left = pad.right = 10; pad.top = 40; pad.bottom = Math.round(r.bottom - (R(".dash-title").top + scrollY) + 18); }   // phone: the island runs edge to edge and stops just above the title (on the light page nothing hides an overlap)
     pad.bottom = Math.min(pad.bottom, r.height - pad.top - 80); pad.right = Math.min(pad.right, r.width - pad.left - 120); pad.left = Math.min(pad.left, r.width - pad.right - 120);
     return pad;
   }
