@@ -94,7 +94,7 @@ li[aria-current="step"] .si-n { background: var(--palm); color: #fff; }
 .mk[data-sc="0"] .sc0, .mk[data-sc="1"] .sc1, .mk[data-sc="2"] .sc2, .mk[data-sc="3"] .sc3 { opacity: 1; visibility: visible; transition: opacity .35s; }
 /* a target being tapped or clicked */
 .mk [data-tg] { transition: background .2s, box-shadow .2s, transform .15s; }
-.mk [data-tg].hot { box-shadow: 0 0 0 3px rgba(232,182,90,.95), 0 0 0 7px rgba(232,182,90,.3); border-radius: 10px; }
+.mk [data-tg].mk-hot { box-shadow: 0 0 0 3px rgba(232,182,90,.95), 0 0 0 7px rgba(232,182,90,.3); border-radius: 10px; }
 .mk [data-tg].press { transform: scale(.94); }
 /* the pointer: a fingertip on phones, an arrow on computers */
 .mk-ptr { position: absolute; z-index: 20; left: 0; top: 0; pointer-events: none; transition: transform .7s cubic-bezier(.45,.05,.25,1), opacity .3s; opacity: 0; }
@@ -118,7 +118,8 @@ li[aria-current="step"] .si-n { background: var(--palm); color: #fff; }
 .mk-status { position: absolute; z-index: 14; top: 0; inset-inline: 0; block-size: 46px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0; color: #fff; font-size: 14px; font-weight: 650; pointer-events: none; }
 .mk-status i { inline-size: 24px; block-size: 11px; border-radius: 3px; border: 1.5px solid #fff; }
 .mk-phone .sc0 .mk-page { margin-top: 0; }
-.mk-ios .sc0 .mk-page { block-size: 100%; object-fit: cover; object-position: top; }
+.mk-ios .sc0 { background: #111A13; }
+.mk-ios .sc0 .mk-page { margin-top: 46px; block-size: calc(100% - 46px); object-fit: cover; object-position: top; }   /* the page starts below the clock, as in Safari */
 /* Safari's bottom bar */
 .ios-bar { position: absolute; inset-inline: 0; bottom: 0; padding: 10px 14px 22px; background: rgba(246,246,248,.94); backdrop-filter: blur(12px); border-top: 1px solid rgba(0,0,0,.08); }
 .ios-url { display: flex; align-items: center; justify-content: center; gap: 6px; block-size: 38px; border-radius: 12px; background: rgba(118,118,128,.14); font-size: 14px; color: #1c1c1e; margin-bottom: 8px; }
@@ -250,7 +251,7 @@ li[aria-current="step"] .si-n { background: var(--palm); color: #fff; }
 [data-theme="night"] .si-stage { background: radial-gradient(ellipse at 50% 40%, #2a2e5c, #191b40); }
 [data-theme="night"] .si-perks svg { background: #22392c; color: #93ce7f; } [data-theme="night"] .si-ctl, [data-theme="night"] .si-skip { border-color: rgba(232,182,90,.2); }
 [data-theme="night"] .si-skip-msg, [data-theme="night"] .si-where svg { color: #93ce7f; } [data-theme="night"] .si-where { color: #ece8f6; }
-@media (forced-colors: active) { li[aria-current="step"] .si-step { border: 2px solid Highlight; } .mk [data-tg].hot { outline: 3px solid Highlight; } }
+@media (forced-colors: active) { li[aria-current="step"] .si-step { border: 2px solid Highlight; } .mk [data-tg].mk-hot { outline: 3px solid Highlight; } }
 @media print { .si-stage, .si-ctl, .si-tabs, .si-skip { display: none !important; } .si-panel[hidden] { display: block !important; } .si-dev-h { display: block; } }
 [data-theme="night"] .si-yours { background: #93ce7f; color: #10200f; }
 
@@ -311,3 +312,6 @@ html:not(.js) .si-var + .si-var { margin-top: 26px; }
 .mk-macc[data-sc="2"] .macc-app { animation: mk-open .5s cubic-bezier(.2,.9,.25,1) both; }
 .mk-macc[data-sc="2"] .mac-dock-app { display: block; animation: mk-bounce 1s .3s cubic-bezier(.3,1.5,.5,1) both; }
 @media (prefers-reduced-motion: reduce) { .sam-sheet { transition: none !important; } .mk-macc .macc-app, .mk-macc .mac-dock-app { animation: none !important; } }
+
+/* keyboard focus and in-page links never land under the sticky top bar */
+html:has(.si-tabs) { scroll-padding-block-start: 96px; }

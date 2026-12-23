@@ -59,7 +59,7 @@ function show(p, i, { animate = true, announce = false } = {}) {
   $$(".si-steps li", p).forEach((li, j) => (j === i ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current")));
   count.textContent = count.dataset.t.replace("{n}", i + 1).replace("{m}", plan.length);
   if (announce) live.textContent = count.textContent + ". " + $$(".si-step", p)[i].textContent.replace(/^\d+/, "").trim();
-  $$("[data-tg]", mk).forEach((e) => e.classList.remove("hot", "press"));
+  $$("[data-tg]", mk).forEach((e) => e.classList.remove("mk-hot", "press"));
   mk.dataset.sc = s.sc;
   const target = s.tg && $(`.sc${s.sc} [data-tg="${s.tg}"], [data-tg="${s.tg}"]:not(.sc [data-tg])`, mk) || (s.tg && $(`[data-tg="${s.tg}"]`, mk));
   const aim = () => {   // the pointer goes to the middle of the target, in the mock's own (unscaled) pixels
@@ -70,13 +70,13 @@ function show(p, i, { animate = true, announce = false } = {}) {
     ptr.classList.add("on");
   };
   if (!animate || still.matches || !playing) {   // a still picture of the step: target ringed, pointer on it
-    later(still.matches ? 0 : 380, () => { aim(); if (target) target.classList.add("hot"); });
+    later(still.matches ? 0 : 380, () => { aim(); if (target) target.classList.add("mk-hot"); });
     return;
   }
   later(420, aim);                                                        // the scene settles, then the pointer travels
-  later(1200, () => { if (!target) return; target.classList.add("hot", "press"); ptr.classList.remove("tap"); void ptr.offsetWidth; ptr.classList.add("tap"); });
+  later(1200, () => { if (!target) return; target.classList.add("mk-hot", "press"); ptr.classList.remove("tap"); void ptr.offsetWidth; ptr.classList.add("tap"); });
   later(1500, () => target && target.classList.remove("press"));
-  if (s.then != null) later(1750, () => { target && target.classList.remove("hot"); ptr.classList.remove("on"); mk.dataset.sc = s.then; });
+  if (s.then != null) later(1750, () => { target && target.classList.remove("mk-hot"); ptr.classList.remove("on"); mk.dataset.sc = s.then; });
   const last = i === plan.length - 1;
   later(last ? 4600 : 2700, () => { if (!playing) return; if (last) { mk.dataset.sc = 0; ptr.classList.remove("on"); later(500, () => show(p, 0)); } else show(p, i + 1); });
 }
