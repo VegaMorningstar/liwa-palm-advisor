@@ -15,6 +15,9 @@
   // own messages come from the server already in the chosen language (?lang=). Arabic reads right to left; the
   // charts and the map keep left to right, as time runs that way on them.
   const LANGS_UI = { en: "English", ar: "العربية" }, RTL_L = new Set(["ar"]);
+  // ?lang=ar (the Arabic website's sign-in button) opens the app in that language and remembers it
+  const LANG_Q = new URLSearchParams(location.search).get("lang");
+  if (LANG_Q && LANGS_UI[LANG_Q]) { try { localStorage.setItem("liwa-owner-lang", LANG_Q); } catch (_) {} history.replaceState(null, "", location.pathname + location.hash); }
   let LANG = localStorage.getItem("liwa-owner-lang") || "en", DICT = {}, PATS = [];
   if (!LANGS_UI[LANG]) LANG = "en";
   const LOC = () => ({ en: "en-GB", ar: "ar-AE-u-nu-latn" })[LANG];
@@ -227,6 +230,7 @@
     views.forEach((x) => { $("#v-" + x).hidden = x !== v; });
     $$("#tabs button").forEach((b) => (b.dataset.v === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
     history.replaceState(null, "", "#" + v);
+    if (v !== "farm" && isleWhere === "dash") isle?.pause();                 // the dashboard's island rests while another page shows
     $("#v-" + v).querySelector(".load-err")?.remove();
     ({ map: openMap, farm: loadFarm, advice: loadAdvice, alerts: loadAlerts, chat: openChat })[v]().catch((e) => {
       console.error("view " + v, e);
@@ -426,7 +430,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
         // a map pin, as on everyday map apps, in glossy red: stands on the middle of the farm; a tap opens the farm card
         const pin = el("button", "farm-pin"); pin.type = "button"; pin.setAttribute("aria-label", "Your farm");
         pin.innerHTML = PIN_SVG;
-        pin.onclick = (e) => { e.stopPropagation(); flyHome(); };
+        pin.onclick = (e) => { e.stopPropagation(); dive(); };
         new ml.Marker({ element: pin, anchor: "bottom" }).setLngLat([(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2]).addTo(map);
       }
     });
@@ -463,14 +467,299 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     if (!farm) return;
     const last = farm.readings[farm.readings.length - 1], ha = farm.fields.reduce((a, f) => a + (f.ha || 0), 0), weak = farm.fields.filter((f) => f.weak).length;
     const btn = el("button", "btn-gold", "My dashboard"); btn.type = "button"; btn.onclick = () => go("farm");
+    const b3 = el("button", "btn-ghost-d", "Your farm in 3D"); b3.type = "button"; b3.onclick = () => dive();
     const yr = farm.fields.find((f) => f.yr)?.yr;
     sbody.replaceChildren(el("p", "eyebrow", "Your farm · example data"), el("h3", "", farm.farm === "demo" ? "Demo farm" : "Farm " + farm.farm),
       el("p", "note", `${farm.fields.length} fields · ${ha.toFixed(1)} hectares · ${weak ? weak + " to check" : "all looking normal"}`),
       stats([[last ? last.ec.toFixed(1) : "–", "salt, dS/m"], [farm.people.workers, "workers"], [farm.usual_minutes ?? "–", "min / valve"]]),
-      el("p", "eyebrow", "Green, year by year"), spark(yr, "#B8913A"), btn);
+      el("p", "eyebrow", "Green, year by year"), spark(yr, "#B8913A"), btn, b3);
     sheet.hidden = false;
   }
-  $("#go-farm").onclick = flyHome;
+  $("#go-farm").onclick = () => dive();
+
+  // ---------- the farm in 3D: the signature moment ----------
+  // Tap the farm pin: the map dives toward the farm, then the farm rises as a floating island. Tap any part of it
+  // (or its chip, for keyboard and screen readers) for its numbers. Water and satellite figures are the farm's own;
+  // plant and animal counts come from the farm profile, marked as an example until the farm's real counts are entered.
+  const ICON = {
+    palms: '<path d="M12 22V11M12 11c-2-3-6-3-8-1 3-1 5 0 8 1zm0 0c2-3 6-3 8-1-3-1-5 0-8 1zm0 0c-1-3-4-6-7-6 2 1 5 3 7 6zm0 0c1-3 4-6 7-6-2 1-5 3-7 6z"/>',
+    vegetables: '<circle cx="12" cy="14.5" r="6.5"/><path d="M12 8V4.5M12 8c-1.6-1.9-3.8-2.1-5.4-1.4M12 8c1.6-1.9 3.8-2.1 5.4-1.4M12 8l-2.2 1.6M12 8l2.2 1.6"/>',
+    papaya: '<path d="M12 21V9M12 9C9 6 5 6 3 8M12 9c3-3 7-3 9-1M12 9c-1-3-3-5-6-6M12 9c1-3 3-5 6-6"/><ellipse cx="10.4" cy="12.4" rx="1.3" ry="2"/><ellipse cx="13.6" cy="12.4" rx="1.3" ry="2"/>',
+    fodder: '<path d="M4 21c1-5 1-9 0-13M8 21c0-6 1-10 3-14M12 21c0-5 0-9-1-12M16 21c0-6-1-10-3-14M20 21c-1-5-1-9 0-13"/>',
+    greenhouses: '<path d="M2.5 20.5h19M4.2 20.5v-8.3a7.8 7.8 0 0 1 15.6 0v8.3" stroke-width="1.8"/><path d="M12 20.5v-6" stroke-width="1.7"/><path fill="currentColor" stroke="none" d="M12 15.6c-.3-2.6-2.4-4.2-5-4 .1 2.5 2.2 4.1 5 4zM12 14.2c.3-2.6 2.4-4.2 5-4-.1 2.5-2.2 4.1-5 4z"/>',
+    cows: '<rect x="3.4" y="8.2" width="13.2" height="7.3" rx="2.6" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M15.6 9.4l2.7-2.2h1.7c.5 0 .9.3 1 .8l1.1 4.4c.2.7-.3 1.3-1 1.3h-1.6c-.4 0-.8-.2-1-.6l-1.3-1.9z"/><path d="M18.6 7.3c-.4-1.1 0-2 .9-2.4M20.4 7.3c.4-.8 1.2-1.1 2-.9M17.9 8.2l-2-.7M5.3 15v5.4M7.9 15v5.4M13.3 15v5.4M15.6 15v5.4M3.6 9.1c-1.1 1-1.4 3.1-1 5.6" stroke-width="1.8"/><ellipse cx="10.6" cy="15.9" rx="1.5" ry="1.2" fill="currentColor" stroke="none"/>',
+    goats: '<rect x="4.4" y="9.4" width="10.8" height="5.3" rx="2.4" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M13.9 10.6l2.6-4h2.1c.4 0 .7.2.9.5l2 2.6c.3.4.2.9-.2 1.2l-.5.3c-.4.2-.8.1-1.1-.2l-1.3-1.1-1.7 2.2z"/><path d="M17.3 6.6c-.4-2-1.8-3.1-3.6-3.3M16.8 7.5l-2.3 1M19.7 10.6l.2 2.4M6.1 14.4v5.9M8.4 14.4v5.9M12.3 14.4v5.9M14.4 14.4v5.9M4.8 10l-1.6-2.4" stroke-width="1.6"/>',
+    water: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    home: '<path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"/>' };
+  const svgIc = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+  const n0 = (x) => (x == null ? "–" : Number(x).toLocaleString("en"));
+  let isleMod = null, isle = null, isleFrom = null, isleAdvice = null;
+  const loadIsle = () => (isleMod ||= import("/owner/island/island.js?v=17"));
+  function isleZones() {
+    const P = farm?.profile || {}, last = farm?.readings?.[farm.readings.length - 1], ha = (farm?.fields || []).reduce((a, f) => a + (f.ha || 0), 0);
+    const weak = (farm?.fields || []).filter((f) => f.weak).length, mins = isleAdvice?.[0] ? minutesIn(isleAdvice[0]) : farm?.usual_minutes, W = P.water || {};
+    const gh = P.greenhouses || [], SC = P.season?.crops || [];
+    // each part's crops from the season, so a tap on the tomatoes says when they will be picked
+    const sea = (f) => SC.filter(f);
+    return [
+      { id: "palms", name: "Date palms", big: n0(P.palms?.count), rows: [["Producing", n0(P.palms?.producing)], ["Young", n0(P.palms?.young)],
+        ...(P.palms?.varieties || []).map(([v, c]) => [v, n0(c)]), ["Planted area", ha.toFixed(1) + " ha", 1], ["Fields to check", weak ? String(weak) : "None", 1]],
+        note: "Fields to check come from the satellite: weaker than their own last three years, in two pictures in a row.", sea: sea((c) => c.crop === "Date palms") },
+      { id: "vegetables", name: "Vegetables", big: n0((P.vegetables || []).reduce((a, [, n]) => a + n, 0)) + " plants",
+        rows: sea((c) => c.where === "Open field").length ? [] : (P.vegetables || []).map(([c, n]) => [c, n0(n)]), sea: sea((c) => c.where === "Open field") },
+      { id: "papaya", name: "Papaya", big: n0(P.papaya?.count), rows: [["Fruiting", n0(P.papaya?.fruiting)]] },
+      { id: "fodder", name: "Fodder", big: (P.fodder?.ha ?? "–") + " ha", rows: [["Crop", P.fodder?.crop || "–"]], sea: sea((c) => !!c.cuts) },
+      { id: "greenhouses", name: "Greenhouses", big: String(gh.length),
+        rows: [...(sea((c) => /^Greenhouse/.test(c.where)).length ? [] : gh.map((g, i) => ["Greenhouse " + (i + 1), g.crop])), ["Size of each", gh[0] ? n0(gh[0].m2) + " m²" : "–"],
+          ["Cooling", P.greenhouse_cooling === "fan_pad" ? "Fans and wet pad" : "–"], ["Set to", (P.greenhouse_target_c ?? "–") + " °C"]], sea: sea((c) => /^Greenhouse/.test(c.where)) },
+      { id: "cows", name: "Cows", big: n0(P.cows?.count), rows: [["Calves", n0(P.cows?.calves)]] },
+      { id: "goats", name: "Goats", big: n0(P.goats?.count), rows: [["Kids", n0(P.goats?.kids)]] },
+      { id: "water", name: "Water", big: last ? last.ec.toFixed(1) + " dS/m" : "–", rows: [["Water salt, latest", last ? last.ec.toFixed(1) + " dS/m" : "–", 1],
+        ["Valve time this week", mins ? mins + " min" : "–", 1], ["Wells", n0(W.wells)], ["Well depth", n0(W.well_depth_m) + " m"], ["Pump", (W.pump_kw ?? "–") + " kW"],
+        ["Water treatment (RO)", n0(W.ro_m3_day) + " m³ a day"], ["Tanks", n0(W.tanks) + " × " + n0(W.tank_l) + " L"], ["Reservoir", n0(W.reservoir_m3) + " m³"]],
+        note: "Water salt is from your workers' meter readings; valve time is from this week's advice." },
+      { id: "home", name: "House and workers", big: n0(farm?.people?.workers), rows: [["Workers", n0(farm?.people?.workers), 1], ["Cats (mother and kittens)", "4"]],
+        note: "Jamal sends each worker the advice in their own language." }];
+  }
+  function isleCard(id) {
+    const z = isleZones().find((q) => q.id === id); if (!z) return;
+    $("#ic-ic").innerHTML = svgIc(id); $("#ic-h").textContent = z.name; $("#ic-big").textContent = z.big;
+    const now = new Date(); now.setHours(12, 0, 0, 0); const win = (a, b) => dshort(a) + " – " + dshort(b);
+    $("#ic-sea").replaceChildren(...(z.sea || []).map((c) => {
+      const [st, tone] = cropStatus(c, now), kg = cropKg(c), li = el("li"), gn = /^Greenhouse (\w+)/.exec(c.where || ""); li.style.setProperty("--c", CROPC[c.crop] || "#8a6a2c");
+      const nm = el("p", "ic-cn"); nm.append(el("i", "sea-dot"), el("b", "", c.crop)); if (gn) nm.append(el("span", "", "House " + gn[1]));
+      const sub = [];
+      if (c.plants && c.crop !== "Date palms") sub.push(c.crop === "Fig" ? `${c.plants} trees` : `${c.plants} plants`);
+      if (c.pollination) sub.push("Pollination " + win(...c.pollination));
+      cyc(c).forEach((y) => sub.push("Harvest " + win(...y.harvest)));
+      if (c.cuts) sub.push("Cuts this year: " + c.cuts.length);
+      const subP = el("p", "ic-cw"); sub.forEach((t) => subP.append(el("span", "", t)));
+      li.append(nm, el("span", "ic-ck", kg ? kgText(kg) : ""), el("p", "ir-cs " + tone, st), subP); return li; }));
+    $("#ic-sea").hidden = !(z.sea || []).length;
+    $("#ic-rows").replaceChildren(...z.rows.flatMap(([k, v, live]) => { const dt = el("dt", "", k), dd = el("dd", live ? "live" : "", v); return [dt, dd]; }));
+    $("#ic-rows").hidden = !z.rows.length;
+    $("#ic-note").textContent = z.note || ""; $("#ic-note").hidden = !z.note;
+    $("#isle-card").hidden = false; $$(".isle-chips button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.z === id)));
+    $("#isle").classList.add("has-card"); if (!railsBeside()) railShow(null, true);
+  }
+  function isleUncard() { $("#isle-card").hidden = true; $("#isle").classList.remove("has-card"); $$(".isle-chips button").forEach((b) => b.setAttribute("aria-pressed", "false")); }
+  // ---------- the numbers round the island ----------
+  // Left: this week (the advice and four readings). Right: the season, crop by crop, and the land year by year, each one
+  // folding away. On a phone there is no room beside the island, so the dock opens one at a time, where the part card goes.
+  // Nothing here is new: it is the dashboard's own numbers, fewer of them, and the dock's "Farm dashboard" has the rest.
+  let isleAl = null;
+  const railsBeside = () => matchMedia("(min-width: 1100px) and (min-height: 640px)").matches;
+  // where the island may sit in the explorer: between the rails when they are there, else the whole screen
+  const isleRect = () => (railsBeside() ? { x: 344, y: 70, w: Math.max(200, innerWidth - 688), h: Math.max(200, innerHeight - 70 - 92) } : null);
+  async function isleRails() {
+    const P = farm?.profile || {}, now = new Date(); now.setHours(12, 0, 0, 0);
+    const [adv, al] = await Promise.all([isleAdvice || api("advice?lang=en").catch(() => ({ advice: [] })), isleAl || api("alerts?lang=" + LANG).catch(() => ({ coming: [] }))]);
+    isleAdvice = adv; isleAl = al;
+    const list = (adv.advice || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1)), a0 = list[0];
+    // this week's advice: what to do, the valve time against usual, and the way to the words themselves
+    const mins = a0 ? minutesIn(a0) : farm?.usual_minutes, usual = farm?.usual_minutes || mins, extra = usual && mins > usual ? Math.round((mins / usual - 1) * 100) : 0;
+    const ad = $("#ir-adv");
+    if (a0) {
+      const more = el("button", "ir-link", "Read the advice"); more.type = "button"; more.onclick = () => { closeIsle(); setTimeout(() => go("advice"), still ? 0 : 480); };
+      const vt = el("p", "ir-v"); vt.append(el("b", "", String(mins)), el("span", "", "min a valve"), el("span", "chip " + (extra ? "gold" : "ok"), extra ? `+${extra}%` : "Usual"));
+      ad.replaceChildren(el("p", "eyebrow", "This week's advice · " + dshort(a0.date)), el("h4", "", HEAD[a0.code] || "This week's advice"), vt, more); ad.hidden = false;
+    } else ad.hidden = true;
+    // four readings, in the dashboard's words
+    const rs = farm?.readings || [], last = rs[rs.length - 1], weak = (farm?.fields || []).filter((f) => f.weak).length, nf = (farm?.fields || []).length;
+    const nx = (al.coming || [])[0], days = nx ? Math.round((new Date(nx.day + "T12:00:00") - new Date()) / 864e5) : 0;
+    const m = (k, v, u, c, tone) => { const d = el("div", "ir-mi"); d.append(el("span", "", k)); const b = el("b", "", String(v)); if (u) b.append(el("small", "", u)); d.append(b); if (c) d.append(el("em", tone || "", c)); return d; };
+    $("#ir-m").replaceChildren(
+      m("Water salt", last ? last.ec.toFixed(1) : "–", last ? UNIT[farm.meter_unit] || "dS/m" : "", last ? (last.ec > 2.7 ? "Above 2.7" : "Safe") : "", last && last.ec > 2.7 ? "warn" : "ok"),
+      m("Valve time", mins ?? "–", "min", extra ? `+${extra}%` : "Usual", extra ? "gold" : "ok"),
+      nx ? m("Weather ahead", KNAME[nx.kind] || "Warning", "", days <= 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`, nx.kind === "rain" ? "" : "warn") : m("Weather ahead", "Calm", "", "No warnings", "ok"),
+      m("Fields looking normal", nf - weak, "of " + nf, weak ? `${weak} to check` : "All well", weak ? "warn" : "ok"));
+    // the season: each crop, what it is doing now and what it should bring
+    const S = P.season, sea = $("#ir-sea");
+    if (S?.crops?.length) {
+      const order = (c) => { if (c.cuts) return 999; const cs = cyc(c); if (cs.some((y) => daysTo(y.harvest[0], now) <= 0 && daysTo(y.harvest[1], now) >= 0)) return -1;
+        const up = cs.map((y) => daysTo(y.harvest[0], now)).filter((d) => d > 0); return up.length ? Math.min(...up) : 2000; };
+      const crops = S.crops.slice().sort((p, q) => order(p) - order(q)), picking = crops.filter((c) => order(c) === -1).length;
+      $("#ir-sea-s").textContent = picking === 1 ? "1 crop picking" : `${picking} crops picking`;
+      $("#ir-crops").replaceChildren(...crops.map((c) => {
+        const [st, tone] = cropStatus(c, now), kg = cropKg(c), li = el("li"); li.style.setProperty("--c", CROPC[c.crop] || "#c9b98f");
+        const gn = /^Greenhouse (\w+)/.exec(c.where || ""), nm = el("p", "ir-cn"); nm.append(el("i", "sea-dot"), el("b", "", c.crop)); if (gn) nm.append(el("span", "", "House " + gn[1]));
+        li.append(nm, el("span", "ir-ck", kg ? kgText(kg) : ""), el("p", "ir-cs " + tone, st)); return li; }));
+      sea.hidden = false;
+    } else sea.hidden = true;
+    // the land, year by year: the whole farm's green each year against its best (the dashboard's year-by-year grid, in one row)
+    const yrBox = $("#ir-yr"), fs = (farm?.fields || []).filter((f) => f.area && f.yr);
+    try { landAN = landAN || await fetch("/owner/public/dash/analytics.json", { cache: "force-cache" }).then((r) => r.json()); } catch { landAN = null; }
+    if (!fs.length || !landAN) { yrBox.hidden = true; return; }
+    const years = landAN.years.map((y) => y.y);
+    const fy = years.map((_, i) => { let t = 0, w = 0; fs.forEach((f) => { const v = f.yr[i]; if (v != null) { t += v * (f.ha || 1); w += f.ha || 1; } }); return w ? t / w : null; });
+    const bi = fy.reduce((b, v, i) => (v != null && (b < 0 || v > fy[b]) ? i : b), -1), li2 = fy.length - 1, svg = $("#ir-bars"); svg.replaceChildren();
+    const W = 300, H = 92, B = 16, T = 14, bw = W / years.length, top = fy[bi] || 1;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    fy.forEach((v, i) => { const x = i * bw + bw * 0.18, w = bw * 0.64, h = v == null ? 0 : Math.max(3, (v / top) * (H - B - T)), pct = v == null ? null : Math.round((v / top) * 100);
+      const r = svgEl("rect", { x, y: H - B - h, width: w, height: h, rx: Math.min(4, w / 2), fill: i === li2 ? "#2f8a4d" : i === bi ? "#86b65a" : "rgba(47,138,77,.32)" });
+      r.dataset.tip = String(years[i]); r.dataset.tipB = pct == null ? "No clear picture" : pct === 100 ? "Greenest year" : pct + "% of the greenest year"; svg.append(r);
+      if (i === li2 || i === bi) { const t = svgEl("text", { x: x + w / 2, y: H - B - h - 4, "text-anchor": "middle", class: "ir-bv" }); t.textContent = pct + "%"; svg.append(t); }
+      if (i % 3 === 0 || i === li2) { const t = svgEl("text", { x: x + w / 2, y: H - 3, "text-anchor": "middle", class: "ir-bl" }); t.textContent = "'" + String(years[i]).slice(2); svg.append(t); } });
+    $("#ir-yr-s").textContent = "Since " + years[0];
+    const pl = fy[li2] != null && fy[bi] ? Math.round((fy[li2] / fy[bi]) * 100) : null;
+    const say = bi === li2 ? `Your land is as green as it has been since ${years[0]}.` : pl == null ? "" : `Your land was greenest in ${years[bi]}. In ${years[li2]} it was at ${pl}% of that.`;
+    $("#ir-yr-p").textContent = say; svg.setAttribute("aria-label", say || "Year by year"); yrBox.hidden = false;
+  }
+  // on a phone: the dock's "This week" and "Season" open one rail at a time, in the card's place
+  function railShow(k, keepCard) {
+    const box = $("#isle"); box.classList.toggle("show-l", k === "l"); box.classList.toggle("show-r", k === "r");
+    $$(".ir-tog").forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.rail === k)));
+    if (k && !keepCard) isleUncard();
+  }
+  $$(".ir-tog").forEach((b) => (b.onclick = () => railShow(b.getAttribute("aria-expanded") === "true" ? null : b.dataset.rail)));
+  addEventListener("resize", () => { if (isle && isleWhere === "overlay" && !$("#isle").hidden && !$("#isle").classList.contains("to-dash")) isle.frame(isleRect(), 0, "keep"); });
+
+  // ---------- one live island, three places ----------
+  // The same 3D farm (one canvas, mounted once) moves between: the explorer (#isle, full screen, studio cream), the farm dashboard's
+  // backdrop (#farm-3d, behind the panels, deep green), and nowhere (paused). Moving the canvas keeps it running, so the change from
+  // explorer to dashboard is one continuous move: the explorer's controls fade, the backdrop deepens, the island glides into the open
+  // space between the panels, the header and side rail slide back in, and the panels rise in around the island.
+  let isleWhere = null, isleEntry = "map", isleBusy = false;
+  let farmMode = localStorage.getItem("liwa-farm-mode") === "sat" ? "sat" : "3d";
+  const wait = (ms) => new Promise((r) => setTimeout(r, still ? 0 : ms));
+  const frame2 = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // the open space of the dashboard, in #farm-3d's own pixels: the satellite fit's padding, but on a wide screen the island may also
+  // float up beside the title
+  function farmOpen() {
+    const box = $("#farm-3d"), r = box.getBoundingClientRect(), p = farmPad(box);
+    if (desk()) {   // beside the title, not under its buttons: the frame starts part way across the title block (from its side in Arabic)
+      const t = $(".dash-title").getBoundingClientRect(), titleLeft = t.left + t.width / 2 < r.left + r.width / 2;
+      if (titleLeft) p.left = Math.max(p.left, Math.round(t.left - r.left + t.width * 0.3)); else p.right = Math.max(p.right, Math.round(r.right - t.right + t.width * 0.3));
+      p.top = 20; }
+    else p.bottom = Math.max(p.bottom, 0);
+    return { x: p.left, y: p.top, w: Math.max(120, r.width - p.left - p.right), h: Math.max(120, r.height - p.top - p.bottom) };
+  }
+  const pickZone = (id) => { if (isleWhere === "dash") explore(id); else { isle?.focus(id); isleCard(id); } };
+  function isleUI() {
+    const zones = isleZones(); railShow(null, true); isleRails().catch((e) => console.error("rails", e));
+    $("#isle-h").textContent = farm?.farm === "demo" ? "Demo farm" : "Farm " + (farm?.farm || "");
+    $("#isle-note").textContent = farm?.profile?.example ? "Example layout and counts. Water and satellite figures are your farm's own." : "Water and satellite figures are live.";
+    $("#isle-chips").replaceChildren(...zones.map((z) => { const b = el("button", "isle-chip"); b.type = "button"; b.dataset.z = z.id; b.setAttribute("aria-pressed", "false");
+      b.innerHTML = svgIc(z.id); b.append(el("span", "", z.name), el("b", "", z.big)); b.onclick = () => { isle?.focus(z.id); isleCard(z.id); }; return b; }));
+    $("#isle-labels").replaceChildren(...zones.map((z) => { const b = el("button", "isle-lab"); b.type = "button"; b.tabIndex = -1; b.dataset.z = z.id;
+      b.innerHTML = `<i>${svgIc(z.id)}</i>`; b.append(el("span", "", z.name), el("b", "", z.big)); b.onclick = () => pickZone(z.id); return b; }));
+  }
+  // the island itself, mounted once into #isle-stage wherever that is now
+  async function ensureIsle() {
+    if (isle) return isle;
+    const { mount } = await loadIsle();
+    const P = farm?.profile || {};
+    isle = await mount($("#isle-stage"), { reduced: still, counts: { cows: P.cows?.count, calves: P.cows?.calves, goats: P.goats?.count, kids: P.goats?.kids },
+      onPick: (id) => (isleWhere === "dash" ? explore(id) : isleCard(id)),
+      // labels never pile up: one that would cover a label already placed waits (as on the farm map); the chips list every part
+      onFrame: (sc) => { const placed = [];
+        for (const b of $("#isle-labels").children) { const p = sc[b.dataset.z]; if (!p) continue; b.style.transform = `translate(${p.x}px, ${p.y}px)`;
+          const w = (b._w ||= b.offsetWidth), h = (b._h ||= b.offsetHeight), r = { l: p.x - w / 2, r: p.x + w / 2, t: p.y - h - 16, b: p.y };
+          const hit = placed.some((q) => r.l < q.r + 6 && r.r > q.l - 6 && r.t < q.b + 4 && r.b > q.t - 4);
+          const on = p.on && !hit; if (on) placed.push(r); b.classList.toggle("on", on); } } });
+    return isle;
+  }
+  const chromeIn = (box, ms = 0) => { box.classList.add("chrome-off"); setTimeout(() => box.classList.remove("chrome-off"), still ? 0 : ms); };
+  const clipTo = (box, r, ms) => { box.style.transition = ms ? `clip-path ${ms}ms cubic-bezier(.65,0,.25,1)` : "none";
+    box.style.clipPath = r ? `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)` : "inset(0px 0px 0px 0px)"; };
+
+  // from the map: the explorer opens as a circle growing from the farm pin
+  async function openIsle(origin) {
+    const box = $("#isle"); isleFrom = document.activeElement; isleEntry = "map"; isleUI(); isleUncard();
+    box.style.clipPath = ""; box.style.transition = "";
+    box.prepend($("#isle-world")); isleWhere = "overlay";
+    box.style.setProperty("--ox", (origin?.x ?? innerWidth / 2) + "px"); box.style.setProperty("--oy", (origin?.y ?? innerHeight / 2) + "px");
+    box.hidden = false; box.classList.remove("ready", "no3d", "to-dash"); requestAnimationFrame(() => box.classList.add("open"));
+    document.body.classList.add("isle-on"); $("#isle-x").focus({ preventScroll: true });
+    api("advice?lang=en").then((a) => { isleAdvice = a; }).catch(() => {});
+    try {
+      const fresh = !isle; await ensureIsle(); if (box.hidden) return;
+      isle.resize(); isle.mode("explore"); isle.dark(false, 0);
+      if (!fresh) { isle.resume(); isle.frame(isleRect(), 1600); } else isle.frame(isleRect(), 0, "slide");
+      box.classList.add("ready");
+    } catch (e) { console.error("3D farm:", e); box.classList.add("no3d"); $("#isle-wait").textContent = "The 3D farm needs a newer browser. All the numbers are below."; }
+  }
+  function closeIsle() {
+    const box = $("#isle"); if (box.hidden || isleBusy) return;
+    if (isleEntry === "dash" && farmMode === "3d" && isle) return toDash();
+    box.classList.remove("open", "ready"); document.body.classList.remove("isle-on");
+    setTimeout(() => { if (isleWhere === "overlay") { isle?.pause(); isleWhere = null; } box.hidden = true; box.classList.remove("no3d"); $("#isle-wait").textContent = "Building your farm…"; }, still ? 0 : 450);
+    isleFrom?.focus?.({ preventScroll: true });
+  }
+  // explorer → dashboard: one continuous move, the canvas never stops
+  async function toDash() {
+    const box = $("#isle"); if (isleBusy || !isle) { closeIsle(); go("farm"); return; }
+    isleBusy = true; isleUncard();
+    setFarmMode("3d", true);
+    go("farm"); await frame2();                                   // the dashboard lays itself out under the explorer
+    const fr = $("#farm-3d").getBoundingClientRect(), o = farmOpen();
+    box.classList.add("to-dash"); isle.mode("dash"); isle.dark(true, 650);
+    isle.frame({ x: fr.left + o.x, y: fr.top + o.y, w: o.w, h: o.h }, 1300);
+    clipTo(box, null, 0); box.offsetWidth; clipTo(box, fr, 900);     // the header and the side rail slide back in round it
+    await wait(1250);
+    // hand the canvas to the dashboard's backdrop: it stays exactly where it is on screen
+    $("#farm-3d").append($("#isle-world")); isle.resize(true); isle.frame(farmOpen(), 0, "keep"); isleWhere = "dash";
+    const v = $("#v-farm"); v.classList.remove("arrive"); v.offsetWidth; v.classList.add("arrive"); setTimeout(() => v.classList.remove("arrive"), 1800);
+    box.hidden = true; box.classList.remove("open", "ready", "to-dash"); box.style.clipPath = ""; box.style.transition = "";
+    document.body.classList.remove("isle-on"); isleBusy = false;
+    $("#title")?.focus({ preventScroll: true });
+  }
+  // dashboard → explorer: the canvas lifts out of the backdrop and grows to full screen, the backdrop turns back to cream
+  async function explore(zone) {
+    if (isleBusy) return;
+    const box = $("#isle"); isleBusy = true; isleFrom = document.activeElement; isleEntry = "dash"; isleUI(); isleUncard();
+    try { await ensureIsle(); } catch (e) { isleBusy = false; return openIsle(); }
+    const fr = $("#farm-3d").getBoundingClientRect(), o = farmOpen();
+    box.classList.remove("ready", "no3d", "to-dash"); box.classList.add("open", "chrome-off"); clipTo(box, fr, 0); box.hidden = false;
+    box.prepend($("#isle-world")); isle.resize(true); isle.frame({ x: fr.left + o.x, y: fr.top + o.y, w: o.w, h: o.h }, 0, "keep"); isleWhere = "overlay";
+    document.body.classList.add("isle-on");
+    box.offsetWidth; clipTo(box, null, 900);
+    isle.mode("explore"); isle.dark(false, 600); isle.frame(isleRect(), 1300, zone ? "slide" : "home");
+    if (zone) { isle.focus(zone); isleCard(zone); }
+    box.classList.add("ready"); chromeIn(box, 650); $("#isle-x").focus({ preventScroll: true });
+    await wait(950); isleBusy = false;
+  }
+  // the dashboard's own island: placed behind the panels whenever the farm page shows in 3D
+  async function dashIsle(anim = true) {
+    if (isleBusy || farmMode !== "3d" || $("#v-farm").hidden) return;
+    const holder = $("#farm-3d");
+    if ($("#isle-world").parentElement !== holder) holder.append($("#isle-world"));
+    if (!$("#isle-labels").children.length) isleUI();
+    const fresh = !isle;
+    try { await ensureIsle(); } catch (e) { console.error("3D farm:", e); setFarmMode("sat"); return; }
+    if (farmMode !== "3d" || $("#v-farm").hidden) return;
+    isleWhere = "dash"; isle.resize(); isle.mode("dash"); isle.dark(true, 0); isle.resume();
+    isle.frame(farmOpen(), fresh ? 2600 : anim ? 1200 : 0, fresh || anim ? "home" : "keep");
+  }
+  // 3D farm or the satellite picture behind the dashboard (remembered); drawing the boundary needs the satellite picture
+  function setFarmMode(m, quiet) {
+    farmMode = m; localStorage.setItem("liwa-farm-mode", m);
+    $("#v-farm").classList.toggle("is3d", m === "3d");
+    $$(".farm-mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+    if (m === "sat") { if (isleWhere === "dash") { isle?.pause(); isleWhere = null; } if (farm && !$("#v-farm").hidden) farmBackdrop().catch((e) => console.error("backdrop", e)); }
+    else if (!quiet) dashIsle();
+  }
+  $$(".farm-mode button").forEach((b) => (b.onclick = () => setFarmMode(b.dataset.m)));
+  setFarmMode(farmMode, true);
+  addEventListener("resize", () => { if (isleWhere === "dash" && !isleBusy) isle?.frame(farmOpen(), 300, "slide"); });
+
+  // the dive: the map swoops down and tilts toward the farm; the island opens from the pin as the camera arrives
+  async function dive() {
+    const b = farmBounds(); loadIsle().catch(() => {});
+    if (!map || !b) return openIsle();
+    closeSheet(); const c = [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2];
+    if (!still) { map.flyTo({ center: c, zoom: 17.4, pitch: 62, bearing: map.getBearing() - 28, duration: 2300, curve: 1.6, essential: true }); await new Promise((r) => setTimeout(r, 1700)); }
+    const r = map.getContainer().getBoundingClientRect(), p = map.project(c);
+    openIsle({ x: r.left + p.x, y: r.top + p.y });
+    if (!still) setTimeout(() => map.easeTo({ pitch: 0, bearing: 0, zoom: 15.6, duration: 0 }), 1200);   // ready for when the owner comes back
+  }
+  $("#isle-x").onclick = closeIsle; $("#isle-back").onclick = () => { isleUncard(); isle?.overview(); $$(".isle-chips button")[0]?.focus({ preventScroll: true }); };
+  $("#isle-go").onclick = () => toDash();
+  $("#isle-open").onclick = () => explore();
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || $("#isle").hidden) return; e.preventDefault(); if (!$("#isle-card").hidden) $("#isle-back").click(); else closeIsle(); });
+  // keep keyboard focus inside the 3D farm while it is open
+  $("#isle").addEventListener("keydown", (e) => { if (e.key !== "Tab") return; const f = [...$$("#isle button:not([tabindex='-1'])")].filter((b) => b.offsetParent);
+    if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } });
 
   // ---------- the farm: an overview over its own land (dark glass panels on the satellite picture) ----------
   let bgMap = null, bgPins = [], bgBounds = null, bgLib = null;
@@ -486,7 +775,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     const r = box.getBoundingClientRect(), R = (q) => $(q).getBoundingClientRect(), pad = { top: 46, left: 40, right: 40, bottom: 40 };
     if (desk()) {
       pad.top = Math.round(R(".dash-title").bottom - r.top + 40); const sd = R(".dash-side"); if (sd.left + sd.width / 2 < r.left + r.width / 2) pad.left = Math.round(sd.right - r.left + 50); else pad.right = Math.round(r.right - sd.left + 50); pad.bottom = Math.round(r.bottom - R(".dash-bottom").top + 34);
-    } else pad.bottom = Math.round(r.bottom - (R(".dash-title").top + scrollY) + 20);
+    } else { pad.left = pad.right = 10; pad.top = 40; pad.bottom = Math.round(r.bottom - (R(".dash-title").top + scrollY) - 40); }   // phone: the island runs edge to edge and a little under the title
     pad.bottom = Math.min(pad.bottom, r.height - pad.top - 80); pad.right = Math.min(pad.right, r.width - pad.left - 120); pad.left = Math.min(pad.left, r.width - pad.right - 120);
     return pad;
   }
@@ -628,7 +917,14 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     const go = el("button", "bd-go", b ? "Edit boundary" : "Draw my boundary"); go.type = "button"; go.onclick = bdStart;
     box.append(t, go, infoBtn("boundary"));
   }
-  function bdStart() {
+  // drawing needs the satellite picture: from the 3D farm, switch to it first and start once its map is ready
+  // Cancelling puts back the picture the owner had (the 3D farm); after a save the satellite stays, so they see their new line.
+  let bdBack = null;
+  async function bdStart() {
+    if (farmMode === "3d") { bdBack = "3d"; setFarmMode("sat"); for (let i = 0; i < 100 && !(bgMap && bgMap.getSource("bd")); i++) await new Promise((r) => setTimeout(r, 100)); if (!bgMap?.getSource("bd")) return; }
+    bdStart0();
+  }
+  function bdStart0() {
     if (!bgMap) return;
     bd = farm.boundary ? farm.boundary.ring.map((p) => p.slice()) : []; bdSel = -1; bdOn = true;
     document.body.classList.add("drawing"); scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
@@ -638,7 +934,9 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     setTimeout(() => { bgMap.resize(); bdFit(); }, 60);
     bdPaint(); $("#bd-sheet h3").focus?.();
   }
-  function bdStop() {
+  function bdStop(saved) {
+    const back = bdBack; bdBack = null;
+    if (back && !saved) setTimeout(() => setFarmMode(back), 0);
     bdOn = false; bdSel = -1; document.body.classList.remove("drawing");
     bgMap.cooperativeGestures.enable(); bgMap.getCanvas().style.cursor = "";
     bgPins.forEach((m) => m.getElement().classList.remove("dim"));
@@ -658,7 +956,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       { padding: pad, maxZoom: 17.5, duration: still ? 0 : 600 });
   }
   $("#bd-del").onclick = () => { if (bdSel >= 0 && bd.length > 3) { bd.splice(bdSel, 1); bdSel = -1; bdPaint(); } };
-  $("#bd-cancel").onclick = bdStop;
+  $("#bd-cancel").onclick = () => bdStop();
   // saving: if the line covers land another owner has already marked, the server says so first (409) and the owner
   // chooses to check the corners or save anyway (then our team looks at both lines)
   async function bdSave(confirm) {
@@ -668,7 +966,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       const j = await r.json().catch(() => ({}));
       if (r.status === 409) { $("#bd-warn-t").textContent = j.detail?.message || "Your line covers land another owner has marked."; $("#bd-warn").hidden = false; $("#bd-fix").focus(); return; }
       if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "Could not save. Check your connection and try again.");
-      farm.boundary = j; bdStop();
+      farm.boundary = j; bdStop(true);
     } catch (e) { $("#bd-err").textContent = e.message; }
     finally { btn.textContent = "Save boundary"; if (bdOn) bdStatus(); }
   }
@@ -834,17 +1132,111 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     STEADY: "Keep the usual watering", STRESS_CHECK: "One field needs a look", DRAIN: "Check the drainage", REFER: "Time for an expert visit", ASK_READING: "A new water reading is due" };
   const KNAME = { heat: "Extreme heat", animals: "Heat for animals", rain: "Rain", locust: "Locusts", pest: "Pests" };
 
+  // ---------- this season: planting, harvest windows, jobs coming up and the farm's records ----------
+  // What a farm tells us at onboarding and as the season goes, in one place. Crops are grouped by where they grow; each is a
+  // lane on a shared year: a thin hatched line while it grows, a solid bar for its harvest window, a dashed outline for palm
+  // pollination, dots for fodder cuts, and a line for today. Each crop keeps one colour (CROPC: the order inside a group is
+  // fixed so no two neighbouring lanes are hard to tell apart, checked for colour-blind readers), and every lane also says it
+  // in words: the crop's name, where, its status, plants and the expected amount. Nothing rests on colour.
+  const DAY = 864e5, dt = (iso) => new Date(iso + "T12:00:00");
+  const daysTo = (iso, now) => Math.round((dt(iso) - now) / DAY);
+  const inDays = (n) => (n <= 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`);
+  const mshort = (d) => d.toLocaleDateString(LOC(), { month: "short" });
+  const kgText = (kg) => (kg >= 1000 ? `${+(kg / 1000).toFixed(1)} t` : `${kg} kg`);
+  const CROPC = { Cucumber: "#0aac23", Fig: "#338ced", Tomato: "#eb6263", Aubergine: "#9887ef", "Bell pepper": "#d28e05", "Rhodes grass": "#00a888", "Date palms": "#e76624" };
+  const GROUPS = [["Greenhouses", (c) => /^Greenhouse/.test(c.where), ["Cucumber", "Fig", "Tomato"]],
+    ["Open field", (c) => c.where === "Open field", ["Tomato", "Aubergine", "Bell pepper"]],
+    ["Palms and fodder", () => true, ["Rhodes grass", "Date palms"]]];
+  // a crop grown in more than one go (cucumbers: two short crops a season) has cycles; the rest have one
+  const cyc = (c) => c.cycles || (c.harvest ? [{ planted: c.planted, harvest: c.harvest, kg: c.kg }] : []);
+  const cropKg = (c) => cyc(c).reduce((a, y) => a + (y.kg || 0), 0);
+  // where a crop is in its season: [words, tone]
+  function cropStatus(c, now) {
+      if (c.cuts) { const n = c.cuts.find((d) => daysTo(d, now) >= 0); return n ? ["Next cut " + dshort(n), ""] : ["Cutting done", ""]; }
+      const cs = cyc(c), on = cs.find((y) => daysTo(y.harvest[0], now) <= 0 && daysTo(y.harvest[1], now) >= 0);
+      if (on) return ["Picking until " + dshort(on.harvest[1]), "ok"];
+      const up = cs.find((y) => daysTo(y.harvest[0], now) > 0);
+      if (!up) return ["Harvest done", ""];
+      if (c.pollination && daysTo(c.pollination[0], now) > 0) return ["Pollination from " + mshort(dt(c.pollination[0])), ""];
+      const a = daysTo(up.harvest[0], now);
+      return a <= 60 ? [a <= 0 ? "First pick today" : a === 1 ? "First pick tomorrow" : "First pick " + dshort(up.harvest[0]), "gold"] : ["Harvest from " + mshort(dt(up.harvest[0])), ""];
+  }
+  function renderSeason(P) {
+    const S = P.season, box = $("#season"); if (!S?.crops?.length) { box.hidden = true; return; }
+    box.hidden = false; $("#sea-chip").hidden = !P.example;
+    const now = new Date(); now.setHours(12, 0, 0, 0);
+    const t0 = new Date(now.getFullYear(), now.getMonth() - 3, 1), t1 = new Date(t0.getFullYear() + 1, t0.getMonth(), 1);   // a year, from three months back
+    const X = (iso) => Math.max(0, Math.min(100, ((dt(iso) - t0) / (t1 - t0)) * 100)), today = ((now - t0) / (t1 - t0)) * 100;
+    const seg = (cls, a, b, tip) => { const i = el("i", cls); i.style.insetInlineStart = X(a) + "%"; i.style.width = Math.max(0.8, X(b) - X(a)) + "%";
+      i.dataset.tip = tip; i.dataset.tipB = dshort(a) + " – " + dshort(b); return i; };
+    const status = (c) => cropStatus(c, now);
+    const next = (c) => { if (c.cuts) return 999; const cs = cyc(c);
+      if (cs.some((y) => daysTo(y.harvest[0], now) <= 0 && daysTo(y.harvest[1], now) >= 0)) return -1;
+      const up = cs.map((y) => daysTo(y.harvest[0], now)).filter((d) => d > 0); return up.length ? Math.min(...up) : 2000; };
+    const lane = (c) => {
+      const li = el("li", "sea-row"), col = CROPC[c.crop] || "#c9b98f", nm = el("div", "sea-n"), st = status(c), kg = cropKg(c);
+      li.style.setProperty("--c", col);
+      const t = el("p", "sea-name"); t.append(el("i", "sea-dot"), el("b", "", c.crop));
+      const gn = /^Greenhouse (\w+)/.exec(c.where || ""); if (gn) t.append(el("span", "sea-w", "House " + gn[1]));
+      nm.append(t, el("p", "sea-st " + st[1], st[0]));
+      const tr = el("div", "sea-t");
+      if (c.cuts) c.cuts.forEach((d) => { const X0 = X(d); if (X0 <= 0 || X0 >= 100) return; const i = el("i", "cut"); i.style.insetInlineStart = X0 + "%"; i.dataset.tip = "Cut"; i.dataset.tipB = dshort(d); tr.append(i); });
+      else {
+        if (c.pollination) tr.append(seg("pol", c.pollination[0], c.pollination[1], "Pollination"));
+        cyc(c).forEach((y) => { if (y.planted && y.harvest[0] > y.planted) tr.append(seg("grow", y.planted, y.harvest[0], "Growing"));
+          tr.append(seg("pick", y.harvest[0], y.harvest[1], "Harvest")); });
+      }
+      const tl = el("b", "today"); tl.style.insetInlineStart = today + "%"; tr.append(tl);
+      const nCuts = c.cuts ? c.cuts.filter((d) => X(d) > 0 && X(d) < 100).length : 0;
+      const num = el("div", "sea-k"); num.append(el("b", "", kg ? kgText(kg) : c.cuts ? String(nCuts) : "–")); if (c.cuts) num.append(el("small", "", "cuts a year"));
+      if (c.plants) num.append(el("small", "", c.crop === "Date palms" ? `${c.plants} producing` : c.crop === "Fig" ? `${c.plants} trees` : `${c.plants} plants`));
+      // one sentence for a screen reader, in place of the marks
+      const cs = cyc(c), say = [c.crop, c.where, c.plants ? (c.crop === "Date palms" ? `${c.plants} producing` : `${c.plants} plants`) : "", st[0]];
+      if (c.cuts) say.push("Cuts this year: " + nCuts);
+      cs.forEach((y) => { if (y.planted && dt(y.planted) > new Date(now - 400 * DAY)) say.push("Planted " + dshort(y.planted)); say.push("Harvest " + dshort(y.harvest[0]) + " – " + dshort(y.harvest[1])); });
+      if (kg) say.push("About " + kgText(kg));
+      li.setAttribute("aria-label", say.filter(Boolean).join(". ")); tr.setAttribute("aria-hidden", "true");
+      li.append(nm, tr, num); return li; };
+    const rows = [], left = S.crops.slice();
+    GROUPS.forEach(([g, test, order]) => {
+      const here = left.filter(test).sort((p, q) => ((order.indexOf(p.crop) + 1 || 99) - (order.indexOf(q.crop) + 1 || 99)) || (p.where < q.where ? -1 : 1));
+      here.forEach((c) => left.splice(left.indexOf(c), 1)); if (!here.length) return;
+      const h = el("li", "sea-g"); h.append(el("span", "", g)); if (g === "Greenhouses") h.append(el("small", "", here.length === 1 ? "1 house" : `${here.length} houses`));
+      rows.push(h, ...here.map(lane)); });
+    // the month axis, under the lanes: a tick each month, a name every third, and today's label
+    const ax = el("li", "sea-ax"); ax.setAttribute("aria-hidden", "true"); const at = el("div", "sea-axt");
+    for (let m = 0; m <= 12; m++) { const d = new Date(t0.getFullYear(), t0.getMonth() + m, 1), x = ((d - t0) / (t1 - t0)) * 100, t = el("span", m % 3 ? "tk" : "tk lb"); t.style.insetInlineStart = x + "%";
+      if (!(m % 3) && m < 12) t.textContent = mshort(d); at.append(t); }
+    ax.append(el("span"), at, el("span"));
+    $("#sea-rows").replaceChildren(...rows, ax);
+    $("#sea-rows").setAttribute("aria-label", "Each crop's season, from " + mshort(t0) + " " + t0.getFullYear() + " for a year");
+    // three numbers at the top
+    const crops = S.crops.slice().sort((p, q) => next(p) - next(q));
+    const picking = S.crops.filter((c) => !c.cuts && next(c) === -1), up = crops.find((c) => !c.cuts && next(c) >= 0 && next(c) < 2000);
+    const kg = S.crops.reduce((a, c) => a + cropKg(c), 0);
+    const stat = (k, v, sub) => { const d = el("div", "sea-s"); d.append(el("span", "", k), el("b", "", v));
+      if (Array.isArray(sub)) { const sm = el("small", "list"); sub.forEach((t) => sm.append(el("span", "", t))); d.append(sm); } else if (sub) d.append(el("small", "", sub)); return d; };
+    $("#sea-stats").replaceChildren(stat("Harvesting now", picking.length === 1 ? "1 crop" : `${picking.length} crops`, picking.map((c) => c.crop).filter((v, i, a) => a.indexOf(v) === i)),
+      up ? stat("Next harvest", up.crop, inDays(next(up))) : stat("Next harvest", "–"), stat("Expected this season", `${+(kg / 1000).toFixed(1)} t`, "All crops, owner's estimate"));
+    // the jobs ahead, with first picks mixed in
+    const jobs = (S.jobs || []).map(([d, t]) => [d, t]).concat(S.crops.flatMap((c) => cyc(c).filter((y) => daysTo(y.harvest[0], now) > 0).map((y) => [y.harvest[0], "First pick: " + c.crop])));
+    $("#sea-jobs").replaceChildren(...jobs.filter(([d]) => daysTo(d, now) >= 0).sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, 6).map(([d, t]) => {
+      const li = el("li"), w = el("time", "", dshort(d)); w.dateTime = d; li.append(w, el("span", "", t), el("span", "in", inDays(daysTo(d, now)))); return li; }));
+    $("#sea-rec").replaceChildren(...(S.records || []).flatMap(([k, d]) => [el("dt", "", k), el("dd", "", dshort(d))]));
+    $("#sea-note").textContent = P.example ? "Example season. Planting dates and expected harvests are entered with the owner when the farm joins, and kept up as the season goes." : "Entered with you; tell Jamal when something changes.";
+  }
   async function loadFarm() {
     farm = await api("farm");
     const [adv, al] = await Promise.all([api("advice?lang=" + LANG).catch(() => ({ advice: [] })), api("alerts?lang=" + LANG).catch(() => ({ coming: [], sent: [] }))]);
     const advice = (adv.advice || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));   // newest first
-    farmBackdrop().catch((e) => console.error("backdrop", e));
+    if (farmMode === "sat") farmBackdrop().catch((e) => console.error("backdrop", e)); else { bdPanel(); dashIsle(); }
     const ha = farm.fields.reduce((a, f) => a + (f.ha || 0), 0), weak = farm.fields.filter((f) => f.weak).length;
     const how = { drip: "Drip", bubbler: "Bubblers", flood: "Flood", basin: "Basin" }[farm.method] || "Drip";
     $("#fname").textContent = farm.farm === "demo" ? "Demo farm" : "Farm " + farm.farm;
     $("#fsub").textContent = `${how} watering · ${farm.fields.length} fields · ${ha.toFixed(1)} ha`;
     const rs = farm.readings, last = rs[rs.length - 1];
     $("#ov-note").textContent = last ? "Updated " + dshort(last.date) : "";
+    renderSeason(farm.profile || {});
 
     // the four tiles: salt, valve time, the weather ahead, the fields
     const now = advice[0], mins = now ? minutesIn(now) : farm.usual_minutes, usual = farm.usual_minutes || mins;
@@ -883,6 +1275,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       b.append(el("time", "", r.when)); m.append(b, el("p", "", r.text)); li.append(r.av, m); return li; }) : [el("li", "ph-note", "Messages to your farm will appear here.")]));
 
     drawDonut(ha); drawBars(rs); lastRs = rs; $("#v-farm").classList.remove("sk-wait");
+    if (isleWhere === "dash" && !isleBusy) requestAnimationFrame(() => isle?.frame(farmOpen(), 500, "slide"));   // the panels are filled: the open space may have changed
     drawLand().catch((e) => console.error("land", e));
   }
   // ---- the land from space: the farm's fields in the public satellite record (site/dash: series/<k>.json, analytics.json) ----

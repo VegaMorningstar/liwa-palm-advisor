@@ -11,7 +11,7 @@
 <title>Liwa Palm · Owners' Circle</title>
 <link rel="manifest" href="/owner/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/owner/apple-touch-icon.png">
-<link rel="stylesheet" href="/owner/owner.css?v=51">
+<link rel="stylesheet" href="/owner/owner.css?v=70">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -171,6 +171,7 @@
     </section>
 
     <section id="v-farm" class="dash sk-wait" hidden>
+      <div class="farm-3d" id="farm-3d"></div>
       <div class="farm-bg" id="farm-bg" role="region" aria-label="Satellite map of your farm. Pinch with two fingers, or use the zoom buttons"></div>
       <div class="farm-zoom" role="group" aria-label="Zoom the farm map">
         <button type="button" data-z="in" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg></button>
@@ -182,6 +183,10 @@
         <p class="eyebrow light">Welcome back</p>
         <h2 id="fname">Demo farm</h2>
         <p class="dash-sub"><span id="fsub"></span><span class="chip">Example data</span></p>
+        <div class="farm-mode-row">
+          <div class="farm-mode" role="group" aria-label="Farm picture"><button type="button" data-m="3d" aria-pressed="true">3D farm</button><button type="button" data-m="sat" aria-pressed="false">Satellite</button></div>
+          <button type="button" class="isle-open" id="isle-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Explore in 3D</button>
+        </div>
       </header>
       <aside class="dash-side">
         <section class="glass panel" aria-labelledby="ov-h">
@@ -189,6 +194,17 @@
           <div class="tiles" id="tiles"><div class="tile sk-tile" aria-hidden="true"><i class="sk-l w50"></i><i class="sk-l h28 w40"></i><i class="sk-l h40 mt-auto"></i></div><div class="tile sk-tile" aria-hidden="true"><i class="sk-l w50"></i><i class="sk-l h28 w40"></i><i class="sk-l h40 mt-auto"></i></div><div class="tile sk-tile" aria-hidden="true"><i class="sk-l w50"></i><i class="sk-l h28 w40"></i><i class="sk-l h40 mt-auto"></i></div><div class="tile sk-tile" aria-hidden="true"><i class="sk-l w50"></i><i class="sk-l h28 w40"></i><i class="sk-l h40 mt-auto"></i></div></div>
         </section>
         <section class="glass panel adv" id="adv-card" aria-label="This week's advice"><div class="sk-stack" aria-hidden="true"><i class="sk-l w40"></i><i class="sk-l h24 w80"></i><i class="sk-l w90"></i><i class="sk-l w60"></i><i class="sk-l h26"></i></div></section>
+        <section class="glass panel sea" id="season" aria-labelledby="sea-h" hidden>
+          <div class="ph"><h3 id="sea-h">This season</h3><span class="chip" id="sea-chip">Example data</span></div>
+          <div class="sea-stats" id="sea-stats"></div>
+          <div class="sea-key" aria-hidden="true"><span><i class="k-grow"></i>Growing</span><span><i class="k-pick"></i>Harvest</span><span><i class="k-pol"></i>Pollination</span><span><i class="k-cut"></i>Cut</span><span><i class="k-now"></i>Today</span></div>
+          <ol class="sea-rows" id="sea-rows"></ol>
+          <p class="sub-h">Coming up</p>
+          <ul class="sea-jobs" id="sea-jobs"></ul>
+          <p class="sub-h">Farm records</p>
+          <dl class="sea-rec" id="sea-rec"></dl>
+          <p class="ph-note" id="sea-note"></p>
+        </section>
         <section class="glass panel" aria-labelledby="salt-h">
           <div class="ph"><div class="ph-t"><h3 id="salt-h">Water salt</h3><button type="button" class="info" data-info="salt" aria-label="How to read: Water salt" aria-expanded="false" aria-controls="info-pop"></button></div><span class="chip" id="salt-chip">Last 12 readings</span></div>
           <svg id="bars" viewBox="0 0 440 170" role="img" aria-label="Water salt by week"></svg>
@@ -266,6 +282,38 @@
       <form class="send" id="cf"><input id="ct" autocomplete="off" enterkeyhint="send" placeholder="Send a reading, e.g. 5.2" aria-label="Message"><button aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h13M12.5 6l6 6-6 6"/></svg></button></form>
     </section>
   </main>
+  <!-- the farm in 3D: the island rises when the owner taps the farm pin -->
+  <section id="isle" class="isle" role="dialog" aria-modal="true" aria-labelledby="isle-h" hidden>
+    <div class="isle-world" id="isle-world"><div class="isle-stage" id="isle-stage"></div><div class="isle-labels" id="isle-labels" aria-hidden="true"></div></div>
+    <div class="isle-top">
+      <div class="isle-title"><p class="eyebrow">Your farm in 3D</p><h2 id="isle-h">Demo farm</h2><p class="isle-note" id="isle-note"></p></div>
+      <button type="button" class="isle-x" id="isle-x" aria-label="Close the 3D farm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p class="isle-wait" id="isle-wait" role="status">Building your farm…</p>
+    <!-- round the island: this week on the left, the season and the years on the right (on a phone, one at a time from the dock) -->
+    <aside class="isle-rail isle-l" id="isle-l" aria-labelledby="ir-l-h">
+      <h3 class="sr" id="ir-l-h">This week</h3>
+      <section class="ir-card ir-adv" id="ir-adv"></section>
+      <section class="ir-card" aria-labelledby="ir-now-h"><h4 class="ir-h" id="ir-now-h">Farm now</h4><div class="ir-m" id="ir-m"></div></section>
+    </aside>
+    <aside class="isle-rail isle-r" id="isle-r" aria-labelledby="ir-r-h">
+      <h3 class="sr" id="ir-r-h">Season and years</h3>
+      <details class="ir-card ir-d" id="ir-sea" name="ir-r" open><summary><span>This season</span><small id="ir-sea-s"></small></summary><ul class="ir-crops" id="ir-crops"></ul></details>
+      <details class="ir-card ir-d" id="ir-yr" name="ir-r"><summary><span>Year by year</span><small id="ir-yr-s"></small></summary><svg class="ir-bars" id="ir-bars" role="img"></svg><p class="ir-p" id="ir-yr-p"></p></details>
+    </aside>
+    <article class="isle-card" id="isle-card" hidden>
+      <button type="button" class="isle-back" id="isle-back">Whole farm</button>
+      <div class="ic-head"><i class="ic-ic" id="ic-ic" aria-hidden="true"></i><div><h3 id="ic-h" tabindex="-1"></h3><p class="ic-big" id="ic-big"></p></div></div>
+      <ul class="ic-sea" id="ic-sea" aria-label="This season" hidden></ul>
+      <dl class="ic-rows" id="ic-rows"></dl>
+      <p class="ic-note" id="ic-note"></p>
+    </article>
+    <nav class="isle-dock" aria-label="Parts of the farm">
+      <div class="isle-chips" id="isle-chips"></div>
+      <div class="isle-tog" role="group" aria-label="Farm numbers"><button type="button" class="isle-chip ir-tog" data-rail="l" aria-expanded="false" aria-controls="isle-l">This week</button><button type="button" class="isle-chip ir-tog" data-rail="r" aria-expanded="false" aria-controls="isle-r">Season</button></div>
+      <button type="button" class="btn-gold isle-go" id="isle-go">Farm dashboard</button>
+    </nav>
+  </section>
   <div id="offline" class="offline" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5a14 14 0 0 1 18 0M6.5 13a9 9 0 0 1 11 0M10 16.5a4 4 0 0 1 4 0M12 20h.01M4 4l16 16"/></svg>No connection. What you see may be out of date.</div>
   <div id="info-pop" class="info-pop" popover role="dialog" aria-labelledby="ip-h">
     <div class="ip-top"><h4 id="ip-h"></h4><button type="button" class="ip-x" aria-label="Close" popovertarget="info-pop" popovertargetaction="hide"></button></div>
@@ -281,6 +329,6 @@
     <button type="button" data-v="chat"><i class="ti ti-chat"></i>Jamal</button>
   </div></nav>
 </div>
-<script src="/owner/owner.js?v=51" defer></script>
+<script src="/owner/owner.js?v=70" defer></script>
 </body>
 </html>

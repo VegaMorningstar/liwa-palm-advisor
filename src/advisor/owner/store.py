@@ -127,20 +127,64 @@ def farm(con, farm_id: str) -> dict:
 # ---- what the farm holds: palms, other crops, animals, greenhouses and the water system, for the 3D farm ----
 # Until the farm's own counts are entered (by our team with the owner), the app shows this example, marked as one.
 EXAMPLE_PROFILE = {
-    "palms": {"count": 1180, "producing": 940, "young": 240,
-              "varieties": [["Khalas", 420], ["Lulu", 310], ["Khenaizi", 220], ["Barhi", 150], ["Fardh", 80]]},
-    "papaya": {"count": 160, "fruiting": 110},
-    "greenhouses": [{"crop": "Cucumber", "m2": 960}, {"crop": "Tomato", "m2": 960}, {"crop": "Fig", "m2": 960}],
+    # the counts are the ones the example 3D farm draws (api.counts() in scripts/owner3d/island.js), so what the owner reads is what they see
+    "palms": {"count": 190, "producing": 150, "young": 40,
+              "varieties": [["Khalas", 70], ["Lulu", 47], ["Khenaizi", 34], ["Barhi", 24], ["Fardh", 15]]},
+    "papaya": {"count": 45, "fruiting": 32},
+    "vegetables": [["Tomato", 200], ["Bell pepper", 160], ["Aubergine", 120]],
+    "greenhouses": [{"crop": "Cucumber", "m2": 240}, {"crop": "Tomato", "m2": 240}, {"crop": "Fig", "m2": 240}],
     "greenhouse_cooling": "fan_pad", "greenhouse_target_c": 27,
     "cows": {"count": 14, "calves": 5}, "goats": {"count": 38, "kids": 9},
     "fodder": {"crop": "Rhodes grass", "ha": 1.6},
     "water": {"wells": 1, "well_depth_m": 60, "pump_kw": 7.5, "ro_m3_day": 50, "tanks": 2, "tank_l": 10000, "reservoir_m3": 450},
+    # The season: what the farm records with us at onboarding and as it goes (planting dates, harvest windows, the yield the
+    # owner expects, the jobs coming up). Example dates for the 2026-27 winter season, typical of Liwa's calendar: vegetables
+    # transplanted Sep-Oct and picked Dec-May, palms pollinated Feb-Mar and picked Jul-Sep. Kept current by profile().
+    "season": {
+        # Plant counts are the ones the 3D farm draws; yields are typical per-plant figures for the UAE winter season
+        # (open field Oct-Apr, cooled greenhouses Sep-May); dates follow the usual Western Region calendar.
+        "crops": [
+            {"crop": "Tomato", "where": "Greenhouse 2", "plants": 432, "planted": "2026-09-12", "harvest": ["2026-11-25", "2027-05-15"], "kg": 3000},
+            {"crop": "Cucumber", "where": "Greenhouse 1", "plants": 432, "cycles": [
+                {"planted": "2026-09-20", "harvest": ["2026-11-01", "2027-01-05"], "kg": 1500},
+                {"planted": "2027-01-15", "harvest": ["2027-03-01", "2027-05-05"], "kg": 1500}]},
+            {"crop": "Aubergine", "where": "Open field", "plants": 120, "planted": "2026-09-25", "harvest": ["2026-11-28", "2027-04-30"], "kg": 360},
+            {"crop": "Bell pepper", "where": "Open field", "plants": 160, "planted": "2026-10-10", "harvest": ["2026-12-28", "2027-04-15"], "kg": 290},
+            {"crop": "Tomato", "where": "Open field", "plants": 200, "planted": "2026-10-20", "harvest": ["2027-01-10", "2027-04-10"], "kg": 700},
+            {"crop": "Fig", "where": "Greenhouse 3", "plants": 32, "planted": "2024-02-20", "harvest": ["2027-05-10", "2027-06-30"], "kg": 190},
+            {"crop": "Date palms", "where": "Palm plot", "plants": 150, "pollination": ["2027-02-10", "2027-03-31"], "harvest": ["2027-06-25", "2027-09-30"], "kg": 9000},
+            {"crop": "Rhodes grass", "where": "Fodder", "planted": "2025-04-01", "cuts": ["2026-07-08", "2026-08-02", "2026-08-27", "2026-09-22", "2026-10-22", "2026-12-02", "2027-01-20", "2027-03-05", "2027-04-10", "2027-05-10", "2027-06-06"]},
+        ],
+        "jobs": [
+            ["2026-12-28", "Flush the drip lines"], ["2027-01-12", "Change the RO filter cartridges"], ["2027-01-15", "Prune the figs"],
+            ["2027-01-25", "Goat kids due (3)"], ["2027-02-18", "Calves due (2)"], ["2027-02-10", "Start pollinating the palms"],
+            ["2027-03-01", "Vet visit: vaccinations"],
+        ],
+        "records": [["Soil test", "2026-10-05"], ["Water lab test", "2026-11-18"], ["Last fodder cut", "2026-12-02"], ["Last harvest of dates", "2026-09-26"]],
+    },
 }
+
+
+def _season_now(season: dict, today=None) -> dict:
+    """Move the example season by whole years so it is always this season (Jul-Jun), with the calendar unchanged."""
+    today = today or datetime.now(ZoneInfo("Asia/Dubai")).date()
+    k = (today.year if today.month >= 7 else today.year - 1) - 2026
+    if not k:
+        return season
+    def mv(v):
+        if isinstance(v, str) and len(v) == 10 and v[4] == "-" and v[7] == "-":
+            return f"{int(v[:4]) + k}{v[4:]}"
+        if isinstance(v, list):
+            return [mv(x) for x in v]
+        if isinstance(v, dict):
+            return {a: mv(b) for a, b in v.items()}
+        return v
+    return mv(season)
 
 
 def profile(con, farm_id: str) -> dict:
     row = con.execute("SELECT data FROM farm_profile WHERE farm_id=?", (farm_id,)).fetchone()
-    return {**json.loads(row["data"]), "example": False} if row else {**EXAMPLE_PROFILE, "example": True}
+    return {**json.loads(row["data"]), "example": False} if row else {**EXAMPLE_PROFILE, "season": _season_now(EXAMPLE_PROFILE["season"]), "example": True}
 
 
 # ---- the farm's boundary, drawn by the owner on the map: the line our monitoring should follow ----

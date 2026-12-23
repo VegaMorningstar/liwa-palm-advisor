@@ -177,3 +177,29 @@ def test_farm_profile_is_marked_example_until_entered(tmp_path):
     assert p["example"] is True and p["palms"]["count"] > 0
     con.execute("INSERT INTO farm_profile(farm_id, data) VALUES (?, ?)", ("farm_x", '{"palms": {"count": 12}}'))
     assert _store.profile(con, "farm_x") == {"palms": {"count": 12}, "example": False}
+
+
+def test_example_profile_counts_add_up():
+    """The example farm's palm numbers agree with each other (they are also the numbers the 3D farm draws)."""
+    from advisor.owner import store
+    P = store.EXAMPLE_PROFILE["palms"]
+    assert P["producing"] + P["young"] == P["count"]
+    assert sum(n for _, n in P["varieties"]) == P["count"]
+    assert P["count"] == 190 and store.EXAMPLE_PROFILE["papaya"]["count"] == 45
+    assert dict(store.EXAMPLE_PROFILE["vegetables"]) == {"Tomato": 200, "Bell pepper": 160, "Aubergine": 120}
+
+
+def test_example_season_moves_by_whole_years():
+    from datetime import date
+    from advisor.owner import store
+    S = store.EXAMPLE_PROFILE["season"]
+    assert store._season_now(S, date(2026, 12, 23)) is S
+    later = store._season_now(S, date(2028, 3, 1))            # the 2027-28 season
+    assert later["crops"][0]["planted"] == "2027-09-12" and later["jobs"][0][0] == "2027-12-28"
+    assert later["crops"][1]["cycles"][1]["harvest"][0] == "2028-03-01"   # crops grown in two goes move too
+    for c in S["crops"]:                                         # every window starts before it ends, after planting
+        for w in [c, *c.get("cycles", [])]:
+            for k in ("harvest", "pollination"):
+                if k in w:
+                    assert w[k][0] < w[k][1]
+                    if k == "harvest" and "planted" in w: assert w["planted"] < w[k][0]
