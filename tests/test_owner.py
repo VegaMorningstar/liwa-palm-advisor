@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import owner_demo  # noqa: E402
+import owner_demo
 
 H = {"X-Owner": "1"}
 
@@ -103,7 +103,8 @@ def test_app_files_and_headers(demo):
     assert r.status_code == 200 and "Owners' Circle" in r.text
     assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
     m = c.get("/owner/manifest.webmanifest").json()
-    assert m["scope"] == "/owner/" and m["display"] == "standalone"
+    assert m["scope"] == "./" and m["start_url"] == "./" and m["display"] == "standalone"   # relative: the same files work inside the website
+    assert 'backend: "server"' in c.get("/owner/config.js").text                     # the server's copy uses the server
     assert c.get("/owner/api/farm").headers.get("cache-control") == "no-store"
 
 
@@ -191,6 +192,7 @@ def test_example_profile_counts_add_up():
 
 def test_example_season_moves_by_whole_years():
     from datetime import date
+
     from advisor.owner import store
     S = store.EXAMPLE_PROFILE["season"]
     assert store._season_now(S, date(2026, 12, 23)) is S
@@ -203,3 +205,16 @@ def test_example_season_moves_by_whole_years():
                 if k in w:
                     assert w[k][0] < w[k][1]
                     if k == "harvest" and "planted" in w: assert w["planted"] < w[k][0]
+
+
+def test_demo_build_parts():
+    """The website's server-free copy: the bot's browser copy is taken from the website between its marks, and its
+    config says demo with every path relative to the copy's own folder."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_owner_demo", Path(__file__).resolve().parents[1] / "scripts" / "build_owner_demo.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    js = m.port()
+    assert "export function create(S, J, opts = {})" in js and "function makeBot(opts = {})" in js and "const digit" in js
+    assert 'backend: "demo"' in m.CONFIG and "../maps/liwa/" in m.CONFIG and "/owner/" not in m.CONFIG
+

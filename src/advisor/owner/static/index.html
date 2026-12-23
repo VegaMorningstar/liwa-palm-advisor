@@ -9,9 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="Liwa Owners">
 <meta name="robots" content="noindex">
 <title>Liwa Palm · Owners' Circle</title>
-<link rel="manifest" href="/owner/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/owner/apple-touch-icon.png">
-<link rel="stylesheet" href="/owner/owner.css?v=74">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="owner.css?v=76">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -119,6 +120,7 @@
     <p class="card-note">Everything about your farm, in one place: this week's watering advice, the weather ahead, and your land from above.</p>
     <label class="fld"><span>Username</span><input id="ln" autocomplete="username" required maxlength="64" autocapitalize="none" spellcheck="false"></label>
     <div class="fld pw-fld"><label for="pw">Password</label><div class="pw-row"><input id="pw" type="password" autocomplete="current-password" required maxlength="256"><button type="button" class="pw-eye" id="pw-eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div></div>
+    <p class="demo-hint" id="demo-hint" hidden><span>Demo farm: the username and the password are both demo.</span> <button type="button" id="demo-fill">Fill them in</button></p>
     <button class="btn-enter">Log in</button>
     <p class="err" id="lerr" role="alert"></p>
   </form>
@@ -329,6 +331,7 @@
     <button type="button" data-v="chat"><i class="ti ti-chat"></i>Jamal</button>
   </div></nav>
 </div>
-<script src="/owner/owner.js?v=75" defer></script>
+<script src="config.js?v=76" defer></script>
+<script src="owner.js?v=76" defer></script>
 </body>
 </html>

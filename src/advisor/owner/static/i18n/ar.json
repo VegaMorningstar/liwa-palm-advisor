@@ -509,6 +509,8 @@
   "Since {a}": "منذ {a}",
   "Greenest year": "أكثر الأعوام خضرة",
   "{a}% of the greenest year": "{a}% من أكثر الأعوام خضرة",
+  "Demo farm: the username and the password are both demo.": "مزرعة تجريبية: اسم المستخدم وكلمة المرور كلاهما demo.",
+  "Fill them in": "املأهما لي",
 
   "{a}; {b}": "{a}؛ {b}",
   "{a} {b} against usual {c}": "{a} {b} مقابل المعتاد {c}",

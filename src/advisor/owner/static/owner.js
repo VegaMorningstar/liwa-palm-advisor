@@ -6,6 +6,16 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const NS = "http://www.w3.org/2000/svg";
   const svgEl = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+  // ---------- where the data comes from (config.js: the one switch) ----------
+  // backend "server": the owner's own login and farm data from the server (/owner/api), and Jamal is the real bot.
+  // backend "demo": no server at all. The demo farm's data was saved from the server when the site was built
+  // (scripts/build_owner_demo.py), the login is demo / demo, and Jamal is the bot's browser copy (demo.js).
+  // Every path is relative to the app's own folder, so the same files work at /owner/ on the server and inside the website.
+  const CFG = window.OWNER_CFG || {}, DEMO = CFG.backend === "demo";
+  const APP = new URL("./", location.href), U = (p) => new URL(p, APP).href;
+  const PUB = { maps: U((CFG.public || {}).maps || "public/maps/"), vendor: U((CFG.public || {}).vendor || "public/vendor/"), dash: U((CFG.public || {}).dash || "public/dash/") };
+  const API = U(CFG.api || "api/");
+  let demoMod = null; const demo = () => (demoMod ||= import(U("demo.js")).then((m) => m.start({ U, CFG })));
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- languages: English and Arabic ----------
@@ -66,7 +76,7 @@
   async function setLang(l, save = true) {
     if (!LANGS_UI[l]) l = "en";
     if (l !== "en") {
-      const d = await fetch(`/owner/i18n/${l}.json`, { cache: "no-cache" }).then((r) => r.json()).catch(() => null);
+      const d = await fetch(U(`i18n/${l}.json`), { cache: "no-cache" }).then((r) => r.json()).catch(() => null);
       if (!d) return;
       DICT = {}; PATS = [];
       Object.entries(d).forEach(([k, v]) => { if (k.startsWith("_")) return;
@@ -91,7 +101,8 @@
   const net = () => { $("#offline").hidden = navigator.onLine; };
   addEventListener("online", net); addEventListener("offline", net); queueMicrotask(net);
   const api = async (path, body) => {
-    const r = await fetch("/owner/api/" + path, body === undefined ? { credentials: "same-origin" }
+    const r = DEMO ? await (await demo()).fetch(path, body)
+      : await fetch(API + path, body === undefined ? { credentials: "same-origin" }
       : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Owner": "1" }, body: JSON.stringify(body) });
     if (r.status === 401 && path !== "login") { toLogin(); throw new Error("login"); }
     if (!r.ok) throw new Error(r.status);
@@ -205,6 +216,7 @@
       invite.classList.remove("shake"); void invite.offsetWidth; invite.classList.add("shake");
     } finally { btn.disabled = false; btn.textContent = "Log in"; }
   };
+  if (DEMO) { $("#demo-hint").hidden = false; $("#demo-fill").onclick = () => { $("#ln").value = "demo"; $("#pw").value = "demo"; $(".btn-enter").focus(); }; }
   $("#pw-eye").onclick = () => {
     const pw = $("#pw"), show = pw.type === "password"; pw.type = show ? "text" : "password";
     $("#pw-eye").setAttribute("aria-pressed", String(show)); $("#pw-eye").setAttribute("aria-label", show ? "Hide password" : "Show password"); pw.focus();
@@ -378,17 +390,17 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
 
   async function openMap() {
     if (map) { map.resize(); return; }
-    const css = el("link"); css.rel = "stylesheet"; css.href = "/owner/public/vendor/maplibre-gl.css"; document.head.append(css);
-    const [lib, meta, fj, an] = await Promise.all([import("/owner/public/vendor/maplibre-gl.mjs"), fetch("/owner/public/maps/meta.json").then((r) => r.json()),
-      fetch("/owner/public/dash/fields.json", { cache: "force-cache" }).then((r) => r.json()), fetch("/owner/public/dash/analytics.json", { cache: "force-cache" }).then((r) => r.json()).catch(() => null)]);
+    const css = el("link"); css.rel = "stylesheet"; css.href = PUB.vendor + "maplibre-gl.css"; document.head.append(css);
+    const [lib, meta, fj, an] = await Promise.all([import(PUB.vendor + "maplibre-gl.mjs"), fetch(PUB.maps + "meta.json").then((r) => r.json()),
+      fetch(PUB.dash + "fields.json", { cache: "force-cache" }).then((r) => r.json()), fetch(PUB.dash + "analytics.json", { cache: "force-cache" }).then((r) => r.json()).catch(() => null)]);
     ml = lib; FJ = fj; AN = an; FJ.features.forEach((f) => fieldById.set(f.properties.id, f.properties));
     // say how old each picture is: the Sentinel-2 mosaic's own dates, the latest picture's date; Esri's photo dates vary by place
     const mon = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" });
     if (meta.now?.dates?.length) PIC.sat += ` · taken ${mon(meta.now.dates[0])} to ${mon(meta.now.dates[meta.now.dates.length - 1])}`;
     PIC.esri += " · photo dates vary by area";
-    fetch("/owner/public/dash/meta.json").then((r) => r.json()).then((d) => { if (d?.satellite?.dates) { PIC.latest += " · taken " + mon(String(d.satellite.dates).slice(0, 10)); drawLegend(); } }).catch(() => {});
+    fetch(PUB.dash + "meta.json").then((r) => r.json()).then((d) => { if (d?.satellite?.dates) { PIC.latest += " · taken " + mon(String(d.satellite.dates).slice(0, 10)); drawLegend(); } }).catch(() => {});
     yi = (AN?.years?.length || 10) - 1; $("#l-yr").max = yi;
-    const [w, s, e, n] = meta.bbox, abs = location.origin + "/owner/public/maps/", B = [w, s, e, n];
+    const [w, s, e, n] = meta.bbox, abs = PUB.maps, B = [w, s, e, n];
     const mine = { type: "FeatureCollection", features: (farm?.fields || []).filter((f) => f.geometry).map((f) => ({ type: "Feature", geometry: f.geometry, properties: { field: f.field } })) };
     const parts = AN?.inside?.parts || [];
     const zoomed = (far, near) => ["interpolate", ["linear"], ["zoom"], 9, far, 14, near];
@@ -405,7 +417,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
         "dem-h": { type: "raster-dem", tiles: [abs + "terrain/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, minzoom: 8, maxzoom: 11, bounds: B },
         "dem-t": { type: "raster-dem", tiles: [abs + "terrain/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, minzoom: 8, maxzoom: 11, bounds: B },
         fields: { type: "geojson", data: FJ }, mine: { type: "geojson", data: mine },
-        ...Object.fromEntries(parts.map((q, i) => ["in" + i, { type: "image", url: "/owner/public/dash/" + q.file, coordinates: q.corners }])) },
+        ...Object.fromEntries(parts.map((q, i) => ["in" + i, { type: "image", url: PUB.dash + q.file, coordinates: q.corners }])) },
         layers: [
           { id: "bg", type: "background", paint: { "background-color": "#c9ab7c" } },
           { id: "sat", type: "raster", source: "sat", layout: { visibility: "none" } },
@@ -505,7 +517,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   const svgIc = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
   const n0 = (x) => (x == null ? "–" : Number(x).toLocaleString("en"));
   let isleMod = null, isle = null, isleFrom = null, isleAdvice = null;
-  const loadIsle = () => (isleMod ||= import("/owner/island/island.js?v=18"));
+  const loadIsle = () => (isleMod ||= import(U("island/island.js?v=19")));
   function isleZones() {
     const P = farm?.profile || {}, last = farm?.readings?.[farm.readings.length - 1], ha = (farm?.fields || []).reduce((a, f) => a + (f.ha || 0), 0);
     const weak = (farm?.fields || []).filter((f) => f.weak).length, mins = isleAdvice?.[0] ? minutesIn(isleAdvice[0]) : farm?.usual_minutes, W = P.water || {};
@@ -599,7 +611,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     } else sea.hidden = true;
     // the land, year by year: the whole farm's green each year against its best (the dashboard's year-by-year grid, in one row)
     const yrBox = $("#ir-yr"), fs = (farm?.fields || []).filter((f) => f.area && f.yr);
-    try { landAN = landAN || await fetch("/owner/public/dash/analytics.json", { cache: "force-cache" }).then((r) => r.json()); } catch { landAN = null; }
+    try { landAN = landAN || await fetch(PUB.dash + "analytics.json", { cache: "force-cache" }).then((r) => r.json()); } catch { landAN = null; }
     if (!fs.length || !landAN) { yrBox.hidden = true; return; }
     const years = landAN.years.map((y) => y.y);
     const fy = years.map((_, i) => { let t = 0, w = 0; fs.forEach((f) => { const v = f.yr[i]; if (v != null) { t += v * (f.ha || 1); w += f.ha || 1; } }); return w ? t / w : null; });
@@ -803,10 +815,10 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   async function farmBackdrop() {
     if (bgMap) { bgMap.resize(); if (!bgMoved) fitFarm(); return; }
     bgBounds = farmBounds(); if (!bgBounds) return;
-    const [lib, meta] = await Promise.all([import("/owner/public/vendor/maplibre-gl.mjs"), fetch("/owner/public/maps/meta.json").then((r) => r.json())]);
+    const [lib, meta] = await Promise.all([import(PUB.vendor + "maplibre-gl.mjs"), fetch(PUB.maps + "meta.json").then((r) => r.json())]);
     bgLib = lib;
-    if (!document.querySelector('link[href$="maplibre-gl.css"]')) { const css = el("link"); css.rel = "stylesheet"; css.href = "/owner/public/vendor/maplibre-gl.css"; document.head.append(css); }
-    const [w, s, e, n] = meta.bbox, abs = location.origin + "/owner/public/maps/";
+    if (!document.querySelector('link[href$="maplibre-gl.css"]')) { const css = el("link"); css.rel = "stylesheet"; css.href = PUB.vendor + "maplibre-gl.css"; document.head.append(css); }
+    const [w, s, e, n] = meta.bbox, abs = PUB.maps;
     const mine = { type: "FeatureCollection", features: farm.fields.filter((f) => f.geometry).map((f) => ({ type: "Feature", geometry: f.geometry, properties: { weak: !!f.weak } })) };
     const b = bgBounds;
     bgMap = new lib.Map({ container: "farm-bg", attributionControl: false, fadeDuration: 0, cooperativeGestures: true,
@@ -973,7 +985,8 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   async function bdSave(confirm) {
     const btn = $("#bd-save"); btn.disabled = true; btn.textContent = "Saving…"; $("#bd-err").textContent = ""; $("#bd-warn").hidden = true;
     try {
-      const r = await fetch("/owner/api/boundary", { method: "POST", headers: { "content-type": "application/json", "x-owner": "1" }, body: JSON.stringify({ ring: bd, confirm }) });
+      const r = DEMO ? await (await demo()).fetch("boundary", { ring: bd, confirm })
+        : await fetch(API + "boundary", { method: "POST", headers: { "content-type": "application/json", "x-owner": "1" }, body: JSON.stringify({ ring: bd, confirm }) });
       const j = await r.json().catch(() => ({}));
       if (r.status === 409) { $("#bd-warn-t").textContent = j.detail?.message || "Your line covers land another owner has marked."; $("#bd-warn").hidden = false; $("#bd-fix").focus(); return; }
       if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "Could not save. Check your connection and try again.");
@@ -1301,10 +1314,10 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   async function drawLand() {
     const fs = farm.fields.filter((f) => f.area && f.yr), sec = $(".land");
     if (!fs.length) { sec.hidden = true; return; }
-    landAN = landAN || await fetch("/owner/public/dash/analytics.json", { cache: "force-cache" }).then((r) => r.json());
+    landAN = landAN || await fetch(PUB.dash + "analytics.json", { cache: "force-cache" }).then((r) => r.json());
     const years = landAN.years.map((y) => y.y), dates = landAN.dates;
     const packs = {};
-    await Promise.all([...new Set(fs.map((f) => f.k))].map((k) => fetch(`/owner/public/dash/series/${k}.json`, { cache: "force-cache" }).then((r) => r.json()).then((j) => Object.assign(packs, j)).catch(() => {})));
+    await Promise.all([...new Set(fs.map((f) => f.k))].map((k) => fetch(PUB.dash + `series/${k}.json`, { cache: "force-cache" }).then((r) => r.json()).then((j) => Object.assign(packs, j)).catch(() => {})));
     const tot = fs.reduce((t, f) => t + (f.ha || 0), 0);
     // one line for the whole farm: each year's green, weighted by field size
     const farmYr = years.map((_, i) => { let s = 0, w = 0; fs.forEach((f) => { const v = f.yr[i]; if (v != null) { s += v * (f.ha || 1); w += f.ha || 1; } }); return w ? s / w : null; });
@@ -1592,5 +1605,5 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   $("#cf").onsubmit = (e) => { e.preventDefault(); const t = $("#ct"); const v = t.value.trim(); if (v) { t.value = ""; send({ kind: "text", text: v }, v).catch(() => {}); } };
 
   api("me").then(enter, toLogin);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/owner/sw.js", { scope: "/owner/" }).catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register(U("sw.js"), { scope: APP.pathname }).catch(() => {});
 })();

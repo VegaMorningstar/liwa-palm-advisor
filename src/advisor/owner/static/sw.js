@@ -1,14 +1,16 @@
 /* Liwa owners' app. The app shell and the public map (tiles, field outlines, map library) are kept on the phone, so the
-   map opens fast and still works with a weak signal. The farm's own data (/owner/api) is never stored: private, always fresh. */
-const SHELL = "liwa-owner-shell-75", MAP = "liwa-owner-map-1";
+   map opens fast and still works with a weak signal. The farm's own data (api/) is never stored: private, always fresh. */
+const SHELL = "liwa-owner-shell-76", MAP = "liwa-owner-map-1";
+const HOME = new URL("./", location.href).pathname;          // the app's folder: /owner/ on the server, …/owner/ inside the website
 // with each change, raise the number here and the ?v= on owner.css and owner.js in index.html together, so a phone never pairs a new page with an old stylesheet
-const FILES = ["/owner/", "/owner/owner.css?v=74", "/owner/owner.js?v=75", "/owner/icon-192.png", "/owner/manifest.webmanifest", "/owner/i18n/ar.json"];
+const FILES = ["./", "owner.css?v=76", "config.js?v=76", "owner.js?v=76", "icon-192.png", "manifest.webmanifest", "i18n/ar.json"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== SHELL && k !== MAP).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin || !u.pathname.startsWith("/owner/") || u.pathname.startsWith("/owner/api/")) return;
-  if (u.pathname.startsWith("/owner/public/")) {            // public map files: from the phone first, then the network
+  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith(HOME + "api/")) return;
+  // public map files: the server's public/ folder, or (in the website's demo copy) the website's own map folders outside the app
+  if (!u.pathname.startsWith(HOME) || u.pathname.startsWith(HOME + "public/")) {            // from the phone first, then the network
     e.respondWith(caches.open(MAP).then((c) => c.match(e.request).then((hit) => hit || fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }))));
     return;
   }

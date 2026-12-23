@@ -381,8 +381,11 @@
      scripts/build_site.py from src/advisor), so the demos say exactly what WhatsApp says. Only the parts a
      visitor can reach are ported: joining with DEMO1, the meter unit (UNITS), readings, advice, greetings, thanks,
      HELP, LANGUAGE, STOP.
+     The owner app's server-free demo uses this same copy (scripts/build_owner_demo.py takes it from between the
+     bot-port marks), started as the demo farm's owner: opts.st (signed up, language, readings so far), opts.farm (its name).
      ------------------------------------------------------------------ */
-  function makeBot() {
+  // bot-port:start
+  function makeBot(opts = {}) {
     const B = S.bot, K = S.botcfg;
     if (!B || !K) return null;
     const LANGS = Object.keys(B);
@@ -441,7 +444,7 @@
       return { code: "LEACH", ec, pct, band, minutes, litres: roundEven(F.flow_lpm * F.emitters * minutes) };
     }
     // past: the four example weeks every demo farm starts with. tour: show what to look at next, once, after the first advice.
-    const st = { state: "new", lang: "en", ec: null, unit: null, pending: null, past: [...K.demo_past], tour: true };
+    const st = { state: "new", lang: "en", ec: null, unit: null, pending: null, past: [...K.demo_past], tour: true, ...(opts.st || {}) };
     const T = () => B[st.lang];
     const text = (body) => ({ type: "text", body });
     const sticker = (name) => ({ type: "sticker", name });
@@ -587,7 +590,7 @@
       if (id === "ph_meter") { st.state = "ready"; return [text(L.photo_soon)]; }
       if (id === "ph_palm" && s === "photo") { st.state = "ready"; return [sticker("careful.webp"), text(L.pest_saved)]; }
       if (cmd === "PEST") { st.state = "pest"; return [text(L.pest_start)]; }
-      if (cmd === "MY FARM") return [buttons(fill(L.my_farm, { farm: "DEMO", method: L.methods[K.farm.method], minutes: fmt(K.farm.usual),
+      if (cmd === "MY FARM") return [buttons(fill(L.my_farm, { farm: opts.farm || "DEMO", method: L.methods[K.farm.method], minutes: fmt(K.farm.usual),
         unit: L.units[st.unit] || "?", ec: fmt(st.past[st.past.length - 1]) + " dS/m", date: ((d) => d.getUTCDate() + "/" + (d.getUTCMonth() + 1))(new Date(Date.now() - (st.last != null ? 0 : 7 * 864e5))) })
         + "\n\n" + fill(L.hist, { list: st.past.slice(-8).map((v) => v.toFixed(1)).join(" → ") }) + "\n" + L["trend_" + trend(st.past.slice(-8))] + "\n\n" + L.test_note,
         [["cmd_last", L.menu.last], ["cmd_alerts", L.menu.alerts], menuBtn()])];
@@ -622,6 +625,7 @@
     }
     return { reply, alert, st, langList };
   }
+  // bot-port:end
 
   if (S.bot) window.__makeBot = makeBot;       // for scripts/demo_parity.py, which compares this port with the real bot
 
