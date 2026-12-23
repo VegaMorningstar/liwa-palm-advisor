@@ -137,8 +137,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spac
 .ghost:hover { background: rgba(217,188,120,.14); color: var(--ivory); }
 .ribbon { position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 19; text-align: center; padding: 5px 10px; font: 600 10px var(--sans); letter-spacing: .24em; text-transform: uppercase;
   color: #2A1E12; background-color: #C9AE80; background-image: var(--tartan-beige); box-shadow: 0 1px 0 rgba(122,78,42,.25); }
-main { flex: 1; padding: 18px 16px calc(var(--tabs-h) + 22px); width: 100%; max-width: 720px; margin: 0 auto; }
-main > section { animation: rise .45s var(--ease) both; }
+#main { flex: 1; padding: 18px 16px calc(var(--tabs-h) + 22px); width: 100%; max-width: 720px; margin: 0 auto; }
+#main > section { animation: rise .45s var(--ease) both; }
 .card, .item { background: var(--paper); border-radius: 4px; box-shadow: var(--lift), var(--hair); padding: 20px 20px 18px; margin-bottom: 16px; position: relative; }
 .card::after, .item::after { content: ""; position: absolute; inset: 6px; border: 1px dashed rgba(156,116,73,.28); border-radius: 2px; pointer-events: none; }
 .card h3 { font-size: 22px; margin: 4px 0 10px; }
@@ -234,7 +234,7 @@ main > section { animation: rise .45s var(--ease) both; }
 .ti-sun { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5'/%3E%3C/svg%3E"); }
 .ti-chat { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 3.5a8.5 8.5 0 1 1-4.1 15.95L3.6 20.4l1.1-4.05A8.5 8.5 0 0 1 12 3.5z'/%3E%3C/svg%3E"); }   /* a round speech bubble */
 
-@media (min-width: 760px) { main { padding-top: 28px; } }
+@media (min-width: 760px) { #main { padding-top: 28px; } }
 @media (min-width: 1200px) { .fields { grid-template-columns: repeat(4, 1fr); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
@@ -261,7 +261,7 @@ main > section { animation: rise .45s var(--ease) both; }
   .tabs button[aria-current="page"] { color: var(--brass-l); background: rgba(217,188,120,.13); box-shadow: inset 0 0 0 1px rgba(217,188,120,.35); }
   .tabs button[aria-current="page"]::before { display: none; top: 18px; bottom: 18px; left: -10px; width: 3px; height: auto; border-radius: 0 3px 3px 0; background: var(--brass-l); }
   /* fills the space beside the rail (a flex child with auto margins would shrink to its content); very wide screens centre it */
-  main { margin: 0 0 0 var(--rail); width: auto; max-width: none; align-self: stretch; padding: 32px max(40px, calc((100vw - var(--rail) - 1240px) / 2)) 48px; }
+  #main { margin: 0 0 0 var(--rail); width: auto; max-width: none; align-self: stretch; padding: 32px max(40px, calc((100vw - var(--rail) - 1240px) / 2)) 48px; }
   .v-map, .v-chat { left: var(--rail); bottom: 0; }
   .v-chat { --gut: max(24px, calc((100% - 820px) / 2)); }
   .v-chat .log, .v-chat .send, .v-chat .chat-h { padding-left: var(--gut); padding-right: var(--gut); }
@@ -555,7 +555,7 @@ body:has(#v-farm:not([hidden])) { background: #111A13; }
   .tabs button .ti { width: 20px; height: 20px; }
   .tabs button[aria-current="page"] { color: var(--brass-l); background: rgba(217,188,120,.13); box-shadow: inset 0 0 0 1px rgba(217,188,120,.35); }
   .tabs button[aria-current="page"]::before { display: none; }
-  main { margin: 0 0 0 calc(var(--rail) + env(safe-area-inset-left)); width: auto; max-width: none; align-self: stretch; padding: 18px 22px 24px; }
+  #main { margin: 0 0 0 calc(var(--rail) + env(safe-area-inset-left)); width: auto; max-width: none; align-self: stretch; padding: 18px 22px 24px; }
   .v-map, .v-chat { left: calc(var(--rail) + env(safe-area-inset-left)); bottom: 0; }
   #farm-bg.farm-bg, .dash-veil { left: calc(var(--rail) + env(safe-area-inset-left)); bottom: 0; }
   .dash { margin: -18px -22px 0; } .dash-title { margin-top: 38vh; }
@@ -725,7 +725,7 @@ body:has(#v-farm:not([hidden])) { background: #111A13; }
   .dash-side { overflow: visible; align-self: start; }
   .farm-zoom { position: sticky; top: 20px; grid-column: 1; grid-row: 2; align-self: start; justify-self: start; left: auto; }
 }
-@media (min-width: 1000px) { main:has(> #v-farm:not([hidden])) { padding: 0; } }
+@media (min-width: 1000px) { #main:has(> #v-farm:not([hidden])) { padding: 0; } }
 .dash > .farm-zoom { position: absolute; width: max-content; }
 @media (min-width: 1000px) { .dash > .farm-zoom { position: sticky; } }
 
@@ -925,7 +925,7 @@ svg, .maplibregl-map, .tip b, .yr-grid, .bd-stat { direction: ltr; }
 [dir="rtl"] .ip-x { margin: -4px 0 0 -8px; }
 @media (min-width: 1000px) {
   [dir="rtl"] .tabs { inset: var(--chrome-px, calc(var(--chrome) + env(safe-area-inset-top))) 0 0 auto; box-shadow: inset 1px 0 0 rgba(217,188,120,.45), -6px 0 18px -10px rgba(10,20,14,.5); }
-  [dir="rtl"] main { margin: 0 var(--rail) 0 0; }
+  [dir="rtl"] #main { margin: 0 var(--rail) 0 0; }
   [dir="rtl"] .v-map, [dir="rtl"] .v-chat { left: 0; right: var(--rail); }
   [dir="rtl"] #farm-bg.farm-bg, [dir="rtl"] .dash-veil { left: 0; right: calc(var(--rail) + env(safe-area-inset-right)); }
   [dir="rtl"] .fab { left: 24px; right: auto; } [dir="rtl"] .map-pill { left: auto; right: 24px; }
@@ -935,7 +935,7 @@ svg, .maplibregl-map, .tip b, .yr-grid, .bd-stat { direction: ltr; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   [dir="rtl"] .tabs { inset: var(--chrome-px, calc(var(--chrome) + env(safe-area-inset-top))) 0 0 auto; padding: 6px env(safe-area-inset-right) 6px 0; }
-  [dir="rtl"] main { margin: 0 calc(var(--rail) + env(safe-area-inset-right)) 0 0; }
+  [dir="rtl"] #main { margin: 0 calc(var(--rail) + env(safe-area-inset-right)) 0 0; }
   [dir="rtl"] .v-map, [dir="rtl"] .v-chat { left: 0; right: calc(var(--rail) + env(safe-area-inset-right)); }
   [dir="rtl"] #farm-bg.farm-bg, [dir="rtl"] .dash-veil { left: 0; right: calc(var(--rail) + env(safe-area-inset-right)); }
   [dir="rtl"] .bd-sheet { right: auto; left: 10px; }

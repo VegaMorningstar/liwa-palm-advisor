@@ -166,3 +166,14 @@ def test_boundary_over_another_farms_line_warns_then_flags_both(demo):
     c.post("/owner/api/logout", headers=H)
     login(c, "demo", pw["demo"])
     assert c.get("/owner/api/farm").json()["boundary"]["overlap_ha"] > 4                  # the first owner sees a check is on
+
+
+def test_farm_profile_is_marked_example_until_entered(tmp_path):
+    from advisor import db as _db
+    from advisor.owner import store as _store
+    con = _db.connect(tmp_path / "p.db")
+    _store.setup(con)
+    p = _store.profile(con, "farm_x")
+    assert p["example"] is True and p["palms"]["count"] > 0
+    con.execute("INSERT INTO farm_profile(farm_id, data) VALUES (?, ?)", ("farm_x", '{"palms": {"count": 12}}'))
+    assert _store.profile(con, "farm_x") == {"palms": {"count": 12}, "example": False}

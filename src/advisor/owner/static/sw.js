@@ -1,8 +1,8 @@
 /* Liwa owners' app. The app shell and the public map (tiles, field outlines, map library) are kept on the phone, so the
    map opens fast and still works with a weak signal. The farm's own data (/owner/api) is never stored: private, always fresh. */
-const SHELL = "liwa-owner-shell-50", MAP = "liwa-owner-map-1";
+const SHELL = "liwa-owner-shell-51", MAP = "liwa-owner-map-1";
 // with each change, raise the number here and the ?v= on owner.css and owner.js in index.html together, so a phone never pairs a new page with an old stylesheet
-const FILES = ["/owner/", "/owner/owner.css?v=50", "/owner/owner.js?v=50", "/owner/icon-192.png", "/owner/manifest.webmanifest", "/owner/i18n/ar.json"];
+const FILES = ["/owner/", "/owner/owner.css?v=51", "/owner/owner.js?v=51", "/owner/icon-192.png", "/owner/manifest.webmanifest", "/owner/i18n/ar.json"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== SHELL && k !== MAP).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {

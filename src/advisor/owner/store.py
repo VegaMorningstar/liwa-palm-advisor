@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS owner_accounts(
 CREATE TABLE IF NOT EXISTS owner_sessions(token_hash TEXT PRIMARY KEY, owner_id TEXT, expires_at TEXT);
 CREATE TABLE IF NOT EXISTS owner_login_fails(login TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS owner_boundaries(farm_id TEXT PRIMARY KEY, ring TEXT, ha REAL, saved_by TEXT, saved_at TEXT);
+CREATE TABLE IF NOT EXISTS farm_profile(farm_id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS owner_boundary_overlaps(farm_id TEXT, other_farm_id TEXT, ha REAL, at TEXT, PRIMARY KEY(farm_id, other_farm_id));
 """
 SESSION_HOURS = 12
@@ -120,7 +121,26 @@ def farm(con, farm_id: str) -> dict:
             "people": {"workers": roles.get("worker", 0), "owners": roles.get("owner", 0)},
             "readings": [{"ec": r["ec_ms_cm"], "date": r["taken_at"][:10]} for r in reversed(reads)],
             "fields": [{"field": r["block_id"].split("_")[-1], "weak": bool(r["flagged"]), **_shape(r["geom_wkt"])} for r in fields],
-            "boundary": boundary(con, farm_id)}
+            "boundary": boundary(con, farm_id), "profile": profile(con, farm_id)}
+
+
+# ---- what the farm holds: palms, other crops, animals, greenhouses and the water system, for the 3D farm ----
+# Until the farm's own counts are entered (by our team with the owner), the app shows this example, marked as one.
+EXAMPLE_PROFILE = {
+    "palms": {"count": 1180, "producing": 940, "young": 240,
+              "varieties": [["Khalas", 420], ["Lulu", 310], ["Khenaizi", 220], ["Barhi", 150], ["Fardh", 80]]},
+    "papaya": {"count": 160, "fruiting": 110},
+    "greenhouses": [{"crop": "Cucumber", "m2": 960}, {"crop": "Tomato", "m2": 960}, {"crop": "Fig", "m2": 960}],
+    "greenhouse_cooling": "fan_pad", "greenhouse_target_c": 27,
+    "cows": {"count": 14, "calves": 5}, "goats": {"count": 38, "kids": 9},
+    "fodder": {"crop": "Rhodes grass", "ha": 1.6},
+    "water": {"wells": 1, "well_depth_m": 60, "pump_kw": 7.5, "ro_m3_day": 50, "tanks": 2, "tank_l": 10000, "reservoir_m3": 450},
+}
+
+
+def profile(con, farm_id: str) -> dict:
+    row = con.execute("SELECT data FROM farm_profile WHERE farm_id=?", (farm_id,)).fetchone()
+    return {**json.loads(row["data"]), "example": False} if row else {**EXAMPLE_PROFILE, "example": True}
 
 
 # ---- the farm's boundary, drawn by the owner on the map: the line our monitoring should follow ----
