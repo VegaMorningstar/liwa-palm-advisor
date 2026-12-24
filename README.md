@@ -28,7 +28,7 @@ Working test version:
 - Pests: workers can report red palm weevil signs with words or a photo, get a reminder to inspect, and are warned if the FAO desert locust bulletin raises the level for the region. A photo is stored as a report for a person to look at; nothing diagnoses it automatically.
 - `python scripts/demo_parity.py` plays one conversation through the real bot and the website's phone in all 11 languages and fails if any reply differs.
 
-Tested on a working farm on 18 December 2026: [docs/FIELD_TEST.md](docs/FIELD_TEST.md). AI tools used: [AI_TOOLS.md](AI_TOOLS.md).
+Tested by 8 farmers on a working farm in Abu Dhabi on 18 December 2026, and that farm is now working with us towards a partnership (agreements being drafted): [docs/FIELD_TEST.md](docs/FIELD_TEST.md). Next step: Al Dhafra, with demos for farmers, outreach to farm owners and partnerships. AI tools used: [AI_TOOLS.md](AI_TOOLS.md).
 
 Not done yet: the alert job is not scheduled, no automatic alert has been sent over live WhatsApp, and nobody has checked the satellite result on the ground.
 

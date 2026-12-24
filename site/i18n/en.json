@@ -2846,7 +2846,7 @@
       ]
     ],
     "r_t": "Tested by real people",
-    "r_p": "On 18 December 2026, about three farmers tried it with a translator on a working date palm farm in Abu Dhabi, outside Al Dhafra. One used it live on WhatsApp in Urdu.",
+    "r_p": "On 18 December 2026, 8 farmers tried it with a translator on a working date palm farm in Abu Dhabi, outside Al Dhafra. One used it live on WhatsApp in Urdu. That farm is now working with us towards a partnership.",
     "f": [
       [
         "2.5 min",
@@ -3048,7 +3048,7 @@
       "of the days dangerous for animals were forecast two days ahead"
     ],
     "gt": "How it has grown",
-    "gp": "From registration to 23 December. Each step followed what real people told me.",
+    "gp": "From registration to 24 December. Each step followed what real people told me.",
     "d": [
       "By 5 December",
       "10 December",
@@ -3058,7 +3058,8 @@
       "18 December",
       "19 December",
       "22 December",
-      "22 to 23 December"
+      "22 to 23 December",
+      "24 December"
     ],
     "e": [
       [
@@ -3083,7 +3084,7 @@
       ],
       [
         "On a real farm",
-        "About three farmers in Abu Dhabi tried it. One used it live in Urdu and got advice in 2.5 minutes."
+        "8 farmers in Abu Dhabi tried it. One used it live in Urdu and got advice in 2.5 minutes."
       ],
       [
         "One page of proof",
@@ -3096,6 +3097,10 @@
       [
         "A dashboard for farm owners",
         "Farm owners can sign in to their own farm: its fields from space, water salt, this week's advice, weather warnings, and the farm in 3D."
+      ],
+      [
+        "A partnership under way",
+        "The farm that tested it is now working with us towards a partnership. The agreements are being drafted."
       ]
     ],
     "nt": [
@@ -3114,7 +3119,7 @@
       ],
       [
         "2 people",
-        "a working farm"
+        "8 farmers"
       ]
     ],
     "ft": "What people said, and what changed",
@@ -3186,13 +3191,17 @@
         "It installs like an app on phones and computers, keeps working on a weak signal, comes in English and Arabic, and passes automated accessibility checks.",
         "A demo farm anyone can try here (username and password: demo), with install steps for each phone, computer and browser.",
         "New stickers for Jamal, and a 3D farm that lightens itself on cheaper phones."
+      ],
+      [
+        "8 farmers have now tested it on that farm.",
+        "Next: Al Dhafra. Demos for farmers there, talks with farm owners, and partnerships."
       ]
     ],
     "nt": "Next steps",
     "np": "What comes first, in order. Nothing here is finished yet.",
     "ph": [
       "First: open it to everyone",
-      "Then: a season on real farms",
+      "Next: Al Dhafra",
       "Later: beyond Liwa"
     ],
     "m": "Measure the water saved, farm by farm.",
@@ -3201,8 +3210,9 @@
     "nx": [
       "Move the bot and the owner app to Google Cloud, so they run day and night at low cost.",
       "Open sign-up for farm owners: each farm gets its own sign-in.",
-      "Start bringing farms across Al Dhafra on board, one by one, with each owner's consent.",
-      "Ask ADAFSA for official farm parcel maps, so every outline is exact."
+      "Take it to Al Dhafra: show it to farmers there, reach out to farm owners, and sign partnerships, one farm at a time, with each owner's consent.",
+      "Ask ADAFSA for official farm parcel maps, so every outline is exact.",
+      "Sign the partnership with the farm that tested it."
     ]
   },
   "mh": {

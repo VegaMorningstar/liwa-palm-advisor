@@ -1,6 +1,6 @@
 # Farm test, 18 December 2026
 
-The bot was shown to about three farmers on a working date palm farm in Abu Dhabi, with a translator. The farm is outside Al Dhafra and irrigates in a similar way. One farmer used the live bot on WhatsApp in Urdu, from first message to advice. No names, phone numbers or exact location are published.
+The bot was tested by 8 farmers on a working date palm farm in Abu Dhabi, with a translator. The farm is outside Al Dhafra and irrigates in a similar way. One farmer used the live bot on WhatsApp in Urdu, from first message to advice. No names, phone numbers or exact location are published.
 
 ## What happened in the Urdu conversation
 
@@ -31,3 +31,8 @@ From "Hi" to advice: two and a half minutes.
 - The advice used the demo farm's settings (40 minutes per valve), not this farm's own.
 - The alerts were examples. No automatic alert has been sent over WhatsApp yet.
 - It was one visit. Whether the advice was followed, and any water saved, was not measured.
+
+## Since then
+
+- **24 December 2026:** the farm that tested it is working with us towards a partnership. The agreements are being drafted. Nothing is signed yet, and the farm is not named here.
+- **Next: Al Dhafra.** Show the product to farmers in Al Dhafra, reach out to farm owners, and secure partnerships, one farm at a time, with each owner's consent.
