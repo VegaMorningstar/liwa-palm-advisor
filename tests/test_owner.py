@@ -103,7 +103,7 @@ def test_app_files_and_headers(demo):
     assert r.status_code == 200 and "Owners' Circle" in r.text
     assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
     m = c.get("/owner/manifest.webmanifest").json()
-    assert m["scope"] == "./" and m["start_url"] == "./" and m["display"] == "standalone"   # relative: the same files work inside the website
+    assert m["scope"] == "./" and m["start_url"] == "./#farm" and m["display"] == "standalone"   # relative: the same files work inside the website; the installed app opens on the farm
     assert 'backend: "server"' in c.get("/owner/config.js").text                     # the server's copy uses the server
     assert c.get("/owner/api/farm").headers.get("cache-control") == "no-store"
 

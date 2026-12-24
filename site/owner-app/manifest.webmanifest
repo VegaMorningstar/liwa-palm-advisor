@@ -3,7 +3,7 @@
   "name": "Liwa Palm · Owners' Circle",
   "short_name": "Owners' Circle",
   "description": "Your farm in one place: this week's watering advice, the weather ahead and your land from above.",
-  "start_url": "./",
+  "start_url": "./#farm",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

@@ -240,6 +240,8 @@ function foliage(seed, rx, ry, rz, cards, cy = 0, size = 1) { const r = rng(seed
   return mergeGeometries(g, false); }
 // ---------- mount ----------
 export async function mount(container, opts = {}) {
+  // the farm is built in steps, handing the page back between them, so a scroll or the panels' first paint never waits for the whole build
+  const breath = () => (globalThis.scheduler?.yield ? scheduler.yield() : new Promise((r) => setTimeout(r, 0)));
   const reduced = !!opts.reduced, coarse = matchMedia("(pointer: coarse)").matches, lite = !!opts.lite;
   const dprTop = Math.min(devicePixelRatio, coarse ? 1.75 : 2);
   const renderer = new THREE.WebGPURenderer({ antialias: false, powerPreference: "high-performance" });
@@ -257,6 +259,7 @@ export async function mount(container, opts = {}) {
   // (see the pipeline below), so the backdrop is exactly the page's own colour and not the grey that AgX makes of white.
   renderer.setClearColor(0x000000, 0);
 
+  await breath();
   // sky light: a generated desert sky (blue-white zenith, hazy horizon, bright sun glow) for reflections and fill
   const pmrem = new THREE.PMREMGenerator(renderer), skyScene = new THREE.Scene();
   const sunDir = new THREE.Vector3(-0.55, 0.72, 0.42).normalize();
@@ -272,8 +275,13 @@ export async function mount(container, opts = {}) {
   sh.bias = -0.0003; sh.normalBias = 0.04; sh.radius = 3; scene.add(sun, sun.target);
   scene.add(new THREE.HemisphereLight(0xd6e4f0, 0xcdb58e, 0.28));
 
+  await breath();
   // ---------- materials ----------
-  const sand = sandMaps(), rock = rockMaps(), trunkT = trunkMaps(), pav = paverMaps(), tiles = roofTileMaps(), corr = corrugatedNormal();
+  // each texture is painted in its own step (they are drawn pixel by pixel), with the page handed back between them
+  const sand = sandMaps(); await breath(); const rock = rockMaps(); await breath(); const trunkT = trunkMaps(); await breath(); const pav = paverMaps(); await breath();
+  const tiles = roofTileMaps(); await breath(); const corr = corrugatedNormal(); await breath(); const stuccoT = stuccoMap(); await breath(); const blockT = blockMap(); await breath();
+  const chainT = chainLinkMap(); await breath(); const polyT = polyMap(); await breath(); const padT = padMap(); await breath(); const leafTreeT = leafCard(95, 34, 30, 170, 12); await breath();
+  const leafHedgeT = leafCard(110, 30, 24, 300, 11); await breath(); const leafCitrusT = leafCard(120, 45, 24, 180, 10); await breath(); const grassT = grassCard(); await breath(); const papayaT = papayaLeafMap(); await breath();
   sand.map.repeat.set(1 / 9, 1 / 9); sand.normal.repeat.set(1 / 9, 1 / 9);
   const std = (o) => new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, ...o });
   const mats = {
@@ -281,24 +289,25 @@ export async function mount(container, opts = {}) {
     earth: std({ normalMap: rock.normal, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 1 }),
     trunk: std({ map: trunkT.map, normalMap: trunkT.normal, normalScale: new THREE.Vector2(1.5, 1.5), roughness: 0.95 }),
     paint: std({}), plastic: std({ roughness: 0.45 }), metal: std({ metalness: 0.75, roughness: 0.38 }),
-    stucco: std({ map: stuccoMap(), roughness: 0.93 }),
+    stucco: std({ map: stuccoT, roughness: 0.93 }),
     pavers: std({ map: pav.map, normalMap: pav.normal, roughness: 0.9 }),
     tiles: std({ map: tiles.map, normalMap: tiles.normal, roughness: 0.75, side: THREE.DoubleSide }),
     corr: std({ normalMap: corr, normalScale: new THREE.Vector2(1.2, 1.2), metalness: 0.65, roughness: 0.4, side: THREE.DoubleSide }),
-    block: std({ map: blockMap(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 }),
-    chain: std({ map: chainLinkMap(), alphaTest: 0.5, side: THREE.DoubleSide, metalness: 0.6, roughness: 0.45 }),
-    poly: new THREE.MeshStandardNodeMaterial({ map: polyMap(), color: 0xffffff, transparent: true, opacity: 0.58, roughness: 0.3, side: THREE.DoubleSide, depthWrite: false }),
-    pad: std({ map: padMap(), roughness: 1 }),
+    block: std({ map: blockT, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 }),
+    chain: std({ map: chainT, alphaTest: 0.5, side: THREE.DoubleSide, metalness: 0.6, roughness: 0.45 }),
+    poly: new THREE.MeshStandardNodeMaterial({ map: polyT, color: 0xffffff, transparent: true, opacity: 0.58, roughness: 0.3, side: THREE.DoubleSide, depthWrite: false }),
+    pad: std({ map: padT, roughness: 1 }),
     glass: new THREE.MeshStandardNodeMaterial({ color: 0x2a3438, roughness: 0.08, metalness: 0.2 }),
     water: new THREE.MeshStandardNodeMaterial({ color: 0x3e6d69, roughness: 0.04, metalness: 0.1, envMapIntensity: 1.6 }),
-    leafTree: std({ map: leafCard(95, 34, 30, 170, 12), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.8 }),
-    leafHedge: std({ map: leafCard(110, 30, 24, 300, 11), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.8 }),
-    leafCitrus: std({ map: leafCard(120, 45, 24, 180, 10), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.55 }),
-    grass: std({ map: grassCard(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 }),
-    papayaLeaf: std({ map: papayaLeafMap(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7 }),
+    leafTree: std({ map: leafTreeT, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.8 }),
+    leafHedge: std({ map: leafHedgeT, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.8 }),
+    leafCitrus: std({ map: leafCitrusT, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.55 }),
+    grass: std({ map: grassT, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 }),
+    papayaLeaf: std({ map: papayaT, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7 }),
     crown: std({ side: THREE.DoubleSide, roughness: 0.78 }),
     light: new THREE.MeshBasicNodeMaterial({ vertexColors: true }),
   };
+  await breath();
   // wind: palm fronds and leaves sway a little more the farther they are from the trunk; each plant in its own rhythm
   const windK = uniform(reduced ? 0.25 : 1);
   // (positionGeometry is the plant's own shape, before it is placed on the farm; positionLocal is already placed)
@@ -309,8 +318,9 @@ export async function mount(container, opts = {}) {
 
   const world = new THREE.Group(); scene.add(world);
   const isl = new THREE.Group(); world.add(isl);
-  islandBody(mats).forEach((m) => isl.add(m));
+  islandBody(mats).forEach((m) => isl.add(m)); await breath();
   islandBody(mats, PLOT).forEach((m) => { m.position.set(PLOT.cx, -0.06, PLOT.cz); isl.add(m); });   // a hair lower: where the two overlap, the main farm's sand shows
+  await breath();
   const add = (m) => { if (m) isl.add(m); return m; };
   const R = rng(20261223);
   const B = { paint: new Bucket(), plastic: new Bucket(), metal: new Bucket(), stucco: new Bucket(), pavers: new Bucket(), tiles: new Bucket(), corr: new Bucket(), block: new Bucket(),
@@ -350,6 +360,7 @@ export async function mount(container, opts = {}) {
   for (let x = -52; x <= -6; x += 6) for (let z = -37; z <= -12; z += 6) if (inside(x, z, 5) && !onWalk(x, z)) palmSpots.push([x + (R() - 0.5) * 0.8, z + (R() - 0.5) * 0.8, "grove"]);
   for (let z = 7; z <= gateZ - 4; z += 6.5) { palmSpots.push([gateX - 4.2, z, "avenue"]); palmSpots.push([gateX + 4.2, z + 3.2, "avenue"]); }
   [[-30, -6], [-4, 6.5], [33, -9.5], [-28, 4]].forEach(([x, z]) => palmSpots.push([x, z, "house"]));
+  await breath();
   // the palm plot behind: dense rows (5.5 m apart), lighter crowns so a phone keeps up; each palm counted (see api.counts)
   const plotVar = [palmGeometry(61, 6.6, true), palmGeometry(73, 7.6, true), palmGeometry(89, 5.8, true), palmGeometry(97, 8.4, true)], plotSpots = [];
   for (let x = PLOT.cx - PLOT.rx; x <= PLOT.cx + PLOT.rx; x += 5.5) for (let z = PLOT.cz - PLOT.rz; z <= PLOT.cz + PLOT.rz; z += 5.5)
@@ -379,6 +390,7 @@ export async function mount(container, opts = {}) {
         B.paint.add(new THREE.BoxGeometry(d + 0.05, 0.22, 0.3), 0xcfc6b4, M((q.x + prev.x) / 2, 0.05, (q.z + prev.z) / 2, -Math.atan2(q.z - prev.z, q.x - prev.x)));   // a low concrete kerb: the plot's border
         if (i % 2 === 0) B.metal.add(new THREE.CylinderGeometry(0.035, 0.035, 2.0, 6), 0xb8bec2, M(q.x, 0.94, q.z)); }
       prev = q; } }
+  await breath();
   // drip lines: black tubes along each grove row, as in the footage
   for (let z = -37; z <= -12; z += 6) { const xs = palmSpots.filter((p) => p[2] === "grove" && Math.abs(p[1] - z) < 1).map((p) => p[0]); if (xs.length < 2) continue;
     const a = Math.min(...xs), b2 = Math.max(...xs); B.paint.add(new THREE.BoxGeometry(b2 - a, 0.025, 0.035), 0x1d1d1d, M((a + b2) / 2, 0.02, z + 1.25)); }
@@ -474,6 +486,7 @@ export async function mount(container, opts = {}) {
     const t = new THREE.CylinderGeometry(0.35, 0.35, x1 - x0, 14, 1, true, 0, Math.PI); B.plastic.add(t, 0x3f6b55, M((x0 + x1) / 2, 0.38, z, 0, 1, 1, 1, Math.PI, Math.PI / 2));
     B.paint.add(new THREE.BoxGeometry(x1 - x0 - 0.1, 0.06, 0.5), 0xb9a066, M((x0 + x1) / 2, 0.3, z)); }
   for (let k = 0; k < 9; k++) B.paint.add(new RoundedBoxGeometry(1.1, 0.5, 0.55, 2, 0.06), 0xcbb173, M(pen.x1 - 2 - (k % 3) * 1.15, 0.25 + Math.floor(k / 3) * 0.5, pen.z1 - 1.5, 0.02));
+  await breath();
   // the animals (animals.js): one shaped cow and goat, drawn as many times as the farm has them, each copy with its own coat.
   // Counts come from the farm profile, so the pens show the herd the owner actually has.
   const N = { cows: 14, calves: 5, goats: 38, kids: 9, ...(opts.counts || {}) }, aOpts = { reduced };
@@ -532,6 +545,7 @@ export async function mount(container, opts = {}) {
   const trees = [[-33, -8], [-8, 4.8], [2.5, -9.8], [11.2, 7.6], [-27, 6.2]];
   const treeMesh = new THREE.InstancedMesh(treeG, tm2, trees.length); trees.forEach(([x, z], i) => { treeMesh.setMatrixAt(i, M(x, 4.2, z, R() * TAU, 1 + R() * 0.3, 1 + R() * 0.3, 1 + R() * 0.3));
     B.paint.add(new THREE.CylinderGeometry(0.16, 0.24, 3.2, 8), 0x6a5440, M(x, 1.6, z)); }); treeMesh.castShadow = treeMesh.receiveShadow = true; add(treeMesh);
+  await breath();
   // the windbreak runs round the outside of both pieces of land, inside the fence, and not across the join between them:
   // the wind and the blown sand come from outside the farm. Gaps for the front gate and the end of the plot's cross walk.
   const hedge = [];
@@ -591,6 +605,7 @@ export async function mount(container, opts = {}) {
 
   for (const [k, m] of Object.entries(B)) { const mesh = m.mesh(mats[k], !["poly", "chain", "light", "pavers"].includes(k)); if (mesh) { if (k === "poly") mesh.renderOrder = 2; add(mesh); } }
 
+  await breath();
   // a soft shadow far below, so the island reads as floating
   const blobC = canvas(256, 256, (x) => { const g = x.createRadialGradient(128, 128, 10, 128, 128, 128); g.addColorStop(0, "rgba(60,48,32,.42)"); g.addColorStop(0.55, "rgba(60,48,32,.16)"); g.addColorStop(1, "rgba(60,48,32,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); });
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(190, 150), new THREE.MeshBasicNodeMaterial({ map: tex(blobC), transparent: true, depthWrite: false }));
@@ -608,6 +623,7 @@ export async function mount(container, opts = {}) {
   ringMat.opacityNode = sin(time.mul(2.4)).mul(0.18).add(0.55);
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 96), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; ring.visible = false; ring.renderOrder = 3; isl.add(ring);
 
+  await breath();
   // ---------- camera, controls, picture ----------
   const camera = new THREE.PerspectiveCamera(30, container.clientWidth / container.clientHeight, 1, 1600);
   const controls = new OrbitControls(camera, renderer.domElement);

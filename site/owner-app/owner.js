@@ -532,7 +532,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   const svgIc = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
   const n0 = (x) => (x == null ? "–" : Number(x).toLocaleString("en"));
   let isleMod = null, isle = null, isleFrom = null, isleAdvice = null;
-  const loadIsle = () => (isleMod ||= import(U("island/island.js?v=25")));
+  const loadIsle = () => (isleMod ||= import(U("island/island.js?v=27")));
   function isleZones() {
     const P = farm?.profile || {}, last = farm?.readings?.[farm.readings.length - 1], ha = (farm?.fields || []).reduce((a, f) => a + (f.ha || 0), 0);
     const weak = (farm?.fields || []).filter((f) => f.weak).length, mins = isleAdvice?.[0] ? minutesIn(isleAdvice[0]) : farm?.usual_minutes, W = P.water || {};
@@ -765,8 +765,11 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     const holder = $("#farm-3d");
     if ($("#isle-world").parentElement !== holder) holder.append($("#isle-world"));
     if (!$("#isle-labels").children.length) isleUI();
-    const fresh = !isle || !isleSeen; isleSeen = true;
-    try { await ensureIsle(); } catch (e) { console.error("3D farm:", e); setFarmMode("sat"); return; }
+    const fresh = !isle || !isleSeen, cold = !isle; isleSeen = true;
+    // opened straight on the farm (the installed app): the panels paint first, then the farm is built and its shaders compiled
+    // off the main thread (warm), so the first frame of the fly-in does not stall the page
+    if (cold) await new Promise((r) => requestAnimationFrame(() => (window.requestIdleCallback || setTimeout)(r, { timeout: 400 })));
+    try { await ensureIsle(); if (cold) { isle.pause(); await isle.warm?.(holder.clientWidth, holder.clientHeight); } } catch (e) { console.error("3D farm:", e); setFarmMode("sat"); return; }
     if (farmMode !== "3d" || $("#v-farm").hidden) return;
     isleWhere = "dash"; isle.resize(); isle.mode("dash"); isle.dark(false, 0); isle.resume();
     isle.frame(farmOpen(), fresh ? 2600 : anim ? 1200 : 0, fresh || anim ? "home" : "keep");
@@ -1621,6 +1624,17 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   document.addEventListener("langchange", () => { if (!chatOpened) return; chatOpened = false; log.replaceChildren(); if (location.hash === "#chat") openChat().catch(() => {}); });
   $("#cf").onsubmit = (e) => { e.preventDefault(); const t = $("#ct"); const v = t.value.trim(); if (v) { t.value = ""; send({ kind: "text", text: v }, v).catch(() => {}); } };
 
-  api("me").then(enter, toLogin);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register(U("sw.js"), { scope: APP.pathname }).catch(() => {});
+  // Installed on a phone or laptop (opened from its icon): the website's demo build goes straight into the demo farm's
+  // dashboard. No envelope, no login, no map to cross first. In a browser tab the invitation and the map dive stay as they are.
+  const INSTALLED = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (DEMO && INSTALLED && !location.hash) history.replaceState(null, "", "#farm");
+  api("me").then(enter, () => (DEMO && INSTALLED ? api("login", { login: "demo", password: "demo" }).then(enter, toLogin) : toLogin()));
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register(U("sw.js"), { scope: APP.pathname }).catch(() => {});
+    // hand the worker the files this opening already loaded (on the very first opening they bypassed it), once the page has settled
+    navigator.serviceWorker.ready.then((reg) => setTimeout(() => {
+      const urls = performance.getEntriesByType("resource").map((r) => r.name.split("#")[0]).filter((u) => u.startsWith(location.origin) && !u.includes("/api/"));
+      reg.active?.postMessage({ type: "keep", urls: [...new Set([location.href.split("#")[0], ...urls])] });
+    }, 6000)).catch(() => {});
+  }
 })();
