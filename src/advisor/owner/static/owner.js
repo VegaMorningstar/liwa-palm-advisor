@@ -1,4 +1,4 @@
-/* Liwa Owners' Circle. The invitation (login), then five tabs: the public Liwa map with the owner's own farm on it,
+/* Liwa Palm · My Farm, the farm owner's app. The invitation (login), then five tabs: the public Liwa map with the owner's own farm on it,
    the farm, the advice ledger, the weather warnings, and Jamal (the bot). Farm data comes only from /owner/api. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -253,7 +253,7 @@
       const ro = new ResizeObserver(() => requestAnimationFrame(roomForSide)), watch = () => { ro.disconnect(); ro.observe(dash); for (const c of side.children) ro.observe(c); };
       new MutationObserver(watch).observe(side, { childList: true }); watch(); addEventListener("resize", roomForSide); }
     farm = await api("farm").catch(() => null);
-    if (farm) $("#sub").textContent = "Owners' Circle";
+    if (farm) $("#sub").textContent = "My Farm";
     go(location.hash.slice(1) || "map");
     $("#title").focus({ preventScroll: true });   // after logging in, a screen reader starts at the app's name, not lost on the page
     document.addEventListener("langchange", () => { const v = location.hash.slice(1); if (["farm", "advice", "alerts"].includes(v)) go(v); });
@@ -1176,7 +1176,8 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     return t;
   };
   const firstLine = (txt) => (txt || "").split("\n")[0].replace(/^[^\p{L}\p{N}]+/u, "").trim();
-  const minutesIn = (a) => { const m = /(\d+)\s*minutes per valve/.exec(a.text || ""); return m ? +m[1] : farm.usual_minutes; };
+  // every language's dose line starts with ➡️ and gives the new minutes first ("➡️ دقائق كل صمام: 48 بدلاً من 40")
+  const minutesIn = (a) => { const m = /➡️\D*?(\d+)/u.exec(a.text || ""); return m ? +m[1] : farm.usual_minutes; };
   const HEAD = { LEACH: "Wash the salt below the roots", STRESS_SALT: "Wash the salt below the roots", HEAT_UP: "A little more water for the heat", HEAT_DOWN: "Back to the usual watering",
     STEADY: "Keep the usual watering", STRESS_CHECK: "One field needs a look", DRAIN: "Check the drainage", REFER: "Time for an expert visit", ASK_READING: "A new water reading is due" };
   const KNAME = { heat: "Extreme heat", animals: "Heat for animals", rain: "Rain", locust: "Locusts", pest: "Pests" };

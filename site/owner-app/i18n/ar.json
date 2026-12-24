@@ -1,9 +1,9 @@
 {
   "_about": "English to Arabic for the owner app. Keys are the exact English text; a key with {a}, {b}… is a pattern, and each part it captures is translated again. Order matters for patterns: the first that matches wins, so the general ones are at the end. Terms match the website (site/i18n/ar.json) and the bot: صمام، نقّاطات، القمر الصناعي، الجهاز، المرشد الزراعي.",
 
-  "Liwa Palm · Owners' Circle": "نخيل ليوا · مجلس الملّاك",
+  "Liwa Palm · My Farm": "نخيل ليوا · مزرعتي",
   "The Liwa Palm Water Advisor": "مستشار مياه نخيل ليوا",
-  "Owners' Circle": "مجلس الملّاك",
+  "My Farm": "مزرعتي",
   "Liwa Palm Water Advisor": "مستشار مياه نخيل ليوا",
   "Liwa Palm": "نخيل ليوا",
   "Welcome to your farm": "أهلاً بك في مزرعتك",

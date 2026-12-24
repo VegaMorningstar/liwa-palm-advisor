@@ -3314,7 +3314,7 @@
               "ऊपर वाले बटन से अपने खेत का डैशबोर्ड Safari में खोलें।",
               "शेयर बटन दबाएँ। नए iPhone में पहले ⋯ दबाएँ, फिर “Share”।",
               "नीचे स्क्रॉल करें और “Add to Home Screen” दबाएँ।",
-              "“Add” दबाएँ। Owners' Circle का आइकन आपकी होम स्क्रीन पर आ जाएगा।"
+              "“Add” दबाएँ। My Farm का आइकन आपकी होम स्क्रीन पर आ जाएगा।"
             ],
             "note": "iPad पर शेयर बटन ऊपर, एड्रेस बार के पास होता है।"
           },
@@ -3323,7 +3323,7 @@
               "ऊपर वाले बटन से अपने खेत का डैशबोर्ड Chrome, Edge या Firefox में खोलें।",
               "एड्रेस बार में शेयर बटन दबाएँ। अगर न दिखे, तो पहले ⋯ दबाएँ, फिर “Share”।",
               "नीचे स्क्रॉल करें और “Add to Home Screen” दबाएँ।",
-              "“Add” दबाएँ। Owners' Circle का आइकन आपकी होम स्क्रीन पर आ जाएगा।"
+              "“Add” दबाएँ। My Farm का आइकन आपकी होम स्क्रीन पर आ जाएगा।"
             ],
             "note": "इसके लिए iOS 16.4 या नया चाहिए। पुराने iPhone पर लिंक Safari में खोलें।"
           }
@@ -3422,7 +3422,7 @@
       "settings": "Settings",
       "inst_t": "Install app",
       "install": "Install",
-      "inst_win": "Install Owners' Circle?",
+      "inst_win": "Install My Farm?",
       "notnow": "Not now",
       "file": "File",
       "edit": "Edit",

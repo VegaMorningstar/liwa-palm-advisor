@@ -100,7 +100,7 @@ def test_chat_runs_the_bot_for_the_owners_farm(demo):
 def test_app_files_and_headers(demo):
     c, _ = demo
     r = c.get("/owner/")
-    assert r.status_code == 200 and "Owners' Circle" in r.text
+    assert r.status_code == 200 and "My Farm" in r.text
     assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
     m = c.get("/owner/manifest.webmanifest").json()
     assert m["scope"] == "./" and m["start_url"] == "./#farm" and m["display"] == "standalone"   # relative: the same files work inside the website; the installed app opens on the farm

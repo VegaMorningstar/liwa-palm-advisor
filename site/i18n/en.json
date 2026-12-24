@@ -3314,7 +3314,7 @@
               "Open your farm dashboard in Safari, with the button above.",
               "Tap the Share button. On newer iPhones, tap ⋯ first, then Share.",
               "Scroll down and tap “Add to Home Screen”.",
-              "Tap “Add”. The Owners' Circle icon appears on your Home Screen."
+              "Tap “Add”. The My Farm icon appears on your Home Screen."
             ],
             "note": "On an iPad, the Share button is at the top, beside the address."
           },
@@ -3323,7 +3323,7 @@
               "Open your farm dashboard in Chrome, Edge or Firefox, with the button above.",
               "Tap the Share button in the address bar. If you can't see it, tap ⋯ first, then Share.",
               "Scroll down and tap “Add to Home Screen”.",
-              "Tap “Add”. The Owners' Circle icon appears on your Home Screen."
+              "Tap “Add”. The My Farm icon appears on your Home Screen."
             ],
             "note": "This needs iOS 16.4 or newer. On an older iPhone, open the link in Safari."
           }
@@ -3422,7 +3422,7 @@
       "settings": "Settings",
       "inst_t": "Install app",
       "install": "Install",
-      "inst_win": "Install Owners' Circle?",
+      "inst_win": "Install My Farm?",
       "notnow": "Not now",
       "file": "File",
       "edit": "Edit",

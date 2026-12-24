@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Liwa Palm · Owners' Circle",
-  "short_name": "Owners' Circle",
+  "name": "Liwa Palm · My Farm",
+  "short_name": "My Farm",
   "description": "Your farm in one place: this week's watering advice, the weather ahead and your land from above.",
   "start_url": "./#farm",
   "scope": "./",
