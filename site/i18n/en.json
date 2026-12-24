@@ -1588,7 +1588,7 @@
   },
   "ms": {
     "title": "Learn by playing: the farmer training game",
-    "sub": "This game is how we will spread awareness and teach farmers to use the advisor, in a way that is fun to follow. Play one week on the farm: follow the line at the top, and when the phone glows, open it and talk to the bot.",
+    "sub": "This game is how I will spread awareness and teach farmers to use the advisor, in a way that is fun to follow. Play one week on the farm: follow the line at the top, and when the phone glows, open it and talk to the bot.",
     "noscript": "The mission needs JavaScript. The same advice, without the story, is in Try a reading.",
     "noscript_link": "Open Try a reading",
     "scene_alt": "Drawing: one farm with tall orange sand dunes behind it. On the left, a neighbour's palm block with yellowing palms and white salt on the ground. In the middle, your own block of green palms with drip lines. On the right, a plain concrete well house, a water tank, a pump and a pickup truck.",
@@ -2007,7 +2007,7 @@
       "t": "Farm report",
       "t_many": "Your farm: {n} fields",
       "near_to": "near {p}",
-      "note": "Outlines are estimates from satellite pictures, not legal boundaries. When your farm joins, we draw its exact boundaries with you, and the numbers become more precise. Until then, a farm can be several fields: add them all for one report.",
+      "note": "Outlines are estimates from satellite pictures, not legal boundaries. When your farm joins, I draw its exact boundaries with you, and the numbers become more precise. Until then, a farm can be several fields: add them all for one report.",
       "add": "Add my other fields",
       "adding": "Tap fields on the map to add or remove them.",
       "done": "Done: show my farm",
@@ -2197,7 +2197,7 @@
   },
   "offer": {
     "tag": "Planned: the next step, not running yet",
-    "why": "Satellites see plants, never salt. Only farms can fill that gap. This is the offer we want to make to every farm in Al Dhafra.",
+    "why": "Satellites see plants, never salt. Only farms can fill that gap. This is the offer I want to make to every farm in Al Dhafra.",
     "give_t": "What a farm gives",
     "give": [
       "One water reading a week. It takes about five minutes.",
@@ -2578,7 +2578,7 @@
         "Search your village or your field on the map."
       ],
       [
-        "See our estimate",
+        "See the estimate",
         "Red: the satellite's guess. Here it takes in some houses and misses part of the palms."
       ],
       [
@@ -2846,7 +2846,7 @@
       ]
     ],
     "r_t": "Tested by real people",
-    "r_p": "On 18 December 2026, 8 farmers tried it with a translator on a working date palm farm in Abu Dhabi, outside Al Dhafra. One used it live on WhatsApp in Urdu. That farm is now working with us towards a partnership.",
+    "r_p": "On 18 December 2026, 8 farmers tried it with a translator on a working date palm farm in Abu Dhabi, outside Al Dhafra. One used it live on WhatsApp in Urdu. That farm is now working with me towards a partnership.",
     "f": [
       [
         "2.5 min",
@@ -2888,7 +2888,7 @@
     "g_t": "Play the training game",
     "g_p": "The game is part of the awareness programme: it trains farm workers. Play one week: read the alert, test the water, ask the bot and start the pump.",
     "d_t": "Bring a farm on board",
-    "d_p": "The owner draws the farm's boundary once. After that, the numbers are for that farm only.",
+    "d_p": "The owner draws the farm's boundary once. Then I set up a dashboard for that farm: its watering and its crops.",
     "db_t": "Open the dashboard",
     "db_p": "Open to everyone: every field since 2017, which ones look weak, and a report for each. Tap a field to open its report.",
     "db_open": "Open the dashboard here",
@@ -3100,7 +3100,7 @@
       ],
       [
         "A partnership under way",
-        "The farm that tested it is now working with us towards a partnership. The agreements are being drafted."
+        "The farm that tested it is now working with me towards a partnership."
       ]
     ],
     "nt": [
@@ -3155,7 +3155,7 @@
     ],
     "dt": [
       [
-        "Entered alone, in Track 1: Environment.",
+        "One engineer, building it end to end.",
         "The problem written down with sources from the Environment Agency and FAO."
       ],
       [
@@ -3198,12 +3198,7 @@
       ]
     ],
     "nt": "Next steps",
-    "np": "What comes first, in order. Nothing here is finished yet.",
-    "ph": [
-      "First: open it to everyone",
-      "Next: Al Dhafra",
-      "Later: beyond Liwa"
-    ],
+    "np": "What is built so far, then the plans, in order.",
     "m": "Measure the water saved, farm by farm.",
     "l": "Use the same phone, satellites and method for more farms, animals and forests. The plans are below.",
     "lt": "See the future plans",
@@ -3213,7 +3208,41 @@
       "Take it to Al Dhafra: show it to farmers there, reach out to farm owners, and sign partnerships, one farm at a time, with each owner's consent.",
       "Ask ADAFSA for official farm parcel maps, so every outline is exact.",
       "Sign the partnership with the farm that tested it."
-    ]
+    ],
+    "bt": "Built by one engineer in about 20 days",
+    "bw": [
+      "A WhatsApp bot in 11 languages",
+      "A satellite map of 7,131 fields",
+      "An owner dashboard with each farm in 3D",
+      "A training game for farm workers",
+      "Tested by 8 farmers on a working farm"
+    ],
+    "rm": [
+      [
+        "January",
+        "Move to Google Cloud",
+        [
+          "Dedicated servers for the bot, the owner dashboard and the data, running day and night.",
+          "Automated data-quality checks on every satellite, weather and salt reading.",
+          "Security practices in strict compliance with UAE data regulations.",
+          "Weather and salt alerts sent automatically over WhatsApp."
+        ]
+      ],
+      [
+        "This season",
+        "Grow across Al Dhafra",
+        [
+          "10 founding farms, free for the season, each with a salt meter provided at onboarding.",
+          "Owner dashboard apps for iOS and Android."
+        ]
+      ],
+      [
+        "The long-term win",
+        "A living salt map",
+        "Every weekly reading builds a living salt map of Al Dhafra's groundwater: invaluable to EAD, ADAFSA and every farm."
+      ]
+    ],
+    "bl": "Then, beyond Liwa:"
   },
   "mh": {
     "t": "Watch it work",
@@ -3440,5 +3469,29 @@
       "Your farm in 3D, and a chat with Jamal"
     ],
     "note": "The demo farm uses example data: sign in with demo as the username and demo as the password. Each farm gets its own sign-in when it joins."
+  },
+  "ob": {
+    "k": "When a farm joins",
+    "t": "A dashboard set up for each farm",
+    "p": "No two farms are the same. When a farm joins, I set up the owner's dashboard for how that farm works, and the advice, the charts and the 3D farm follow.",
+    "s": [
+      [
+        "Its boundary",
+        "Drawn once, on the map above. Every number is for that farm only."
+      ],
+      [
+        "Its watering",
+        "Drip, bubblers, flood or basin: valve times and advice are worked out for that method."
+      ],
+      [
+        "Its crops",
+        "Date palms, vegetables, greenhouses, fruit trees and animals, each with its planting and harvest dates."
+      ],
+      [
+        "Its people",
+        "A salt meter provided at onboarding, and the bot for every worker in their own language."
+      ]
+    ],
+    "see": "See the owner dashboard"
   }
 }

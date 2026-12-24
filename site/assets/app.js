@@ -1014,6 +1014,40 @@
     document.addEventListener("click", (e) => { if (!e.target.closest(".topbar")) set(false); });
   })();
 
+  // Headroom: the header slides away while the reader scrolls down, so the page gets the room, and comes back the moment they
+  // scroll up, point at the top edge, or tab into it. The page's own "On this page" bar moves up into its place. Nothing in the
+  // page changes size when it does (--top stays as it is): only the header moves. It stays put at the top of the page, while the
+  // phone menu is open, while a sticky 3D scene or the farm drawing is on screen, and on phones turned sideways (no sticky bars).
+  (function headroom() {
+    if (!topbar) return;
+    const root = document.documentElement, menuBtn = $("#menu-btn");
+    const holds = [...document.querySelectorAll(".jr.jr-3d, .fw")], onScreen = new Set();
+    if (holds.length) { const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target)))); holds.forEach((h) => io.observe(h)); }
+    let lastY = window.scrollY, run = 0, hidden = false;
+    const set = (h) => { if (h !== hidden) { hidden = h; root.classList.toggle("hdr-hide", h); } };
+    const keep = () => window.scrollY < 140 || !sticks(topbar) || topbar.contains(document.activeElement) || (menuBtn && menuBtn.getAttribute("aria-expanded") === "true")
+      || [...onScreen].some((h) => h.classList.contains("jr") || h.classList.contains("drawing"));
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY, d = y - lastY; lastY = y;
+      if (keep()) { run = 0; set(false); return; }
+      run = (d > 0) === (run > 0) ? run + d : d;            // distance travelled in one direction: a small wobble does nothing
+      if (run > 28) set(true); else if (run < -14) set(false);
+    }, { passive: true });
+    topbar.addEventListener("focusin", () => set(false));
+    window.addEventListener("mousemove", (e) => { if (hidden && e.clientY < 28) set(false); }, { passive: true });
+    // a jump to a part further down the page: the header goes first, so the part lands right under the "On this page" bar
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="#"]'); const t = a && a.getAttribute("href").length > 1 && document.getElementById(a.getAttribute("href").slice(1));
+      if (t && !topbar.contains(a) && t.getBoundingClientRect().top > 0 && sticks(topbar)) set(true);
+    });
+  })();
+
+  // Dashboard: Jamal steps left of the map's side panel only while the map is on screen; below it he goes back to the corner.
+  (function jamalBesideMap() {
+    const dash = document.getElementById("dash"); if (!dash) return;
+    new IntersectionObserver(([e]) => document.documentElement.classList.toggle("dash-map-on", e.intersectionRatio > 0.35), { threshold: [0, 0.35, 0.6, 1] }).observe(dash);
+  })();
+
   // "On this page" bar: mark the section being read, and keep its pill in view in the bar.
   (function onPageSpy() {
     if (!subbar) return;

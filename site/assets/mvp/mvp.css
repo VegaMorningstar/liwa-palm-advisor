@@ -25,6 +25,11 @@ div.mvp-part { padding-block: clamp(34px, 5vw, 60px) 6px; } div.mvp-part + .sect
 .gr-line ul { margin: 8px 0 0; padding-inline-start: 20px; } .gr-line li li { display: list-item; margin: 0 0 4px; padding: 0; } .gr-line li li::before, .gr-line li li::after { content: none !important; } .gr-line li li::marker { color: #8e1b1f; }
 .gr-next { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); } .gr-next > li { margin: 0; padding: 22px; } .gr-next .mvp-n { margin: 0 0 10px; } .gr-next h3 { margin: 0 0 10px; }
 .mvp-grow .mvp-links { margin-block-start: 24px; }
+/* next steps: what is already built, then the roadmap; the long-term win stands out in green */
+.gr-built { margin: 22px 0 0; padding: 18px 22px; border-radius: 18px; background: #17352a; color: #f3efe4; } .gr-built h3 { margin: 0 0 12px; color: #f2c14e; font-size: 1.15rem; }
+.gr-built ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; } .gr-built li { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 14px; border-radius: 999px; background: rgba(243,239,228,.1); border: 1px solid rgba(243,239,228,.2); font-weight: 600; line-height: 1.35; } .gr-built svg { flex: none; inline-size: 18px; block-size: 18px; color: #8fd69a; }
+.gr-when { margin: 0 0 2px; font: 750 .82rem/1.3 var(--sans); letter-spacing: var(--track); text-transform: uppercase; color: var(--dune-deep); } [data-theme="night"] .gr-when { color: #e8b65a; } :is(:lang(ar), :lang(ur)) .gr-when { font-size: .98rem; }
+.gr-next > li.gr-win { background: linear-gradient(160deg, #1f5a33 0%, #17352a 100%); color: #f3efe4; border-color: transparent; } .gr-win .mvp-n, [data-theme="night"] .gr-win .mvp-n { background: #f2c14e; color: #17352a; } .gr-win .gr-when { color: #f2c14e; } .gr-win h3 { color: #fff; font-size: 1.45rem; } .gr-win p { margin: 0 0 14px; font-size: 1.05rem; line-height: 1.55; } .gr-win .gr-then { margin: 0; padding-block-start: 14px; border-block-start: 1px solid rgba(243,239,228,.22); font-size: .95rem; color: #e4ddcb; }
 
 /* the opening: the home page's desert, the invitation beside the film in its carpet, and the seven parts as a trail across the sand */
 .mvp-hero { display: block; min-height: 0; padding-block-end: 18px; }
@@ -91,3 +96,45 @@ div.mvp-part { padding-block: clamp(34px, 5vw, 60px) 6px; } div.mvp-part + .sect
   .mvp-hero .demo-video h2, :lang(ur) .mvp-hero .demo-video h2 { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .mvp-hero .dv-call { margin-block-end: 6px; } .mvp-hero .dv-call svg { width: 37px; height: 34px; } .mvp-hero .demo-video p:not(.dv-wait p) { margin-block-start: 8px; padding-block: 3px; font-size: .84rem; }
 }
+
+/* part 5: when a farm joins, its dashboard is set up for it (boundary, watering, crops, people) */
+.mvp-ob { margin-block: 8px 34px; } .mvp-ob .ob-t { margin: 4px 0 6px; font: 700 clamp(1.5rem, 2.6vw, 2.1rem)/1.2 var(--serif); }
+.ob-steps { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); counter-reset: ob; }
+.ob-steps li { position: relative; margin: 0; padding: 18px 20px 20px; border-radius: 18px; background: var(--white); box-shadow: var(--shadow); border: 1px solid rgba(156,91,46,.12); }
+.ob-steps li::after { counter-increment: ob; content: counter(ob); position: absolute; inset-block-start: 14px; inset-inline-end: 16px; font: 800 .85rem/1 var(--sans); color: var(--dune-deep); opacity: .7; }
+.ob-i { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; background: #17352a; color: #f2c14e; margin-block-end: 10px; } .ob-i svg { inline-size: 22px; block-size: 22px; }
+.ob-steps b { display: block; font-size: 1.12rem; margin-block-end: 4px; } .ob-steps p { margin: 0; line-height: 1.5; color: var(--ink-soft); }
+[data-theme="night"] .ob-steps li { background: #1b1d40; border-color: rgba(232,182,90,.16); } [data-theme="night"] .ob-steps p { color: #d9d3c4; }
+
+/* the seven parts on narrow screens: chips in the bar under the header (their numbers hidden) */
+.mvp-rail a b { display: none; }
+/* wide screens: once the trail in the opening has scrolled away, the same seven parts stand as a vertical trail in the left margin.
+   Numbered stops on a dotted line; the part being read is filled in, the parts already seen carry a tick (mvp.js). Labels show
+   beside the stops when the margin has room, and on hover or focus otherwise. */
+@media (min-width: 1180px) {
+  .on-page.on-page-bar.mvp-rail { position: fixed; inset-block-start: calc(var(--hdr, 64px) + 50vh - var(--hdr, 64px) / 2); inset-inline-start: 14px; transform: translateY(-50%); z-index: 45;
+    background: none; backdrop-filter: none; border: 0; padding: 0; opacity: 0; visibility: hidden; translate: -14px 0; transition: opacity .3s, translate .3s, visibility 0s .3s; }
+  [dir="rtl"] .on-page.on-page-bar.mvp-rail { translate: 14px 0; }
+  html.rail-on .on-page.on-page-bar.mvp-rail { opacity: 1; visibility: visible; translate: 0 0; transition: opacity .3s, translate .3s, visibility 0s; }
+  .mvp-rail .wrap { position: relative; display: flex; flex-direction: column; gap: 14px; overflow: visible; padding: 0; max-inline-size: none; inline-size: auto; margin: 0; }
+  .mvp-rail .wrap::before { content: ""; position: absolute; inset-block: 18px; inset-inline-start: 18px; border-inline-start: 3px dotted rgba(142,27,31,.45); }
+  .mvp-rail a { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink); text-decoration: none; }
+  .mvp-rail a:hover, .mvp-rail a:focus-visible { background: none; color: var(--ink); }
+  .mvp-rail a b { display: grid; place-items: center; flex: none; inline-size: 38px; block-size: 38px; border-radius: 50%; background: #8e1b1f; color: #fff; font: 800 1rem/1 var(--sans);
+    box-shadow: 0 0 0 3px var(--sand-50), 0 2px 8px rgba(60,35,15,.25); transition: transform .2s, background-color .2s; }
+  .mvp-rail a.seen b { background: #2f7a45; }
+  .mvp-rail a[aria-current="location"] { background: none; border: 0; color: var(--ink); }
+  .mvp-rail a[aria-current="location"] b { background: var(--sadu-black); transform: scale(1.18); box-shadow: 0 0 0 3px var(--sand-50), 0 0 0 6px rgba(142,27,31,.5); }
+  .mvp-rail a span { padding: 6px 12px; border-radius: 999px; background: var(--white); box-shadow: 0 2px 10px rgba(60,35,15,.16); font-weight: 650; font-size: .86rem; line-height: 1.25; white-space: nowrap;
+    opacity: 0; translate: -6px 0; pointer-events: none; transition: opacity .2s, translate .2s; }
+  [dir="rtl"] .mvp-rail a span { translate: 6px 0; }
+  .mvp-rail a:is(:hover, :focus-visible) span { opacity: 1; translate: 0 0; }
+  .mvp-rail a[aria-current="location"] span { font-weight: 750; }
+  [data-theme="night"] .mvp-rail a b { box-shadow: 0 0 0 3px #10122f, 0 2px 8px rgba(0,0,0,.4); }
+  [data-theme="night"] .mvp-rail a[aria-current="location"] b { background: #E8B65A; color: #1A1532; }
+  [data-theme="night"] .mvp-rail a span { background: #1b1d40; color: #f3efe4; }
+  [data-theme="night"] .mvp-rail .wrap::before { border-color: rgba(232,182,90,.4); }
+}
+@media (min-width: 1180px) { html.hdr-hide .on-page.on-page-bar.mvp-rail { inset-block-start: 50vh; box-shadow: none; } .on-page.on-page-bar.mvp-rail { transition: opacity .3s, translate .3s, inset-block-start .3s, visibility 0s .3s; } }
+@media (min-width: 1520px) { .mvp-rail a span { opacity: .92; translate: 0 0; white-space: normal; max-inline-size: 150px; } .mvp-rail a[aria-current="location"] span { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .on-page.on-page-bar.mvp-rail, .mvp-rail a b, .mvp-rail a span { transition: none !important; } }

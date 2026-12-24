@@ -75,6 +75,7 @@
   const mark = (id) => {
     if (seen.has(id)) return; seen.add(id);
     const a = links.find((x) => x.dataset.stop === id); a.classList.add("seen"); a.querySelector("b").textContent = "✓";
+    const r = document.querySelector(`.mvp-rail [data-stop="${id}"]`); if (r) { r.classList.add("seen"); r.querySelector("b").textContent = "✓"; }   // the vertical trail too
     line.textContent = list.dataset.seen.replace("{n}", seen.size).replace("{m}", links.length);
   };
   const what = new Map(links.map((a) => [{ game: document.getElementById("ms-app"), onboard: document.getElementById("dd"), bot: document.getElementById("mvp-bot"), video: document.querySelector(".dv-frame") }[a.dataset.stop] || document.getElementById(a.dataset.stop), a.dataset.stop]));
@@ -83,4 +84,10 @@
     if (e.isIntersecting) wait.set(id, setTimeout(() => { mark(id); io.unobserve(e.target); }, 1500));
   }), { rootMargin: "-35% 0px -35% 0px" });
   what.forEach((id, n) => n && io.observe(n));
+}
+
+// Wide screens: the vertical trail in the left margin (mvp.css) shows once the opening's trail has scrolled away, and hides again above it.
+{
+  const trail = document.querySelector(".mh-trail"), rail = document.querySelector(".mvp-rail");
+  if (trail && rail) new IntersectionObserver(([e]) => document.documentElement.classList.toggle("rail-on", !e.isIntersecting && e.boundingClientRect.top < 0)).observe(trail);
 }

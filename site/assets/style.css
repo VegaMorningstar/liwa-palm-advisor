@@ -115,7 +115,7 @@ code { background: var(--sand-100); padding: .05em .35em; border-radius: 6px; fo
 .menu-btn { display: none; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--sand-100); cursor: pointer; place-items: center; flex: none; }
 .menu-btn svg { width: 22px; height: 22px; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; fill: none; }
 .menu-btn[aria-expanded="true"] { background: var(--sand-200); }
-@media (max-width: 1500px) {
+@media (max-width: 1760px) {
   .menu-btn { display: grid; order: 3; }
   .sections {
     display: none; position: absolute; top: 100%; inset-inline: 0; flex-direction: column; gap: 0;
@@ -905,7 +905,7 @@ input[type="range"] { width: 100%; accent-color: var(--dune-deep); height: 44px;
 [data-theme="night"] .theme-btn .i-sun, [data-theme="night"] .btn-foot .i-sun { display: block; }
 .nav-extra { display: none; }
 .topbar .langs { flex: none; }
-@media (max-width: 1500px) {
+@media (max-width: 1760px) {
   .nav-extra { display: grid; gap: 2px; border-top: 1px solid var(--sand-200); margin-top: 6px; padding-top: 6px; }
   .nav-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 13px 12px; border: 0; border-radius: 12px; background: none; color: var(--ink-soft); font: inherit; font-size: 1.05rem; cursor: pointer; text-align: start; }
   .nav-toggle svg { inline-size: 22px; block-size: 22px; }
@@ -1214,7 +1214,7 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
    Assistant preview: Jamal, a baby camel in a ghutra. Design only, nothing is sent anywhere.
    ===================================================================== */
 .mascot { display: block; }
-.mc { position: fixed; inset-block-end: max(16px, env(safe-area-inset-bottom)); inset-inline-end: 16px; z-index: 40; display: grid; justify-items: end; gap: 10px; }
+.mc { position: fixed; inset-block-end: max(16px, env(safe-area-inset-bottom)); inset-inline-end: 16px; z-index: 40; transition: inset-inline-end .3s ease, inset-block-end .3s ease; display: grid; justify-items: end; gap: 10px; }
 .mc-launch { display: inline-flex; align-items: center; gap: 4px; padding: 4px 18px 4px 4px; min-block-size: 64px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #2F6B3A, #1F4D2A); color: #fff; font: 700 1rem var(--sans); cursor: pointer; box-shadow: 0 10px 26px rgba(20,40,20,.35), inset 0 1px 0 rgba(255,255,255,.2); }
 [dir="rtl"] .mc-launch { padding: 4px 4px 4px 18px; }
 .mc-launch { position: relative; }
@@ -1282,10 +1282,10 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
 .ori-belt { inline-size: 64px; margin-inline-start: -32px; }  /* covers all three belt stars */
 
 /* ---------- header nav bar on laptops and tablets ----------
-   Above 1500px the nine links fit in one row with everything else. Between 720 and 1500px
+   Above 1760px the nine links fit in one row with everything else. Between 720 and 1760px
    they get a second header row (a visible nav bar, current page highlighted) instead of
    hiding behind the menu button. Below 720px the menu button takes over. */
-@media (min-width: 720px) and (max-width: 1500px) and (min-height: 501px) {
+@media (min-width: 720px) and (max-width: 1760px) and (min-height: 501px) {
   .topbar { flex-wrap: wrap; row-gap: 2px; padding-block-end: 2px; }
   .topbar .menu-btn { display: none; }
   .topbar .sections, [data-theme="night"] .topbar .sections {
@@ -2338,7 +2338,7 @@ html.embed { --top: 0px !important; } html.embed :is(.topbar, .footer, .review-n
 .mc-body ul { list-style: none; margin: 0; padding: 0 0 6px; } .mc-body li { margin: 0; } .mc-body li button { inline-size: 100%; min-block-size: 46px; padding: 8px 16px; border: 0; border-top: 1px solid var(--sand-200); background: none; color: var(--ink); font: 500 .98rem/1.4 var(--sans); text-align: start; cursor: pointer; } .mc-body li button:hover { background: var(--sand-100); }
 #mc-answer:not([hidden]) { display: flex; flex-direction: column; gap: 12px; } #mc-answer .mc-msg { font-size: 1rem; padding: 12px 14px; } #mc-answer .mc-go { align-self: stretch; justify-content: center; } .mc-back { align-self: flex-start; min-block-size: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid #2F6B3A; background: var(--white); color: var(--ink); font: 650 .92rem var(--sans); cursor: pointer; } .mc-back::before { content: "‹ "; } [dir="rtl"] .mc-back::before { content: "› "; } [data-theme="night"] .mc-back { border-color: #93CE7F; }
 /* he never covers what the visitor is using: the dashboard's side panel, or the game's phone on a small screen */
-@media (min-width: 900px) { main:has(#dash) ~ .mc { inset-inline-end: 410px; inset-block-end: 88px; } main:has(#dash) ~ .mc .mc-panel { max-block-size: calc(100svh - 100px); } } @media (max-width: 899px) { body:has(.ms.has-phone) .mc { display: none; } }
+@media (min-width: 900px) { html.dash-map-on main:has(#dash) ~ .mc { inset-inline-end: 410px; inset-block-end: 88px; } html.dash-map-on main:has(#dash) ~ .mc .mc-panel { max-block-size: calc(100svh - 100px); } } @media (max-width: 899px) { body:has(.ms.has-phone) .mc { display: none; } }
 #su-guide .su-head { margin-block-end: 18px; }
 .mc.mc-open { z-index: 95; }   /* open, he stands in front of the top menu: at full height its buttons must stay reachable */
 
@@ -2384,7 +2384,7 @@ html.embed { --top: 0px !important; } html.embed :is(.topbar, .footer, .review-n
 .signin-top:focus-visible { outline: 3px solid var(--dune-deep); outline-offset: 3px; }
 .signin-top[aria-current="page"] { background: #6e3c1b; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
 [data-theme="night"] .signin-top { background: #e8b65a; color: #1d1608; } [data-theme="night"] .signin-top:hover { background: #f2c873; }
-@media (max-width: 1500px) { .signin-top { order: 2; } }
+@media (max-width: 1760px) { .signin-top { order: 2; } }
 @media (max-width: 719px) { .signin-top { padding: 0; justify-content: center; inline-size: 44px; } .signin-top span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .nav-signin { font-weight: 700; color: var(--dune-deep) !important; gap: 10px; }
 .nav-signin svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; flex: none; }
@@ -2409,3 +2409,21 @@ html.embed { --top: 0px !important; } html.embed :is(.topbar, .footer, .review-n
 .ow-note { margin: 12px 0 0; font-size: .92rem; color: var(--ink-soft); }
 [data-theme="night"] .ow-list li::before { background-color: #1F3A2A; }
 .gr-try { margin: 10px 0 0; font-weight: 600; }
+
+/* Headroom (app.js): the header slides up out of the way while reading down the page, and back on any scroll up, a pointer at the
+   top edge, or keyboard focus. The "On this page" bar takes its place at the top. Sizes in the page never change with it. */
+.topbar { transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s; }
+html.hdr-hide .topbar { transform: translateY(calc(-100% - 2px)); box-shadow: none; }
+.on-page.on-page-bar { transition: inset-block-start .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s; }
+html.hdr-hide .on-page.on-page-bar { inset-block-start: 0; box-shadow: 0 4px 14px rgba(60,35,15,.08); }
+html.hdr-hide [id] { scroll-margin-top: calc(var(--sub, 0px) + 12px); }
+html.hdr-hide :is(a, button, input, select, summary, audio, [tabindex]) { scroll-margin-block: calc(var(--sub, 0px) + 12px) 24px; }
+@media (prefers-reduced-motion: reduce) { .topbar, .on-page.on-page-bar { transition: none; } }
+/* Small phones (up to 419px, and larger text on 390px phones): the language button shows only its globe, so the menu button never
+   falls off the edge. The language name is still read out to screen readers. */
+@media (max-width: 419px) {
+  .topbar { gap: 4px; padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
+  .lang-menu summary { padding: 0; justify-content: center; inline-size: 44px; }
+  .lang-menu summary::after { display: none; }
+  .lang-menu summary span[lang] { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

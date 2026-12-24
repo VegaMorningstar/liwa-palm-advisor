@@ -36,7 +36,7 @@
     <p class="mvp-seen js-only" id="mvp-seen" role="status"></p>
   </div>
 </header>
-<nav class="on-page on-page-bar" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#video">{{gr.s.0}}</a><a href="#results">{{gr.s.1}}</a><a href="#bot">{{gr.s.2}}</a><a href="#game">{{gr.s.3}}</a><a href="#onboard">{{gr.s.4}}</a><a href="#dashboard">{{gr.s.5}}</a><a href="#growth">{{gr.s.6}}</a></div></nav>
+<nav class="on-page on-page-bar mvp-rail" aria-label="{{ui.on_page}}"><div class="wrap"><a href="#video" data-stop="video"><b aria-hidden="true">1</b><span>{{gr.s.0}}</span></a><a href="#results" data-stop="results"><b aria-hidden="true">2</b><span>{{gr.s.1}}</span></a><a href="#bot" data-stop="bot"><b aria-hidden="true">3</b><span>{{gr.s.2}}</span></a><a href="#game" data-stop="game"><b aria-hidden="true">4</b><span>{{gr.s.3}}</span></a><a href="#onboard" data-stop="onboard"><b aria-hidden="true">5</b><span>{{gr.s.4}}</span></a><a href="#dashboard" data-stop="dashboard"><b aria-hidden="true">6</b><span>{{gr.s.5}}</span></a><a href="#growth" data-stop="growth"><b aria-hidden="true">7</b><span>{{gr.s.6}}</span></a></div></nav>
 
 {{> duo}}
 
@@ -112,6 +112,13 @@
   <div class="wrap mvp-band"><b class="mvp-n" aria-hidden="true">5</b><div><h2>{{kv.d_t}}</h2><p>{{kv.d_p}}</p></div></div>
 </div>
 {{> draw}}
+<div class="wrap mvp-ob" id="farm-setup">
+  <p class="wk-kick">{{ob.k}}</p>
+  <h3 class="ob-t">{{ob.t}}</h3>
+  <p class="sub">{{ob.p}}</p>
+  <ol class="ob-steps"><li><span class="ob-i"><svg aria-hidden="true"><use href="#i-sat"/></svg></span><b>{{ob.s.0.0}}</b><p>{{ob.s.0.1}}</p></li><li><span class="ob-i"><svg aria-hidden="true"><use href="#i-drop"/></svg></span><b>{{ob.s.1.0}}</b><p>{{ob.s.1.1}}</p></li><li><span class="ob-i"><svg aria-hidden="true"><use href="#i-sprout"/></svg></span><b>{{ob.s.2.0}}</b><p>{{ob.s.2.1}}</p></li><li><span class="ob-i"><svg aria-hidden="true"><use href="#i-meter"/></svg></span><b>{{ob.s.3.0}}</b><p>{{ob.s.3.1}}</p></li></ol>
+  <p class="mvp-links"><a class="btn btn-primary" href="{{owner_url}}">{{si_go}}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn btn-ghost" href="#owner">{{ob.see}}</a></p>
+</div>
 <div class="wrap"><p class="mvp-deep"><b>{{du.deep}}</b> <a href="{{root}}community/#community">{{wkr.cs_t}}</a> <a href="{{root}}community/#analytics">{{kv.an_j}}</a> <a href="{{root}}community/#involved">{{pg.partners.j1}}</a></p></div>
 
 <section class="section alt mvp-part" id="dashboard" data-s>
