@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from advisor import db  # noqa: E402
-from advisor.engine.advice import Advice  # noqa: E402
+from advisor.engine.advice import FarmWeek, pick  # noqa: E402
 from advisor.owner import store  # noqa: E402
 
 FARM, OTHER = "farm_demo", "farm_other"
@@ -70,15 +70,10 @@ def build(path: Path, password: str) -> dict:
         uid = workers[w % 3]
         con.execute("INSERT INTO readings(farm_id, user_id, ec_ms_cm, source, confirmed, taken_at, raw_value, raw_unit) VALUES (?,?,?,?,1,?,?,?)",
                     (FARM, uid, ec, "whatsapp", at(d), str(ec), "ds_m"))
-        if w == 9:
-            a = Advice("STRESS_CHECK", block="demo_3", ec=ec)
-        elif ec >= 4.8:
-            pct = 15 if ec < 5.2 else 20
-            a = Advice("LEACH", pct=pct, band=3, minutes=round(40 * (1 + pct / 100)), ec=ec, salt_pct=pct)
-        elif w in (4, 5):
-            a = Advice("HEAT_UP", pct=10, band=2, minutes=44, ec=ec, salt_pct=0)
-        else:
-            a = Advice("STEADY", band=2, ec=ec)
+        # the advice is the real engine's answer for that reading on this farm (drip, 40 minutes), so the numbers on the
+        # dashboard are the ones the bot gives when the same reading is typed to Jamal; week 10 adds a weaker field
+        a = pick(FarmWeek(today=d, method="drip", last_reading_ec=ec, last_reading_date=d, usual_minutes=40,
+                          stressed_blocks=["demo_3"] if w == 9 else []))
         iso = d.isocalendar()
         con.execute("INSERT INTO advice(farm_id, user_id, week, action_code, params_json, sent_at) VALUES (?,?,?,?,?,?)",
                     (FARM, uid, f"{iso[0]}-W{iso[1]:02d}", a.code, json.dumps(a.__dict__), at(d, 8)))
