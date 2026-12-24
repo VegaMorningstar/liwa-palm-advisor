@@ -461,6 +461,15 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
         pin.innerHTML = PIN_SVG;
         pin.onclick = (e) => { e.stopPropagation(); dive(); };
         new ml.Marker({ element: pin, anchor: "bottom" }).setLngLat([(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2]).addTo(map);
+        // fetch and parse the 3D farm while the map sits still, so the dive's flight never stutters on it
+        // and build it, paused, so the tap opens a farm that is already there (the build is the one heavy moment, so it happens while nothing moves)
+        map.once("idle", () => (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => loadIsle().then(() => {
+          if (isle || isleWhere) return;
+          // built at full size inside the 3D view, laid out but invisible (and untouchable), so the camera and its first frame are the real ones
+          const box = $("#isle"), was = box.hidden; if (was) { box.style.visibility = "hidden"; box.hidden = false; }
+          return ensureIsle().then(() => { if (!isleWhere) { isle.pause(); return isle.warm?.(); } })
+            .finally(() => { if (was && isleWhere !== "overlay") box.hidden = true; box.style.visibility = ""; });
+        }).catch(() => {}), { timeout: 4000 }));
       }
     });
     map.on("click", (ev) => {
@@ -523,7 +532,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   const svgIc = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
   const n0 = (x) => (x == null ? "–" : Number(x).toLocaleString("en"));
   let isleMod = null, isle = null, isleFrom = null, isleAdvice = null;
-  const loadIsle = () => (isleMod ||= import(U("island/island.js?v=20")));
+  const loadIsle = () => (isleMod ||= import(U("island/island.js?v=25")));
   function isleZones() {
     const P = farm?.profile || {}, last = farm?.readings?.[farm.readings.length - 1], ha = (farm?.fields || []).reduce((a, f) => a + (f.ha || 0), 0);
     const weak = (farm?.fields || []).filter((f) => f.weak).length, mins = isleAdvice?.[0] ? minutesIn(isleAdvice[0]) : farm?.usual_minutes, W = P.water || {};
@@ -674,8 +683,10 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
       b.innerHTML = `<i>${svgIc(z.id)}</i>`; b.append(el("span", "", z.name), el("b", "", z.big)); b.onclick = () => pickZone(z.id); return b; }));
   }
   // the island itself, mounted once into #isle-stage wherever that is now
-  async function ensureIsle() {
-    if (isle) return isle;
+  // one build only, even when the quiet pre-build and a tap overlap; isleSeen: shown at least once (the first showing opens with the slide-in)
+  let islePr = null, isleSeen = false;
+  function ensureIsle() { return isle ? Promise.resolve(isle) : (islePr ||= buildIsle().catch((e) => { islePr = null; throw e; })); }
+  async function buildIsle() {
     const { mount } = await loadIsle();
     const P = farm?.profile || {};
     isle = await mount($("#isle-stage"), { reduced: still, lite: lowEnd(), onLevel: (n) => document.documentElement.classList.toggle("lowfx", n >= 2), counts: { cows: P.cows?.count, calves: P.cows?.calves, goats: P.goats?.count, kids: P.goats?.kids },
@@ -702,9 +713,9 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     document.body.classList.add("isle-on"); $("#isle-x").focus({ preventScroll: true });
     api("advice?lang=en").then((a) => { isleAdvice = a; }).catch(() => {});
     try {
-      const fresh = !isle; await ensureIsle(); if (box.hidden) return;
+      const fresh = !isle || !isleSeen; isleSeen = true; await ensureIsle(); if (box.hidden) return;
       isle.resize(); isle.mode("explore"); isle.dark(false, 0);
-      if (!fresh) { isle.resume(); isle.frame(isleRect(), 1600); } else isle.frame(isleRect(), 0, "slide");
+      isle.resume(); if (!fresh) isle.frame(isleRect(), 1600); else isle.frame(isleRect(), 0, "slide");
       box.classList.add("ready");
     } catch (e) { console.error("3D farm:", e); box.classList.add("no3d"); $("#isle-wait").textContent = "The 3D farm needs a newer browser. All the numbers are below."; }
   }
@@ -717,7 +728,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   }
   // explorer → dashboard: one continuous move, the canvas never stops
   async function toDash() {
-    const box = $("#isle"); if (isleBusy || !isle) { closeIsle(); go("farm"); return; }
+    const box = $("#isle"); if (isleBusy || !isle || box.hidden) { closeIsle(); go("farm"); return; }   // the explorer is not open (the farm may be built, paused, behind the map): just show the page
     isleBusy = true; isleUncard();
     setFarmMode("3d", true);
     go("farm"); await frame2();                                   // the dashboard lays itself out under the explorer
@@ -754,7 +765,7 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
     const holder = $("#farm-3d");
     if ($("#isle-world").parentElement !== holder) holder.append($("#isle-world"));
     if (!$("#isle-labels").children.length) isleUI();
-    const fresh = !isle;
+    const fresh = !isle || !isleSeen; isleSeen = true;
     try { await ensureIsle(); } catch (e) { console.error("3D farm:", e); setFarmMode("sat"); return; }
     if (farmMode !== "3d" || $("#v-farm").hidden) return;
     isleWhere = "dash"; isle.resize(); isle.mode("dash"); isle.dark(false, 0); isle.resume();

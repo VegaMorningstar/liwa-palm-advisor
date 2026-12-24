@@ -708,12 +708,17 @@ export async function mount(container, opts = {}) {
       else if (tween) tween.r1 *= k;                                   // a flight is under way: it lands at the new size instead
       else if (Math.abs(k - 1) > 0.01) flyTo(controls.target.clone(), p, ms); },
     counts() { return { palms: allPalms.length, papaya: papSpots.length, vegetables: { ...vegCount }, greenhouses: { ...gh } }; },
-    _state() { return { fit: fit(), dist: camera.position.distanceTo(controls.target), rect: rect(), W: W(), H: H(), mode, tween: !!tween }; },
+    _state() { return { fit: fit(), dist: camera.position.distanceTo(controls.target), rect: rect(), W: W(), H: H(), mode, tween: !!tween, onScreen, running }; },
     dark(on, ms = 900) { Object.assign(dk, { from: darkU.value, to: on ? 1 : 0, t0: performance.now(), ms: reduced ? 0 : ms }); if (!dk.ms) darkU.value = dk.to; },
     mode: setMode, resize,
     level: (n) => (n == null ? level : setLevel(n)),                  // read or set the quality level (used by checks)
+    // draw one frame now, even while hidden, so the shaders are compiled before the owner first sees the farm (no stall on the first showing)
+    async warm(w = innerWidth, h = innerHeight) { try { if (!container.clientWidth) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); } if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+      const culled = []; scene.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });   // every part drawn once, even what the first view does not show
+      pipeline.render(); culled.forEach((o) => (o.frustumCulled = true)); } catch (e) { /* the first real frame compiles instead */ } },
     pause() { if (running) { running = false; renderer.setAnimationLoop(null); } },
-    resume() { if (!running) { running = true; renderer.setAnimationLoop(loop); } },
+    // the canvas may have moved (built hidden, then placed in the dashboard): ask again whether it is on screen, as moving it does not always say
+    resume() { io.unobserve(container); io.observe(container); if (!running) { running = true; renderer.setAnimationLoop(loop); } },
     dispose() { renderer.setAnimationLoop(null); ro.disconnect(); io.disconnect(); for (const [k, f] of evs) renderer.domElement.removeEventListener(k, f); controls.dispose(); pmrem.dispose(); renderer.dispose(); renderer.domElement.remove(); },
   };
   controls.addEventListener("start", () => { controls.autoRotate = false; tween = null; lastTouch = performance.now(); });
