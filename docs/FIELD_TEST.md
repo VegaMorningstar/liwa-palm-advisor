@@ -34,5 +34,5 @@ From "Hi" to advice: two and a half minutes.
 
 ## Since then
 
-- **24 December 2026:** the farm that tested it is working with us towards a partnership. The agreements are being drafted. Nothing is signed yet, and the farm is not named here.
+- **24 December 2026:** the farm that tested it is working with me towards a partnership. Nothing is signed yet, and the farm is not named here.
 - **Next: Al Dhafra.** Show the product to farmers in Al Dhafra, reach out to farm owners, and secure partnerships, one farm at a time, with each owner's consent.
