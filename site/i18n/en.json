@@ -484,9 +484,10 @@
     "name": "Liwa Palm Water Advisor",
     "short": "Palm Water",
     "install": "Install app",
-    "ios": "To install: tap the Share button, then “Add to Home Screen”.",
+    "ios": "On iPhone and iPad: open the demo farm, then tap the Share button and “Add to Home Screen”.",
     "offline": "Works offline after your first visit.",
-    "other": "Chrome or Edge: open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. Samsung Internet: menu, then “Add page to”, then “Home screen”."
+    "other": "Chrome or Edge: open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. Samsung Internet: menu, then “Add page to”, then “Home screen”.",
+    "what": "This installs the farm owners' app: the demo farm's dashboard. Sign in with demo / demo."
   },
   "bot": {
     "title": "Watch a whole week in one minute.",

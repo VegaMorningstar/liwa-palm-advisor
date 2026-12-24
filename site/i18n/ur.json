@@ -484,9 +484,10 @@
     "name": "لیوا کھجور پانی مشیر",
     "short": "کھجور پانی",
     "install": "ایپ انسٹال کریں",
-    "ios": "انسٹال کرنے کے لیے: شیئر بٹن دبائیں، پھر ”Add to Home Screen“۔",
+    "ios": "iPhone اور iPad پر: ڈیمو فارم کھولیں، پھر شیئر بٹن دبائیں اور ”Add to Home Screen“ منتخب کریں۔",
     "offline": "پہلی بار دیکھنے کے بعد آف لائن بھی کام کرتا ہے۔",
-    "other": "Chrome یا Edge: براؤزر کا مینیو (⋮) کھولیں اور “Install app” یا “Add to Home screen” منتخب کریں۔ Samsung Internet: مینیو، پھر “Add page to”، پھر “Home screen”۔"
+    "other": "Chrome یا Edge: براؤزر کا مینیو (⋮) کھولیں اور “Install app” یا “Add to Home screen” منتخب کریں۔ Samsung Internet: مینیو، پھر “Add page to”، پھر “Home screen”۔",
+    "what": "اس سے فارم مالکان کی ایپ انسٹال ہوتی ہے: ڈیمو فارم کا ڈیش بورڈ۔ demo / demo سے سائن اِن کریں۔"
   },
   "bot": {
     "title": "ایک منٹ میں پورا ہفتہ دیکھیں۔",

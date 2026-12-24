@@ -26,12 +26,8 @@
   <meta name="twitter:image:alt" content="{{meta.title}}: {{meta.tagline}}">
 {{alternates}}
   <link rel="icon" href="{{base}}assets/favicon.svg" type="image/svg+xml">
-  <link rel="manifest" href="{{base}}manifest-{{lang}}.webmanifest">
+  <link rel="manifest" href="{{base}}owner-app/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{base}}assets/icons/apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="{{pwa.short}}">
   <!-- Theme and Lite mode are set before the page paints, so there is no flash of the wrong look.
        Lite mode: the reader's choice, or automatically on a very small device (2 cores or 2 GB of memory, or less),
        a 2G connection, or when the browser asks to save data.
@@ -99,8 +95,10 @@
   <div class="install-wrap js-only">
     <button type="button" class="install-top" id="install-btn" aria-expanded="false" aria-controls="ios-hint" hidden><svg aria-hidden="true"><use href="#i-phone"/></svg><span>{{pwa.install}}</span></button>
     <div class="install-pop" id="ios-hint" role="dialog" aria-label="{{pwa.install}}" hidden>
+      <p class="install-what">{{pwa.what}}</p>
       <p class="install-ios">{{pwa.ios}}</p>
       <p class="install-other">{{pwa.other}}</p>
+      <p class="install-go"><a class="btn btn-primary" href="{{owner_url}}">{{si_go}}</a></p>
       <p class="install-off">{{pwa.offline}}</p>
     </div>
   </div>

@@ -1771,7 +1771,7 @@ section.act { padding-block: clamp(40px, 8vw, 84px); }
   border-radius: 14px; background: var(--white, #fff); color: var(--ink); border: 1px solid var(--sand-200); box-shadow: 0 14px 34px rgba(60,35,15,.18); font-size: .92rem; line-height: 1.45; }
 .install-pop[hidden] { display: none; }
 .install-pop p { margin: 0 0 8px; } .install-pop p:last-child { margin: 0; color: var(--ink-soft); font-size: .85rem; }
-.install-pop:not(.is-ios) .install-ios { display: none; } .install-pop.is-ios .install-other { display: none; }
+.install-pop:not(.is-ios) .install-ios { display: none; } .install-pop .install-what { font-weight: 650; } .install-pop .install-go { margin: 4px 0 10px; } .install-pop .install-go .btn { min-height: 44px; } .install-pop.is-ios .install-other { display: none; }
 [data-theme="night"] .install-pop { background: #1B1F2D; border-color: rgba(255,255,255,.12); }
 [data-theme="night"] .install-top { background: #2F6B3A; }
 /* Small screens: icon only (its name stays as the accessible label via the hidden text) */

@@ -12,6 +12,8 @@
   // (scripts/build_owner_demo.py), the login is demo / demo, and Jamal is the bot's browser copy (demo.js).
   // Every path is relative to the app's own folder, so the same files work at /owner/ on the server and inside the website.
   const CFG = window.OWNER_CFG || {}, DEMO = CFG.backend === "demo";
+  // opened from its icon (installed on a phone or computer), not in a browser tab
+  const INSTALLED = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, SESSION = "liwa-owner-here";
   const APP = new URL("./", location.href), U = (p) => new URL(p, APP).href;
   const PUB = { maps: U((CFG.public || {}).maps || "public/maps/"), vendor: U((CFG.public || {}).vendor || "public/vendor/"), dash: U((CFG.public || {}).dash || "public/dash/") };
   const API = U(CFG.api || "api/");
@@ -192,7 +194,7 @@
   const openEnvelope = () => {
     if (env.classList.contains("open")) return;
     env.classList.add("open"); invite.classList.add("opened");
-    if (still) { invite.classList.add("revealed"); $("#ln").focus({ preventScroll: true }); return; }
+    if (still || INSTALLED) { invite.classList.add("revealed"); $("#ln").focus({ preventScroll: true }); return; }   // the app opened from its icon: straight to the form
     env.style.animation = "none";                                                            // stop the idle float
     $("#seal").animate([{ transform: "scale(1)" }, { transform: "scale(.9)" }], { duration: 150, easing: "ease-out", fill: "forwards" });
     later(150, liftSeal); later(450, openFlap); later(1100, raiseLetter); later(2200, reveal);
@@ -206,7 +208,8 @@
     if (fx) fx.replaceChildren();
     $("#flap").style.zIndex = ""; env.style.animation = "";
     env.classList.remove("open"); invite.classList.remove("opened", "revealing", "revealed");
-    if (still) openEnvelope();
+    try { sessionStorage.removeItem(SESSION); } catch (_) { /* fine */ }
+    if (still || INSTALLED) openEnvelope();
   }
   // logging in: the button says what is happening; a wrong password and a lost connection get different words
   $("#lf").onsubmit = async (e) => {
@@ -214,6 +217,8 @@
     const btn = $(".btn-enter"); btn.disabled = true; btn.textContent = "Checking…";
     try {
       await api("login", { login: $("#ln").value, password: $("#pw").value });
+      try { sessionStorage.setItem(SESSION, "1"); } catch (_) { /* fine */ }
+      if (INSTALLED) history.replaceState(null, "", "#farm");                    // the installed app: straight to the farm's dashboard
       $("#pw").value = ""; enter();
     } catch (err) {
       $("#lerr").textContent = /^\d+$/.test(err.message) ? "That username and password do not match. Check them and try again."
@@ -1624,11 +1629,13 @@ const COL = { flag: "#e34948", watch: "#f0a824", normal: "#199e70", crop: "#3987
   document.addEventListener("langchange", () => { if (!chatOpened) return; chatOpened = false; log.replaceChildren(); if (location.hash === "#chat") openChat().catch(() => {}); });
   $("#cf").onsubmit = (e) => { e.preventDefault(); const t = $("#ct"); const v = t.value.trim(); if (v) { t.value = ""; send({ kind: "text", text: v }, v).catch(() => {}); } };
 
-  // Installed on a phone or laptop (opened from its icon): the website's demo build goes straight into the demo farm's
-  // dashboard. No envelope, no login, no map to cross first. In a browser tab the invitation and the map dive stay as they are.
-  const INSTALLED = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  if (DEMO && INSTALLED && !location.hash) history.replaceState(null, "", "#farm");
-  api("me").then(enter, () => (DEMO && INSTALLED ? api("login", { login: "demo", password: "demo" }).then(enter, toLogin) : toLogin()));
+  // Installed on a phone or computer (opened from its icon): the sign-in form shows straight away, and after signing in the app
+  // opens on the farm's dashboard (the manifest starts it at #farm). The website's demo build asks for the demo sign-in at each
+  // launch, so it can be shown; a reload in the same window stays signed in. In a browser tab, the invitation and the map dive stay.
+  if (INSTALLED && !location.hash) history.replaceState(null, "", "#farm");
+  let signedHere = false; try { signedHere = sessionStorage.getItem(SESSION) === "1"; } catch (_) { /* fine */ }
+  if (DEMO && INSTALLED && !signedHere) api("logout", {}).catch(() => {}).then(toLogin);
+  else api("me").then(enter, toLogin);
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register(U("sw.js"), { scope: APP.pathname }).catch(() => {});
     // hand the worker the files this opening already loaded (on the very first opening they bypassed it), once the page has settled

@@ -484,9 +484,10 @@
     "name": "लिवा खजूर पानी सलाहकार",
     "short": "खजूर पानी",
     "install": "ऐप इंस्टॉल करें",
-    "ios": "इंस्टॉल करने के लिए: शेयर बटन दबाएँ, फिर “होम स्क्रीन में जोड़ें” (Add to Home Screen) चुनें।",
+    "ios": "iPhone और iPad पर: डेमो फ़ार्म खोलें, फिर शेयर बटन दबाएँ और “होम स्क्रीन में जोड़ें” (Add to Home Screen) चुनें।",
     "offline": "पहली बार खोलने के बाद यह बिना इंटरनेट के भी चलता है।",
-    "other": "Chrome या Edge: ब्राउज़र का मेन्यू (⋮) खोलें और “Install app” या “Add to Home screen” चुनें। Samsung Internet: मेन्यू, फिर “Add page to”, फिर “Home screen”।"
+    "other": "Chrome या Edge: ब्राउज़र का मेन्यू (⋮) खोलें और “Install app” या “Add to Home screen” चुनें। Samsung Internet: मेन्यू, फिर “Add page to”, फिर “Home screen”।",
+    "what": "इससे फ़ार्म मालिकों का ऐप इंस्टॉल होता है: डेमो फ़ार्म का डैशबोर्ड। demo / demo से साइन इन करें।"
   },
   "bot": {
     "title": "एक मिनट में पूरा हफ़्ता देखें।",

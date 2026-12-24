@@ -6,7 +6,6 @@ page's body) and site/i18n/{en,hi,ar,ur}.json, and writes:
   site/index.html, site/<page>/index.html            English
   site/hi/..., site/ar/..., site/ur/...               Hindi, Arabic (RTL), Urdu (RTL, Nastaliq)
   site/search-index.json                              text of every page in every language, for the search box
-  site/manifest-{en,hi,ar,ur}.webmanifest             PWA manifests, one per language
   site/sw.js                                          service worker: offline copy of the site
 
 Fails if any language is missing a string that another language has, or if a template uses
@@ -439,27 +438,8 @@ def main() -> int:
                     f'<body><p><a href="{target}">{html.escape(d["meta"]["title"])}</a></p></body></html>\n')
             write_atomic(SITE / lfolder / old / "index.html", stub)
 
-        # PWA manifest for this language. Scope is the whole site so the
-        # language switcher stays inside the installed app.
-        manifest = {
-            "id": f"./?lang={code}",
-            "name": d["pwa"]["name"],
-            "short_name": d["pwa"]["short"],
-            "description": d["meta"]["desc"],
-            "lang": code,
-            "dir": direction,
-            "start_url": f"./{lfolder}",
-            "scope": "./",
-            "display": "standalone",
-            "background_color": "#FCF7EE",
-            "theme_color": "#B9773F",
-            "icons": [
-                {"src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-                {"src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-                {"src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-            ],
-        }
-        write_atomic(SITE / f"manifest-{code}.webmanifest", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+        # No manifest for the website itself: every page links the owner app's manifest (base.html), so installing from any page
+        # installs the farm owners' app, never a copy of the website.
 
     write_atomic(SITE / "search-index.json", json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     print(f"wrote {len(written)} pages, search index with {len(index)} entries")
@@ -499,7 +479,6 @@ def precache_list(v):
         f"./assets/start/start.css?v={v}", f"./assets/start/setup.js?v={v}", "./assets/bot/bot.json", f"./assets/draw-demo.js?v={v}", "./dash/demo.json",
         f"./assets/signin/signin.css?v={v}", f"./assets/signin/signin.js?v={v}", "./assets/signin/owner-icon.png",
         "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/apple-touch-icon.png",
-        "./manifest-en.webmanifest", "./manifest-hi.webmanifest", "./manifest-ar.webmanifest", "./manifest-ur.webmanifest",
     ]
 
 
