@@ -3247,6 +3247,7 @@
   },
   "mh": {
     "t": "Watch it work",
+"top": {"b": "Top 10 finalist", "t": "Tatweer Edition 2 · Track 1: Environment"},
     "n": [
       "languages in the bot",
       "automated tests passed",
